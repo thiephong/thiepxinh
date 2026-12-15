@@ -4,15 +4,32 @@
    Nguyên lý học từ khảo sát thieponline.app (research/thieponline/06-selected-3.md). Mã và hình vẽ đều viết mới, tài nguyên từ assets/lib.js. */
 (function () {
   const A = window.TXL;
-  const P = {
+  const BASE = {
     outer: "#cdb48f", bg: "#f4ecdd", bg2: "#ece1cc", ink: "#3b2a1e", soft: "#7a6450", accent: "#9c4a2b", "accent-ink": "#fbf4e8",
     gold: "#a07a4f", gold2: "#e6d3b3", hl: "#fbf4e8", block: "#c8a77e", "block-ink": "#3b2a1e", line: "rgba(59,42,30,.22)", line2: "#d6c4a5",
     ph1: "#e7d9c0", ph2: "#cdb896", radius: "3px", map0: "#ece1cc", kraft: "#c4a27a", kraft2: "#b08c62", sage: "#7f8f73", paper: "#fbf7ee",
     serif: '"Cormorant Garamond",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Dancing Script",cursive', mono: '"IBM Plex Mono",ui-monospace,monospace',
+    x: { seal2: "#5c2412", kraftIn: "#d9c09b", spray: { stem: "#8a6e4f", plume: "#d6bd98", leaf: "#a7b098", leafEdge: "#7c8a6d", rose: "#c4877a", roseEdge: "#8a4f43", bud: "#b48a63" } },
     petals: "rgba(156,74,43,.45),rgba(160,122,79,.5),rgba(127,143,115,.45),rgba(217,194,160,.7)", confetti: "#9c4a2b,#c4a27a,#7f8f73,#fbf7ee"
   };
+  const VARIANTS = [
+    { id: "ky-niem", name: "Hộp Kỷ Niệm", color: "Kraft" },
+    { id: "ky-niem-lam", name: "Hộp Kỷ Niệm · Xanh Lam", color: "Xanh lam", pal: {
+      outer: "#c4ccd1", bg: "#f2f0ea", bg2: "#e6e8e4", ink: "#22303d", soft: "#5d6b78", accent: "#3f5d7d", "accent-ink": "#f4f6f7", gold: "#6f87a0", gold2: "#d3dde6",
+      line: "rgba(34,48,61,.2)", line2: "#cdd4d8", ph1: "#dde3e6", ph2: "#b8c4cc", map0: "#e6e8e4", kraft: "#8da3b6", kraft2: "#6f879c", paper: "#fbfaf6",
+      petals: "rgba(63,93,125,.4),rgba(111,135,160,.45),rgba(160,178,184,.5),rgba(201,211,219,.7)", confetti: "#3f5d7d,#8da3b6,#a0b2b8,#fbfaf6" },
+      x: { seal2: "#24384d", kraftIn: "#a9b9c6", spray: { stem: "#6f7f8c", plume: "#c9d3db", leaf: "#9fb2b8", leafEdge: "#6d8189", rose: "#8ea3c4", roseEdge: "#4d6487", bud: "#7f95b3", flower: "#fbfaf6", edge: "#b9c5cf" } } },
+    { id: "ky-niem-hong", name: "Hộp Kỷ Niệm · Hồng Đất", color: "Hồng đất", pal: {
+      outer: "#d9bfb3", bg: "#f6ece6", bg2: "#efe0d8", ink: "#43292a", soft: "#80605c", accent: "#a9574f", "accent-ink": "#fbf3ef", gold: "#b38072", gold2: "#ecd3c9",
+      line: "rgba(67,41,42,.2)", line2: "#e1cbc1", ph1: "#ecdbd2", ph2: "#d4b5a8", map0: "#efe0d8", kraft: "#c99f93", kraft2: "#b0857a", paper: "#fdf8f4",
+      petals: "rgba(169,87,79,.4),rgba(201,159,147,.55),rgba(168,177,152,.45),rgba(236,211,201,.8)", confetti: "#a9574f,#c99f93,#a8b198,#fdf8f4" },
+      x: { seal2: "#6b2a25", kraftIn: "#dcbcb1", spray: { stem: "#8a6a5f", plume: "#e3c6b9", leaf: "#aab39a", leafEdge: "#7c8a6d", rose: "#d38f86", roseEdge: "#94504a", bud: "#c58f84" } } }
+  ];
+  const build = v => {
+  const P = Object.assign({}, BASE, v.pal || {});
+  const X = Object.assign({}, BASE.x || {}, v.x || {});
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
-  const spray = (seed, kinds, cls) => A.spray({ seed, kinds, cls, colors: { stem: "#8a6e4f", plume: "#d6bd98", leaf: "#a7b098", leafEdge: "#7c8a6d", rose: "#c4877a", roseEdge: "#8a4f43", bud: "#b48a63" } });
+  const spray = (seed, kinds, cls) => A.spray({ seed, kinds, cls, colors: X.spray });
   const tape = (rot, x, y, kind, w) => `<span class="kn-tp" style="left:${x};top:${y}">${A.tape({ rot, w: w || 92, h: 26, c: kind === 1 ? "rgba(166,182,160,.82)" : kind === 2 ? "rgba(214,170,150,.8)" : "rgba(224,206,170,.85)", pat: kind === 1 ? A.tapePat.stripe("rgba(255,255,255,.35)") : kind === 2 ? A.tapePat.dot("rgba(255,255,255,.55)") : "" })}</span>`;
   /* tiêu đề: nhãn giấy dán băng keo */
   let n = 0;
@@ -20,15 +37,15 @@
   const W = (k, t, sub) => c => { const h = c.sec[k](c.d, c.o); return h ? h.replace(/<h2 class="rv">[\s\S]*?<\/h2>/, head(t, sub)) : ""; };
 
   TX.add({
-    id: "ky-niem",
-    name: "Hộp Kỷ Niệm",
+    id: v.id,
+    name: v.name,
     desc: "Cuốn sổ kỷ niệm bìa kraft buộc dây gai: mở bìa ra là trang sổ dán polaroid, tem, băng keo, hoa khô và vé mời viết tay.",
-    tags: ["Scrapbook", "Vintage", "Hoa khô", "Mở sổ"],
+    tags: ["Vintage", "Hoa", "Nhiều ảnh"],
     style: "vintage",
-    color: "Kraft",
-    badge: "Mới",
+    color: v.color,
+    badge: v.badge || "Mới",
     fonts: "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Dancing+Script:wght@500;600&family=IBM+Plex+Mono:wght@400;500",
-    palette: P,
+    palette: Object.fromEntries(Object.entries(P).filter(([k, x]) => typeof x === "string")),
     anim: { open: "book", ambient: "fall", gallery: "polaroid", burst: false },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `${A.css}
@@ -56,7 +73,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .bk-page .pg small{display:block;margin-top:8px;font:400 11px var(--mono);letter-spacing:.3em;color:var(--soft)}
 .bk-face{background:${A.paper({ tone: P.kraft, grain: .16, tint: "60,35,10", fibers: .09, vignette: .22 })};box-shadow:0 30px 60px -24px rgba(50,30,10,.7),inset -2px 0 0 rgba(255,255,255,.15);overflow:hidden}
 .bk-face::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(40,25,10,.38),rgba(40,25,10,.08) 70%,rgba(255,255,255,.1));border-right:1px dashed rgba(255,240,220,.35)}
-.bk-back{background:${A.paper({ tone: "#d9c09b", grain: .12, tint: "60,35,10", vignette: .2 })}}
+.bk-back{background:${A.paper({ tone: X.kraftIn, grain: .12, tint: "60,35,10", vignette: .2 })}}
 .bk-label{position:absolute;left:16%;right:10%;top:9%;padding:20px 14px 18px;background:var(--paper);box-shadow:0 2px 3px rgba(0,0,0,.15);transform:rotate(-1.5deg)}
 .bk-label::after{content:"";position:absolute;inset:6px;border:1px solid var(--line2)}
 .bk-label .k{font:500 10px var(--mono);letter-spacing:.32em;color:var(--accent)}
@@ -182,7 +199,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
               ${tape(-35, "14%", "8%", 1, 70)}
             </div><div class="bk-back"></div></div>
           ${A.twine()}
-          <button class="bk-knot" id="open" type="button" aria-label="Mở sổ kỷ niệm">${A.seal({ text: ini(a.short) + ini(b.short), c1: "#9c4a2b", c2: "#5c2412", size: 76, seed: a.short + b.short, font: "Georgia,serif" })}</button>
+          <button class="bk-knot" id="open" type="button" aria-label="Mở sổ kỷ niệm">${A.seal({ text: ini(a.short) + ini(b.short), c1: P.accent, c2: X.seal2, size: 76, seed: a.short + b.short, font: "Georgia,serif" })}</button>
         </div>
         ${guestLine}
         <p class="hint">Chạm vào dấu sáp để mở sổ</p>
@@ -200,7 +217,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
           <figure class="tx-pola p1" style="--r:-6deg" data-a="drop">${H.ph(p1, "Ảnh cưới")}${tape(-8, "50%", "0", 0)}<figcaption>chúng mình</figcaption></figure>
           <figure class="tx-pola p2" style="--r:5deg" data-a="drop" data-d="350">${H.ph(p2, "Ảnh cưới")}${tape(12, "78%", "2%", 1, 80)}</figure>
           <div class="st" data-a="pin" data-d="800" style="--r:-7deg"><div class="tx-stamp" style="transform:rotate(-7deg)"><p class="s">${e(p.dow)}</p><p class="d">${p.d}</p><p class="s">THÁNG ${p.m} · ${p.y}</p></div></div>
-          <div class="sl" data-a="pin" data-d="1200" style="--r:10deg">${A.seal({ text: ini(a.short) + ini(b.short), c1: "#9c4a2b", c2: "#5c2412", size: 64, seed: b.short + a.short })}</div>
+          <div class="sl" data-a="pin" data-d="1200" style="--r:10deg">${A.seal({ text: ini(a.short) + ini(b.short), c1: P.accent, c2: X.seal2, size: 64, seed: b.short + a.short })}</div>
         </div>
         <h1 class="kn-names"><span data-a="fade-up" data-d="200">${e(a.short)}</span><em data-a="fade" data-d="400">&amp;</em><span data-a="fade-up" data-d="500">${e(b.short)}</span></h1>
         <p class="kn-dt" data-a="fade">${p.d} . ${p.m} . ${p.y}</p>
@@ -258,4 +275,6 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
       thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="drop" style="--r:2deg">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end" data-a="pin" style="--r:-4deg">HẾT · CẢM ƠN</p><div data-sway>${spray(44, ["pampas", "leaf", "baby", "rose"])}</div></footer>`; }
     }
   });
+  };
+  VARIANTS.forEach(build);
 })();

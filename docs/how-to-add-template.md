@@ -119,3 +119,7 @@ Có thể chạy kịch bản kiểm thử hồi quy trong `docs/how-to-add-anim
 | `A.img(key, fallback)` | dùng ảnh thật nếu đã khai báo trong `window.TXL_MANIFEST` |
 
 Ví dụ đầy đủ: `templates/ky-niem.js`, `templates/nga-kim.js`, `templates/cuon-hy.js`.
+
+## Biến thể màu (VARIANTS)
+
+Một thiết kế có thể sinh nhiều mẫu chỉ khác bảng màu. Trong file mẫu: khai báo `BASE` (bảng màu gốc), `VARIANTS = [{ id, name, color, pal: {...ghi đè màu}, x: {...màu phụ không phải biến CSS} }]`, bọc `TX.add` trong `build(v)` rồi `VARIANTS.forEach(build)`. Xem `templates/ky-niem.js`.

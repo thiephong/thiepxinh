@@ -4,28 +4,42 @@
    Nguyên lý học từ khảo sát thieponline.app (research/thieponline/06-selected-3.md). Mã và hình vẽ đều viết mới, tài nguyên từ assets/lib.js. */
 (function () {
   const A = window.TXL;
-  const P = {
+  const BASE = {
     outer: "#e6dac4", bg: "#f7f2e8", bg2: "#efe7d8", ink: "#23211d", soft: "#7b7466", accent: "#8c6c3a", "accent-ink": "#f7f2e8",
     gold: "#a8844c", gold2: "#e9d29c", hl: "#f7f2e8", block: "#22201c", "block-ink": "#efe7d8", line: "rgba(233,210,156,.3)", line2: "#dccfb6",
     ph1: "#ece4d6", ph2: "#d4c6ae", radius: "0px", map0: "#efe7d8", f1: "#93703c", f2: "#efdaa6", f3: "#b38b4e",
     serif: '"Playfair Display",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Pinyon Script",cursive',
+    x: { cov1: "#f3eadb", cov2: "#dccdb2", card: "#fbf8f1", tint: "120,95,60" },
     petals: "rgba(233,210,156,.95),rgba(255,255,255,.95),rgba(179,139,78,.85)", confetti: "#e9d29c,#ffffff,#b38b4e,#f3ece0"
   };
+  const VARIANTS = [
+    { id: "nga-kim", name: "Ngà Kim", color: "Ngà" },
+    { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", pal: {
+      outer: "#121110", bg: "#1b1a18", bg2: "#232120", ink: "#efe6d4", soft: "#a69b87", accent: "#d8bb84", "accent-ink": "#1b1a18", block: "#f1e8d6", "block-ink": "#1b1a18",
+      line: "rgba(168,132,76,.35)", line2: "#3b3730", ph1: "#2b2825", ph2: "#45403a", map0: "#232120" },
+      x: { cov1: "#2a2724", cov2: "#0d0c0b", card: "#201e1b", tint: "0,0,0" } },
+    { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", pal: {
+      outer: "#d6dbe2", bg: "#f6f4ef", bg2: "#eceae4", ink: "#1d2a44", soft: "#67708a", block: "#1d2a44", "block-ink": "#eef0f4", line2: "#d5d8de", ph1: "#e4e6ea", ph2: "#c3c9d3" },
+      x: { cov1: "#eff1f4", cov2: "#c8cfda" } }
+  ];
+  const build = v => {
+  const P = Object.assign({}, BASE, v.pal || {});
+  const X = Object.assign({}, BASE.x || {}, v.x || {});
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
   const rule = (cls = "") => `<div class="ng-rule ${cls}" data-a="draw">${A.diamondRule({ c: "var(--gold)" })}</div>`;
   const head = (t, sub) => `<header class="ng-h">${sub ? `<span class="lbl" data-a="fade">${U.esc(sub)}</span>` : ""}<h2 data-a="fade-up">${U.esc(t)}</h2>${rule()}</header>`;
   const W = (k, t, sub) => c => { const h = c.sec[k](c.d, c.o); return h ? h.replace(/<h2 class="rv">[\s\S]*?<\/h2>/, head(t, sub)) : ""; };
 
   TX.add({
-    id: "nga-kim",
-    name: "Ngà Kim",
+    id: v.id,
+    name: v.name,
     desc: "Art-deco tối giản trên giấy ngà: chữ ánh kim có vệt sáng chạy, chuỗi ngọc trai rủ, khung vòm vàng vẽ dần. Mở bằng thiệp lật.",
-    tags: ["Sang trọng", "Tối giản", "Ngọc trai", "Ánh kim"],
+    tags: ["Sang trọng", "Tối giản"],
     style: "sang-trong",
-    color: "Ngà",
-    badge: "Mới",
+    color: v.color,
+    badge: v.badge || "Mới",
     fonts: "family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@200;300;400&family=Pinyon+Script",
-    palette: P,
+    palette: Object.fromEntries(Object.entries(P).filter(([k, x]) => typeof x === "string")),
     anim: { open: "flipcard", ambient: "", gallery: "strip", burst: false },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `${A.css}
@@ -40,9 +54,9 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .btn.solid{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
 .tx-foil{--f1:${P.f1};--f2:${P.f2};--f3:${P.f3}}
 /* ===== bìa: thiệp lật ===== */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#f3eadb,#dccdb2 80%)}
+.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,${X.cov1},${X.cov2} 80%)}
 .cover.gone{display:none}
-.fc-f,.fc-b{background:${A.paper({ tone: "#fbf8f1", grain: .045, tint: "120,95,60", vignette: .04 })};box-shadow:0 2px 2px rgba(0,0,0,.05),0 40px 70px -30px rgba(70,50,20,.55);display:grid;place-items:center;align-content:center;gap:12px;padding:30px}
+.fc-f,.fc-b{background:${A.paper({ tone: X.card, grain: .045, tint: X.tint, vignette: .04 })};box-shadow:0 2px 2px rgba(0,0,0,.05),0 40px 70px -30px rgba(70,50,20,.55);display:grid;place-items:center;align-content:center;gap:12px;padding:30px}
 .fc-f::before,.fc-b::before{content:"";position:absolute;inset:12px;border:1px solid var(--gold)}
 .fc-f::after,.fc-b::after{content:"";position:absolute;inset:17px;border:.5px solid var(--gold2)}
 .fc .mono{position:relative;font:400 86px/1 var(--serif);display:flex;align-items:center;gap:14px}
@@ -226,4 +240,6 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
       thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot"><div data-a="zoom-out" style="position:absolute;inset:0">${H.ph(d.photos.foot, "Ảnh cưới")}</div><div data-a="draw" data-t="1800" style="position:absolute;inset:0">${A.decoFrame({ c: "var(--gold)" })}</div></div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up"><span class="tx-foil">${e(a.short)}</span> <em>&amp;</em> <span class="tx-foil">${e(b.short)}</span></p>${rule()}</footer>`; }
     }
   });
+  };
+  VARIANTS.forEach(build);
 })();

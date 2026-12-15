@@ -8,7 +8,7 @@
      • data-stagger="120" trên khối: con data-a tự lệch thời gian; data-sway / data-bob: lắc / nhún liên tục
        (+ data-d độ trễ ms, data-t thời lượng ms) lên phần tử
      • data-px="0.2" để parallax; data-scene để có biến --p (0→1) khi cuộn; data-progress cho thanh tiến độ
-     • anim: { open: "envelope|gate|film|book|flipcard|scroll", ambient: "petals|snow|sparkle|dust|rise|fall", gallery: "strip|polaroid|…", burst: true }
+     • anim: { open: "envelope|gate|film|book|flipcard|scroll|ticket|vinyl|curtain", ambient: "petals|snow|sparkle|dust|rise|fall", gallery: "strip|polaroid|…", burst: true }
    Xem docs/how-to-add-animation.md
    ============================================================ */
 (function () {
@@ -111,6 +111,31 @@
 .sc-open .sc-rod.t{transform:translateY(calc(-1 * min(35vh,260px)))}.sc-open .sc-rod.b{transform:translateY(min(35vh,260px))}
 .sc-open .sc-draw path,.sc-open .sc-draw rect{stroke-dashoffset:0!important}
 .sc-draw path,.sc-draw rect{transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1) .9s}
+/* ---- màn mở: vé máy bay (ticket) ---- */
+.tk{position:relative;width:min(86vw,350px);transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s .2s}
+.tk-stub{transition:transform .9s cubic-bezier(.5,0,.7,.4),opacity .6s .35s;transform-origin:0 0}
+.tk-tear .tk-stub{transform:translate(20px,70vh) rotate(28deg);opacity:0}
+.tk-fly .tk{transform:translateY(-120vh) rotate(-10deg);opacity:0}
+.tk-plane{position:fixed;left:0;top:58%;width:90px;z-index:5;transform:translate(-120px,0);opacity:0;pointer-events:none}
+.tk-fly .tk-plane{animation:txa-plane 1.5s cubic-bezier(.5,0,.4,1) forwards}
+@keyframes txa-plane{0%{opacity:1;transform:translate(-120px,0) rotate(-8deg)}100%{opacity:1;transform:translate(calc(100vw + 40px),-38vh) rotate(-22deg)}}
+/* ---- màn mở: đĩa than (vinyl) ---- */
+.vn{position:relative;width:min(70vw,290px);aspect-ratio:1;transition:transform 1s cubic-bezier(.6,0,.3,1)}
+.vn-disc{position:absolute;inset:3%;border-radius:50%;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
+.vn-disc>*{animation:txa-spin 1.8s linear infinite;animation-play-state:paused}
+.vn-sleeve{position:absolute;inset:0;z-index:2;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s}
+.vn-out .vn-disc{transform:translateX(52%)}.vn-out .vn-disc>*{animation-play-state:running}
+.vn-out .vn{transform:translateX(-18%)}
+.vn-go .vn-sleeve{transform:translateX(-140%) rotate(-12deg);opacity:0}
+.vn-go .vn-disc{transform:translateX(52%) scale(2.6);opacity:0;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s .2s}
+@keyframes txa-spin{to{transform:rotate(360deg)}}
+/* ---- màn mở: rèm sân khấu (curtain) ---- */
+.ct-l,.ct-r{position:absolute;top:0;bottom:0;width:52%;z-index:3;transition:transform 1.7s cubic-bezier(.65,0,.25,1)}
+.ct-l{left:0;transform-origin:0 0}.ct-r{right:0;transform-origin:100% 0}
+.ct-top{position:absolute;left:0;right:0;top:0;z-index:4;transition:transform 1.4s cubic-bezier(.6,0,.3,1) .4s}
+.ct-open .ct-l{transform:translateX(-92%) scaleX(.5)}.ct-open .ct-r{transform:translateX(92%) scaleX(.5)}
+.ct-open .ct-top{transform:translateY(-100%)}
+.ct-mid{transition:opacity .5s,transform .8s}.ct-open .ct-mid{opacity:0;transform:scale(.9)}
 @media (prefers-reduced-motion:reduce){[data-sway],[data-bob]{animation:none}}
 @keyframes txa-blink{50%{opacity:0}}
 @keyframes txa-pulse{50%{transform:scale(1.06)}}
@@ -260,6 +285,24 @@
       cover.classList.add("sc-untie"); await wait(lite ? 250 : 550);
       cover.classList.add("sc-open"); await wait(lite ? 1500 : 2900);
       await fadeOut(cover); done();
+    };
+
+    /* vé máy bay: xé cuống → vé bay lên, máy bay lướt qua */
+    TXA.openers.ticket = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("tk-tear"); await wait(lite ? 400 : 850);
+      cover.classList.add("tk-fly"); await wait(lite ? 700 : 1400); await fadeOut(cover); done();
+    };
+    /* đĩa than: đĩa trượt khỏi bìa và quay → bìa trượt đi, đĩa phóng to */
+    TXA.openers.vinyl = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("vn-out"); await wait(lite ? 700 : 1700);
+      cover.classList.add("vn-go"); await wait(800); await fadeOut(cover); done();
+    };
+    /* rèm sân khấu: hai cánh rèm kéo sang hai bên, diềm rèm kéo lên */
+    TXA.openers.curtain = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("ct-open"); await wait(lite ? 1000 : 1800); await fadeOut(cover); done();
     };
 
     /* ---------- khởi động (gọi sau khi mở thiệp) ---------- */

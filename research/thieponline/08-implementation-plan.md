@@ -18,3 +18,14 @@ Ngoài phạm vi đợt này: ảnh AI thật (cần Dương tạo theo prompt �
 - [x] Chụp kiểm tra mobile 390px và desktop 1280px
 - [ ] Ảnh AI thật cho hoa màu nước (chờ Dương tạo)
 - [ ] Dương duyệt → merge vào main
+
+## Đợt 2 (15/12/2026) — mở rộng thư viện
+
+- Biến thể màu bằng `VARIANTS` trong mỗi file mẫu (một thiết kế → nhiều bảng màu, không chép code):
+  Hộp Kỷ Niệm (Kraft, Xanh Lam, Hồng Đất), Ngà Kim (Ngà, Đen Ánh Kim, Xanh Navy), Cuộn Thư Hỷ (Đỏ son, Xanh Ngọc, Lam Ngọc).
+- 3 thiết kế mới + màn mở mới trong anim.js:
+  - Chuyến Bay (`ticket`: xé cuống vé, máy bay lướt qua) — Xanh trời, Hoàng Hôn
+  - Đĩa Than (`vinyl`: đĩa trượt khỏi bìa album và quay) — Cam đất, Xanh Rêu
+  - Rèm Nhung (`curtain`: kéo rèm sân khấu) — Đỏ nhung, Lục Bảo
+- Asset Library thêm: `A.plane`, `A.vinyl`, `A.tonearm`, `A.velvet`.
+- Tổng thư viện: 22 mẫu.

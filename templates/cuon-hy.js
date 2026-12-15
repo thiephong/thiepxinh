@@ -5,17 +5,30 @@
    Nguyên lý học từ khảo sát thieponline.app (research/thieponline/06-selected-3.md). Mã và hình vẽ đều viết mới, tài nguyên từ assets/lib.js. */
 (function () {
   const A = window.TXL;
-  const P = {
+  const BASE = {
     outer: "#6e120d", bg: "#f6ecd6", bg2: "#efe1c4", ink: "#3a1a10", soft: "#7d5a48", accent: "#a8231b", "accent-ink": "#f8ecd2",
     gold: "#c49a4a", gold2: "#ead08f", hl: "#f8ecd2", block: "#a8231b", "block-ink": "#f8ecd2", line: "rgba(234,208,143,.45)", line2: "#e2cfa6",
     ph1: "#ead8b6", ph2: "#cdb089", radius: "4px", map0: "#efe1c4", red2: "#7a150f",
     serif: '"Noto Serif Display","Noto Serif",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Charm",cursive', body: '"Lora",Georgia,serif',
+    x: { r1: "#b52a20", r2: "#8d1912", r3: "#6e120d" },
     petals: "rgba(234,208,143,.85),rgba(255,214,190,.75),rgba(196,154,74,.8)", confetti: "#ead08f,#a8231b,#c49a4a,#fff4dc"
   };
+  const VARIANTS = [
+    { id: "cuon-hy", name: "Cuộn Thư Hỷ", color: "Đỏ son" },
+    { id: "cuon-hy-xanh", name: "Cuộn Thư Hỷ · Xanh Ngọc", color: "Xanh ngọc", pal: {
+      outer: "#123629", accent: "#1f5a45", "accent-ink": "#f3ecd6", block: "#1f5a45", red2: "#123629", ink: "#1d2a22", soft: "#5d6b60", confetti: "#ead08f,#1f5a45,#c49a4a,#fff4dc" },
+      x: { r1: "#2d7358", r2: "#1d4f3e", r3: "#123629", cloud: "#e8c98a" } },
+    { id: "cuon-hy-lam", name: "Cuộn Thư Hỷ · Lam Ngọc", color: "Lam", pal: {
+      outer: "#132a4f", accent: "#1f4078", "accent-ink": "#f2edde", block: "#1f4078", red2: "#132a4f", ink: "#1b2333", soft: "#5f6678", confetti: "#ead08f,#1f4078,#c49a4a,#fff4dc" },
+      x: { r1: "#2c5596", r2: "#1f4078", r3: "#132a4f", cloud: "#e8c98a" } }
+  ];
+  const build = v => {
+  const P = Object.assign({}, BASE, v.pal || {});
+  const X = Object.assign({}, BASE.x || {}, v.x || {});
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
   /* nền đỏ có mây chìm */
   const CLOUDS = A.svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'><g fill='none' stroke='#e8c98a' stroke-opacity='.13' stroke-width='1.4' stroke-linecap='round'><path d='M10 40c-10 0-12-14-2-16 1-9 14-10 18-2 4-11 21-11 24 1 6-7 20-4 18 6 10-2 15 10 6 11'/><path d='M100 100c-10 0-12-14-2-16 1-9 14-10 18-2 4-11 21-11 24 1 6-7 20-4 18 6 10-2 15 10 6 11'/><path d='M20 34c3-4 9-4 10 1s-5 8-8 4M110 94c3-4 9-4 10 1s-5 8-8 4'/></g></svg>`);
-  const RED = `${A.grain(.09, "40,5,0")},${CLOUDS} 0 0/180px 120px,radial-gradient(ellipse at 50% 30%,#b52a20,#8d1912 70%,#6e120d)`;
+  const RED = `${A.grain(.09, "40,5,0")},${CLOUDS} 0 0/180px 120px,radial-gradient(ellipse at 50% 30%,${X.r1},${X.r2} 70%,${X.r3})`;
   const PAPER = A.paper({ tone: P.bg, grain: .08, tint: "110,70,30", vignette: .06 });
   const cloud = (cls = "") => `<div class="ch-cloud ${cls}" data-a="fade">${A.cloud({ c: "var(--gold)", sw: 1.6 })}</div>`;
   const trien = (txt, cls = "") => `<span class="ch-trien ${cls}">${txt}</span>`;
@@ -24,15 +37,15 @@
   const FAN = `<svg class="ch-fanline" viewBox="0 0 173.2 100" aria-hidden="true" preserveAspectRatio="none"><path d="M.9 50.5A99 99 0 0 1 172.3 50.5L110.8 86A28 28 0 0 0 62.4 86Z" fill="none" stroke="var(--gold)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M6 53A93 93 0 0 1 167.2 53" fill="none" stroke="var(--gold)" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>`;
 
   TX.add({
-    id: "cuon-hy",
-    name: "Cuộn Thư Hỷ",
+    id: v.id,
+    name: v.name,
     desc: "Cuộn thư lụa đỏ mở ra theo hai trục gỗ, chữ Hỷ tự vẽ nét, đèn lồng đung đưa, cổng trăng ôm ảnh cưới và khung ảnh hình quạt.",
-    tags: ["Truyền thống", "Nghệ thuật", "Mở cuộn thư"],
+    tags: ["Truyền thống", "Đỏ đô"],
     style: "truyen-thong",
-    color: "Đỏ son",
-    badge: "Mới",
+    color: v.color,
+    badge: v.badge || "Mới",
     fonts: "family=Noto+Serif+Display:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=Charm:wght@400;700&family=Be+Vietnam+Pro:wght@300;400;500",
-    palette: P,
+    palette: Object.fromEntries(Object.entries(P).filter(([k, x]) => typeof x === "string")),
     anim: { open: "scroll", ambient: "rise", burst: true },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `${A.css}
@@ -245,4 +258,6 @@ body{background:${RED};font-family:var(--body)}
       thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="lt l" data-sway style="--so:50% 0">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div><div class="lt r" data-sway style="--so:50% 0">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div>${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div data-a="draw" data-t="1600">${A.xi({ c: "currentColor", sw: 4.5 })}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
     }
   });
+  };
+  VARIANTS.forEach(build);
 })();

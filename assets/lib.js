@@ -164,6 +164,17 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
     return `<svg class="tx-bow ${cls}" viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M58 36C40 8 6 10 10 30s34 18 48 8z" fill="url(#${k})"/><path d="M62 36C80 8 114 10 110 30S76 48 62 38z" fill="url(#${k})"/><path d="M55 40L36 86l10-4 6 8 8-48z" fill="${c2}"/><path d="M65 40l19 46-10-4-6 8-8-48z" fill="${c2}"/><rect x="52" y="30" width="16" height="16" rx="5" fill="${c}"/></svg>`;
   };
 
+
+  /* ---------- du lịch / âm nhạc / sân khấu ---------- */
+  A.plane = ({ c = "currentColor", cls = "" } = {}) =>
+    `<svg class="tx-plane ${cls}" viewBox="0 0 100 60" aria-hidden="true"><path fill="${c}" d="M95 30c0 3-4 5-9 5H62L40 58h-7l14-23H20l-7 9H7l4-14-4-14h6l7 9h27L33 2h7l22 23h24c5 0 9 2 9 5z"/></svg>`;
+  /* đĩa than: label = HTML đặt giữa (ảnh/tên) */
+  A.vinyl = (label = "", cls = "") => `<div class="tx-vinyl ${cls}" aria-hidden="true"><div class="tx-vl">${label}</div></div>`;
+  A.tonearm = ({ c = "#c9c2b6", cls = "" } = {}) =>
+    `<svg class="tx-arm ${cls}" viewBox="0 0 60 200" aria-hidden="true"><circle cx="40" cy="20" r="16" fill="#2a2522"/><circle cx="40" cy="20" r="8" fill="${c}"/><path d="M40 20L44 150 30 178" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="18" y="172" width="22" height="16" rx="3" transform="rotate(25 29 180)" fill="#2a2522"/></svg>`;
+  /* rèm nhung: HTML 1 cánh rèm (nếp gấp bằng gradient), dùng 2 lần */
+  A.velvet = (cls = "") => `<div class="tx-velvet ${cls}" aria-hidden="true"></div>`;
+
   /* ---------- ảnh thật (nếu có) ---------- */
   A.manifest = window.TXL_MANIFEST || {};
   A.img = (key, fallback = "", cls = "") => { const m = A.manifest[key]; return m ? `<img class="tx-img ${cls}" src="${m.src}" alt="" aria-hidden="true" loading="lazy">` : fallback; };
@@ -177,6 +188,13 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
 .tx-foil{background:linear-gradient(100deg,var(--f1,#9c7a43) 0%,var(--f2,#e9d29c) 22%,var(--f3,#b48c4f) 40%,var(--f2,#e9d29c) 52%,var(--f1,#9c7a43) 70%,var(--f2,#e9d29c) 88%,var(--f3,#b48c4f) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:tx-shine 7s ease-in-out infinite}
 @keyframes tx-shine{0%,55%{background-position:100% 0}100%{background-position:-150% 0}}
 .tx-xi,.tx-cloud,.tx-lantern,.tx-spray,.tx-pearls,.tx-deco,.tx-twine,.tx-bow,.tx-drule{display:block;overflow:visible}
+.tx-plane,.tx-arm{display:block;overflow:visible}
+.tx-vinyl{position:relative;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle,transparent 31%,#111 31.5%,#111 33%,transparent 33.5%),repeating-radial-gradient(circle,#161413 0 1.5px,#221f1d 2px 3px),#151312;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.tx-vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.13) 60deg,transparent 80deg 200deg,rgba(255,255,255,.1) 225deg,transparent 245deg)}
+.tx-vl{position:absolute;inset:32%;border-radius:50%;overflow:hidden;display:grid;place-items:center;text-align:center;background:var(--vl,#c8553d)}
+.tx-vl::after{content:"";position:absolute;left:50%;top:50%;width:7%;height:7%;margin:-3.5% 0 0 -3.5%;border-radius:50%;background:#111}
+.tx-velvet{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.3)),repeating-linear-gradient(90deg,var(--v1,#7d0f1c) 0,var(--v2,#b3202f) 6%,var(--v1,#7d0f1c) 12%,var(--v3,#4a0811) 16%,var(--v1,#7d0f1c) 20%)}
+.tx-velvet::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%)}
 @media (prefers-reduced-motion:reduce){.tx-foil{animation:none}}`;
   window.TXL = A;
 })();
