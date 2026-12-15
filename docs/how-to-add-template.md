@@ -100,3 +100,26 @@ Mã chạy trong thiệp tìm các phần tử theo ID. Section riêng muốn c�
 5. Không có lỗi trong Console.
 
 Có thể chạy kịch bản kiểm thử hồi quy trong `docs/how-to-add-animation.md` (mục Kiểm thử) cho cả thư viện.
+
+## Dùng Asset Library (từ 12/2026)
+
+`assets/lib.js` cung cấp `window.TXL` (trong hàm của mẫu nhận qua `ctx.A`). Chèn `${TXL.css}` vào đầu `css` của mẫu để có sẵn kiểu cho băng keo, tem, polaroid, chữ ánh kim.
+
+| Hàm | Dùng cho |
+|---|---|
+| `A.paper({tone, grain, tint, fibers, vignette})` | nền giấy có vân (giá trị `background`) |
+| `A.seal({text, c1, c2, size, seed})` | dấu sáp chữ lồng |
+| `A.tape({c, pat, w, h, rot})`, `A.tapePat.stripe/dot/grid` | băng keo washi |
+| lớp `.tx-stamp`, `.tx-pola`, `.tx-foil` | tem răng cưa, khung polaroid, chữ ánh kim |
+| `A.pearls({W,Hh,x0,y0,x1,y1,sag,r})`, `A.pearl(r)` | chuỗi ngọc rủ, viên ngọc |
+| `A.spray({kinds, colors, seed})` | bó hoa khô line-art (pampas, baby, leaf, sprig, rose) |
+| `A.xi()`, `A.cloud()`, `A.lantern()`, `A.cornerFret()` | chữ Hỷ, mây tường vân, đèn lồng, hoa văn góc |
+| `A.decoFrame()`, `A.diamondRule()` | khung vòm art-deco, đường kẻ thoi |
+| `A.twine()`, `A.bow()` | dây gai, nơ |
+| `A.img(key, fallback)` | dùng ảnh thật nếu đã khai báo trong `window.TXL_MANIFEST` |
+
+Ví dụ đầy đủ: `templates/ky-niem.js`, `templates/nga-kim.js`, `templates/cuon-hy.js`.
+
+## Biến thể màu (VARIANTS)
+
+Một thiết kế có thể sinh nhiều mẫu chỉ khác bảng màu. Trong file mẫu: khai báo `BASE` (bảng màu gốc), `VARIANTS = [{ id, name, color, pal: {...ghi đè màu}, x: {...màu phụ không phải biến CSS} }]`, bọc `TX.add` trong `build(v)` rồi `VARIANTS.forEach(build)`. Xem `templates/ky-niem.js`.

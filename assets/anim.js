@@ -4,10 +4,11 @@
    - TXA_SRC.css : CSS dùng chung cho hiệu ứng
    - TXA_SRC.js  : hàm chạy bên trong thiệp, tạo window.TXA
    Mẫu dùng bằng cách:
-     • gắn data-a="fade-up|fade|slide-l|slide-r|zoom-in|zoom-out|blur|mask-up|draw|chars|words|type|fall"
+     • gắn data-a="fade-up|fade|slide-l|slide-r|zoom-in|zoom-out|blur|mask-up|draw|chars|words|type|fall|drop|pin|flip|roll|fly"
+     • data-stagger="120" trên khối: con data-a tự lệch thời gian; data-sway / data-bob: lắc / nhún liên tục
        (+ data-d độ trễ ms, data-t thời lượng ms) lên phần tử
      • data-px="0.2" để parallax; data-scene để có biến --p (0→1) khi cuộn; data-progress cho thanh tiến độ
-     • anim: { open: "envelope|gate|film", ambient: "petals|snow|sparkle|dust", gallery: "strip|polaroid|…", burst: true }
+     • anim: { open: "envelope|gate|film|book|flipcard|scroll|ticket|vinyl|curtain", ambient: "petals|snow|sparkle|dust|rise|fall", gallery: "strip|polaroid|…", burst: true }
    Xem docs/how-to-add-animation.md
    ============================================================ */
 (function () {
@@ -62,6 +63,80 @@
 .shut{position:absolute;left:0;right:0;height:50.5%;background:inherit;transition:transform .8s cubic-bezier(.7,0,.2,1)}
 .shut.t{top:0}.shut.b{bottom:0}
 .film-open .shut.t{transform:translateY(-101%)}.film-open .shut.b{transform:translateY(101%)}
+/* ---- kiểu hiện mới (đợt thieponline-redesign) ---- */
+.a-pre[data-a=drop]{opacity:0;transform:translateY(-90px) rotate(calc(var(--r,0deg) + 14deg)) scale(1.06)}
+[data-a=drop]{transition-timing-function:cubic-bezier(.3,1.32,.5,1)}
+.a-pre[data-a=pin]{opacity:0;transform:scale(1.35) rotate(calc(var(--r,0deg) * 2))}
+[data-a=pin]{transition-timing-function:cubic-bezier(.2,1.25,.4,1)}
+.a-pre[data-a=flip]{opacity:0;transform:perspective(700px) rotateX(-75deg)}
+.a-pre[data-a=roll]{opacity:0;transform:translateX(-130%) rotate(-240deg)}
+.a-pre[data-a=fly]{opacity:0;transform:translate(var(--fx,0px),var(--fy,-50px)) scale(.75) rotate(var(--fr,0deg))}
+[data-a=fly]{transition-timing-function:cubic-bezier(.2,.9,.25,1)}
+[data-sway]{animation:txa-sway var(--sw,5s) ease-in-out var(--sd,0s) infinite alternate;transform-origin:var(--so,50% 100%)}
+@keyframes txa-sway{from{transform:rotate(calc(var(--sa,2deg) * -1))}to{transform:rotate(var(--sa,2deg))}}
+[data-bob]{animation:txa-bob var(--sw,4s) ease-in-out var(--sd,0s) infinite alternate}
+@keyframes txa-bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+/* ---- màn mở: sổ kraft (book) ---- */
+.bk{position:relative;width:min(80vw,330px);aspect-ratio:.75;perspective:1500px}
+.bk-page,.bk-cover{position:absolute;inset:0;border-radius:3px 10px 10px 3px}
+.bk-cover{transform-origin:0 50%;transition:transform 1.25s cubic-bezier(.55,0,.25,1);transform-style:preserve-3d;z-index:2}
+.bk-cover .bk-face,.bk-cover .bk-back{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden}
+.bk-cover .bk-back{transform:rotateY(180deg)}
+.bk .tx-twine{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.bk .tx-twine path{transition:stroke-dashoffset .7s cubic-bezier(.6,0,.4,1),opacity .3s .5s}
+.bk-untie .tx-twine .tw-a path{stroke-dasharray:500;stroke-dashoffset:-500}.bk-untie .tx-twine .tw-b path{stroke-dasharray:500;stroke-dashoffset:500}
+.bk-untie .tx-twine{opacity:0;transition:opacity .4s .5s}
+.bk-untie .bk-knot{transform:scale(0) rotate(40deg);opacity:0}
+.bk-knot{transition:transform .45s cubic-bezier(.6,-.4,.6,1),opacity .45s}
+.bk-open .bk-cover{transform:rotateY(-168deg)}
+.bk-open .bk{transform:translateX(18%);transition:transform 1.25s cubic-bezier(.55,0,.25,1)}
+.bk-zoom .bk{transform:translateX(18%) scale(2.4);opacity:0;transition:transform .8s cubic-bezier(.6,0,.4,1),opacity .7s .1s}
+/* ---- màn mở: thiệp lật (flipcard) ---- */
+.fc{position:relative;width:min(78vw,320px);aspect-ratio:.7;perspective:1600px}
+.fc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+.fc-f,.fc-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-b{transform:rotateY(180deg)}
+.fc .tx-pearls{transition:transform .8s cubic-bezier(.6,0,.8,.4),opacity .6s .2s}
+.fc-drop .tx-pearls{transform:translateY(120vh) rotate(8deg);opacity:0}
+.fc-flip .fc-in{transform:rotateY(180deg)}
+.fc-go .fc{transform:scale(2.8);opacity:0;transition:transform 1s cubic-bezier(.7,0,.3,1),opacity .8s .15s}
+/* ---- màn mở: cuộn thư (scroll) ---- */
+.sc{position:relative;width:min(84vw,340px);height:min(70vh,520px);display:grid;place-items:center}
+.sc-silk{position:absolute;left:6%;right:6%;top:0;bottom:0;clip-path:inset(47% 0 47% 0);transition:clip-path 1.5s cubic-bezier(.6,0,.2,1)}
+.sc-rod{position:absolute;left:0;right:0;top:50%;height:22px;margin-top:-11px;transition:transform 1.5s cubic-bezier(.6,0,.2,1);z-index:2}
+.sc-rod.t{transform:translateY(-14px)}.sc-rod.b{transform:translateY(14px)}
+.sc-tie{transition:opacity .4s,transform .5s cubic-bezier(.6,-.4,.6,1)}
+.sc-untie .sc-tie{opacity:0;transform:scale(.4)}
+.sc-open .sc-silk{clip-path:inset(0 0 0 0)}
+.sc-open .sc-rod.t{transform:translateY(calc(-1 * min(35vh,260px)))}.sc-open .sc-rod.b{transform:translateY(min(35vh,260px))}
+.sc-open .sc-draw path,.sc-open .sc-draw rect{stroke-dashoffset:0!important}
+.sc-draw path,.sc-draw rect{transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1) .9s}
+/* ---- màn mở: vé máy bay (ticket) ---- */
+.tk{position:relative;width:min(86vw,350px);transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s .2s}
+.tk-stub{transition:transform .9s cubic-bezier(.5,0,.7,.4),opacity .6s .35s;transform-origin:0 0}
+.tk-tear .tk-stub{transform:translate(20px,70vh) rotate(28deg);opacity:0}
+.tk-fly .tk{transform:translateY(-120vh) rotate(-10deg);opacity:0}
+.tk-plane{position:fixed;left:0;top:58%;width:90px;z-index:5;transform:translate(-120px,0);opacity:0;pointer-events:none}
+.tk-fly .tk-plane{animation:txa-plane 1.5s cubic-bezier(.5,0,.4,1) forwards}
+@keyframes txa-plane{0%{opacity:1;transform:translate(-120px,0) rotate(-8deg)}100%{opacity:1;transform:translate(calc(100vw + 40px),-38vh) rotate(-22deg)}}
+/* ---- màn mở: đĩa than (vinyl) ---- */
+.vn{position:relative;width:min(70vw,290px);aspect-ratio:1;transition:transform 1s cubic-bezier(.6,0,.3,1)}
+.vn-disc{position:absolute;inset:3%;border-radius:50%;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
+.vn-disc>*{animation:txa-spin 1.8s linear infinite;animation-play-state:paused}
+.vn-sleeve{position:absolute;inset:0;z-index:2;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s}
+.vn-out .vn-disc{transform:translateX(52%)}.vn-out .vn-disc>*{animation-play-state:running}
+.vn-out .vn{transform:translateX(-18%)}
+.vn-go .vn-sleeve{transform:translateX(-140%) rotate(-12deg);opacity:0}
+.vn-go .vn-disc{transform:translateX(52%) scale(2.6);opacity:0;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s .2s}
+@keyframes txa-spin{to{transform:rotate(360deg)}}
+/* ---- màn mở: rèm sân khấu (curtain) ---- */
+.ct-l,.ct-r{position:absolute;top:0;bottom:0;width:52%;z-index:3;transition:transform 1.7s cubic-bezier(.65,0,.25,1)}
+.ct-l{left:0;transform-origin:0 0}.ct-r{right:0;transform-origin:100% 0}
+.ct-top{position:absolute;left:0;right:0;top:0;z-index:4;transition:transform 1.4s cubic-bezier(.6,0,.3,1) .4s}
+.ct-open .ct-l{transform:translateX(-92%) scaleX(.5)}.ct-open .ct-r{transform:translateX(92%) scaleX(.5)}
+.ct-open .ct-top{transform:translateY(-100%)}
+.ct-mid{transition:opacity .5s,transform .8s}.ct-open .ct-mid{opacity:0;transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){[data-sway],[data-bob]{animation:none}}
 @keyframes txa-blink{50%{opacity:0}}
 @keyframes txa-pulse{50%{transform:scale(1.06)}}
 @keyframes txa-ring{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.6);opacity:0}}
@@ -98,6 +173,8 @@
     };
     let io = null;
     const prep = () => {
+      $$("[data-stagger]").forEach(box => { if (box._stg) return; box._stg = 1; const st = +box.dataset.stagger || 120; $$("[data-a]", box).forEach((el, i) => { if (!el.dataset.d) el.dataset.d = i * st; }); });
+      $$("[data-sway],[data-bob]").forEach(el => { if (el._sw) return; el._sw = 1; const R = Math.random(); if (!el.style.getPropertyValue("--sw")) el.style.setProperty("--sw", (4 + R * 3).toFixed(2) + "s"); el.style.setProperty("--sd", (-R * 6).toFixed(2) + "s"); });
       $$("[data-a]").forEach(el => {
         if (el._prep) return; el._prep = 1;
         if (el.dataset.d) el.style.setProperty("--d", el.dataset.d + "ms");
@@ -136,13 +213,15 @@
       const size = () => { dp = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dp; cv.height = H * dp; x.setTransform(dp, 0, 0, dp, 0, 0); };
       size(); addEventListener("resize", size);
       const cols = cssList("--petals").length ? cssList("--petals") : ["#ffffff"];
-      const N = { petals: [22, 8], snow: [40, 14], sparkle: [18, 6], dust: [26, 8] }[kind] || [20, 8];
+      const N = { petals: [22, 8], snow: [40, 14], sparkle: [18, 6], dust: [26, 8], rise: [16, 7], fall: [12, 5] }[kind] || [20, 8];
       const n = lite ? N[1] : N[0], col = () => cols[Math.random() * cols.length | 0];
       const mk = init => {
         const p = { x: Math.random() * W, y: init ? Math.random() * H : (kind === "dust" ? H + 10 : -10), c: col(), a: Math.random() * 6.28, w: Math.random() * 6.28 };
         if (kind === "petals") Object.assign(p, { r: 4 + Math.random() * 5, vy: .45 + Math.random() * .7, va: (Math.random() - .5) * .05, ws: .01 + Math.random() * .02 });
         if (kind === "snow") Object.assign(p, { r: 1 + Math.random() * 2.4, vy: .25 + Math.random() * .5, ws: .005 + Math.random() * .01, o: .35 + Math.random() * .5 });
         if (kind === "sparkle") Object.assign(p, { r: 1.2 + Math.random() * 2.4, life: Math.random() * 6.28, ls: .02 + Math.random() * .03 });
+        if (kind === "rise") Object.assign(p, { y: init ? Math.random() * H : H + 10, r: 3 + Math.random() * 4, vy: -(.25 + Math.random() * .4), va: (Math.random() - .5) * .03, ws: .008 + Math.random() * .015, o: .35 + Math.random() * .45 });
+        if (kind === "fall") Object.assign(p, { r: 3.5 + Math.random() * 4, vy: .25 + Math.random() * .35, va: (Math.random() - .5) * .03, ws: .006 + Math.random() * .012, o: .45 + Math.random() * .35 });
         if (kind === "dust") Object.assign(p, { r: .6 + Math.random() * 1.6, vy: -(.15 + Math.random() * .35), ws: .004 + Math.random() * .01, o: .2 + Math.random() * .5 });
         return p;
       };
@@ -155,6 +234,7 @@
           x.save(); x.fillStyle = p.c;
           if (kind === "petals") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .6; p.a += p.va; if (p.y > H + 20) P[i] = mk(false); x.translate(p.x, p.y); x.rotate(p.a); x.beginPath(); x.moveTo(0, -p.r); x.quadraticCurveTo(p.r, 0, 0, p.r); x.quadraticCurveTo(-p.r * .6, 0, 0, -p.r); x.globalAlpha = .85; x.fill(); }
           else if (kind === "snow" || kind === "dust") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .4; if (p.y > H + 10 || p.y < -10) P[i] = mk(false); x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill(); }
+          else if (kind === "rise" || kind === "fall") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .5; p.a += p.va; if (p.y < -20 || p.y > H + 20) P[i] = mk(false); x.globalAlpha = p.o; x.translate(p.x, p.y); x.rotate(p.a); x.beginPath(); x.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.29); x.fill(); }
           else if (kind === "sparkle") { p.life += p.ls; const s = Math.max(0, Math.sin(p.life)); if (p.life > 6.28) { P[i] = mk(true); P[i].life = 0; } x.globalAlpha = s; x.translate(p.x, p.y); x.rotate(.785); const r = p.r * (1 + s); x.fillRect(-r / 6, -r * 2, r / 3, r * 4); x.fillRect(-r * 2, -r / 6, r * 4, r / 3); }
           x.restore();
         });
@@ -182,6 +262,47 @@
       for (const n of lite ? [1] : [3, 2, 1]) { num.textContent = n; cover.classList.remove("film-tick"); void cover.offsetWidth; cover.classList.add("film-tick"); await wait(640); }
       cover.classList.remove("film-on"); cover.classList.add("film-flashing"); await wait(160);
       cover.classList.add("film-open"); await wait(850); cover.style.pointerEvents = "none"; done();
+    };
+
+    /* sổ kraft: dây tuột → bìa lật → phóng vào trang */
+    TXA.openers.book = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("bk-untie"); await wait(lite ? 300 : 800);
+      cover.classList.add("bk-open"); await wait(lite ? 700 : 1350);
+      cover.classList.add("bk-zoom"); await wait(500); await fadeOut(cover); done();
+    };
+    /* thiệp lật: ngọc rơi → lật 180° → bước vào */
+    TXA.openers.flipcard = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("fc-drop"); await wait(lite ? 200 : 650);
+      cover.classList.add("fc-flip"); await wait(lite ? 900 : 1900);
+      cover.classList.add("fc-go"); await wait(650); await fadeOut(cover); done();
+    };
+    /* cuộn thư: tháo dây → hai trục mở ra, chữ vẽ dần */
+    TXA.openers.scroll = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      $$(".sc-draw path,.sc-draw rect", cover).forEach(p => { try { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; } catch (er) {} });
+      cover.classList.add("sc-untie"); await wait(lite ? 250 : 550);
+      cover.classList.add("sc-open"); await wait(lite ? 1500 : 2900);
+      await fadeOut(cover); done();
+    };
+
+    /* vé máy bay: xé cuống → vé bay lên, máy bay lướt qua */
+    TXA.openers.ticket = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("tk-tear"); await wait(lite ? 400 : 850);
+      cover.classList.add("tk-fly"); await wait(lite ? 700 : 1400); await fadeOut(cover); done();
+    };
+    /* đĩa than: đĩa trượt khỏi bìa và quay → bìa trượt đi, đĩa phóng to */
+    TXA.openers.vinyl = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("vn-out"); await wait(lite ? 700 : 1700);
+      cover.classList.add("vn-go"); await wait(800); await fadeOut(cover); done();
+    };
+    /* rèm sân khấu: hai cánh rèm kéo sang hai bên, diềm rèm kéo lên */
+    TXA.openers.curtain = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("ct-open"); await wait(lite ? 1000 : 1800); await fadeOut(cover); done();
     };
 
     /* ---------- khởi động (gọi sau khi mở thiệp) ---------- */

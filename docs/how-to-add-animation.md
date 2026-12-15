@@ -75,3 +75,11 @@ Thêm một nhánh trong `ambientRun`: số hạt cho chế độ thường và 
 Chạy máy chủ tĩnh trong thư mục dự án (`python3 -m http.server 8801`) rồi chạy kịch bản Playwright kiểm tra cả thư viện. Kịch bản dựng từng mẫu với dữ liệu mẫu, dữ liệu kiểu cũ và dữ liệu thiếu; bấm mở; cuộn hết thiệp; rồi kiểm tra: không lỗi JavaScript, không còn phần tử bị ẩn (`.a-pre`), không tràn ngang, đã mở khoá cuộn. Lặp lại với `reduced_motion="reduce"`.
 
 Lần kiểm thử ngày 15/12/2026: 7 mẫu × 3 bộ dữ liệu × 2 chế độ chuyển động, tất cả đạt.
+
+## Bổ sung 12/2026
+
+- Kiểu hiện mới: `data-a="drop"` (rơi đặt xuống, giữ góc `--r`), `"pin"` (dán vào), `"flip"`, `"roll"`, `"fly"` (bay từ `--fx/--fy`).
+- `data-stagger="120"` trên khối cha: các con có `data-a` tự lệch thời gian.
+- `data-sway` (lắc, gốc xoay `--so`, biên độ `--sa`) và `data-bob` (nhún) chạy liên tục, tự lệch nhịp ngẫu nhiên.
+- Màn mở mới: `book` (sổ kraft: `.bk/.bk-cover/.bk-page` + `TXL.twine()`), `flipcard` (`.fc/.fc-in/.fc-f/.fc-b`), `scroll` (`.sc/.sc-silk/.sc-rod.t/.sc-rod.b/.sc-tie`, nét trong `.sc-draw` tự vẽ).
+- Hiệu ứng nền mới: `rise` (bay lên), `fall` (rơi chậm thưa).
