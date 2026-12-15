@@ -215,6 +215,35 @@ body{background:#eeeeee;font-family:var(--serif)}
   var st=document.querySelector('.gl-st');
   function fit(){ if(st){ var w=Math.min(document.querySelector('.page').clientWidth||innerWidth,430); st.style.setProperty('--k',(w/430).toFixed(4)); } }
   fit(); addEventListener('resize',fit);
+  /* Điện thoại đặt cỡ chữ hệ thống to/nhỏ (Android, trình duyệt trong Zalo/Messenger…) làm chữ phình ra trong khi khung đặt tuyệt đối giữ nguyên → chữ đè nhau.
+     Đo hệ số phóng chữ thực tế rồi bù lại cho từng phần tử, để chữ luôn đúng cỡ thiết kế. */
+  var tzK=function(){
+    if(!st) return 1;
+    var p=document.createElement('span'), q=document.createElement('i');
+    p.textContent='MMMMMMMMMM';
+    p.style.cssText='position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;font:100px/1 monospace;letter-spacing:0;text-transform:none';
+    q.style.cssText='position:absolute;left:0;top:0;width:1000px;height:1px;visibility:hidden';
+    st.appendChild(p); st.appendChild(q);
+    var cx=document.createElement('canvas').getContext('2d'); cx.font='100px monospace';
+    var w=cx.measureText(p.textContent).width, qw=q.getBoundingClientRect().width;
+    var rr=(w&&qw)?p.getBoundingClientRect().width/qw*1000/w:1, rc=parseFloat(getComputedStyle(p).fontSize)/100||1;
+    p.remove(); q.remove();
+    return rr*rc;
+  };
+  var tzF=1, skip=function(e){ return e instanceof SVGElement || /^(SCRIPT|STYLE|AUDIO|IFRAME|CANVAS|IMG|BR)$/.test(e.tagName); };
+  var tzFix=function(list){
+    var cs=list.map(function(e){ return parseFloat(getComputedStyle(e).fontSize)||0; });
+    list.forEach(function(e,i){ if(cs[i]){ e.style.setProperty('font-size',(cs[i]/tzF).toFixed(2)+'px','important'); e.setAttribute('data-tz',''); } });
+  };
+  window.glTextFix=function(force){
+    tzF=force||tzK();
+    if(Math.abs(tzF-1)<.04) return tzF;
+    tzFix([].slice.call(document.querySelectorAll('body *')).filter(function(e){ return !skip(e) && !e.hasAttribute('data-tz'); }));
+    /* phần tử thêm sau (danh sách lời chúc…): chỉ bù phần tử có cỡ chữ riêng, phần thừa kế từ cha đã đúng */
+    if(!window.__tzMo){ window.__tzMo=new MutationObserver(function(ms){ var L=[]; ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType!==1) return; [n].concat([].slice.call(n.querySelectorAll('*'))).forEach(function(e){ if(skip(e)||e.hasAttribute('data-tz')) return; var pa=e.parentElement; if(pa&&getComputedStyle(pa).fontSize===getComputedStyle(e).fontSize){ e.setAttribute('data-tz',''); return; } L.push(e); }); }); }); if(L.length) tzFix(L); }); window.__tzMo.observe(document.body,{childList:true,subtree:true}); }
+    return tzF;
+  };
+  try{ glTextFix(); }catch(e){}
   var toast=function(t){ var el=document.getElementById('glToast'); if(!el) return; el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on')},2200); };
   /* link chia sẻ = link trang thiệp, bỏ tên khách (?k=) */
   var link=function(){ var u=''; try{ u=window.parent.location.href }catch(e){} if(!u||/^about:/.test(u)) u=document.referrer||location.href; try{ var x=new URL(u); x.searchParams.delete('k'); x.hash=''; u=x.toString() }catch(e){} return u };
