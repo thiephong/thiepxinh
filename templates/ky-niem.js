@@ -197,6 +197,8 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .kn-div{width:78%;max-width:300px;margin:-14px auto 24px;opacity:.95}
 .kn-wr{position:relative;width:92%;max-width:360px;margin:6px auto -88%;aspect-ratio:1;pointer-events:none}
 .kn-names.in-wr{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:min(84vw,330px);margin-top:0;padding:0 14% 16% 30%;font-size:clamp(30px,8.6vw,38px);line-height:1.05}
+.kn-bow{position:absolute;left:-34px;top:-30px;width:118px;transform:rotate(-24deg);z-index:3;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25))}
+.tl .ic{width:40px;height:40px;place-items:center}.tl .ic .tx-ico{width:40px;height:40px;object-fit:contain}
 .kn-gift{width:46%;max-width:180px;margin:-6px auto 6px;transform:rotate(var(--r))}
 .thanks .tx-pk.tk-end{position:absolute;width:96px;left:6px;bottom:20px;opacity:.95}
 .bk-face .tx-pk.bkf{position:absolute;right:-10%;bottom:-8%;width:74%}
@@ -264,7 +266,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
         const rs = d.show.rsvp ? (d.rsvp.mode === "inline" ? `<a class="btn solid" href="#rsvpSec">Xác nhận tham dự</a>` : `<button class="btn solid" type="button" data-open="rsvp">Xác nhận tham dự</button>`) : "";
         return `<section class="sec s-sd">${head(d.title || "Ngày trọng đại", "đánh dấu vào lịch nhé")}
           ${d.sd.envPhoto ? `<div class="tx-pola" style="--r:-2deg;max-width:300px;margin:0 auto 30px" data-a="drop">${H.ph(d.sd.envPhoto, "Ảnh cưới")}</div>` : ""}
-          <div class="kn-tear" data-a="flip"><div class="top"><i></i><i></i><span>THÁNG ${p.m} · ${p.y}</span></div><p class="dd">${p.d}</p><p class="dw">${e(p.dow)}</p><p class="ln">${e(U.lunarText(d.party.date))}</p><span class="edge"></span></div>
+          <div class="kn-tear" data-a="flip">${K ? `<span class="kn-bow">${A.pimg(K, "no")}</span>` : ""}<div class="top"><i></i><i></i><span>THÁNG ${p.m} · ${p.y}</span></div><p class="dd">${p.d}</p><p class="dw">${e(p.dow)}</p><p class="ln">${e(U.lunarText(d.party.date))}</p><span class="edge"></span></div>
           <p class="when">${e(m.title || "Tiệc cưới")} · ${e(H.t(d, d.party.time))}</p>
           <div class="cal" data-a="fade-up"${d.sd.calBg ? ` style="background:linear-gradient(rgba(251,247,238,.86),rgba(251,247,238,.86)),url('${e(d.sd.calBg)}') center/cover"` : ""}><p>Tháng ${p.mn} năm ${p.y}</p><div class="grid" id="grid"></div></div>
           <div class="btns" data-a="fade"><a class="btn" id="gcal" target="_blank" rel="noopener">Thêm vào lịch</a>${rs}</div>
@@ -281,7 +283,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
             ${p.map || p.address ? `<div class="btns"><a class="btn" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</div></article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Những tấm hình", "chạm vào ảnh để xem lớn"),
-      timeline: W("timeline", "Lịch trình"),
+      timeline: c => K ? A.packIcons(K, W("timeline", "Lịch trình")(c), c.H.icons) : W("timeline", "Lịch trình")(c),
       dress: W("dress", "Trang phục", "gợi ý màu cho bạn"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lưu bút", "để lại vài dòng cho tụi mình"),
