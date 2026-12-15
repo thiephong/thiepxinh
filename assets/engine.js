@@ -537,13 +537,17 @@ button{font:inherit;cursor:pointer;color:inherit}
       (function f() { x.clearRect(0, 0, W, Hh); P.forEach((p, i) => { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .7; p.a += p.va; if (p.y > Hh + 20) { P[i] = mk(true); return; } x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.beginPath(); x.moveTo(0, -p.r); x.quadraticCurveTo(p.r, 0, 0, p.r); x.quadraticCurveTo(-p.r * .6, 0, 0, -p.r); x.fill(); x.restore(); }); requestAnimationFrame(f); })();
     };
 
-    /* tự cuộn */
-    const autoScroll = () => {
-      if (reduce) return; let stop = false, lt = null, acc = 0;
-      ["wheel", "touchstart", "pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { stop = true; }, { passive: true, once: true }));
-      const step = t => { if (stop) return; if (lt !== null) { acc += 40 * (t - lt) / 1000; const px = Math.floor(acc); if (px) { scrollBy(0, px); acc -= px; } } lt = t; if (scrollY < document.documentElement.scrollHeight - innerHeight - 1) requestAnimationFrame(step); };
+    /* tự cuộn — window.TXS.start()/stop() cho nút phát của mẫu; phát sự kiện "txs" khi đổi trạng thái */
+    const TXS = window.TXS = { on: false };
+    const txsFire = () => document.dispatchEvent(new Event("txs"));
+    TXS.stop = () => { if (!TXS.on) return; TXS.on = false; txsFire(); };
+    TXS.start = () => {
+      if (TXS.on) return; TXS.on = true; txsFire(); let lt = null, acc = 0;
+      const step = t => { if (!TXS.on) return; if (lt !== null) { acc += 40 * (t - lt) / 1000; const px = Math.floor(acc); if (px) { scrollBy(0, px); acc -= px; } } lt = t; if (scrollY < document.documentElement.scrollHeight - innerHeight - 1) requestAnimationFrame(step); else TXS.stop(); };
       requestAnimationFrame(step);
     };
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(ev => addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("[data-txs]")) return; TXS.stop(); }, { passive: true }));
+    const autoScroll = () => { if (!reduce) TXS.start(); };
 
     /* nhạc */
     const au = $("#bgm"), mBtn = $("#music"); let playing = false;
