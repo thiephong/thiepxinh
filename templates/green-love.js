@@ -41,7 +41,7 @@ body{background:#eeeeee;font-family:var(--serif)}
 .gb p{margin:0}
 .gb .ph{position:absolute;inset:0;border-radius:0}
 /* ô ảnh ngang / thấp: giữ khuôn mặt (thường ở 1/4 trên ảnh dọc) */
-.ft .ph img{object-position:50% 20%}
+.ft .ph img{object-position:50% 12%}
 .t{font-family:Lora,Georgia,serif;color:${OL};text-align:center;line-height:1.5}
 .t.up{text-transform:uppercase}.t.b{font-weight:700}.t.dk{color:${INK}}.t.w{color:#fff}
 .olive{background:${OL}}
