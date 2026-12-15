@@ -337,7 +337,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
-  const S = TX.sample(), P = U.parts(S.party.date);
+  const S = TX.norm(null), P = U.parts(S.party.date);
   $("hdate").textContent = `${P.d}.${P.m}.${P.y}`;
 
   /* sân khấu đầu trang: thiệp chính + 2 thiệp phụ dạng hình dán */

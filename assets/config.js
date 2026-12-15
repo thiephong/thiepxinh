@@ -20,5 +20,10 @@ window.APP = {
 
   // Ảnh mẫu cho trang demo của từng mẫu thiệp (để trống = ô giữ chỗ).
   // Ví dụ: ["assets/demo/1.jpg","assets/demo/2.jpg",...]
+  // Thư viện nhạc chọn sẵn. Chỉ thêm bài bạn có quyền sử dụng.
+  // Có thể thêm ở đây, hoặc thêm dòng vào trang "Music" trong Google Sheet (cột title, artist, url).
+  MUSIC: [
+    // { title: "Tên bài", artist: "Tác giả", url: "https://…/bai-hat.mp3" },
+  ],
   DEMO_PHOTOS: Array.from({ length: 12 }, (_, i) => "assets/demo/" + String(i + 1).padStart(2, "0") + ".webp")
 };

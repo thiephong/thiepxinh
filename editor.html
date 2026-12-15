@@ -55,6 +55,56 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   .mtabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
   .bar .st{display:none}
 }
+.grp>summary .gt{flex:1}
+.swt{flex:none;position:relative;display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font:500 13px var(--sans);color:var(--soft);cursor:pointer}
+.swt i{display:block;flex:none;width:42px;height:24px;border-radius:99px;background:#d9cdc6;position:relative;transition:background .2s}
+.swt i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.swt[aria-checked=true] i{background:var(--brand)}
+.swt[aria-checked=true] i::after{transform:translateX(18px)}
+.grp.off>summary .gt{opacity:.55}
+.seg2{display:flex;gap:4px;padding:4px;margin-top:6px;background:#f3ece7;border-radius:12px;flex-wrap:wrap}
+.seg2 button{flex:1 1 0;min-height:40px;min-width:max-content;padding:0 12px;border:0;border-radius:9px;background:none;font:600 14px var(--sans);color:var(--soft)}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.lbl{display:block;margin-top:16px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.note2{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fbf3e4;color:#7a5a1d;font-size:13.5px;line-height:1.5}
+.note2.info{background:#f2eef9;color:#4a3d72}
+.card{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:12px;background:#fdfbfa}
+.card .hd{display:flex;align-items:center;gap:4px;padding-top:8px}
+.card .hd b{flex:1;font-size:14.5px}
+.ib{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px;color:var(--soft);display:inline-grid;place-items:center;padding:0}
+.ib:disabled{opacity:.35}
+.ib.del{color:#b4233f}
+.addrow{width:100%;margin-top:12px;min-height:46px;border:1.5px dashed #d8c7bd;border-radius:12px;background:#fff;color:var(--ink);font-weight:600}
+.icp{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.icp button{width:48px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--brand);padding:8px}
+.icp button svg{width:100%;height:100%}
+.icp button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.up{display:flex;align-items:center;gap:12px;margin-top:8px}
+.up .pic{width:96px;flex:none}
+.up.wide .pic{width:150px;aspect-ratio:1.6}
+.up .acts{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--soft)}
+.up label.btn{cursor:pointer}.up input[type=file]{display:none}
+.bk{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff center/80% no-repeat;display:grid;place-items:center;font:700 12px var(--sans);color:var(--brand);overflow:hidden}
+.logo img{width:80%;height:80%;object-fit:contain}
+.blist{max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.blist button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left}
+.blist button[aria-pressed=true]{background:var(--brand-soft)}
+.blist b{display:block;font-size:14.5px}.blist small{color:var(--soft);font-size:12.5px}
+.blist .logo{width:44px;height:44px}
+.mlist{display:grid;gap:8px;margin-top:12px;max-height:46vh;overflow:auto}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.mrow .pl{width:44px;height:44px;border-radius:50%;border:0;background:var(--brand-soft);color:var(--brand);font-size:15px}
+.mrow b{display:block;font-size:14.5px}.mrow small{color:var(--soft)}
+.mcur{display:flex;align-items:center;gap:12px;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.mcur .disc{width:48px;height:48px;border-radius:50%;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand);font-size:20px;flex:none}
+.wl{display:grid;gap:8px;margin-top:12px;max-height:55vh;overflow:auto}
+.wl div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.wl p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:8px;margin-top:8px}
+.qrow input,.field input.sm{font:16px var(--sans);padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+.colors .cx{position:relative}.colors .cx button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#555;color:#fff;font-size:12px;line-height:1;padding:0}
+.colors .cadd{width:48px;height:48px;border:1.5px dashed #d8c7bd;border-radius:12px;background:#fff;font-size:20px;color:var(--brand)}
 </style>
 </head>
 <body data-v="form">
@@ -84,80 +134,134 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <script src="assets/app.js"></script>
 <script>
 {
-  const e = U.esc, $ = s => document.querySelector(s);
+  const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   document.title = document.title.replace("{BRAND}", APP.BRAND);
   const q = new URLSearchParams(location.search || location.hash.slice(1));
-  let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null;
-  let data = TX.sample();
-  const fix = () => { data.party2 = Object.assign({ on: false, label: "Tiệc nhà gái", time: "", venue: "", address: "", map: "" }, data.party2 || {}); if (!data.party.label) data.party.label = "Tiệc nhà trai"; };
-  fix();
+  let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null, data = TX.norm(null), wishCount = null;
   const DRAFT = "tx-draft-" + (id || "new");
 
-  /* ---------- đọc / ghi theo đường dẫn "groom.full" ---------- */
+  /* ngân hàng hỗ trợ VietQR: tên ngắn, tên đầy đủ, mã BIN, mã logo */
+  const BANKS = [
+    ["Vietcombank", "Ngân hàng TMCP Ngoại Thương Việt Nam", "970436", "VCB"], ["VietinBank", "Ngân hàng TMCP Công Thương Việt Nam", "970415", "ICB"],
+    ["BIDV", "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam", "970418", "BIDV"], ["Agribank", "Ngân hàng Nông nghiệp và Phát triển Nông thôn", "970405", "VBA"],
+    ["Techcombank", "Ngân hàng TMCP Kỹ Thương Việt Nam", "970407", "TCB"], ["MB Bank", "Ngân hàng TMCP Quân Đội", "970422", "MB"],
+    ["ACB", "Ngân hàng TMCP Á Châu", "970416", "ACB"], ["VPBank", "Ngân hàng TMCP Việt Nam Thịnh Vượng", "970432", "VPB"],
+    ["TPBank", "Ngân hàng TMCP Tiên Phong", "970423", "TPB"], ["Sacombank", "Ngân hàng TMCP Sài Gòn Thương Tín", "970403", "STB"],
+    ["HDBank", "Ngân hàng TMCP Phát triển TP.HCM", "970437", "HDB"], ["VIB", "Ngân hàng TMCP Quốc tế Việt Nam", "970441", "VIB"],
+    ["SHB", "Ngân hàng TMCP Sài Gòn – Hà Nội", "970443", "SHB"], ["Eximbank", "Ngân hàng TMCP Xuất Nhập khẩu Việt Nam", "970431", "EIB"],
+    ["MSB", "Ngân hàng TMCP Hàng Hải Việt Nam", "970426", "MSB"], ["OCB", "Ngân hàng TMCP Phương Đông", "970448", "OCB"],
+    ["SeABank", "Ngân hàng TMCP Đông Nam Á", "970440", "SEAB"], ["LPBank", "Ngân hàng TMCP Lộc Phát Việt Nam", "970449", "LPB"],
+    ["Nam A Bank", "Ngân hàng TMCP Nam Á", "970428", "NAB"], ["Bac A Bank", "Ngân hàng TMCP Bắc Á", "970409", "BAB"],
+    ["PVcomBank", "Ngân hàng TMCP Đại Chúng Việt Nam", "970412", "PVCB"], ["ABBANK", "Ngân hàng TMCP An Bình", "970425", "ABB"],
+    ["VietABank", "Ngân hàng TMCP Việt Á", "970427", "VAB"], ["Kienlongbank", "Ngân hàng TMCP Kiên Long", "970452", "KLB"],
+    ["NCB", "Ngân hàng TMCP Quốc Dân", "970419", "NCB"], ["BVBank", "Ngân hàng TMCP Bản Việt", "970454", "BVB"],
+    ["Saigonbank", "Ngân hàng TMCP Sài Gòn Công Thương", "970400", "SGICB"], ["GPBank", "Ngân hàng TM TNHH MTV Dầu Khí Toàn Cầu", "970408", "GPB"],
+    ["PGBank", "Ngân hàng TMCP Thịnh vượng và Phát triển", "970430", "PGB"], ["Shinhan Bank", "Ngân hàng TNHH MTV Shinhan Việt Nam", "970424", "SHBVN"],
+    ["CAKE by VPBank", "Ngân hàng số CAKE", "546034", "CAKE"]
+  ];
+  const bankBy = b => BANKS.find(x => x[2] === b.bin) || BANKS.find(x => b.bank && x[0].toLowerCase() === String(b.bank).toLowerCase().trim());
+  const logo = b => { const k = bankBy(b); return `<span class="logo">${k ? `<img src="https://api.vietqr.io/img/${k[3]}.png" alt="" onerror="this.replaceWith(document.createTextNode('${k[3]}'))">` : e(String(b.bank || "?").slice(0, 4))}</span>`; };
+
+  /* ---------- đọc / ghi theo đường dẫn "events.0.title" ---------- */
   const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], data);
   const set = (p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((o, k) => o[k] = o[k] || {}, data)[last] = v; };
 
-  /* ---------- cấu trúc form ---------- */
-  const T = (p, label, o = {}) => ({ p, label, ...o });
-  const GROUPS = [
-    ["Thông tin cơ bản", [T("title", "Tiêu đề", { hint: "Ví dụ: Save the date, Lễ thành hôn" }), [T("groom.full", "Họ tên chú rể"), T("bride.full", "Họ tên cô dâu")], [T("groom.short", "Tên ngắn chú rể"), T("bride.short", "Tên ngắn cô dâu")], [T("groom.role", "Danh xưng chú rể"), T("bride.role", "Danh xưng cô dâu")], T("brideFirst", "Hiện tên cô dâu trước", { type: "check" })], true],
-    ["Gia đình hai bên", [[T("groom.father", "Bố chú rể"), T("bride.father", "Bố cô dâu")], [T("groom.mother", "Mẹ chú rể"), T("bride.mother", "Mẹ cô dâu")], [T("groom.addr", "Địa chỉ nhà trai"), T("bride.addr", "Địa chỉ nhà gái")], T("intro", "Lời báo tin", { type: "area" })]],
-    ["Lễ thành hôn", [[T("ceremony.date", "Ngày", { type: "date" }), T("ceremony.time", "Giờ", { type: "time" })], T("ceremony.place", "Nơi cử hành")]],
-    ["Tiệc cưới", [T("party.date", "Ngày tiệc", { type: "date" }), [T("party.welcome", "Đón khách", { type: "time" }), T("party.time", "Khai tiệc", { type: "time" })], T("party.venue", "Tên nhà hàng / địa điểm"), T("party.address", "Địa chỉ"), T("party.map", "Link Google Maps", { type: "map", hint: "Mở Google Maps, giữ tay lên đúng chỗ, bấm Chia sẻ → Sao chép đường liên kết rồi dán vào đây để thiệp hiện bản đồ đúng vị trí" }), T("party.label", "Tên gọi tiệc (khi có 2 tiệc)", { hint: "Ví dụ: Tiệc nhà trai" })]],
-    ["Tiệc thứ hai (nếu có)", [T("party2.on", "Có tiệc thứ hai (ví dụ nhà gái tổ chức riêng)", { type: "check" }), [T("party2.label", "Tên gọi tiệc"), T("party2.time", "Giờ", { type: "time" })], T("party2.venue", "Địa điểm"), T("party2.address", "Địa chỉ"), T("party2.sameMap", "Gần tiệc chính, dùng chung một bản đồ", { type: "check" }), T("party2.map", "Link Google Maps", { type: "map" })]],
-    ["Ảnh và nhạc", [T("photos.cover", "Ảnh bìa", { type: "img" }), T("photos.album", "Album ảnh", { type: "album" }), T("music", "Nhạc nền", { type: "audio" }), T("show.album", "Hiện album", { type: "check" })]],
-    ["Lịch trình ngày cưới", [T("timeline", "", { type: "timeline" }), T("show.timeline", "Hiện lịch trình", { type: "check" })]],
-    ["Dress code", [T("dress", "Màu gợi ý", { type: "colors" }), T("dressNote", "Ghi chú", { type: "area" }), T("show.dress", "Hiện dress code", { type: "check" })]],
-    ["Hộp quà mừng", [T("banks", "", { type: "banks" }), T("show.gift", "Hiện hộp quà mừng", { type: "check" })]],
-    ["Khách mời và lời cảm ơn", [T("show.rsvp", "Cho khách xác nhận tham dự", { type: "check" }), T("show.wishes", "Hiện sổ lưu bút", { type: "check" }), T("thanks", "Lời cảm ơn cuối thiệp", { type: "area" })]]
+  /* ---------- ô nhập ---------- */
+  const hint = h => h ? `<small>${e(h)}</small>` : "";
+  const fText = (p, label, o = {}) => `<label class="field"><span>${e(label)}</span><input type="${o.type || "text"}" data-p="${p}" value="${e(get(p) ?? "")}"${o.ph ? ` placeholder="${e(o.ph)}"` : ""}${o.num ? " data-num" : ""}${o.type === "number" ? ' inputmode="numeric" min="1" max="20"' : ""}>${hint(o.hint)}${o.type === "date" ? `<span class="lun" data-lun="${p}">${e(U.lunarText(get(p)) || "")}</span>` : ""}</label>`;
+  const fArea = (p, label, o = {}) => `<label class="field"><span>${e(label)}</span><textarea data-p="${p}" rows="${o.rows || 3}"${o.ph ? ` placeholder="${e(o.ph)}"` : ""}>${e(get(p) || "")}</textarea>${hint(o.hint)}</label>`;
+  const fSeg = (p, label, opts, o = {}) => `<div class="field"><span>${e(label)}</span><div class="seg2" role="group" aria-label="${e(label)}">${opts.map(([v, t]) => `<button type="button" data-seg="${p}" data-v='${e(JSON.stringify(v))}' aria-pressed="${String(get(p)) === String(v)}">${e(t)}</button>`).join("")}</div>${hint(o.hint)}</div>`;
+  const fCheck = (p, label, o = {}) => `<div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="margin:0">${e(label)}${o.hint ? `<small style="display:block;font-weight:400">${e(o.hint)}</small>` : ""}</span>${sw(p)}</div>`;
+  const sw = p => `<button type="button" class="swt" role="switch" data-sw="${p}" aria-checked="${get(p) !== false}"><i></i></button>`;
+  const fImg = (p, label, o = {}) => { const v = get(p); return `<div class="field"><span>${e(label)}</span><div class="up${o.wide ? " wide" : ""}"><div class="pic" data-img="${p}"></div><div class="acts"><label class="btn sm">Tải lên<input type="file" accept="image/*" data-up="${p}"></label>${hint(o.hint)}</div></div></div>`; };
+  const fMap = (pre, label) => `<label class="field"><span>${e(label)}</span><input data-p="${pre}.map" data-map="${pre}" value="${e(get(pre + ".map") || "")}" inputmode="url" placeholder="https://maps.app.goo.gl/…"><small>Mở Google Maps, giữ tay lên đúng chỗ, bấm Chia sẻ → Sao chép liên kết rồi dán vào đây. Để trống thì nút Chỉ đường tìm theo địa chỉ.</small><small class="lun" data-mapst="${pre}">${get(pre + ".lat") ? "✓ Đã có vị trí trên bản đồ" : ""}</small></label>`;
+  const two = (...a) => `<div class="two">${a.join("")}</div>`;
+  const ctl = (list, i, n) => `<button class="ib" type="button" data-mv="${list}.${i},-1" aria-label="Lên"${i ? "" : " disabled"}>↑</button><button class="ib" type="button" data-mv="${list}.${i},1" aria-label="Xuống"${i < n - 1 ? "" : " disabled"}>↓</button><button class="ib del" type="button" data-rm="${list}.${i}" aria-label="Xoá"${list === "events" && n < 2 ? " disabled" : ""}>🗑</button>`;
+
+  /* ---------- các mục ---------- */
+  const evHTML = () => data.events.map((v, i, a) => `<div class="card"><div class="hd"><b>Buổi tiệc ${i + 1}</b>${ctl("events", i, a.length)}</div>
+      ${fText(`events.${i}.title`, "Tiêu đề", { ph: "VD: Lễ Vu Quy, Lễ Thành Hôn, Tiệc cưới" })}
+      ${two(fText(`events.${i}.date`, "Ngày", { type: "date" }), fText(`events.${i}.time`, "Giờ", { type: "time" }))}
+      ${fText(`events.${i}.welcome`, "Giờ đón khách (nếu có)", { type: "time" })}
+      ${fText(`events.${i}.venue`, "Nơi tổ chức", { ph: "VD: Tư gia nhà trai" })}
+      ${fArea(`events.${i}.address`, "Địa chỉ", { rows: 2, ph: "VD: Số 12 Trần Phú, Hà Đông, Hà Nội" })}
+      ${fMap(`events.${i}`, "Link Google Maps (nút \"Chỉ đường\")")}
+      ${fCheck(`events.${i}.showMap`, "Hiện bản đồ", { hint: "Tắt thì ẩn khung bản đồ của buổi này, vẫn giữ nút Chỉ đường (hợp khi hai nhà gần nhau)." })}
+    </div>`).join("") + `<button class="addrow" type="button" data-add="events">+ Thêm buổi tiệc</button>`;
+  const storyHTML = () => `<p class="note2 info">Mỗi mốc là một dòng trên thiệp: thời gian, tên mốc và đoạn kể bên dưới.</p>` + data.story.map((v, i, a) => `<div class="card"><div class="hd"><b>Mốc ${i + 1}</b>${ctl("story", i, a.length)}</div>
+      <div class="two" style="grid-template-columns:110px minmax(0,1fr)">${fText(`story.${i}.when`, "Thời gian", { ph: "2019" })}${fText(`story.${i}.title`, "Tên mốc", { ph: "Lần đầu gặp nhau" })}</div>
+      ${fArea(`story.${i}.text`, "Đoạn kể", { rows: 3 })}</div>`).join("") + `<button class="addrow" type="button" data-add="story">+ Thêm mốc</button>`;
+  const tlHTML = () => data.timeline.map((r, i, a) => `<div class="card"><div class="hd"><b>Hoạt động ${i + 1}</b>${ctl("timeline", i, a.length)}</div>
+      <div class="two" style="grid-template-columns:110px minmax(0,1fr)"><label class="field"><span>Giờ</span><input type="time" data-p="timeline.${i}.0" value="${e(r[0])}"></label><label class="field"><span>Nội dung</span><input data-p="timeline.${i}.1" value="${e(r[1])}" placeholder="Đón khách"></label></div>
+      <span class="lbl">Biểu tượng</span><div class="icp">${Object.keys(TX.H.icons).map(k => `<button type="button" data-icon="${i},${k}" aria-pressed="${r[2] === k}" aria-label="${k}">${TX.H.icons[k]}</button>`).join("")}</div></div>`).join("") + `<button class="addrow" type="button" data-add="timeline">+ Thêm hoạt động</button>`;
+  const dressHTML = () => `<p class="note2">Gợi ý trang phục cho khách mời theo màu sắc chủ đạo của tiệc cưới.</p><div class="field"><span>Màu gợi ý</span><div class="colors">${(data.dress || []).map((c, i) => `<span class="cx"><input type="color" value="${e(c)}" data-p="dress.${i}" aria-label="Màu ${i + 1}"><button type="button" data-rm="dress.${i}" aria-label="Bỏ màu">×</button></span>`).join("")}${(data.dress || []).length < 6 ? `<button class="cadd" type="button" data-add="dress" aria-label="Thêm màu">+</button>` : ""}</div></div>` + fArea("dressNote", "Ghi chú", { rows: 2 });
+  const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
+  const rsvpHTML = () => `<p class="note2 info">Khách mời xác nhận tham dự ngay trên thiệp. Danh sách xem ở mục Thiệp của tôi → Khách mời.</p>`
+    + fSeg("rsvp.mode", "Kiểu hiển thị", [["button", "Nút bấm"], ["inline", "Hiện trực tiếp"]], { hint: data.rsvp.mode === "inline" ? "Form xác nhận hiện sẵn trên thiệp." : "Khách bấm nút để mở form xác nhận." })
+    + fSeg("rsvp.limit", "Số người mỗi thiệp", [[false, "Khách tự chọn"], [true, "Giới hạn"]], { hint: data.rsvp.limit ? "" : "Khách tự chọn 1 đến 5+ người." })
+    + (data.rsvp.limit ? fText("rsvp.max", "Tối đa mấy người", { type: "number", num: true }) : "")
+    + `<span class="lbl">Câu hỏi thêm cho khách mời</span><small style="color:var(--soft)">Khách trả lời khi xác nhận tham dự, ví dụ: "Bạn có ăn chay không?"</small>`
+    + (data.rsvp.questions || []).map((x, i) => `<div class="qrow"><input data-p="rsvp.questions.${i}" value="${e(x)}" placeholder="Câu hỏi ${i + 1}"><button class="ib del" type="button" data-rm="rsvp.questions.${i}" aria-label="Xoá câu hỏi">🗑</button></div>`).join("")
+    + `<button class="addrow" type="button" data-add="rsvp.questions">+ Thêm câu hỏi</button>`;
+  const wishHTML = () => `<button class="addrow" type="button" id="wishes" style="text-align:left;padding:0 14px;border-style:solid">💬 ${wishCount == null ? (id ? "Đang đếm lời chúc…" : "Chưa có lời chúc") : wishCount + " lời chúc"} <small style="color:var(--soft);font-weight:400">· Xem và quản lý</small></button>`;
+  const giftHTML = () => (data.banks.length ? "" : `<p class="note2">Chưa có phương thức nào. Bấm nút bên dưới để thêm.</p>`) + data.banks.map((b, i, a) => `<div class="card"><div class="hd bk">${logo(b)}<div><b style="display:block">${e(b.who || "Tài khoản")}</b><small style="color:var(--soft)">${e(b.bank || "")}</small></div><div>${ctl("banks", i, a.length)}</div></div>
+      ${two(fText(`banks.${i}.who`, "Tiêu đề hiển thị", { ph: "Chú rể" }), fText(`banks.${i}.name`, "Chủ tài khoản"))}
+      ${fText(`banks.${i}.num`, b.bin ? "Số tài khoản" : "Số tài khoản / số điện thoại")}
+      ${b.bin ? `<small style="color:var(--soft)">Mã QR được tạo tự động bằng VietQR, khách quét là ra đúng số tài khoản.</small>` : fImg(`banks.${i}.qr`, "Ảnh mã QR")}
+    </div>`).join("") + `<button class="addrow" type="button" id="bankAdd">+ Thêm tài khoản ngân hàng</button><button class="addrow" type="button" id="otherAdd" style="border-style:solid;font-weight:500">Phương thức khác (MoMo, ZaloPay…)</button>`;
+  const musicHTML = () => `<div class="mcur"><span class="disc">♪</span><div style="flex:1;min-width:0">${data.music ? `<b style="display:block">${e(data.musicTitle || "Nhạc đã chọn")}</b><audio controls src="${e(data.music)}" style="width:100%;margin-top:6px;height:36px"></audio>` : `<span style="color:var(--soft)">Chưa chọn nhạc nền</span>`}</div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" type="button" id="musicPick" style="flex:1">♪ Chọn nhạc</button>${data.music ? `<button class="btn" type="button" id="audRm">Bỏ nhạc</button>` : ""}</div>`;
+
+  const SECTIONS = [
+    { k: "basic", t: "Thông tin cơ bản", open: true, b: () => two(fText("groom.full", "Họ tên chú rể", { ph: "VD: Nguyễn Thế Bảo" }), fText("bride.full", "Họ tên cô dâu", { ph: "VD: Trần Ngọc Ánh" })) + two(fText("groom.short", "Tên ngắn chú rể"), fText("bride.short", "Tên ngắn cô dâu")) + two(fText("groom.role", "Danh xưng chú rể", { ph: "Trưởng nam" }), fText("bride.role", "Danh xưng cô dâu", { ph: "Út nữ" })) + fSeg("brideFirst", "Thứ tự hiển thị", [[false, "Nhà trai trước"], [true, "Nhà gái trước"]], { hint: "Hiện tên chú rể hay cô dâu trước trên thiệp." }) + fText("title", "Dòng chữ đầu thiệp", { ph: "Save the date" }) },
+    { k: "cover", t: "Ảnh đầu thiệp", b: () => fImg("photos.cover", "Ảnh đầu thiệp", { hint: "Nên dùng ảnh dọc hoặc ảnh cặp đôi toàn thân." }) + fArea("coverNote", "Lời dẫn dưới ảnh đầu thiệp", { hint: "Xoá trắng ô này để ẩn lời dẫn." }) },
+    { k: "sd", t: "Save the date", s: "show.sd", b: () => fSeg("sd.event", "Buổi tiệc làm mốc", data.events.map((v, i) => [i, v.title || "Buổi " + (i + 1)]), { hint: "Ngày giờ của buổi này dùng cho lịch, đếm ngược và nút Thêm vào lịch." }) + fImg("sd.envPhoto", "Ảnh ngang đầu khối Save the date", { wide: true, hint: "Để trống thì không hiện." }) + fImg("sd.calBg", "Ảnh nền lịch cưới", { hint: "Ảnh mờ phía sau tờ lịch." }) + fSeg("sd.timeFmt", "Định dạng giờ", [["24", "24 giờ"], ["12", "Sáng/Chiều"]]) + fCheck("sd.countdown", "Đồng hồ đếm ngược") },
+    { k: "intro", t: "Lời thông báo", b: () => fArea("intro", "Câu mở đầu (để trống nếu không muốn hiện)", { ph: "TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN CỦA CON CHÚNG TÔI" }) },
+    { k: "events", t: "Các buổi tiệc", s: "show.events", b: () => `<p class="note2 info">Mỗi buổi tiệc là một khối trên thiệp: tiêu đề, ngày giờ, nơi tổ chức và nút chỉ đường.</p>` + evHTML() },
+    { k: "couple", t: "Ảnh đôi", s: "show.couple", b: () => two(fImg("photos.groom", "Ảnh chú rể"), fImg("photos.bride", "Ảnh cô dâu")) },
+    { k: "family", t: "Thông tin gia đình", s: "show.family", b: () => `<span class="lbl">Nhà trai</span>` + two(fText("groom.father", "Bố", { ph: "Ông Nguyễn Văn Hùng" }), fText("groom.mother", "Mẹ", { ph: "Bà Trần Thị Lan" })) + fText("groom.addr", "Địa chỉ nhà trai") + `<span class="lbl" style="margin-top:22px">Nhà gái</span>` + two(fText("bride.father", "Bố", { ph: "Ông Trần Văn Minh" }), fText("bride.mother", "Mẹ", { ph: "Bà Phạm Thị Hoa" })) + fText("bride.addr", "Địa chỉ nhà gái") },
+    { k: "story", t: "Câu chuyện tình yêu", s: "show.story", b: storyHTML },
+    { k: "timeline", t: "Lịch trình ngày cưới", s: "show.timeline", b: tlHTML },
+    { k: "dress", t: "Dress code", s: "show.dress", b: dressHTML },
+    { k: "album", t: "Thư viện ảnh", s: "show.album", b: albumHTML },
+    { k: "rsvp", t: "Xác nhận tham dự (RSVP)", s: "show.rsvp", b: rsvpHTML },
+    { k: "wishes", t: "Sổ lưu bút", s: "show.wishes", b: wishHTML },
+    { k: "gift", t: "Hộp mừng cưới", s: "show.gift", b: giftHTML },
+    { k: "thanks", t: "Lời cảm ơn", s: "show.thanks", b: () => fImg("photos.foot", "Ảnh chân thiệp", { hint: "Ảnh in mờ dưới lời cảm ơn ở cuối thiệp." }) + fArea("thanks", "Lời cảm ơn") },
+    { k: "music", t: "Nhạc nền", b: musicHTML },
+    { k: "env", t: "Phong bì", b: () => fText("invite", "Lời mời", { ph: "Thân mời", hint: "Hiện trước tên khách trên link riêng, ví dụ: \"Thân mời Anh Nam\". Áp dụng cho tất cả khách." }) }
   ];
 
-  const input = f => {
-    const v = get(f.p), id_ = "f_" + f.p.replace(/\./g, "_");
-    switch (f.type) {
-      case "check": return `<label class="chk"><input type="checkbox" data-p="${f.p}" ${v ? "checked" : ""}>${e(f.label)}</label>`;
-      case "area": return `<label class="field"><span>${e(f.label)}</span><textarea data-p="${f.p}" rows="3">${e(v)}</textarea></label>`;
-      case "img": return `<div class="field"><span>${e(f.label)}</span><div class="pics"><div class="pic cover-pic" data-img="${f.p}"></div><label class="add">Chọn ảnh<input type="file" accept="image/*" data-up="${f.p}"></label></div></div>`;
-      case "album": return `<div class="field"><span>${e(f.label)}</span><div class="pics" id="album"></div><small>Nên dùng 4 đến 10 ảnh dọc.</small></div>`;
-      case "audio": return `<div class="field"><span>${e(f.label)}</span><div id="aud"></div><label class="btn sm" style="margin-top:8px">Tải nhạc lên (mp3)<input type="file" accept="audio/mpeg,audio/*" data-audio hidden></label><input data-p="music" placeholder="Hoặc dán link file mp3" style="margin-top:8px"></div>`;
-      case "map": return `<label class="field"><span>${e(f.label)}</span><input data-p="${f.p}" data-map="${f.p.split(".")[0]}" value="${e(v)}" inputmode="url" placeholder="https://maps.app.goo.gl/…">${f.hint ? `<small>${e(f.hint)}</small>` : ""}<small class="lun" data-mapst="${f.p.split(".")[0]}">${get(f.p.split(".")[0] + ".lat") ? "✓ Đã có vị trí trên bản đồ" : ""}</small></label>`;
-      case "timeline": return `<div id="tl"></div><button class="btn sm" type="button" id="tlAdd" style="margin-top:10px">+ Thêm mốc</button>`;
-      case "colors": return `<div class="field"><span>${e(f.label)}</span><div class="colors">${(v || []).map((c, i) => `<input type="color" value="${e(c)}" data-color="${i}" aria-label="Màu ${i + 1}">`).join("")}</div></div>`;
-      case "banks": return (v || []).map((b, i) => `<div class="bankc"><div class="two"><label class="field"><span>Người nhận</span><input data-p="banks.${i}.who" value="${e(b.who)}"></label><label class="field"><span>Tên chủ tài khoản</span><input data-p="banks.${i}.name" value="${e(b.name)}"></label><label class="field"><span>Ngân hàng</span><input data-p="banks.${i}.bank" value="${e(b.bank)}"></label><label class="field"><span>Số tài khoản</span><input data-p="banks.${i}.num" value="${e(b.num)}" inputmode="numeric"></label></div><div class="field"><span>Mã QR</span><div class="pics"><div class="pic" data-img="banks.${i}.qr" style="aspect-ratio:1"></div><label class="add" style="aspect-ratio:1">Chọn ảnh QR<input type="file" accept="image/*" data-up="banks.${i}.qr"></label></div></div></div>`).join("");
-      default: return `<label class="field"><span>${e(f.label)}</span><input id="${id_}" type="${f.type || "text"}" data-p="${f.p}" value="${e(v)}">${f.hint ? `<small>${e(f.hint)}</small>` : ""}${f.type === "date" ? `<span class="lun" data-lun="${f.p}"></span>` : ""}</label>`;
-    }
-  };
   const renderForm = () => {
-    $("#form").innerHTML = GROUPS.map(([title, fields, open]) => `<details class="grp" ${open ? "open" : ""}><summary>${e(title)}</summary><div class="in">${fields.map(f => Array.isArray(f) ? `<div class="two">${f.map(input).join("")}</div>` : input(f)).join("")}</div></details>`).join("");
-    drawPics(); drawAlbum(); drawTL(); drawAudio(); drawLunar();
+    $("#form").innerHTML = SECTIONS.map(S => `<details class="grp${S.s && get(S.s) === false ? " off" : ""}" data-k="${S.k}" ${S.open ? "open" : ""}><summary><span class="gt">${e(S.t)}</span>${S.s ? `<span style="font-size:12.5px;color:var(--soft)" data-swl="${S.s}">${get(S.s) === false ? "Ẩn" : "Hiện"}</span>${sw(S.s)}` : ""}</summary><div class="in" id="in_${S.k}">${S.b()}</div></details>`).join("");
+    after();
   };
-  const drawPics = () => document.querySelectorAll("[data-img]").forEach(el => { const v = get(el.dataset.img); el.style.backgroundImage = v ? `url("${v}")` : ""; el.innerHTML = v ? `<button class="rm" type="button" data-rmimg="${el.dataset.img}" aria-label="Xoá ảnh">×</button>` : ""; });
+  const redraw = k => { const S = SECTIONS.find(x => x.k === k), el = $("#in_" + k); if (S && el) { el.innerHTML = S.b(); after(); } };
+  const after = () => { drawPics(); if ($("#album")) drawAlbum(); };
+  const drawPics = () => $$("[data-img]").forEach(el => { const v = get(el.dataset.img); el.style.backgroundImage = v ? `url("${v}")` : ""; el.innerHTML = v ? `<button class="rm" type="button" data-rmimg="${el.dataset.img}" aria-label="Xoá ảnh">×</button>` : ""; });
   const drawAlbum = () => {
-    const a = data.photos.album = (data.photos.album || []).filter(x => x !== undefined);
-    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="${src ? `background-image:url('${e(src)}')` : ""}"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-mv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-mv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>`;
+    const a = data.photos.album = (data.photos.album || []).filter(Boolean);
+    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="background-image:url('${e(src)}')"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-amv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-amv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + (a.length < 20 ? `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>` : "");
   };
-  const drawTL = () => { $("#tl").innerHTML = data.timeline.map((r, i) => `<div class="tlr"><input type="time" value="${e(r[0])}" data-tl="${i},0" aria-label="Giờ"><input value="${e(r[1])}" data-tl="${i},1" aria-label="Nội dung"><button type="button" data-tlrm="${i}" aria-label="Xoá mốc">×</button></div>`).join(""); };
-  const drawAudio = () => { const a = $("#aud"); a.innerHTML = data.music ? `<audio controls src="${e(data.music)}" style="width:100%"></audio><button class="btn sm danger" type="button" id="audRm" style="margin-top:6px">Bỏ nhạc</button>` : `<small>Chưa có nhạc nền.</small>`; };
-  const drawLunar = () => document.querySelectorAll("[data-lun]").forEach(el => el.textContent = U.lunarText(get(el.dataset.lun)));
+  const secOf = el => el.closest("[data-k]")?.dataset.k;
 
   /* ---------- link Google Maps → toạ độ ---------- */
-  async function findCoords(key, url) {
-    const st = document.querySelector(`[data-mapst="${key}"]`);
-    const p = data[key] = data[key] || {};
-    if (!url) { delete p.lat; delete p.lng; if (st) st.textContent = ""; changed(); return; }
+  async function findCoords(pre, url) {
+    const st = document.querySelector(`[data-mapst="${pre}"]`);
+    if (!get(pre)) return;
+    if (!url) { const p = get(pre); delete p.lat; delete p.lng; if (st) st.textContent = ""; changed(); return; }
     if (st) st.textContent = "Đang tìm vị trí…";
-    try {
-      const c = await API.mapCoords(url);
-      if (c) { p.lat = c.lat; p.lng = c.lng; if (st) st.textContent = "✓ Đã có vị trí trên bản đồ"; }
-      else { delete p.lat; delete p.lng; if (st) st.textContent = "Chưa đọc được vị trí từ link này, thiệp sẽ tìm theo địa chỉ"; }
-    } catch (er) { if (st) st.textContent = "Chưa đọc được vị trí, thiệp sẽ tìm theo địa chỉ"; }
+    let c = null;
+    try { c = await API.mapCoords(url); } catch (er) { c = null; }
+    const p = get(pre); if (!p) return;
+    if (c) { p.lat = c.lat; p.lng = c.lng; if (st) st.textContent = "✓ Đã có vị trí trên bản đồ"; }
+    else { delete p.lat; delete p.lng; if (st) st.textContent = "Chưa đọc được vị trí từ link này, thiệp sẽ tìm theo địa chỉ"; }
     changed();
   }
 
   /* ---------- xem trước ---------- */
   const pv = $("#pv");
   let pvTimer = null, keepY = 0, showCover = false;
-  const refresh = (now) => {
+  const refresh = now => {
     clearTimeout(pvTimer);
     pvTimer = setTimeout(() => {
       try { keepY = pv.contentWindow ? pv.contentWindow.scrollY : 0; } catch (er) { keepY = 0; }
@@ -171,43 +275,171 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   /* ---------- lưu ---------- */
   let dirty = false, saving = false, saveTimer = null;
   const st = t => { $("#st").textContent = t; };
-  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data })); } catch (er) {} };
+  const clean = () => { const o = JSON.parse(JSON.stringify(data)); ["sampleWishes", "party", "ceremony", "party2"].forEach(k => delete o[k]); return o; };
+  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data: clean() })); } catch (er) {} };
   const changed = () => { dirty = true; draft(); refresh(); if (id) { st("Đang lưu…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); } else st("Chưa xuất bản"); };
   async function save() {
     if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); return; }
     saving = true;
-    try { card = await API.saveCard({ id, template: tpl, data }); id = card.id; dirty = false; st("Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })); }
+    try { card = await API.saveCard({ id, template: tpl, data: clean() }); id = card.id; dirty = false; st("Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })); }
     catch (er) { st("Lưu lỗi"); U.toast(er.message); }
     saving = false;
   }
 
+  /* ---------- tải lên ---------- */
+  const up = async (file, kind) => { st("Đang tải lên…"); try { const u = await API.upload(file, kind); st(""); return u; } catch (er) { U.toast(er.message); st(""); return null; } };
+
   /* ---------- sự kiện form ---------- */
   const form = $("#form");
   form.addEventListener("input", ev => {
-    const t = ev.target;
-    if (t.dataset.p) { set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (t.type === "date") drawLunar(); if (t.dataset.p === "music") drawAudio(); changed(); }
+    const t = ev.target, p = t.dataset.p; if (!p) return;
+    let v = t.value;
+    if (t.dataset.num !== undefined) v = Math.max(1, Math.min(20, parseInt(v, 10) || 1));
+    if (/^timeline\.\d+\.\d$/.test(p)) { const [, i, j] = p.split("."); data.timeline[+i][+j] = v; }
+    else set(p, v);
+    if (t.type === "date") { const l = form.querySelector(`[data-lun="${p}"]`); if (l) l.textContent = U.lunarText(v) || ""; }
     if (t.dataset.map) { clearTimeout(t._mt); t._mt = setTimeout(() => findCoords(t.dataset.map, t.value.trim()), 700); }
-    else if (t.dataset.tl) { const [i, j] = t.dataset.tl.split(",").map(Number); data.timeline[i][j] = t.value; changed(); }
-    else if (t.dataset.color) { data.dress[+t.dataset.color] = t.value; changed(); }
+    if (/^events\.\d+\.title$/.test(p)) { clearTimeout(t._rt); t._rt = setTimeout(() => redraw("sd"), 600); }
+    changed();
   });
   form.addEventListener("change", async ev => {
     const t = ev.target;
-    const up = async (file, kind) => { st("Đang tải lên…"); try { return await API.upload(file, kind); } catch (er) { U.toast(er.message); st(""); return null; } };
     if (t.dataset.up && t.files[0]) { const u = await up(t.files[0]); if (u) { set(t.dataset.up, u); drawPics(); changed(); } t.value = ""; }
     if (t.dataset.album !== undefined && t.files.length) {
-      for (const f of t.files) { const u = await up(f); if (u) { data.photos.album = data.photos.album.filter(Boolean); data.photos.album.push(u); drawAlbum(); changed(); } }
+      for (const f of [...t.files].slice(0, 20 - data.photos.album.length)) { const u = await up(f); if (u) { data.photos.album.push(u); drawAlbum(); changed(); } }
+      redraw("album");
     }
-    if (t.dataset.audio !== undefined && t.files[0]) { const u = await up(t.files[0], "audio"); if (u) { data.music = u; drawAudio(); changed(); } t.value = ""; }
   });
+  const listOf = p => { const ks = p.split("."), i = +ks.pop(); return [get(ks.join(".")), i, ks.join(".")]; };
+  const NEW = { events: () => ({ title: "", date: data.party.date || "", time: "", venue: "", address: "", map: "", showMap: true }), story: () => ({ when: "", title: "", text: "" }), timeline: () => ["", "", "heart"], "rsvp.questions": () => "", dress: () => "#c59a55" };
   form.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
-    if (b.dataset.rmimg) { set(b.dataset.rmimg, ""); drawPics(); changed(); }
-    if (b.dataset.rma) { data.photos.album.splice(+b.dataset.rma, 1); drawAlbum(); changed(); }
-    if (b.dataset.mv) { const [i, d] = b.dataset.mv.split(",").map(Number), a = data.photos.album; [a[i], a[i + d]] = [a[i + d], a[i]]; drawAlbum(); changed(); }
-    if (b.dataset.tlrm) { data.timeline.splice(+b.dataset.tlrm, 1); drawTL(); changed(); }
-    if (b.id === "tlAdd") { data.timeline.push(["", ""]); drawTL(); changed(); }
-    if (b.id === "audRm") { data.music = ""; drawAudio(); changed(); }
+    const k = secOf(b);
+    if (b.dataset.sw) {
+      ev.preventDefault(); const v = get(b.dataset.sw) === false; set(b.dataset.sw, v); b.setAttribute("aria-checked", v);
+      const l = form.querySelector(`[data-swl="${b.dataset.sw}"]`); if (l) { l.textContent = v ? "Hiện" : "Ẩn"; b.closest(".grp").classList.toggle("off", !v); }
+      return changed();
+    }
+    if (b.dataset.seg) { set(b.dataset.seg, JSON.parse(b.dataset.v)); if (b.dataset.seg === "rsvp.limit" && data.rsvp.limit && !(+data.rsvp.max > 0)) data.rsvp.max = 2; redraw(k); return changed(); }
+    if (b.dataset.add) { const a = get(b.dataset.add) || []; a.push(NEW[b.dataset.add]()); set(b.dataset.add, a); redraw(k); if (b.dataset.add === "events") redraw("sd"); return changed(); }
+    if (b.dataset.rm) {
+      const [a, i, lp] = listOf(b.dataset.rm);
+      if (lp === "events" && !confirm("Xoá buổi tiệc này?")) return;
+      a.splice(i, 1);
+      if (lp === "events") { if (data.sd.event >= a.length) data.sd.event = a.length - 1; redraw("sd"); }
+      redraw(k); return changed();
+    }
+    if (b.dataset.mv) {
+      const [p, dd] = b.dataset.mv.split(","), [a, i, lp] = listOf(p), j = i + (+dd);
+      if (j < 0 || j >= a.length) return;
+      [a[i], a[j]] = [a[j], a[i]];
+      if (lp === "events") { if (data.sd.event === i) data.sd.event = j; else if (data.sd.event === j) data.sd.event = i; redraw("sd"); }
+      redraw(k); return changed();
+    }
+    if (b.dataset.icon) { const [i, n] = b.dataset.icon.split(","); data.timeline[+i][2] = n; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); return changed(); }
+    if (b.dataset.rmimg) { set(b.dataset.rmimg, ""); drawPics(); return changed(); }
+    if (b.dataset.rma) { data.photos.album.splice(+b.dataset.rma, 1); redraw("album"); return changed(); }
+    if (b.dataset.amv) { const [i, d] = b.dataset.amv.split(",").map(Number), a = data.photos.album; [a[i], a[i + d]] = [a[i + d], a[i]]; drawAlbum(); return changed(); }
+    if (b.id === "audRm") { data.music = ""; data.musicTitle = ""; redraw("music"); return changed(); }
+    if (b.id === "musicPick") return musicDlg();
+    if (b.id === "bankAdd") return bankDlg();
+    if (b.id === "otherAdd") return otherDlg();
+    if (b.id === "wishes") return wishDlg();
   });
+
+  /* ---------- thêm tài khoản ngân hàng (VietQR) ---------- */
+  function bankDlg() {
+    let who = "Chú rể", bank = null;
+    const d = App.dialog(`<h3>Thêm VietQR</h3>
+      <div class="field"><span>Dành cho</span><div class="seg2" id="bw">${["Chú rể", "Cô dâu", "Tuỳ chọn"].map((x, i) => `<button type="button" aria-pressed="${!i}">${x}</button>`).join("")}</div></div>
+      <label class="field" id="bwt" hidden><span>Tiêu đề hiển thị</span><input id="bwi" placeholder="Ví dụ: Nhà gái"><small>Tên hiện trên thiệp cho hộp quà này.</small></label>
+      <div class="field"><span>Ngân hàng</span><input id="bq" placeholder="Tìm kiếm ngân hàng…" style="font:16px var(--sans);padding:11px 12px;border:1px solid var(--line);border-radius:10px;width:100%"><div class="blist" id="bl"></div></div>
+      <label class="field"><span>Chủ tài khoản</span><input id="bn" placeholder="NGUYEN VAN A" style="text-transform:uppercase"></label>
+      <label class="field"><span>Số tài khoản</span><input id="bnum" inputmode="numeric"></label>
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close style="flex:1">Huỷ</button><button class="btn primary" type="button" id="bok" style="flex:1">Thêm</button></div>`);
+    const list = qq => { const s = U.slugify(qq || ""); d.querySelector("#bl").innerHTML = BANKS.filter(x => !s || U.slugify(x[0] + " " + x[1]).includes(s)).map(x => `<button type="button" data-b="${x[2]}" aria-pressed="${bank && bank[2] === x[2]}">${logo({ bin: x[2] })}<span><b>${e(x[0])}</b><small>${e(x[1])}</small></span></button>`).join("") || `<p style="padding:12px;color:var(--soft)">Không tìm thấy ngân hàng.</p>`; };
+    list("");
+    d.querySelector("#bq").addEventListener("input", ev => list(ev.target.value));
+    d.querySelector("#bl").addEventListener("click", ev => { const x = ev.target.closest("[data-b]"); if (!x) return; bank = BANKS.find(k => k[2] === x.dataset.b); list(d.querySelector("#bq").value); });
+    d.querySelector("#bw").addEventListener("click", ev => { const x = ev.target.closest("button"); if (!x) return; d.querySelectorAll("#bw button").forEach(y => y.setAttribute("aria-pressed", y === x)); who = x.textContent; d.querySelector("#bwt").hidden = who !== "Tuỳ chọn"; });
+    d.querySelector("#bok").onclick = () => {
+      const name = d.querySelector("#bn").value.trim().toUpperCase(), num = d.querySelector("#bnum").value.replace(/\s/g, "");
+      const title = who === "Tuỳ chọn" ? (d.querySelector("#bwi").value.trim() || "Quà mừng") : who;
+      if (!bank) return U.toast("Chọn ngân hàng");
+      if (!num) return U.toast("Nhập số tài khoản");
+      data.banks.push({ who: title, name, bank: bank[0], bin: bank[2], num, qr: "" });
+      App.close(d); redraw("gift"); changed();
+    };
+  }
+  function otherDlg() {
+    const d = App.dialog(`<h3>Phương thức khác</h3>
+      <label class="field"><span>Tên phương thức</span><input id="on" placeholder="MoMo, ZaloPay, ShopeePay…"></label>
+      <label class="field"><span>Tiêu đề hiển thị</span><input id="ow" placeholder="Chú rể"></label>
+      <label class="field"><span>Tên người nhận</span><input id="onm"></label>
+      <label class="field"><span>Số điện thoại / số tài khoản</span><input id="onum" inputmode="tel"></label>
+      <p class="note2 info">Sau khi thêm, bấm "Tải lên" để thêm ảnh mã QR của ví.</p>
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close style="flex:1">Huỷ</button><button class="btn primary" type="button" id="ook" style="flex:1">Thêm</button></div>`);
+    d.querySelector("#ook").onclick = () => {
+      const bank = d.querySelector("#on").value.trim(), num = d.querySelector("#onum").value.trim();
+      if (!bank || !num) return U.toast("Nhập tên phương thức và số");
+      data.banks.push({ who: d.querySelector("#ow").value.trim() || bank, name: d.querySelector("#onm").value.trim(), bank, bin: "", num, qr: "" });
+      App.close(d); redraw("gift"); changed();
+    };
+  }
+
+  /* ---------- thư viện nhạc ---------- */
+  let lib = null;
+  async function musicDlg() {
+    const au = new Audio(); let playing = null;
+    const d = App.dialog(`<h3>Chọn nhạc nền</h3>
+      <div class="seg2" id="mt" style="margin-top:14px"><button type="button" aria-pressed="true" data-t="lib">♫ Thư viện</button><button type="button" aria-pressed="false" data-t="add">+ Thêm nhạc</button></div>
+      <div id="mlib"><input id="mq" placeholder="Tìm kiếm bài hát…" style="margin-top:12px;font:16px var(--sans);padding:11px 12px;border:1px solid var(--line);border-radius:10px;width:100%"><div class="mlist" id="ml"><p style="color:var(--soft)">Đang tải thư viện…</p></div></div>
+      <div id="madd" hidden>
+        <label class="field"><span>Tải nhạc lên (mp3, tối đa 8 MB)</span><input type="file" accept="audio/mpeg,audio/*" id="mf"></label>
+        <label class="field"><span>Hoặc dán link file mp3</span><input id="mu" inputmode="url" placeholder="https://…/bai-hat.mp3"></label>
+        <label class="field"><span>Tên bài (hiện trong trình chỉnh sửa)</span><input id="mn"></label>
+        <button class="btn primary" type="button" id="mok" style="width:100%;margin-top:14px">Dùng bài này</button>
+        <small style="display:block;margin-top:8px;color:var(--soft)">Chỉ dùng nhạc bạn có quyền sử dụng.</small>
+      </div>
+      <button class="btn" type="button" id="mnone" style="width:100%;margin-top:16px">Không sử dụng nhạc</button>`, () => au.pause());
+    const pick = (url, title) => { au.pause(); data.music = url; data.musicTitle = title; App.close(d); redraw("music"); changed(); };
+    d.querySelector("#mt").addEventListener("click", ev => { const x = ev.target.closest("button"); if (!x) return; d.querySelectorAll("#mt button").forEach(y => y.setAttribute("aria-pressed", y === x)); d.querySelector("#mlib").hidden = x.dataset.t !== "lib"; d.querySelector("#madd").hidden = x.dataset.t !== "add"; });
+    d.querySelector("#mnone").onclick = () => pick("", "");
+    d.querySelector("#mok").onclick = async () => {
+      const f = d.querySelector("#mf").files[0], n = d.querySelector("#mn").value.trim();
+      if (f) { const u = await up(f, "audio"); if (u) pick(u, n || f.name.replace(/\.\w+$/, "")); return; }
+      const u = d.querySelector("#mu").value.trim();
+      if (/^https:\/\//.test(u)) pick(u, n || "Nhạc của bạn"); else U.toast("Chọn file hoặc dán link https");
+    };
+    if (!lib) { try { lib = (APP.MUSIC || []).concat(await API.music()); } catch (er) { lib = APP.MUSIC || []; } }
+    const draw = qq => {
+      const s = U.slugify(qq || ""), items = lib.filter(m => !s || U.slugify(m.title + " " + m.artist).includes(s));
+      d.querySelector("#ml").innerHTML = items.length ? items.map((m, i) => `<div class="mrow"><button class="pl" type="button" data-pl="${lib.indexOf(m)}" aria-label="Nghe thử ${e(m.title)}">${playing === lib.indexOf(m) ? "❚❚" : "▶"}</button><div><b>${e(m.title)}</b><small>${e(m.artist)}</small></div><button class="btn sm primary" type="button" data-use="${lib.indexOf(m)}">Chọn</button></div>`).join("")
+        : `<p class="note2 info">${lib.length ? "Không tìm thấy bài hát." : "Thư viện chưa có bài nào. Bạn có thể tải nhạc của mình lên ở thẻ \"Thêm nhạc\"."}</p>`;
+    };
+    draw("");
+    d.querySelector("#mq").addEventListener("input", ev => draw(ev.target.value));
+    d.querySelector("#ml").addEventListener("click", ev => {
+      const p = ev.target.closest("[data-pl]"), u = ev.target.closest("[data-use]");
+      if (p) { const i = +p.dataset.pl; if (playing === i) { au.pause(); playing = null; } else { au.src = lib[i].url; au.play().catch(() => U.toast("Không phát được bài này")); playing = i; } draw(d.querySelector("#mq").value); }
+      if (u) { const m = lib[+u.dataset.use]; pick(m.url, m.title + (m.artist ? " – " + m.artist : "")); }
+    });
+  }
+
+  /* ---------- quản lý lời chúc ---------- */
+  async function wishDlg() {
+    if (!id) return U.toast("Xuất bản thiệp trước để nhận lời chúc của khách.");
+    const d = App.dialog(`<h3>Sổ lưu bút</h3><div class="wl" id="wl"><p style="color:var(--soft)">Đang tải…</p></div>`);
+    const load = async () => {
+      try {
+        const g = await API.guests(id), w = (g.wishes || []).slice().reverse();
+        wishCount = w.length; redraw("wishes");
+        d.querySelector("#wl").innerHTML = w.length ? w.map(x => `<div><span><b>${e(x.name)}</b><p>${e(x.msg)}</p></span><button class="btn sm" type="button" data-hide="${e(x.at)}">Ẩn</button></div>`).join("") : `<p style="color:var(--soft)">Chưa có lời chúc nào.</p>`;
+      } catch (er) { d.querySelector("#wl").innerHTML = `<p>${e(er.message)}</p>`; }
+    };
+    d.querySelector("#wl").addEventListener("click", async ev => { const b = ev.target.closest("[data-hide]"); if (!b) return; b.disabled = true; try { await API.hideWish(id, b.dataset.hide); U.toast("Đã ẩn lời chúc"); load(); } catch (er) { U.toast(er.message); b.disabled = false; } });
+    load();
+  }
 
   /* ---------- đổi mẫu ---------- */
   const sel = $("#tpl");
@@ -234,21 +466,25 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   };
 
   /* ---------- xem trên điện thoại: hai tab ---------- */
-  const view = v => { document.body.dataset.v = v; document.querySelectorAll(".mtabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
-  document.querySelectorAll(".mtabs button").forEach(b => b.onclick = () => view(b.dataset.v));
-  addEventListener("beforeunload", ev => { if (dirty && id) { save(); } });
+  const view = v => { document.body.dataset.v = v; $$(".mtabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
+  $$(".mtabs button").forEach(b => b.onclick = () => view(b.dataset.v));
+  addEventListener("beforeunload", () => { if (dirty && id) save(); });
 
   /* ---------- khởi động ---------- */
+  const prep = () => {
+    data.rsvp.limit = !!(data.rsvp.limit || +data.rsvp.max > 0);
+    data.banks.forEach(b => { if (!b.bin) { const k = bankBy(b); if (k && !b.qr) b.bin = k[2]; } });
+  };
   (async () => {
     if (id) {
       st("Đang tải…");
-      try { const c = await API.getCard(id); card = c; tpl = c.template; data = Object.assign(TX.sample(), c.data); st(""); }
+      try { const c = await API.getCard(id); card = c; tpl = c.template; data = TX.norm(c.data); wishCount = (c.wishes || []).length; st(""); }
       catch (er) { U.toast(er.message); }
     } else {
-      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && !q.get("tpl")) { tpl = dr.tpl; data = Object.assign(TX.sample(), dr.data); } } catch (er) {}
+      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && !q.get("tpl")) { tpl = dr.tpl; data = TX.norm(dr.data); } } catch (er) {}
       st("Chưa xuất bản");
     }
-    fix();
+    prep();
     if (!TX.map[tpl]) tpl = TX.list[0].id;
     sel.value = tpl;
     renderForm(); refresh(true);

@@ -14,18 +14,58 @@
     groom: { full: "Nguyễn Minh Quân", short: "Minh Quân", role: "Trưởng nam", father: "Ông Nguyễn Văn Hải", mother: "Bà Trần Thị Lan", addr: "Phường Hoàn Kiếm, Hà Nội" },
     bride: { full: "Lê Thu Trang", short: "Thu Trang", role: "Thứ nữ", father: "Ông Lê Quốc Bảo", mother: "Bà Phạm Thị Hoa", addr: "Phường Cầu Giấy, Hà Nội" },
     brideFirst: false,
+    coverNote: "Chúng tôi đã cùng nhau viết nên câu chuyện tình yêu suốt những năm qua. Và chương tiếp theo sẽ bắt đầu sau…",
     intro: "Trân trọng báo tin lễ thành hôn của con chúng tôi",
-    ceremony: { date: "2027-01-16", time: "09:00", place: "Tư gia nhà trai" },
-    party: { date: "2027-01-16", welcome: "17:30", time: "18:00", venue: "Trung tâm tiệc cưới Hoa Sen", address: "88 Láng, Đống Đa, Hà Nội", map: "" },
-    photos: { cover: "", album: ["", "", "", "", ""] },
+    events: [
+      { title: "Lễ thành hôn", date: "2027-01-16", time: "09:00", venue: "Tư gia nhà trai", address: "Phường Hoàn Kiếm, Hà Nội", map: "", showMap: false },
+      { title: "Tiệc cưới", date: "2027-01-16", time: "18:00", welcome: "17:30", venue: "Trung tâm tiệc cưới Hoa Sen", address: "88 Láng, Đống Đa, Hà Nội", map: "", showMap: true }
+    ],
+    sd: { event: 1, timeFmt: "24", countdown: true, envPhoto: "", calBg: "" },
+    photos: { cover: "", album: ["", "", "", "", ""], groom: "", bride: "", foot: "" },
+    gallery: "3d",
+    story: [
+      { when: "2019", title: "Lần đầu gặp gỡ", text: "Một ngày rất bình thường, không ai nghĩ rằng đó là khởi đầu của cả một hành trình." },
+      { when: "2021", title: "Chính thức yêu nhau", text: "Từ những tin nhắn đầu tiên đến những chuyến đi chung, hai người dần trở thành một phần không thể thiếu của nhau." },
+      { when: "2026", title: "Lời cầu hôn", text: "Một lời cầu hôn giản dị mà chân thành, và một cái gật đầu cho quãng đời còn lại." }
+    ],
     music: "",
-    timeline: [["17:30", "Đón khách"], ["18:00", "Khai tiệc"], ["18:30", "Nghi thức cưới"], ["19:00", "Cắt bánh & nâng ly"], ["20:30", "Kết thúc tiệc"]],
+    timeline: [["17:30", "Đón khách", "camera"], ["18:00", "Khai tiệc", "dinner"], ["18:30", "Nghi thức cưới", "rings"], ["19:00", "Cắt bánh & nâng ly", "cake"], ["20:30", "Kết thúc tiệc", "dance"]],
     dress: ["#6b1420", "#c59a55", "#efe2d0", "#3a1d1a"], dressNote: "Rất vui nếu quý khách chọn trang phục theo các tông màu trên.",
-    banks: [{ who: "Chú rể", name: "Nguyễn Minh Quân", bank: "Vietcombank", num: "0123456789", qr: "" }, { who: "Cô dâu", name: "Lê Thu Trang", bank: "Techcombank", num: "19034567891", qr: "" }],
-    show: { album: true, timeline: true, dress: true, wishes: true, gift: true, rsvp: true },
+    banks: [{ who: "Chú rể", name: "NGUYEN MINH QUAN", bank: "Vietcombank", bin: "970436", num: "0123456789", qr: "" }, { who: "Cô dâu", name: "LE THU TRANG", bank: "Techcombank", bin: "970407", num: "19034567891", qr: "" }],
+    rsvp: { mode: "button", max: 0, questions: [] },
+    invite: "Thân mời",
+    show: { note: true, family: true, couple: true, story: true, album: true, sd: true, events: true, timeline: true, dress: false, rsvp: true, wishes: true, gift: true, thanks: true },
     thanks: "Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!",
     sampleWishes: [["Hải Yến", "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui!"], ["Đức Anh", "Mừng cho cặp đôi, nhớ giữ mãi nụ cười của ngày hôm nay nhé."], ["Ngọc Mai", "Đẹp đôi quá! Chúc gia đình nhỏ luôn ấm áp."], ["Tuấn Kiệt", "Cuối cùng cũng đến ngày vui, chúc mừng hai bạn!"]]
   });
+
+  /* Chuẩn hoá dữ liệu: ghép với mẫu và chuyển thiệp kiểu cũ (ceremony / party / party2) sang danh sách buổi tiệc */
+  TX.norm = raw => {
+    const src = raw || {}, S = TX.sample();
+    const d = Object.assign(S, src);
+    d.show = Object.assign(TX.sample().show, src.show || {});
+    d.sd = Object.assign(TX.sample().sd, src.sd || {});
+    d.rsvp = Object.assign(TX.sample().rsvp, src.rsvp || {});
+    d.photos = Object.assign(TX.sample().photos, src.photos || {});
+    if (!Array.isArray(src.events) && src.party) {
+      const ev = [], p = src.party, c = src.ceremony, p2 = src.party2;
+      if (c && c.date) ev.push({ title: "Lễ thành hôn", date: c.date, time: c.time, venue: c.place, address: "", map: "", showMap: false });
+      ev.push({ title: p.label || "Tiệc cưới", date: p.date, time: p.time, welcome: p.welcome, venue: p.venue, address: p.address, map: p.map || "", lat: p.lat, lng: p.lng, showMap: p.embed !== false });
+      const mainIdx = ev.length - 1;
+      if (p2 && p2.on !== false && p2.venue) ev.push({ title: p2.label || "Tiệc nhà gái", date: p2.date || p.date, time: p2.time, venue: p2.venue, address: p2.address, map: p2.map || "", lat: p2.lat, lng: p2.lng, showMap: !p2.sameMap && p2.embed !== false });
+      d.events = ev; d.sd.event = mainIdx;
+    }
+    if (raw) {
+      if (!Array.isArray(src.story)) d.story = [];
+      if (!("coverNote" in src)) d.coverNote = "";
+      if (!(src.show && "couple" in src.show) && !d.photos.groom && !d.photos.bride) d.show.couple = false;
+    }
+    d.timeline = (d.timeline || []).map(r => [r[0] || "", r[1] || "", r[2] || ""]);
+    if (!Array.isArray(d.events) || !d.events.length) d.events = TX.sample().events;
+    const m = d.events[d.sd.event] || d.events.find(x => x.date) || d.events[0];
+    d.party = { date: m.date || "2027-01-01", time: m.time || "", welcome: m.welcome || "", venue: m.venue || "", address: m.address || "", label: m.title || "" };
+    return d;
+  };
 
   /* ---------- các khối dùng chung ---------- */
   const H = {};
@@ -33,75 +73,111 @@
   H.ph = (src, label, cls = "") => src ? `<div class="ph ${cls}"><img src="${e(src)}" alt="${e(label)}" loading="lazy"></div>` : `<div class="ph ${cls}" data-ph="${e(label)}"></div>`;
   H.names = d => d.brideFirst ? [d.bride, d.groom] : [d.groom, d.bride];
   H.dateBox = date => { const p = U.parts(date); return `<div class="datebox"><span class="s">${e(p.dow)}</span><span class="d">${p.d}</span><span class="s">Tháng ${p.m}</span></div><p class="yr">${p.y}</p><p class="lunar">${e(U.lunarText(date))}</p>`; };
+  /* giờ theo định dạng đã chọn: 24 giờ hoặc sáng / trưa / chiều / tối */
+  H.t = (d, t) => {
+    if (!t || !d.sd || d.sd.timeFmt !== "12") return t || "";
+    const [h, mi] = String(t).split(":").map(Number); if (isNaN(h)) return t;
+    const part = h < 11 ? "sáng" : h < 13 ? "trưa" : h < 18 ? "chiều" : "tối", hh = h > 12 ? h - 12 : (h || 12);
+    return `${hh}:${String(mi || 0).padStart(2, "0")} ${part}`;
+  };
+  H.dm = date => { const p = U.parts(date); return p ? `${p.d}/${p.m}/${p.y}` : ""; };
+  /* biểu tượng lịch trình */
+  const I = (p) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  H.icons = {
+    camera: I('<rect x="6" y="14" width="36" height="24" rx="4"/><path d="M17 14l3-5h8l3 5"/><circle cx="24" cy="26" r="7"/><circle cx="36" cy="19" r="1.2" fill="currentColor"/>'),
+    rings: I('<circle cx="19" cy="29" r="10"/><circle cx="30" cy="25" r="10"/><path d="M16 12l3-4 3 4-3 3z"/>'),
+    dinner: I('<circle cx="24" cy="26" r="11"/><circle cx="24" cy="26" r="6"/><path d="M6 14v8a3 3 0 0 0 3 3v12M9 14v8M12 14v8M40 14c-3 2-4 6-4 10h4v13"/>'),
+    dance: I('<circle cx="18" cy="10" r="4"/><circle cx="31" cy="11" r="3.6"/><path d="M18 14l-2 12 4 14M18 18l-8 6M16 26l-5 12M31 15l2 10-8 13h16l-6-13M31 18l7 5M20 18l9 1"/>'),
+    cake: I('<path d="M10 40h28M12 40V28h24v12M15 28v-8h18v8M24 20v-6"/><path d="M24 9c2 2 2 4 0 5-2-1-2-3 0-5z"/><path d="M12 33c3 2 6 2 8 0s5-2 8 0 6 2 8 0"/>'),
+    cheers: I('<path d="M12 8h10l-1 12a4 4 0 0 1-8 0zM26 8h10l-1 12a4 4 0 0 1-8 0zM17 24v14M31 24v14M12 40h10M26 40h10"/>'),
+    car: I('<path d="M6 30l4-10a4 4 0 0 1 4-3h20a4 4 0 0 1 4 3l4 10v7H6z"/><circle cx="14" cy="37" r="3"/><circle cx="34" cy="37" r="3"/><path d="M6 30h36"/>'),
+    music: I('<path d="M18 36V12l20-4v24"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/>'),
+    heart: I('<path d="M24 40S6 29 6 17a9 9 0 0 1 18-4 9 9 0 0 1 18 4c0 12-18 23-18 23z"/>')
+  };
+  H.vietqr = b => b.qr || (b.bin && b.num ? `https://img.vietqr.io/image/${encodeURIComponent(b.bin)}-${encodeURIComponent(String(b.num).replace(/\s/g, ""))}-compact.png?accountName=${encodeURIComponent(b.name || "")}` : "");
 
-  const hasP2 = d => !!(d.party2 && d.party2.on !== false && d.party2.venue);
   const sec = {};
-  sec.info = d => {
-    const [a, b] = H.names(d);
+  sec.note = d => `<section class="sec s-note"><p class="note rv">${e(d.coverNote).replace(/\n/g, "<br>")}</p></section>`;
+  sec.info = (d, o) => {
+    const [a, b] = H.names(d), ev0 = d.events.length > 1 && d.sd.event !== 0 ? d.events[0] : null;
     const fam = p => `<div><small>${p === d.groom ? "Nhà trai" : "Nhà gái"}</small><b>${e(p.father)}</b><b>${e(p.mother)}</b><em>${e(p.addr)}</em></div>`;
     return `<section class="sec s-info"><div class="block rv">
       <h2>Thông tin lễ cưới</h2>
-      <div class="fam">${fam(a)}<span class="bar"></span>${fam(b)}</div>
-      <p class="ann">${e(d.intro)}</p>
+      ${d.show.family ? `<div class="fam">${fam(a)}<span class="bar"></span>${fam(b)}</div>` : ""}
+      ${d.intro ? `<p class="ann">${e(d.intro).replace(/\n/g, "<br>")}</p>` : ""}
       <p class="who">${e(a.full)}</p><p class="role">${e(a.role)}</p>
       <p class="and">&amp;</p>
       <p class="who">${e(b.full)}</p><p class="role">${e(b.role)}</p>
-      <p class="ann">Lễ thành hôn được cử hành tại ${e(d.ceremony.place)}<br>vào lúc ${e(d.ceremony.time)}</p>
-      ${H.dateBox(d.ceremony.date)}
+      ${ev0 && ev0.date ? `<p class="ann">${e(ev0.title || "Lễ thành hôn")} được cử hành${ev0.venue ? " tại " + e(ev0.venue) : ""}<br>vào lúc ${e(H.t(d, ev0.time))}</p>${H.dateBox(ev0.date)}` : ""}
       <span class="decor dB"></span>
     </div></section>`;
   };
+  sec.couple = (d, o) => {
+    const [a, b] = H.names(d), src = p => p === d.groom ? d.photos.groom : d.photos.bride, demo = (i) => o.demoPhotos[i] || "";
+    const card = (p, i) => `<figure class="cp rv">${H.ph(src(p) || demo(i), p.short)}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.full)}</b></figcaption></figure>`;
+    return `<section class="sec s-couple"><h2 class="rv">Cô dâu &amp; Chú rể</h2><div class="cps">${card(a, 9)}<span class="cph rv">${H.heart()}</span>${card(b, 10)}</div></section>`;
+  };
+  sec.story = d => `<section class="sec s-story"><h2 class="rv">Chuyện tình yêu</h2><ol class="st">${d.story.filter(s => s.title || s.text).map(s => `<li class="rv"><span class="y">${e(s.when)}</span><i class="dt">${H.heart()}</i><div><b>${e(s.title)}</b>${s.text ? `<p>${e(s.text)}</p>` : ""}</div></li>`).join("")}</ol></section>`;
   sec.album = (d, o) => {
-    const pics = d.photos.album.length ? d.photos.album : ["", "", ""];
-    const src = (p, i) => p || (o.demoPhotos[i % (o.demoPhotos.length || 1)] || "");
+    let pics = d.photos.album.filter(Boolean);
+    if (!pics.length) pics = o.demoPhotos.length ? o.demoPhotos.slice(1, 9) : ["", "", "", ""];
+    const mode = d.gallery || "3d";
+    if (mode === "grid" || mode === "mosaic") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-${mode} rv">${pics.map((p, i) => `<div class="gi">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2>
-      <div class="track rv" id="track" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="slide">${H.ph(src(p, i + 1), "Ảnh " + (i + 1))}</div>`).join("")}</div>
+      <div class="track rv" id="track" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="slide">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div>
       <div class="dots" id="dots">${pics.map((_, i) => `<button type="button" aria-label="Ảnh ${i + 1}"></button>`).join("")}</div>
       <div class="nav"><button type="button" id="prev" aria-label="Ảnh trước">‹</button><button type="button" id="next" aria-label="Ảnh sau">›</button></div></section>`;
   };
   sec.party = d => {
-    const p = d.party;
+    const p = d.party, m = d.events[d.sd.event] || {};
+    const same = d.events.filter(x => x.date === p.date && x.time);
+    const boxes = same.length > 1 ? same.slice(0, 3).map(x => [x.title, H.t(d, x.time)]) : p.welcome ? [["Đón khách", H.t(d, p.welcome)], ["Khai tiệc", H.t(d, p.time)]] : [];
+    const rs = d.show.rsvp ? (d.rsvp.mode === "inline" ? `<a class="btn solid" href="#rsvpSec">Xác nhận tham dự</a>` : `<button class="btn solid" type="button" data-open="rsvp">Xác nhận tham dự</button>`) : "";
     return `<section class="sec s-party"><div class="block rv">
-      <h2>Thông tin tiệc cưới</h2>
-      <p class="ann">Tiệc cưới diễn ra vào lúc ${e(p.time)}</p>
+      ${d.sd.envPhoto ? `<div class="envp">${H.ph(d.sd.envPhoto, "Ảnh cưới")}</div>` : ""}
+      <h2>${e(d.title || "Save the date")}</h2>
+      <p class="ann">${e(m.title || "Tiệc cưới")} diễn ra vào lúc ${e(H.t(d, p.time))}</p>
       ${H.dateBox(p.date)}
-      ${hasP2(d) ? `<div class="split"><div><small>${e(p.label || "Tiệc nhà trai")}</small><b>${e(p.time)}</b></div><div><small>${e(d.party2.label || "Tiệc nhà gái")}</small><b>${e(d.party2.time || p.time)}</b></div></div>` : `<div class="split"><div><small>Đón khách</small><b>${e(p.welcome)}</b></div><div><small>Khai tiệc</small><b>${e(p.time)}</b></div></div>`}
-      <div class="cal"><p>Tháng ${U.parts(p.date).mn} / ${U.parts(p.date).y}</p><div class="grid" id="grid"></div></div>
-      <div class="btns"><a class="btn line" id="gcal" target="_blank" rel="noopener">Thêm vào lịch</a>${d.show.rsvp ? `<button class="btn solid" type="button" data-open="rsvp">Xác nhận tham dự</button>` : ""}</div>
+      ${boxes.length ? `<div class="split" style="grid-template-columns:repeat(${boxes.length},minmax(0,1fr))">${boxes.map(([l, t]) => `<div><small>${e(l)}</small><b>${e(t)}</b></div>`).join("")}</div>` : ""}
+      <div class="cal"${d.sd.calBg ? ` style="background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),url('${e(d.sd.calBg)}') center/cover"` : ""}><p>Tháng ${U.parts(p.date).mn} / ${U.parts(p.date).y}</p><div class="grid" id="grid"></div></div>
+      <div class="btns"><a class="btn line" id="gcal" target="_blank" rel="noopener">Thêm vào lịch</a>${rs}</div>
     </div></section>`;
   };
-  const MAP = `<div class="map rv" aria-hidden="true"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" class="m0"/><path d="M0 150C60 130 90 170 160 150S260 110 300 120V200H0z" class="m1"/><path d="M210 0C200 40 230 70 300 80V0z" class="m2"/><g class="m3" stroke-width="9" fill="none" stroke-linecap="round"><path d="M-10 70H310"/><path d="M120 -10V210"/><path d="M0 190L300 30"/></g><g class="m3" stroke-width="4" fill="none"><path d="M-10 120H310"/><path d="M220 -10V210"/><path d="M40 -10V210"/></g><g class="m4"><rect x="52" y="82" width="56" height="28" rx="3"/><rect x="132" y="82" width="38" height="28" rx="3"/><rect x="232" y="128" width="52" height="40" rx="3"/><rect x="52" y="10" width="56" height="48" rx="3"/></g></svg><svg class="pin" viewBox="0 0 24 32"><path d="M12 31S2 19 2 11a10 10 0 0 1 20 0c0 8-10 20-10 20z" fill="currentColor"/></svg></div>`;
+  const MAP = `<div class="map" aria-hidden="true"><svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><rect width="300" height="200" class="m0"/><path d="M0 150C60 130 90 170 160 150S260 110 300 120V200H0z" class="m1"/><path d="M210 0C200 40 230 70 300 80V0z" class="m2"/><g class="m3" stroke-width="9" fill="none" stroke-linecap="round"><path d="M-10 70H310"/><path d="M120 -10V210"/><path d="M0 190L300 30"/></g><g class="m3" stroke-width="4" fill="none"><path d="M-10 120H310"/><path d="M220 -10V210"/><path d="M40 -10V210"/></g><g class="m4"><rect x="52" y="82" width="56" height="28" rx="3"/><rect x="132" y="82" width="38" height="28" rx="3"/><rect x="232" y="128" width="52" height="40" rx="3"/><rect x="52" y="10" width="56" height="48" rx="3"/></g></svg><svg class="pin" viewBox="0 0 24 32"><path d="M12 31S2 19 2 11a10 10 0 0 1 20 0c0 8-10 20-10 20z" fill="currentColor"/></svg></div>`;
   const mapHref = p => /^https:\/\//.test(p.map || "") ? p.map : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", "));
-  /* bản đồ thật: có toạ độ thì nhúng Google Maps theo toạ độ; thiệp thật (live) không có toạ độ thì tìm theo địa chỉ;
-     bản xem thử không có toạ độ thì dùng hình minh hoạ */
+  /* bản đồ thật: có toạ độ thì nhúng theo toạ độ; thiệp thật không có toạ độ thì tìm theo địa chỉ; bản xem thử dùng hình minh hoạ */
   const embedSrc = (p, o) => p.lat && p.lng ? `https://maps.google.com/maps?q=${+p.lat},${+p.lng}&z=16&hl=vi&output=embed`
-    : (o.mode === "live" && p.embed !== false ? "https://maps.google.com/maps?q=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", ")) + "&z=15&hl=vi&output=embed" : "");
+    : (o.mode === "live" && p.address ? "https://maps.google.com/maps?q=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", ")) + "&z=15&hl=vi&output=embed" : "");
   sec.venue = (d, o) => {
-    const places = [d.party, hasP2(d) ? d.party2 : null].filter(p => p && p.venue);
-    const two = places.length > 1, solo = p => p !== d.party && p.sameMap, srcs = places.map(p => solo(p) ? "" : embedSrc(p, o)), anyMap = srcs.some(Boolean);
-    return `<section class="sec s-venue"><h2 class="rv">${two ? "Địa điểm tổ chức" : "Tiệc cưới tổ chức tại"}</h2>${anyMap ? "" : MAP}
-    ${places.map((p, i) => `<div class="place rv">${two ? `<p class="plabel">${e(p.label || "")}${p.time ? " · " + e(p.time) : ""}</p>` : ""}<p class="venue">${e(p.venue)}</p><p class="addr">${e(p.address)}</p>${srcs[i] ? `<div class="gmap"><iframe src="${e(srcs[i])}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : ""}${solo(p) ? "" : `<div class="btns"><a class="btn solid" href="${e(mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>`}</div>`).join("")}</section>`;
+    const places = d.events.filter(p => p.venue || p.address);
+    if (!places.length) return "";
+    return `<section class="sec s-venue"><h2 class="rv">${places.length > 1 ? "Các buổi tiệc" : "Địa điểm tổ chức"}</h2>
+    ${places.map(p => { const src = p.showMap !== false ? embedSrc(p, o) : ""; return `<div class="place rv"><p class="plabel">${e(p.title || "")}${p.time ? " · " + e(H.t(d, p.time)) : ""}${p.date ? " · " + e(H.dm(p.date)) : ""}</p><p class="venue">${e(p.venue)}</p><p class="addr">${e(p.address)}</p>${src ? `<div class="gmap"><iframe src="${e(src)}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : (p.showMap !== false && o.mode !== "live" ? MAP : "")}${p.map || p.address ? `<div class="btns"><a class="btn solid" href="${e(mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</div>`; }).join("")}</section>`;
   };
   sec.dress = d => `<section class="sec s-dress"><h2 class="rv">Dress code</h2><div class="sw rv">${d.dress.map(c => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#ccc"}"></span>`).join("")}</div><p class="t rv">${e(d.dressNote)}</p></section>`;
-  sec.timeline = d => `<section class="sec s-tl"><h2 class="rv">Lịch trình ngày cưới</h2><div class="tl" id="tl"><span class="fill" id="tlFill"></span><ul>${d.timeline.filter(r => r[0] || r[1]).map(([t, x]) => `<li class="rv"><b>${e(t)}</b><i class="dot"></i><span>${e(x)}</span></li>`).join("")}</ul></div></section>`;
+  sec.timeline = d => `<section class="sec s-tl"><h2 class="rv">Lịch trình ngày cưới</h2><div class="tl" id="tl"><span class="fill" id="tlFill"></span><ul>${d.timeline.filter(r => r[0] || r[1]).map(([t, x, ic]) => `<li class="rv"><b>${e(H.t(d, t))}</b><i class="dot"></i><span>${H.icons[ic] ? `<em class="ic">${H.icons[ic]}</em>` : ""}${e(x)}</span></li>`).join("")}</ul></div></section>`;
+  const rsvpForm = d => {
+    const n = d.rsvp.limit === false ? 0 : (+d.rsvp.max || 0), opts = n > 0 ? Array.from({ length: n }, (_, i) => `<option>${i + 1}</option>`).join("") : "<option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>";
+    return `<form id="rsvpF"><h3>Xác nhận tham dự</h3>
+      <label>Tên của bạn<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Bạn sẽ đến chứ?</label>
+      <div class="seg"><label><input type="radio" name="attend" value="Có" checked><span>Chắc chắn sẽ đến</span></label><label><input type="radio" name="attend" value="Không"><span>Rất tiếc, không đến được</span></label></div>
+      <label>Số người${n === 1 ? `<input value="1" readonly name="count">` : `<select name="count">${opts}</select>`}</label>
+      <label>Bạn là khách của<select name="side"><option>Nhà trai</option><option>Nhà gái</option></select></label>
+      ${(d.rsvp.questions || []).filter(Boolean).map((q, i) => `<label>${e(q)}<input name="q${i}" maxlength="200"></label>`).join("")}
+      <div class="row">${d.rsvp.mode === "inline" ? "" : `<button class="btn line" type="button" data-close>Để sau</button>`}<button class="btn solid" type="submit">Gửi xác nhận</button></div>
+    </form>
+    <div class="ok" hidden>${H.heart()}<h3>Cảm ơn bạn!</h3><p id="rsvpMsg"></p>${d.rsvp.mode === "inline" ? "" : `<div class="row"><button class="btn solid" type="button" data-close>Đóng</button></div>`}</div>`;
+  };
+  sec.rsvp = d => `<section class="sec s-rsvp" id="rsvpSec"><div class="sheet inline rv" id="rsvp">${rsvpForm(d)}</div></section>`;
   sec.wishes = () => `<section class="sec s-book"><h2 class="rv">Sổ lưu bút</h2><div class="wish-list rv"><div class="wish-roll" id="roll"></div></div><div class="btns rv"><button class="btn solid" type="button" data-open="wishM">Gửi lời chúc</button></div></section>`;
   sec.gift = () => `<section class="sec s-gift"><h2 class="rv">Hộp quà mừng</h2>
     <button class="box rv" type="button" id="giftBtn" aria-label="Mở hộp quà mừng"><span class="shadow"></span><span class="base"></span><span class="rib"></span><span class="lidgrp"><span class="lid"></span><svg class="bow" viewBox="0 0 70 34"><path d="M35 26C24 8 6 4 4 14s16 14 31 12zM35 26C46 8 64 4 66 14S50 28 35 26z"/><circle cx="35" cy="26" r="6"/></svg></span><i class="spark" style="left:-6px;top:40px"></i><i class="spark" style="right:-4px;top:70px;animation-delay:1s"></i></button>
     <p class="hint">Nhấn để mở</p></section>`;
-  sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks"><p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; };
+  sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot rv">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; };
 
   const modals = d => `
-  <div class="modal" id="rsvp" role="dialog" aria-modal="true" aria-label="Xác nhận tham dự"><div class="sheet">
-    <form id="rsvpF"><h3>Xác nhận tham dự</h3>
-      <label>Tên của bạn<input name="name" required maxlength="60" autocomplete="name"></label>
-      <label>Bạn sẽ đến chứ?</label>
-      <div class="seg"><label><input type="radio" name="attend" value="Có" checked><span>Chắc chắn sẽ đến</span></label><label><input type="radio" name="attend" value="Không"><span>Rất tiếc, không đến được</span></label></div>
-      <label>Số người<select name="count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label>
-      <label>Bạn là khách của<select name="side"><option>Nhà trai</option><option>Nhà gái</option></select></label>
-      <div class="row"><button class="btn line" type="button" data-close>Để sau</button><button class="btn solid" type="submit">Gửi xác nhận</button></div>
-    </form>
-    <div class="ok" hidden>${H.heart()}<h3>Cảm ơn bạn!</h3><p id="rsvpMsg"></p><div class="row"><button class="btn solid" type="button" data-close>Đóng</button></div></div>
-  </div></div>
+  ${d.show.rsvp && d.rsvp.mode !== "inline" ? `<div class="modal" id="rsvp" role="dialog" aria-modal="true" aria-label="Xác nhận tham dự"><div class="sheet">${rsvpForm(d)}</div></div>` : ""}
   <div class="modal" id="wishM" role="dialog" aria-modal="true" aria-label="Gửi lời chúc"><div class="sheet">
     <form id="wishF"><h3>Gửi lời chúc</h3>
       <label>Tên của bạn<input name="name" required maxlength="40" autocomplete="name"></label>
@@ -109,7 +185,7 @@
       <div class="row"><button class="btn line" type="button" data-close>Huỷ</button><button class="btn solid" type="submit">Gửi lời chúc</button></div>
     </form></div></div>
   <div class="modal" id="giftM" role="dialog" aria-modal="true" aria-label="Gửi quà mừng"><div class="sheet"><h3>Gửi quà mừng</h3>
-    <div class="banks">${d.banks.filter(b => b.num).map(b => `<div class="bank">${b.qr ? `<img src="${e(b.qr)}" alt="Mã QR ${e(b.name)}">` : `<span class="noqr">${e(b.bank)}</span>`}<div><small>${e(b.who)}</small><b>${e(b.name)}</b><div>${e(b.bank)}</div><div class="num">${e(b.num)}</div><button class="copy" type="button" data-num="${e(String(b.num).replace(/\s/g, ""))}">Sao chép số tài khoản</button></div></div>`).join("")}</div>
+    <div class="banks">${d.banks.filter(b => b.num).map(b => { const qr = H.vietqr(b); return `<div class="bank">${qr ? `<img src="${e(qr)}" alt="Mã QR ${e(b.name)}">` : `<span class="noqr">${e(b.bank)}</span>`}<div><small>${e(b.who)}</small><b>${e(b.name)}</b><div>${e(b.bank)}</div><div class="num">${e(b.num)}</div><button class="copy" type="button" data-num="${e(String(b.num).replace(/\s/g, ""))}">Sao chép số tài khoản</button></div></div>`; }).join("")}</div>
     <div class="row"><button class="btn solid" type="button" data-close>Đóng</button></div></div></div>`;
 
   /* ---------- CSS dùng chung cho mọi mẫu (mẫu ghi đè bằng biến và css riêng) ---------- */
@@ -260,6 +336,31 @@ button{font:inherit;cursor:pointer;color:inherit}
 .lb .x{top:16px;right:16px}.lb .pv{left:10px;top:50%}.lb .nx{right:10px;top:50%}
 .slide img{cursor:zoom-in}
 .expired{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;padding:30px;font:18px/1.6 var(--sans)}
+.s-note{padding:40px 30px 10px}.note{font:italic 500 18px/1.7 var(--serif);color:var(--soft);max-width:30ch;margin:0 auto}
+.cps{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:6px;margin-top:24px}
+.cp{margin:0}.cp .ph{aspect-ratio:.75;border-radius:999px 999px 14px 14px;box-shadow:0 18px 30px -18px rgba(0,0,0,.45)}
+.cp figcaption{margin-top:10px}.cp small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.cp b{display:block;font:400 26px/1.2 var(--script);color:var(--accent)}
+.cph svg{width:26px;height:24px;color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.st{list-style:none;margin:26px auto 0;padding:0;max-width:360px;position:relative;text-align:left}
+.st::before{content:"";position:absolute;left:64px;top:8px;bottom:8px;width:1px;background:var(--line2)}
+.st li{display:grid;grid-template-columns:52px 26px minmax(0,1fr);gap:0 0;padding:12px 0}
+.st .y{font:700 17px var(--serif);color:var(--accent);text-align:right;padding-right:6px}
+.st .dt{display:grid;place-items:center;height:22px;position:relative;z-index:1}.st .dt svg{width:14px;height:13px;color:var(--accent);background:var(--bg);padding:1px}
+.st b{font:600 17px/1.3 var(--serif);color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.st p{font-size:14.5px;color:var(--soft);margin-top:4px}
+.g-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:22px}
+.g-grid .gi .ph{aspect-ratio:.8;border-radius:10px}
+.g-mosaic{columns:2;column-gap:8px;margin-top:22px}
+.g-mosaic .gi{break-inside:avoid;margin-bottom:8px}.g-mosaic .gi .ph{border-radius:10px;aspect-ratio:.75}
+.g-mosaic .gi:nth-child(3n+1) .ph{aspect-ratio:.62}.g-mosaic .gi:nth-child(4n+2) .ph{aspect-ratio:1}
+.gi img{cursor:zoom-in}
+.envp{margin:-40px -22px 24px;height:190px;border-radius:var(--radius,14px) var(--radius,14px) 0 0;overflow:hidden}
+.envp .ph{height:100%}
+.tl .ic{display:inline-grid;vertical-align:middle;width:26px;height:26px;margin-right:8px;color:var(--accent)}.tl .ic svg{width:26px;height:26px}
+.s-rsvp .sheet.inline{transform:none;max-width:420px;margin:0 auto;border-radius:16px;border:1px solid var(--line2);max-height:none;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)}
+.foot{max-width:320px;margin:0 auto 22px;aspect-ratio:.8;border-radius:14px;overflow:hidden}.foot .ph{height:100%}
+.nocd .count{display:none!important}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes drop{50%{transform:translateY(-8px)}}
 @keyframes roll{to{transform:translateY(-50%)}}
@@ -329,8 +430,10 @@ button{font:inherit;cursor:pointer;color:inherit}
       ["pointerdown", "wheel", "touchstart"].forEach(ev => track.addEventListener(ev, () => { touched = true; }, { passive: true }));
       startAuto = () => { if (!reduce) setInterval(() => { const r = track.getBoundingClientRect(); if (!touched && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3200); };
       setTimeout(() => go(1), 50);
+    }
+    {
       /* xem ảnh toàn màn hình */
-      const imgs = slides.map(s => s.querySelector("img")).filter(Boolean);
+      const imgs = $$(".s-album img");
       if (imgs.length) {
         const lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Xem ảnh");
         lb.innerHTML = `<img alt=""><button class="x" type="button" aria-label="Đóng">×</button><button class="pv" type="button" aria-label="Ảnh trước">‹</button><button class="nx" type="button" aria-label="Ảnh sau">›</button>`;
@@ -374,6 +477,7 @@ button{font:inherit;cursor:pointer;color:inherit}
       if (o.guest) rf.name.value = o.guest;
       rf.addEventListener("submit", ev => {
         ev.preventDefault(); const f = Object.fromEntries(new FormData(rf));
+        const qs = (d.rsvp && d.rsvp.questions || []).filter(Boolean); if (qs.length) { f.answers = qs.map((q, i) => q + ": " + (f["q" + i] || "")).join(" | "); qs.forEach((_, i) => delete f["q" + i]); }
         $("#rsvpMsg").textContent = f.attend === "Có" ? `Hẹn gặp ${f.name} trong ngày vui nhé.` : `Cảm ơn ${f.name} đã báo, gia đình rất tiếc vì không gặp được bạn.`;
         send("rsvp", f); rf.hidden = true; $("#rsvp .ok").hidden = false;
       });
@@ -480,25 +584,28 @@ button{font:inherit;cursor:pointer;color:inherit}
 
   TX.doc = function (tid, data, opts = {}) {
     const t = TX.map[tid] || TX.list[0];
-    const d = Object.assign(TX.sample(), data || {});
-    d.show = Object.assign(TX.sample().show, d.show || {});
+    const d = TX.norm(data);
     /* ảnh mẫu chỉ dùng cho bản xem thử của mẫu (chưa có dữ liệu thật), không bao giờ chen vào thiệp của khách */
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
-    if (o.demoPhotos.length && !d.photos.album.some(Boolean)) d.photos = Object.assign({}, d.photos, { album: o.demoPhotos.slice(1, 9) });
-    const guestLine = o.guest ? `<p class="guest">Thân mời <b>${e(o.guest)}</b></p>` : "";
+    const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
     const ctx = { e, H, d, o, guestLine };
+    const S = d.show;
     const body = [
       t.hero(ctx),
+      S.note && d.coverNote ? sec.note(d) : "",
       sec.info(d, o),
-      d.show.album ? sec.album(d, o) : "",
-      sec.party(d, o),
-      sec.venue(d, o),
-      d.show.dress && (d.dress || []).length ? sec.dress(d) : "",
-      d.show.timeline && (d.timeline || []).some(r => r[0] || r[1]) ? sec.timeline(d) : "",
-      d.show.wishes ? sec.wishes(d) : "",
-      d.show.gift && d.banks.some(b => b.num) ? sec.gift(d) : "",
-      sec.thanks(d)
+      S.couple ? sec.couple(d, o) : "",
+      S.story && d.story.some(x => x.title || x.text) ? sec.story(d) : "",
+      S.album ? sec.album(d, o) : "",
+      S.sd ? sec.party(d, o) : "",
+      S.events ? sec.venue(d, o) : "",
+      S.timeline && d.timeline.some(r => r[0] || r[1]) ? sec.timeline(d) : "",
+      S.dress && (d.dress || []).length ? sec.dress(d) : "",
+      S.rsvp && d.rsvp.mode === "inline" ? sec.rsvp(d) : "",
+      S.wishes ? sec.wishes(d) : "",
+      S.gift && d.banks.some(b => b.num) ? sec.gift(d) : "",
+      S.thanks ? sec.thanks(d) : ""
     ].join("\n");
     const [a, b] = H.names(d);
     const C = JSON.stringify({ data: d, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes } }).replace(/</g, "\\u003c");
@@ -506,7 +613,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 <title>Thiệp cưới ${e(a.short)} & ${e(b.short)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">
 <style>${BASE_CSS}\n${t.css}</style></head>
-<body class="${o.mode === "thumb" ? "thumb" : ""}">
+<body class="${o.mode === "thumb" ? "thumb" : ""}${d.sd.countdown === false ? " nocd" : ""}">
 ${t.cover ? t.cover(ctx) : ""}
 <canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>
 <main class="page">${body}</main>

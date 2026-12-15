@@ -13,8 +13,9 @@ const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (kh
 const COLS = {
   Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
   Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated'],
-  RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at'],
-  Wishes: ['cardId', 'name', 'msg', 'at', 'hidden']
+  RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers'],
+  Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
+  Music: ['title', 'artist', 'url']
 };
 
 /* ---------------- cổng vào ---------------- */
@@ -118,7 +119,7 @@ const ACTIONS = {
   rsvp(b) {
     const c = find('Cards', 'id', b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
-    withLock(() => append('RSVP', { cardId: b.id, name: clip(b.name, 60), attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now() }));
+    withLock(() => append('RSVP', { cardId: b.id, name: clip(b.name, 60), attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now(), answers: clip(b.answers, 1000) }));
     return true;
   },
 
@@ -134,11 +135,24 @@ const ACTIONS = {
     const u = auth(b), c = find('Cards', 'id', b.id);
     if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền xem');
     return {
-      rsvp: rows('RSVP').filter(r => r.cardId === b.id).map(r => ({ name: r.name, attend: r.attend, count: r.count, side: r.side, at: r.at })),
+      rsvp: rows('RSVP').filter(r => r.cardId === b.id).map(r => ({ name: r.name, attend: r.attend, count: r.count, side: r.side, at: r.at, answers: r.answers || '' })),
       wishes: rows('Wishes').filter(w => w.cardId === b.id && !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at }))
     };
   },
 
+  /* ẩn một lời chúc khỏi thiệp (chủ thiệp) */
+  hideWish(b) {
+    const u = auth(b), c = find('Cards', 'id', b.id);
+    if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền');
+    const w = rows('Wishes').find(x => x.cardId === b.id && String(x.at) === String(b.at));
+    if (!w) throw new Error('Không tìm thấy lời chúc');
+    update('Wishes', w.row, { hidden: 1 });
+    return true;
+  },
+  /* thư viện nhạc: admin tự thêm bài (có quyền sử dụng) vào trang Music: title, artist, url */
+  music() {
+    return rows('Music').filter(m => m.url).map(m => ({ title: String(m.title), artist: String(m.artist || ''), url: String(m.url) }));
+  },
   delete(b) {
     const u = auth(b);
     return withLock(() => {
@@ -243,6 +257,7 @@ function sheet(name) {
   const s = ss();
   let sh = s.getSheetByName(name);
   if (!sh) { sh = s.insertSheet(name); sh.appendRow(COLS[name]); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < COLS[name].length) sh.getRange(1, 1, 1, COLS[name].length).setValues([COLS[name]]);  // thêm cột mới vào trang cũ
   return sh;
 }
 function folder() {

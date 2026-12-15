@@ -43,7 +43,8 @@
     async upload(dataURL) { return dataURL; },
     async rsvp(id, r) { const d = db(); (d.rsvp[id] = d.rsvp[id] || []).push({ ...r, at: Date.now() }); save(d); return true; },
     async wish(id, w) { const d = db(); (d.wishes[id] = d.wishes[id] || []).push({ ...w, at: Date.now() }); save(d); return (d.wishes[id] || []).slice().reverse(); },
-    async guests(id) { const d = db(); return { rsvp: d.rsvp[id] || [], wishes: d.wishes[id] || [] }; },
+    async guests(id) { const d = db(); return { rsvp: d.rsvp[id] || [], wishes: (d.wishes[id] || []).filter(w => !w.hidden) }; },
+    async hideWish(id, at) { const d = db(); (d.wishes[id] || []).forEach(w => { if (String(w.at) === String(at)) w.hidden = 1; }); save(d); return true; },
     async deleteCard(id) { const d = db(); delete d.cards[id]; delete d.rsvp[id]; delete d.wishes[id]; save(d); return true; },
     async activate(id) { const d = db(); if (d.cards[id]) { d.cards[id].status = "paid"; save(d); } return true; }
   };
@@ -69,6 +70,8 @@
     rsvp: (id, r) => DEMO ? demo.rsvp(id, r) : call("rsvp", { id, ...r }),
     wish: (id, w) => DEMO ? demo.wish(id, w) : call("wish", { id, ...w }),
     guests: id => DEMO ? demo.guests(id) : call("guests", { id }),
+    hideWish: (id, at) => DEMO ? demo.hideWish(id, at) : call("hideWish", { id, at }),
+    music: () => DEMO ? Promise.resolve([]) : call("music"),
     deleteCard: id => DEMO ? demo.deleteCard(id) : call("delete", { id }),
     demoActivate: id => demo.activate(id),
     /* đọc toạ độ từ link Google Maps; link rút gọn cần máy chủ mở hộ */

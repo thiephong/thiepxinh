@@ -56,7 +56,7 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
     if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu và tạo thiệp</a></div>`; return; }
     list.innerHTML = "";
     cards.forEach(c => {
-      const d = Object.assign(TX.sample(), c.data), p = U.parts(d.party.date);
+      const d = TX.norm(c.data), p = U.parts(d.party.date);
       const el = document.createElement("article"); el.className = "item";
       el.innerHTML = `<div class="mini"></div><div>
         <h2>${e(names(d).join(" & "))}</h2>
@@ -99,11 +99,12 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
     try { g = await API.guests(c.id); } catch (er) { d.querySelector("#g").innerHTML = `<p class="empty">${e(er.message)}</p>`; return; }
     const yes = g.rsvp.filter(r => r.attend === "Có");
     const people = yes.reduce((s, r) => s + (parseInt(r.count) || 1), 0);
-    const row = r => `<tr><td>${e(r.name)}</td><td>${e(r.attend)}</td><td>${e(r.count)}</td><td>${e(r.side)}</td></tr>`;
-    const tsv = ["Tên\tTham dự\tSố người\tKhách của", ...g.rsvp.map(r => [r.name, r.attend, r.count, r.side].join("\t"))].join("\n");
+    const hasA = g.rsvp.some(r => r.answers);
+    const row = r => `<tr><td>${e(r.name)}</td><td>${e(r.attend)}</td><td>${e(r.count)}</td><td>${e(r.side)}</td>${hasA ? `<td>${e(r.answers || "")}</td>` : ""}</tr>`;
+    const tsv = ["Tên\tTham dự\tSố người\tKhách của\tTrả lời thêm", ...g.rsvp.map(r => [r.name, r.attend, r.count, r.side, r.answers || ""].join("\t"))].join("\n");
     d.querySelector("#g").innerHTML = `<div class="stats"><div><b>${yes.length}</b><span>Xác nhận đến</span></div><div><b>${people}</b><span>Tổng số người</span></div><div><b>${g.wishes.length}</b><span>Lời chúc</span></div></div>
       <div class="tabs"><button type="button" aria-pressed="true" data-t="r">Tham dự</button><button type="button" aria-pressed="false" data-t="w">Lời chúc</button></div>
-      <div class="gl" id="tr">${g.rsvp.length ? `<table><thead><tr><th>Tên</th><th>Đến</th><th>Số người</th><th>Khách của</th></tr></thead><tbody>${g.rsvp.map(row).join("")}</tbody></table>` : `<p class="empty">Chưa có ai xác nhận.</p>`}</div>
+      <div class="gl" id="tr">${g.rsvp.length ? `<table><thead><tr><th>Tên</th><th>Đến</th><th>Số người</th><th>Khách của</th>${hasA ? "<th>Trả lời thêm</th>" : ""}</tr></thead><tbody>${g.rsvp.map(row).join("")}</tbody></table>` : `<p class="empty">Chưa có ai xác nhận.</p>`}</div>
       <div class="gl" id="tw" hidden>${g.wishes.length ? `<table><tbody>${g.wishes.slice().reverse().map(w => `<tr><td><b>${e(w.name)}</b><br>${e(w.msg)}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Chưa có lời chúc.</p>`}</div>
       ${g.rsvp.length ? `<button class="btn sm" type="button" id="cp" style="margin-top:12px">Sao chép danh sách (dán vào Excel)</button>` : ""}`;
     d.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { d.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); d.querySelector("#tr").hidden = b.dataset.t !== "r"; d.querySelector("#tw").hidden = b.dataset.t !== "w"; });
