@@ -1,0 +1,93 @@
+/* Phần dùng chung cho các trang quản lý: thanh trên, đăng nhập, hộp thoại, thanh toán, thiệp thu nhỏ */
+(function () {
+  const A = window.APP, e = U.esc;
+  const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="24" rx="4" fill="#f6e4e8" stroke="#a3324f" stroke-width="1.6"/><path d="M4 11l16 12 16-12" fill="none" stroke="#a3324f" stroke-width="1.6"/><path d="M20 29s-7-4.3-7-8.8a3.6 3.6 0 0 1 7-1.4 3.6 3.6 0 0 1 7 1.4c0 4.5-7 8.8-7 8.8z" fill="#a3324f"/></svg>`;
+  window.App = {
+    LOGO,
+    header(active) {
+      document.title = document.title.replace("{BRAND}", A.BRAND);
+      const top = document.createElement("header");
+      top.className = "top";
+      top.innerHTML = `${API.demo ? `<div class="demo-bar">Đang chạy chế độ demo: dữ liệu chỉ lưu trên trình duyệt này. Điền API_URL trong assets/config.js để chạy thật.</div>` : ""}
+      <div class="wrap"><a class="logo" href="index.html">${LOGO}<span>${e(A.BRAND)}</span></a>
+      <nav><a class="lnk" href="index.html#mau">Mẫu thiệp</a><a class="lnk" href="my.html">Thiệp của tôi</a><a class="lnk" href="index.html#gia">Bảng giá</a><span id="who"></span></nav></div>`;
+      document.body.prepend(top);
+      const tab = document.createElement("nav");
+      tab.className = "tabbar";
+      tab.innerHTML = `<a href="index.html#mau" class="${active === "mau" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Mẫu thiệp</a><a href="my.html" class="${active === "my" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Thiệp của tôi</a>`;
+      document.body.appendChild(tab);
+      document.body.classList.add("has-tab");
+      App.drawWho();
+    },
+    drawWho() {
+      const w = document.getElementById("who"); if (!w) return;
+      const s = API.session();
+      if (s) {
+        w.className = "user";
+        w.innerHTML = `${s.picture ? `<img src="${e(s.picture)}" alt="">` : ""}<button class="btn sm" type="button" id="logout">Đăng xuất</button>`;
+        document.getElementById("logout").onclick = () => API.logout();
+      } else {
+        w.className = "";
+        mountLogin(w, () => location.reload());
+      }
+    },
+    /* yêu cầu đăng nhập trước khi làm tiếp */
+    needLogin(msg) {
+      return new Promise(res => {
+        if (API.session()) return res(API.session());
+        const d = App.dialog(`<h3>Đăng nhập</h3><p style="margin-top:8px;color:var(--soft)">${e(msg || "Đăng nhập để lưu thiệp và quản lý danh sách khách mời.")}</p><div id="lg" style="margin-top:18px;display:flex;justify-content:center"></div>`);
+        mountLogin(d.querySelector("#lg"), s => { App.close(d); App.drawWho(); res(s); });
+      });
+    },
+    dialog(html, onClose) {
+      const d = document.createElement("div");
+      d.className = "dlg";
+      d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Đóng">×</button>${html}</div>`;
+      document.body.appendChild(d);
+      requestAnimationFrame(() => d.classList.add("show"));
+      d.addEventListener("click", ev => { if (ev.target === d || ev.target.closest(".x,[data-close]")) { App.close(d); onClose && onClose(); } });
+      d._key = ev => { if (ev.key === "Escape") { App.close(d); onClose && onClose(); } };
+      addEventListener("keydown", d._key);
+      setTimeout(() => { const f = d.querySelector("input,button:not(.x)"); f && f.focus(); }, 80);
+      return d;
+    },
+    close(d) { d.classList.remove("show"); removeEventListener("keydown", d._key); setTimeout(() => d.remove(), 300); },
+    copy(text, btn) {
+      navigator.clipboard.writeText(text).then(() => { U.toast("Đã sao chép"); }, () => { U.toast("Hãy chọn và sao chép thủ công"); });
+    },
+    status(c) {
+      if (c.status === "paid") return `<span class="pill ok">Đã kích hoạt</span>`;
+      const left = c.trialEnd - Date.now();
+      if (left > 0) { const h = Math.ceil(left / 3600e3); return `<span class="pill warn">Dùng thử còn ${h > 24 ? Math.ceil(h / 24) + " ngày" : h + " giờ"}</span>`; }
+      return `<span class="pill bad">Hết hạn dùng thử</span>`;
+    },
+    link(id, guest) { return new URL("t.html?id=" + encodeURIComponent(id) + (guest ? "&k=" + encodeURIComponent(guest) : ""), location.href).href; },
+    /* hộp thoại kích hoạt: hiện QR chuyển khoản đúng số tiền và nội dung */
+    pay(id, onDone) {
+      const B = A.BANK, info = "TX " + id;
+      const qr = `https://img.vietqr.io/image/${B.bin}-${B.account}-compact2.png?amount=${A.PRICE}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(B.name)}`;
+      const d = App.dialog(`<h3>Kích hoạt thiệp</h3>
+        <p style="margin-top:6px;color:var(--soft)">${e(A.PRICE_NOTE)}</p>
+        <div class="pay"><img src="${qr}" alt="Mã QR chuyển khoản ${U.money(A.PRICE)}"><div>
+          <p style="font:700 28px var(--display);color:var(--brand)">${U.money(A.PRICE)}</p>
+          <p>Ngân hàng: <b>${e(B.code)}</b></p><p>Số tài khoản: <b>${e(B.account)}</b></p><p>Chủ tài khoản: <b>${e(B.name)}</b></p>
+          <p>Nội dung: <b>${e(info)}</b></p></div></div>
+        <p style="margin-top:14px">Sau khi chuyển khoản, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>. Thiệp sẽ được kích hoạt trong ít phút.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn primary" href="https://zalo.me/${e(A.ZALO)}" target="_blank" rel="noopener">Nhắn Zalo</a>${API.demo ? `<button class="btn ghost" type="button" id="fake">Giả lập đã kích hoạt (demo)</button>` : ""}</div>`);
+      const f = d.querySelector("#fake");
+      if (f) f.onclick = async () => { await API.demoActivate(id); App.close(d); U.toast("Đã kích hoạt (demo)"); onDone && onDone(); };
+    },
+    /* iframe thiệp thu nhỏ, tự co theo khung */
+    mini(el, tid, data, opts) {
+      const f = document.createElement("iframe");
+      f.title = "Xem trước mẫu " + (TX.map[tid] ? TX.map[tid].name : "");
+      f.setAttribute("loading", "lazy");
+      f.setAttribute("tabindex", "-1");
+      f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts));
+      el.appendChild(f);
+      const fit = () => { const k = el.clientWidth / 390; if (!k) return; f.style.transform = `scale(${k})`; if (el.clientHeight) f.style.height = Math.ceil(el.clientHeight / k) + "px"; };
+      new ResizeObserver(fit).observe(el); fit();
+      return f;
+    }
+  };
+})();

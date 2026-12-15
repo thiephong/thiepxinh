@@ -1,0 +1,24 @@
+/* ============================================================
+   CẤU HÌNH CHUNG — chỉ cần sửa file này khi triển khai
+   ============================================================ */
+window.APP = {
+  BRAND: "Thiệp Xinh",                 // tên thương hiệu hiện trên web
+  // Link Web App của Apps Script (Deploy > Web app > URL kết thúc bằng /exec).
+  // Để trống = chạy CHẾ ĐỘ DEMO: mọi dữ liệu lưu trong trình duyệt, đăng nhập giả.
+  API_URL: "https://script.google.com/macros/s/AKfycbzB9DqbTL8VpdQqS_vat9q5LNg6iO3TUBrOoj80TdklXJOtpLCL0--hhro9b_NxrK-kFw/exec",
+  // OAuth Client ID cho nút "Đăng nhập bằng Google" (Google Cloud Console > Credentials).
+  // Nhớ thêm tên miền web vào "Authorized JavaScript origins".
+  CLIENT_ID: "1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleusercontent.com",
+
+  TRIAL_DAYS: 3,                        // số ngày dùng thử (phải khớp với Code.gs)
+  PRICE: 99000,                         // giá kích hoạt 1 thiệp (VNĐ)
+  PRICE_NOTE: "Thiệp hoạt động 12 tháng, sửa không giới hạn",
+
+  // Thông tin nhận tiền: dùng để tạo mã VietQR tự điền số tiền + nội dung
+  BANK: { bin: "970436", code: "VCB", account: "0000000000", name: "NGUYEN VAN A" },
+  ZALO: "0979992697",                  // số Zalo để khách báo đã chuyển khoản
+
+  // Ảnh mẫu cho trang demo của từng mẫu thiệp (để trống = ô giữ chỗ).
+  // Ví dụ: ["assets/demo/1.jpg","assets/demo/2.jpg",...]
+  DEMO_PHOTOS: Array.from({ length: 12 }, (_, i) => "assets/demo/" + String(i + 1).padStart(2, "0") + ".webp")
+};

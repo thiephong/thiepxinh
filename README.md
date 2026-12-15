@@ -1,0 +1,68 @@
+# Thiệp Online: web dịch vụ tạo thiệp cưới
+
+Web tĩnh (HTML/JS, không cần build) + backend Google Apps Script lưu dữ liệu vào Google Sheet và ảnh vào Google Drive.
+
+## Cấu trúc
+
+| File | Vai trò |
+|---|---|
+| `index.html` | Trang chủ, thư viện mẫu (lọc theo màu, xem trước, xem demo), bảng giá, hỏi đáp |
+| `editor.html` | Trình chỉnh sửa: form bên trái, xem trước trực tiếp bên phải (điện thoại thì có 2 tab), tự lưu, đổi mẫu, xuất bản |
+| `my.html` | Thiệp của tôi: trạng thái dùng thử, lấy link theo tên khách, danh sách khách tham dự, lời chúc, kích hoạt, xoá |
+| `t.html` | Trang khách xem thiệp: `t.html?id=MÃ_THIỆP&k=Tên khách` |
+| `assets/config.js` | **Cấu hình duy nhất cần sửa** |
+| `assets/engine.js` | Bộ máy dựng thiệp, các khối dùng chung và hiệu ứng |
+| `templates/*.js` | Mỗi file là một mẫu thiệp |
+| `backend/Code.gs` | Backend Apps Script |
+
+## Chạy thử ngay (chế độ demo)
+
+Để `API_URL` trống trong `assets/config.js`. Mở thư mục bằng một web server bất kỳ, ví dụ:
+
+```
+cd thiep-online
+python -m http.server 8000
+```
+
+Rồi vào `http://localhost:8000`. Ở chế độ demo, đăng nhập là giả và dữ liệu chỉ lưu trong trình duyệt. Có thêm nút "Giả lập đã kích hoạt" để thử luồng thanh toán.
+
+## Cài backend
+
+1. Tạo một Google Sheet mới, vào **Tiện ích mở rộng > Apps Script**, xoá code mẫu và dán toàn bộ `backend/Code.gs`.
+2. Điền `CLIENT_ID` (bước 4) và email của bạn vào `ADMINS`.
+3. Chọn hàm `setup`, bấm **Chạy** và cấp quyền. Sheet sẽ có 4 trang Users, Cards, RSVP, Wishes, và Drive có thư mục chứa ảnh khách tải lên.
+4. Lấy Client ID: vào Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID > Web application. Thêm tên miền web vào **Authorized JavaScript origins**, ví dụ `https://thiepxinh.vn` và `http://localhost:8000`.
+5. Vào **Triển khai > Tùy chọn triển khai mới > Ứng dụng web**, chọn *Thực thi với tư cách: Tôi* và *Người có quyền truy cập: Bất kỳ ai*. Copy URL kết thúc bằng `/exec`.
+6. Mỗi lần sửa `Code.gs`, vào **Quản lý tùy chọn triển khai > Sửa > Phiên bản mới** để URL cũ nhận code mới.
+
+## Cấu hình web (`assets/config.js`)
+
+- `API_URL`: URL `/exec` ở bước 5
+- `CLIENT_ID`: giống trong `Code.gs`
+- `BRAND`, `PRICE`, `PRICE_NOTE`, `TRIAL_DAYS` (phải khớp với `Code.gs`)
+- `BANK`: `bin` là mã ngân hàng theo VietQR (VCB 970436, TCB 970407, MB 970422, ACB 970416, VPB 970432, TPB 970423, BIDV 970418, VTB 970415), kèm số tài khoản và tên chủ tài khoản. Mã QR thanh toán tự điền số tiền và nội dung `TX <mã thiệp>`.
+- `DEMO_PHOTOS`: ảnh cưới mẫu (bạn có quyền dùng) để thư viện mẫu trông đẹp hơn ô giữ chỗ. Bỏ file vào `assets/demo/` rồi liệt kê đường dẫn.
+
+## Đưa web lên mạng
+
+Đẩy cả thư mục lên GitHub rồi bật **GitHub Pages**, hoặc dùng Cloudflare Pages, Netlify. Gắn tên miền riêng nếu có, và nhớ thêm tên miền đó vào Authorized JavaScript origins.
+
+## Kích hoạt thiệp khi khách đã chuyển khoản
+
+Mở Google Sheet, menu **Thiệp > Kích hoạt theo mã thiệp…**, rồi nhập mã khách gửi qua Zalo. Cách khác: chọn dòng trong trang Cards và bấm **Kích hoạt thiệp ở dòng đang chọn**. Thiệp được mở trong `PAID_DAYS` ngày.
+
+Muốn ẩn một lời chúc không phù hợp: trong trang Wishes, gõ `x` vào cột `hidden`.
+
+## Thêm mẫu thiệp mới
+
+1. Copy một file trong `templates/`, đổi `id`, `name`, `tags`, `color`, rồi sửa biến màu và font trong `css`, phần `cover` (màn mở thiệp) và `hero` (phần đầu thiệp).
+2. Thêm thẻ `<script src="templates/ten-mau.js"></script>` vào **cả 4 file** `index.html`, `editor.html`, `my.html`, `t.html`.
+
+Các khối giữa thiệp (thông tin, album, lịch, bản đồ, lịch trình, lưu bút, hộp quà) dùng chung cho mọi mẫu. Mẫu mới chỉ cần đổi màu và font là đã khác hẳn.
+
+## Giới hạn cần biết
+
+- **Nhạc từ Google Drive** đôi khi không phát được, nhất là với file lớn hoặc khi nhiều người nghe cùng lúc. Nên khuyên khách dán link mp3 từ nơi khác, hoặc sau này chuyển nhạc sang Cloudflare R2.
+- **Ảnh xem trước khi gửi link qua Zalo/Facebook** sẽ giống nhau cho mọi thiệp, vì trang tĩnh không đổi được thẻ og theo từng thiệp. Muốn mỗi thiệp có ảnh riêng thì cần thêm một máy chủ nhỏ (ví dụ Cloudflare Worker).
+- **Apps Script** chịu được vài trăm thiệp và vài nghìn lượt xem mỗi ngày. Khi lớn hơn thì chuyển sang Firebase hoặc Supabase. Chỉ cần viết lại `assets/api.js`, giao diện giữ nguyên.
+- Mỗi tài khoản được giữ tối đa 3 thiệp đang dùng thử, để tránh bị lạm dụng.

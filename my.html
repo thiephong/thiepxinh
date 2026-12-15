@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiệp của tôi - {BRAND}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+h1{font:700 34px var(--display);margin:30px 0 4px}
+.list{display:grid;gap:14px;margin:20px 0 40px}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px}
+.item .mini{aspect-ratio:390/600;border-radius:12px}
+.item h2{font:600 21px var(--display)}
+.item .meta{color:var(--soft);font-size:14px;margin-top:2px}
+.item .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stats div{background:#faf5f1;border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font:700 26px var(--display);color:var(--brand)}
+.stats span{font-size:12.5px;color:var(--soft)}
+.gl{margin-top:14px;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.gl table{width:100%;border-collapse:collapse;font-size:14px}
+.gl th,.gl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gl th{background:#faf5f1;position:sticky;top:0}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#fff}
+.tabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Thiệp của tôi</h1>
+  <p style="color:var(--soft)">Quản lý thiệp, xem khách xác nhận tham dự và lời chúc.</p>
+  <div class="list" id="list"><div class="empty">Đang tải…</div></div>
+</main>
+<script src="assets/config.js"></script>
+<script src="assets/util.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/engine.js"></script>
+<script src="templates/ngoc-trai.js"></script>
+<script src="templates/nhung-do.js"></script>
+<script src="templates/tulip-trang.js"></script>
+<script src="templates/hien-dai.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const e = U.esc, list = document.getElementById("list");
+  App.header("my");
+  const names = d => d.brideFirst ? [d.bride.short, d.groom.short] : [d.groom.short, d.bride.short];
+
+  async function load() {
+    if (!API.session()) { list.innerHTML = `<div class="empty"><p>Đăng nhập để xem thiệp của bạn.</p><div id="lg" style="display:flex;justify-content:center;margin-top:14px"></div></div>`; mountLogin(document.getElementById("lg"), () => location.reload()); return; }
+    let cards = [];
+    try { cards = await API.myCards(); } catch (er) { list.innerHTML = `<div class="empty">${e(er.message)}</div>`; return; }
+    if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu và tạo thiệp</a></div>`; return; }
+    list.innerHTML = "";
+    cards.forEach(c => {
+      const d = Object.assign(TX.sample(), c.data), p = U.parts(d.party.date);
+      const el = document.createElement("article"); el.className = "item";
+      el.innerHTML = `<div class="mini"></div><div>
+        <h2>${e(names(d).join(" & "))}</h2>
+        <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e(TX.map[c.template] ? TX.map[c.template].name : c.template)} · mã ${e(c.id)}</p>
+        <p style="margin-top:6px">${App.status(c)}</p>
+        <div class="acts">
+          <a class="btn sm primary" href="editor.html?id=${encodeURIComponent(c.id)}">Sửa</a>
+          <a class="btn sm" href="t.html?id=${encodeURIComponent(c.id)}">Xem</a>
+          <button class="btn sm" type="button" data-g>Khách mời${c.rsvpCount ? " (" + c.rsvpCount + ")" : ""}</button>
+          <button class="btn sm" type="button" data-l>Lấy link</button>
+          ${c.status !== "paid" ? `<button class="btn sm ghost" type="button" data-pay>Kích hoạt</button>` : ""}
+          <button class="btn sm danger" type="button" data-del>Xoá</button>
+        </div></div>`;
+      list.appendChild(el);
+      App.mini(el.querySelector(".mini"), c.template, d, { cover: false });
+      el.querySelector("[data-g]").onclick = () => guests(c, d);
+      el.querySelector("[data-l]").onclick = () => links(c);
+      const pb = el.querySelector("[data-pay]"); if (pb) pb.onclick = () => App.pay(c.id, load);
+      el.querySelector("[data-del]").onclick = () => del(c, d);
+    });
+  }
+
+  function links(c) {
+    const link = App.link(c.id);
+    const d = App.dialog(`<h3>Gửi thiệp</h3>
+      <div class="field"><span>Link chung</span><div class="copyrow"><input readonly value="${e(link)}" aria-label="Link thiệp"><button class="btn sm primary" type="button" data-cp="${e(link)}">Sao chép</button></div></div>
+      <label class="field"><span>Danh sách khách (mỗi dòng một tên)</span><textarea id="gl" rows="5" placeholder="Anh Nam và gia đình&#10;Chị Hoa&#10;Bạn Tuấn"></textarea></label>
+      <button class="btn" type="button" id="mk" style="margin-top:10px">Tạo link cho từng khách</button><div id="out"></div>`);
+    d.addEventListener("click", ev => { const b = ev.target.closest("[data-cp]"); if (b) App.copy(b.dataset.cp); });
+    d.querySelector("#mk").onclick = () => {
+      const ns = d.querySelector("#gl").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const all = ns.map(n => n + ": " + App.link(c.id, n)).join("\n");
+      d.querySelector("#out").innerHTML = ns.map(n => { const l = App.link(c.id, n); return `<div class="copyrow"><input readonly value="${e(l)}" aria-label="Link cho ${e(n)}"><button class="btn sm" type="button" data-cp="${e(l)}">${e(n)}</button></div>`; }).join("") + (ns.length > 1 ? `<button class="btn primary" type="button" data-cp="${e(all)}" style="margin-top:12px">Sao chép tất cả</button>` : "");
+    };
+  }
+
+  async function guests(c, data) {
+    const d = App.dialog(`<h3>Khách mời</h3><div id="g"><p class="empty">Đang tải…</p></div>`);
+    let g;
+    try { g = await API.guests(c.id); } catch (er) { d.querySelector("#g").innerHTML = `<p class="empty">${e(er.message)}</p>`; return; }
+    const yes = g.rsvp.filter(r => r.attend === "Có");
+    const people = yes.reduce((s, r) => s + (parseInt(r.count) || 1), 0);
+    const row = r => `<tr><td>${e(r.name)}</td><td>${e(r.attend)}</td><td>${e(r.count)}</td><td>${e(r.side)}</td></tr>`;
+    const tsv = ["Tên\tTham dự\tSố người\tKhách của", ...g.rsvp.map(r => [r.name, r.attend, r.count, r.side].join("\t"))].join("\n");
+    d.querySelector("#g").innerHTML = `<div class="stats"><div><b>${yes.length}</b><span>Xác nhận đến</span></div><div><b>${people}</b><span>Tổng số người</span></div><div><b>${g.wishes.length}</b><span>Lời chúc</span></div></div>
+      <div class="tabs"><button type="button" aria-pressed="true" data-t="r">Tham dự</button><button type="button" aria-pressed="false" data-t="w">Lời chúc</button></div>
+      <div class="gl" id="tr">${g.rsvp.length ? `<table><thead><tr><th>Tên</th><th>Đến</th><th>Số người</th><th>Khách của</th></tr></thead><tbody>${g.rsvp.map(row).join("")}</tbody></table>` : `<p class="empty">Chưa có ai xác nhận.</p>`}</div>
+      <div class="gl" id="tw" hidden>${g.wishes.length ? `<table><tbody>${g.wishes.slice().reverse().map(w => `<tr><td><b>${e(w.name)}</b><br>${e(w.msg)}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">Chưa có lời chúc.</p>`}</div>
+      ${g.rsvp.length ? `<button class="btn sm" type="button" id="cp" style="margin-top:12px">Sao chép danh sách (dán vào Excel)</button>` : ""}`;
+    d.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { d.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); d.querySelector("#tr").hidden = b.dataset.t !== "r"; d.querySelector("#tw").hidden = b.dataset.t !== "w"; });
+    const cp = d.querySelector("#cp"); if (cp) cp.onclick = () => App.copy(tsv);
+  }
+
+  function del(c, data) {
+    const d = App.dialog(`<h3>Xoá thiệp?</h3><p style="margin-top:8px">Thiệp <b>${e(names(data).join(" & "))}</b> cùng danh sách khách và lời chúc sẽ bị xoá, link thiệp không mở được nữa. Không thể hoàn tác.</p>
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn danger" type="button" id="ok">Xoá vĩnh viễn</button></div>`);
+    d.querySelector("#ok").onclick = async () => { try { await API.deleteCard(c.id); App.close(d); U.toast("Đã xoá thiệp"); load(); } catch (er) { U.toast(er.message); } };
+  }
+  load();
+}
+</script>
+</body>
+</html>

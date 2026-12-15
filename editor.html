@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chỉnh sửa thiệp - {BRAND}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar .back{width:44px;height:44px;border-radius:50%;border:0;background:#f3ece7;display:grid;place-items:center;text-decoration:none;color:var(--ink);font-size:20px;flex:none}
+.bar label{flex:1;max-width:340px;display:flex;flex-direction:column;font-size:12px;color:var(--soft)}
+.bar select{font:600 16px var(--sans);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.bar .st{font-size:13px;color:var(--soft);margin-left:auto;white-space:nowrap}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);min-height:0}
+.form{overflow:auto;padding:14px 14px 120px;border-right:1px solid var(--line)}
+.stage{display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#f5e3e7,var(--bg) 70%);min-height:0;overflow:auto}
+.stage .phone{width:min(390px,100%);height:min(820px,calc(100vh - 140px));display:flex}
+.stage .phone iframe{flex:1;width:100%;border:0;border-radius:28px;background:#fff}
+.stage .tools{display:flex;gap:8px;margin-bottom:12px}
+.grp{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.grp>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;font-weight:600;cursor:pointer}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);transition:transform .2s}
+.grp[open]>summary::before{transform:rotate(45deg)}
+.grp .in{padding:0 16px 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--brand)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pic{position:relative;aspect-ratio:.8;border-radius:10px;overflow:hidden;background:#f1ebe6 center/cover;border:1px solid var(--line)}
+.pic button{position:absolute;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1}
+.pic .rm{top:4px;right:4px}.pic .ml{bottom:4px;left:4px}.pic .mr{bottom:4px;right:4px}
+.add{display:grid;place-items:center;aspect-ratio:.8;border:1.5px dashed #d8c7bd;border-radius:10px;color:var(--brand);font-weight:600;font-size:14px;cursor:pointer;text-align:center;padding:6px}
+.add input{display:none}
+.cover-pic{width:120px}
+.tlr{display:grid;grid-template-columns:82px minmax(0,1fr) 40px;gap:8px;margin-top:8px}
+.tlr input{font:16px var(--sans);padding:10px;border:1px solid var(--line);border-radius:10px;width:100%}
+.tlr button,.mini-x{width:40px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:18px}
+.colors{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.colors input{width:48px;height:48px;border:1px solid var(--line);border-radius:12px;padding:3px;background:#fff}
+.bankc{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:10px}
+.lun{color:var(--brand);font-size:13px;margin-top:4px}
+.mtabs{display:none}
+@media(max-width:860px){
+  .main{grid-template-columns:1fr}
+  .form,.stage{grid-area:1/1}
+  body[data-v=form] .stage{visibility:hidden}
+  body[data-v=view] .form{visibility:hidden}
+  .stage .phone{height:calc(100vh - 170px);padding:6px;border-radius:30px}
+  .mtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+  .mtabs button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600}
+  .mtabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .bar .st{display:none}
+}
+</style>
+</head>
+<body data-v="form">
+<div class="bar">
+  <a class="back" href="my.html" aria-label="Về Thiệp của tôi">←</a>
+  <label>Đổi mẫu<select id="tpl"></select></label>
+  <span class="st" id="st"></span>
+  <button class="btn primary" type="button" id="pub">Xuất bản</button>
+</div>
+<div class="main">
+  <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
+  <div class="stage">
+    <div class="tools"><button class="btn sm" type="button" id="replay">Xem màn mở thiệp</button></div>
+    <div class="phone"><iframe id="pv" title="Bản xem trước thiệp"></iframe></div>
+  </div>
+</div>
+<div class="mtabs"><button type="button" data-v="form" aria-pressed="true">Chỉnh sửa</button><button type="button" data-v="view" aria-pressed="false">Xem trước</button></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/util.js"></script>
+<script src="assets/api.js"></script>
+<script src="assets/engine.js"></script>
+<script src="templates/ngoc-trai.js"></script>
+<script src="templates/nhung-do.js"></script>
+<script src="templates/tulip-trang.js"></script>
+<script src="templates/hien-dai.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const e = U.esc, $ = s => document.querySelector(s);
+  document.title = document.title.replace("{BRAND}", APP.BRAND);
+  const q = new URLSearchParams(location.search || location.hash.slice(1));
+  let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null;
+  let data = TX.sample();
+  const fix = () => { data.party2 = Object.assign({ on: false, label: "Tiệc nhà gái", time: "", venue: "", address: "", map: "" }, data.party2 || {}); if (!data.party.label) data.party.label = "Tiệc nhà trai"; };
+  fix();
+  const DRAFT = "tx-draft-" + (id || "new");
+
+  /* ---------- đọc / ghi theo đường dẫn "groom.full" ---------- */
+  const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], data);
+  const set = (p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((o, k) => o[k] = o[k] || {}, data)[last] = v; };
+
+  /* ---------- cấu trúc form ---------- */
+  const T = (p, label, o = {}) => ({ p, label, ...o });
+  const GROUPS = [
+    ["Thông tin cơ bản", [T("title", "Tiêu đề", { hint: "Ví dụ: Save the date, Lễ thành hôn" }), [T("groom.full", "Họ tên chú rể"), T("bride.full", "Họ tên cô dâu")], [T("groom.short", "Tên ngắn chú rể"), T("bride.short", "Tên ngắn cô dâu")], [T("groom.role", "Danh xưng chú rể"), T("bride.role", "Danh xưng cô dâu")], T("brideFirst", "Hiện tên cô dâu trước", { type: "check" })], true],
+    ["Gia đình hai bên", [[T("groom.father", "Bố chú rể"), T("bride.father", "Bố cô dâu")], [T("groom.mother", "Mẹ chú rể"), T("bride.mother", "Mẹ cô dâu")], [T("groom.addr", "Địa chỉ nhà trai"), T("bride.addr", "Địa chỉ nhà gái")], T("intro", "Lời báo tin", { type: "area" })]],
+    ["Lễ thành hôn", [[T("ceremony.date", "Ngày", { type: "date" }), T("ceremony.time", "Giờ", { type: "time" })], T("ceremony.place", "Nơi cử hành")]],
+    ["Tiệc cưới", [T("party.date", "Ngày tiệc", { type: "date" }), [T("party.welcome", "Đón khách", { type: "time" }), T("party.time", "Khai tiệc", { type: "time" })], T("party.venue", "Tên nhà hàng / địa điểm"), T("party.address", "Địa chỉ"), T("party.map", "Link Google Maps", { type: "map", hint: "Mở Google Maps, giữ tay lên đúng chỗ, bấm Chia sẻ → Sao chép đường liên kết rồi dán vào đây để thiệp hiện bản đồ đúng vị trí" }), T("party.label", "Tên gọi tiệc (khi có 2 tiệc)", { hint: "Ví dụ: Tiệc nhà trai" })]],
+    ["Tiệc thứ hai (nếu có)", [T("party2.on", "Có tiệc thứ hai (ví dụ nhà gái tổ chức riêng)", { type: "check" }), [T("party2.label", "Tên gọi tiệc"), T("party2.time", "Giờ", { type: "time" })], T("party2.venue", "Địa điểm"), T("party2.address", "Địa chỉ"), T("party2.map", "Link Google Maps", { type: "map" })]],
+    ["Ảnh và nhạc", [T("photos.cover", "Ảnh bìa", { type: "img" }), T("photos.album", "Album ảnh", { type: "album" }), T("music", "Nhạc nền", { type: "audio" }), T("show.album", "Hiện album", { type: "check" })]],
+    ["Lịch trình ngày cưới", [T("timeline", "", { type: "timeline" }), T("show.timeline", "Hiện lịch trình", { type: "check" })]],
+    ["Dress code", [T("dress", "Màu gợi ý", { type: "colors" }), T("dressNote", "Ghi chú", { type: "area" }), T("show.dress", "Hiện dress code", { type: "check" })]],
+    ["Hộp quà mừng", [T("banks", "", { type: "banks" }), T("show.gift", "Hiện hộp quà mừng", { type: "check" })]],
+    ["Khách mời và lời cảm ơn", [T("show.rsvp", "Cho khách xác nhận tham dự", { type: "check" }), T("show.wishes", "Hiện sổ lưu bút", { type: "check" }), T("thanks", "Lời cảm ơn cuối thiệp", { type: "area" })]]
+  ];
+
+  const input = f => {
+    const v = get(f.p), id_ = "f_" + f.p.replace(/\./g, "_");
+    switch (f.type) {
+      case "check": return `<label class="chk"><input type="checkbox" data-p="${f.p}" ${v ? "checked" : ""}>${e(f.label)}</label>`;
+      case "area": return `<label class="field"><span>${e(f.label)}</span><textarea data-p="${f.p}" rows="3">${e(v)}</textarea></label>`;
+      case "img": return `<div class="field"><span>${e(f.label)}</span><div class="pics"><div class="pic cover-pic" data-img="${f.p}"></div><label class="add">Chọn ảnh<input type="file" accept="image/*" data-up="${f.p}"></label></div></div>`;
+      case "album": return `<div class="field"><span>${e(f.label)}</span><div class="pics" id="album"></div><small>Nên dùng 4 đến 10 ảnh dọc.</small></div>`;
+      case "audio": return `<div class="field"><span>${e(f.label)}</span><div id="aud"></div><label class="btn sm" style="margin-top:8px">Tải nhạc lên (mp3)<input type="file" accept="audio/mpeg,audio/*" data-audio hidden></label><input data-p="music" placeholder="Hoặc dán link file mp3" style="margin-top:8px"></div>`;
+      case "map": return `<label class="field"><span>${e(f.label)}</span><input data-p="${f.p}" data-map="${f.p.split(".")[0]}" value="${e(v)}" inputmode="url" placeholder="https://maps.app.goo.gl/…">${f.hint ? `<small>${e(f.hint)}</small>` : ""}<small class="lun" data-mapst="${f.p.split(".")[0]}">${get(f.p.split(".")[0] + ".lat") ? "✓ Đã có vị trí trên bản đồ" : ""}</small></label>`;
+      case "timeline": return `<div id="tl"></div><button class="btn sm" type="button" id="tlAdd" style="margin-top:10px">+ Thêm mốc</button>`;
+      case "colors": return `<div class="field"><span>${e(f.label)}</span><div class="colors">${(v || []).map((c, i) => `<input type="color" value="${e(c)}" data-color="${i}" aria-label="Màu ${i + 1}">`).join("")}</div></div>`;
+      case "banks": return (v || []).map((b, i) => `<div class="bankc"><div class="two"><label class="field"><span>Người nhận</span><input data-p="banks.${i}.who" value="${e(b.who)}"></label><label class="field"><span>Tên chủ tài khoản</span><input data-p="banks.${i}.name" value="${e(b.name)}"></label><label class="field"><span>Ngân hàng</span><input data-p="banks.${i}.bank" value="${e(b.bank)}"></label><label class="field"><span>Số tài khoản</span><input data-p="banks.${i}.num" value="${e(b.num)}" inputmode="numeric"></label></div><div class="field"><span>Mã QR</span><div class="pics"><div class="pic" data-img="banks.${i}.qr" style="aspect-ratio:1"></div><label class="add" style="aspect-ratio:1">Chọn ảnh QR<input type="file" accept="image/*" data-up="banks.${i}.qr"></label></div></div></div>`).join("");
+      default: return `<label class="field"><span>${e(f.label)}</span><input id="${id_}" type="${f.type || "text"}" data-p="${f.p}" value="${e(v)}">${f.hint ? `<small>${e(f.hint)}</small>` : ""}${f.type === "date" ? `<span class="lun" data-lun="${f.p}"></span>` : ""}</label>`;
+    }
+  };
+  const renderForm = () => {
+    $("#form").innerHTML = GROUPS.map(([title, fields, open]) => `<details class="grp" ${open ? "open" : ""}><summary>${e(title)}</summary><div class="in">${fields.map(f => Array.isArray(f) ? `<div class="two">${f.map(input).join("")}</div>` : input(f)).join("")}</div></details>`).join("");
+    drawPics(); drawAlbum(); drawTL(); drawAudio(); drawLunar();
+  };
+  const drawPics = () => document.querySelectorAll("[data-img]").forEach(el => { const v = get(el.dataset.img); el.style.backgroundImage = v ? `url("${v}")` : ""; el.innerHTML = v ? `<button class="rm" type="button" data-rmimg="${el.dataset.img}" aria-label="Xoá ảnh">×</button>` : ""; });
+  const drawAlbum = () => {
+    const a = data.photos.album = (data.photos.album || []).filter(x => x !== undefined);
+    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="${src ? `background-image:url('${e(src)}')` : ""}"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-mv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-mv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>`;
+  };
+  const drawTL = () => { $("#tl").innerHTML = data.timeline.map((r, i) => `<div class="tlr"><input type="time" value="${e(r[0])}" data-tl="${i},0" aria-label="Giờ"><input value="${e(r[1])}" data-tl="${i},1" aria-label="Nội dung"><button type="button" data-tlrm="${i}" aria-label="Xoá mốc">×</button></div>`).join(""); };
+  const drawAudio = () => { const a = $("#aud"); a.innerHTML = data.music ? `<audio controls src="${e(data.music)}" style="width:100%"></audio><button class="btn sm danger" type="button" id="audRm" style="margin-top:6px">Bỏ nhạc</button>` : `<small>Chưa có nhạc nền.</small>`; };
+  const drawLunar = () => document.querySelectorAll("[data-lun]").forEach(el => el.textContent = U.lunarText(get(el.dataset.lun)));
+
+  /* ---------- link Google Maps → toạ độ ---------- */
+  async function findCoords(key, url) {
+    const st = document.querySelector(`[data-mapst="${key}"]`);
+    const p = data[key] = data[key] || {};
+    if (!url) { delete p.lat; delete p.lng; if (st) st.textContent = ""; changed(); return; }
+    if (st) st.textContent = "Đang tìm vị trí…";
+    try {
+      const c = await API.mapCoords(url);
+      if (c) { p.lat = c.lat; p.lng = c.lng; if (st) st.textContent = "✓ Đã có vị trí trên bản đồ"; }
+      else { delete p.lat; delete p.lng; if (st) st.textContent = "Chưa đọc được vị trí từ link này, thiệp sẽ tìm theo địa chỉ"; }
+    } catch (er) { if (st) st.textContent = "Chưa đọc được vị trí, thiệp sẽ tìm theo địa chỉ"; }
+    changed();
+  }
+
+  /* ---------- xem trước ---------- */
+  const pv = $("#pv");
+  let pvTimer = null, keepY = 0, showCover = false;
+  const refresh = (now) => {
+    clearTimeout(pvTimer);
+    pvTimer = setTimeout(() => {
+      try { keepY = pv.contentWindow ? pv.contentWindow.scrollY : 0; } catch (er) { keepY = 0; }
+      pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: showCover });
+      showCover = false;
+    }, now ? 0 : 450);
+  };
+  pv.addEventListener("load", () => { try { if (keepY) pv.contentWindow.scrollTo(0, keepY); } catch (er) {} });
+  $("#replay").onclick = () => { showCover = true; keepY = 0; refresh(true); if (innerWidth <= 860) view("view"); };
+
+  /* ---------- lưu ---------- */
+  let dirty = false, saving = false, saveTimer = null;
+  const st = t => { $("#st").textContent = t; };
+  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data })); } catch (er) {} };
+  const changed = () => { dirty = true; draft(); refresh(); if (id) { st("Đang lưu…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); } else st("Chưa xuất bản"); };
+  async function save() {
+    if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); return; }
+    saving = true;
+    try { card = await API.saveCard({ id, template: tpl, data }); id = card.id; dirty = false; st("Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })); }
+    catch (er) { st("Lưu lỗi"); U.toast(er.message); }
+    saving = false;
+  }
+
+  /* ---------- sự kiện form ---------- */
+  const form = $("#form");
+  form.addEventListener("input", ev => {
+    const t = ev.target;
+    if (t.dataset.p) { set(t.dataset.p, t.type === "checkbox" ? t.checked : t.value); if (t.type === "date") drawLunar(); if (t.dataset.p === "music") drawAudio(); changed(); }
+    if (t.dataset.map) { clearTimeout(t._mt); t._mt = setTimeout(() => findCoords(t.dataset.map, t.value.trim()), 700); }
+    else if (t.dataset.tl) { const [i, j] = t.dataset.tl.split(",").map(Number); data.timeline[i][j] = t.value; changed(); }
+    else if (t.dataset.color) { data.dress[+t.dataset.color] = t.value; changed(); }
+  });
+  form.addEventListener("change", async ev => {
+    const t = ev.target;
+    const up = async (file, kind) => { st("Đang tải lên…"); try { return await API.upload(file, kind); } catch (er) { U.toast(er.message); st(""); return null; } };
+    if (t.dataset.up && t.files[0]) { const u = await up(t.files[0]); if (u) { set(t.dataset.up, u); drawPics(); changed(); } t.value = ""; }
+    if (t.dataset.album !== undefined && t.files.length) {
+      for (const f of t.files) { const u = await up(f); if (u) { data.photos.album = data.photos.album.filter(Boolean); data.photos.album.push(u); drawAlbum(); changed(); } }
+    }
+    if (t.dataset.audio !== undefined && t.files[0]) { const u = await up(t.files[0], "audio"); if (u) { data.music = u; drawAudio(); changed(); } t.value = ""; }
+  });
+  form.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.rmimg) { set(b.dataset.rmimg, ""); drawPics(); changed(); }
+    if (b.dataset.rma) { data.photos.album.splice(+b.dataset.rma, 1); drawAlbum(); changed(); }
+    if (b.dataset.mv) { const [i, d] = b.dataset.mv.split(",").map(Number), a = data.photos.album; [a[i], a[i + d]] = [a[i + d], a[i]]; drawAlbum(); changed(); }
+    if (b.dataset.tlrm) { data.timeline.splice(+b.dataset.tlrm, 1); drawTL(); changed(); }
+    if (b.id === "tlAdd") { data.timeline.push(["", ""]); drawTL(); changed(); }
+    if (b.id === "audRm") { data.music = ""; drawAudio(); changed(); }
+  });
+
+  /* ---------- đổi mẫu ---------- */
+  const sel = $("#tpl");
+  sel.innerHTML = TX.list.map(t => `<option value="${e(t.id)}">${e(t.name)}</option>`).join("");
+  sel.onchange = () => { tpl = sel.value; changed(); refresh(true); };
+
+  /* ---------- xuất bản ---------- */
+  $("#pub").onclick = async () => {
+    await App.needLogin("Đăng nhập để lưu và xuất bản thiệp.");
+    $("#pub").disabled = true;
+    await save();
+    $("#pub").disabled = false;
+    if (!card) return;
+    if (!q.get("id")) { history.replaceState(null, "", "editor.html?id=" + encodeURIComponent(id)); localStorage.removeItem(DRAFT); }
+    const link = App.link(id);
+    const d = App.dialog(`<h3>Thiệp đã sẵn sàng</h3>
+      <p style="margin-top:6px">${App.status(card)}</p>
+      <div class="field"><span>Link thiệp chung</span><div class="copyrow"><input readonly value="${e(link)}" aria-label="Link thiệp"><button class="btn sm primary" type="button" data-cp="${e(link)}">Sao chép</button></div></div>
+      <div class="field"><span>Tạo link có tên khách mời</span><div class="copyrow"><input id="gname" placeholder="Ví dụ: Anh Nam và gia đình"><button class="btn sm" type="button" id="gmake">Tạo link</button></div><div id="glink"></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="${e(link)}">Mở thiệp</a>${card.status !== "paid" ? `<button class="btn primary" type="button" id="act">Kích hoạt thiệp</button>` : ""}<a class="btn ghost" href="my.html">Thiệp của tôi</a></div>`);
+    d.addEventListener("click", ev => { const c = ev.target.closest("[data-cp]"); if (c) App.copy(c.dataset.cp); });
+    d.querySelector("#gmake").onclick = () => { const n = d.querySelector("#gname").value.trim(); if (!n) return; const l = App.link(id, n); d.querySelector("#glink").innerHTML = `<div class="copyrow"><input readonly value="${e(l)}" aria-label="Link cho ${e(n)}"><button class="btn sm primary" type="button" data-cp="${e(l)}">Sao chép</button></div>`; };
+    const a = d.querySelector("#act"); if (a) a.onclick = () => { App.close(d); App.pay(id, async () => { card = await API.getCard(id); }); };
+  };
+
+  /* ---------- xem trên điện thoại: hai tab ---------- */
+  const view = v => { document.body.dataset.v = v; document.querySelectorAll(".mtabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
+  document.querySelectorAll(".mtabs button").forEach(b => b.onclick = () => view(b.dataset.v));
+  addEventListener("beforeunload", ev => { if (dirty && id) { save(); } });
+
+  /* ---------- khởi động ---------- */
+  (async () => {
+    if (id) {
+      st("Đang tải…");
+      try { const c = await API.getCard(id); card = c; tpl = c.template; data = Object.assign(TX.sample(), c.data); st(""); }
+      catch (er) { U.toast(er.message); }
+    } else {
+      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && !q.get("tpl")) { tpl = dr.tpl; data = Object.assign(TX.sample(), dr.data); } } catch (er) {}
+      st("Chưa xuất bản");
+    }
+    fix();
+    if (!TX.map[tpl]) tpl = TX.list[0].id;
+    sel.value = tpl;
+    renderForm(); refresh(true);
+  })();
+}
+</script>
+</body>
+</html>
