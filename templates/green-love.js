@@ -110,7 +110,8 @@ body{background:#eeeeee;font-family:var(--serif)}
     hero: ({ e, H, d, o, sec }) => {
       const [a, b] = H.names(d);
       const album = (d.photos.album || []).filter(Boolean), demo = o.demoPhotos || [];
-      const pool = [d.photos.cover, ...album].filter(Boolean);
+      /* chưa có album riêng → dùng cả bộ ảnh mẫu để các ô không lặp một ảnh */
+      const pool = album.length || !demo.length ? [d.photos.cover, ...album].filter(Boolean) : [d.photos.cover || demo[0], ...demo.slice(1)];
       /* thứ tự ô ảnh (ảnh bìa + album): 0 ảnh lớn đầu · 1-2 cặp ảnh khối olive · 3 ảnh giữa, 4 phải, 5 trái (cụm 3) · 6 ảnh ngang Golden Hour ·
          7 ảnh dọc lớn · 8, 9 hai ảnh nhỏ bên phải · 10-11, 12-13 hai hàng ảnh đôi · ảnh cuối = photos.foot */
       const pic = i => pool.length ? pool[i % pool.length] : (demo[i % Math.max(1, demo.length)] || "");
