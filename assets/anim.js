@@ -226,6 +226,9 @@
         return p;
       };
       const P = Array.from({ length: n }, () => mk(true));
+      /* ảnh cánh hoa thật (cfg.sprites) thay cho hình vẽ */
+      const SPR = (cfg.sprites || []).map(u => { const im = new Image(); im.src = u; return im; });
+      P.forEach((p, i) => { p.img = SPR.length ? SPR[i % SPR.length] : null; });
       let run = true; document.addEventListener("visibilitychange", () => { run = !document.hidden; if (run) raf(f); });
       function f() {
         if (!run) return;
@@ -234,7 +237,7 @@
           x.save(); x.fillStyle = p.c;
           if (kind === "petals") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .6; p.a += p.va; if (p.y > H + 20) P[i] = mk(false); x.translate(p.x, p.y); x.rotate(p.a); x.beginPath(); x.moveTo(0, -p.r); x.quadraticCurveTo(p.r, 0, 0, p.r); x.quadraticCurveTo(-p.r * .6, 0, 0, -p.r); x.globalAlpha = .85; x.fill(); }
           else if (kind === "snow" || kind === "dust") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .4; if (p.y > H + 10 || p.y < -10) P[i] = mk(false); x.globalAlpha = p.o; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill(); }
-          else if (kind === "rise" || kind === "fall") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .5; p.a += p.va; if (p.y < -20 || p.y > H + 20) P[i] = mk(false); x.globalAlpha = p.o; x.translate(p.x, p.y); x.rotate(p.a); x.beginPath(); x.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.29); x.fill(); }
+          else if (kind === "rise" || kind === "fall") { p.w += p.ws; p.y += p.vy; p.x += Math.sin(p.w) * .5; p.a += p.va; if (p.y < -20 || p.y > H + 20) { const im = p.img; P[i] = mk(false); P[i].img = im; } x.globalAlpha = p.o; x.translate(p.x, p.y); x.rotate(p.a); if (p.img && p.img.complete && p.img.naturalWidth) { const s = p.r * 4.2, k = p.img.naturalHeight / p.img.naturalWidth; x.globalAlpha = Math.min(1, p.o + .35); x.drawImage(p.img, -s / 2, -s * k / 2, s, s * k); } else { x.beginPath(); x.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.29); x.fill(); } }
           else if (kind === "sparkle") { p.life += p.ls; const s = Math.max(0, Math.sin(p.life)); if (p.life > 6.28) { P[i] = mk(true); P[i].life = 0; } x.globalAlpha = s; x.translate(p.x, p.y); x.rotate(.785); const r = p.r * (1 + s); x.fillRect(-r / 6, -r * 2, r / 3, r * 4); x.fillRect(-r * 2, -r / 6, r * 4, r / 3); }
           x.restore();
         });
