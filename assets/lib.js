@@ -183,10 +183,13 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
   const SCRIPT = document.currentScript;
   A.base = SCRIPT && SCRIPT.src ? new URL(".", SCRIPT.src).href : "assets/";
   A.packs = {
-    "hoa-kho-nau": { name: "Hoa khô nâu đất", le: 6, canh: 8, has: ["nen-giay", "goc-tren", "goc-duoi", "bo-hoa", "vong-hoa", "day-hoa", "canh-doc", "hop-qua", "dau-sap"] }
+    "hoa-kho-nau": { name: "Hoa khô nâu đất", le: 6, canh: 8, has: ["nen-giay", "goc-tren", "goc-duoi", "bo-hoa", "vong-hoa", "day-hoa", "canh-doc", "hop-qua", "dau-sap", "no"],
+      icons: { camera: "camera", rings: "rings", cake: "cake", cheers: "cheers", music: "music", car: "car", dinner: "cheers", dance: "music" } }
   };
   A.pk = (pack, key) => `${A.base}lib/img/${pack}/${key}.webp`;
   A.pimg = (pack, key, cls = "", style = "") => `<img class="tx-pk ${cls}" src="${A.pk(pack, key)}" alt="" aria-hidden="true" decoding="async"${style ? ` style="${style}"` : ""}>`;
+  /* thay icon nét mảnh của lịch trình (H.icons) bằng icon màu nước của bộ */
+  A.packIcons = (pack, html, icons) => { const P = A.packs[pack]; if (!P || !P.icons || !html) return html; Object.entries(P.icons).forEach(([k, f]) => { if (icons[k]) html = html.split(icons[k]).join(`<img class="tx-pk tx-ico" src="${A.pk(pack, "icon-" + f)}" alt="" aria-hidden="true">`); }); return html; };
   A.petals = pack => { const P = A.packs[pack]; return P && P.canh ? Array.from({ length: P.canh }, (_, i) => A.pk(pack, "canh-" + (i + 1))) : []; };
 
   /* ---------- ảnh thật (nếu có) ---------- */
