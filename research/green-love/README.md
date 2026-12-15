@@ -100,3 +100,11 @@ Không có hoa lá động hay hạt rơi trong mẫu này (`backgroundEffect` m
 
 - Trình duyệt chặn tự phát nhạc khi chưa chạm → cửa vẫn tự mở sau ~2.5s như mẫu, nhạc bắt đầu ở lần chạm đầu tiên (hoặc khi chạm vào dấu sáp).
 - Câu chữ dùng dữ liệu thật của thiệp (2 buổi: Tiệc nhà trai 27/12 16:00, Lễ thành hôn 28/12 11:30).
+
+## 7. Kết quả đối chiếu (15/12/2026)
+
+- Đã dựng mẫu `templates/green-love.js` (khổ 430, toạ độ theo số đo ở mục 2) và áp vào thiệp Hữu Chiến & Thanh Nga.
+- Đối chiếu với ảnh dài của mẫu và ảnh chụp desktop: thứ tự section, vị trí ảnh/chữ, màu olive, khối olive, nút chỉ đường, đếm ngược, thanh công cụ nổi đều khớp.
+- Khác do dữ liệu: thiệp Hữu Chiến có 3 buổi (Lễ thành hôn, Tiệc nhà trai, Tiệc nhà gái) → 3 khối sự kiện, phần dưới tự dời xuống 428px.
+- Chưa làm: bong bóng lời chúc chạy trên màn hình (tuỳ chọn "liveComments" của mẫu) — mẫu gốc không hiện trong ảnh chụp nên không đủ căn cứ dựng.
+- Không đối chiếu được song song trực tiếp vì tab mẫu gốc bị sập sau vài giây trong trình duyệt tích hợp.
