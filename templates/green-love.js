@@ -166,7 +166,7 @@ body{background:#eeeeee;font-family:var(--serif)}
       E.push(box(Y(2794.7), 15, 399.9, 75.7, `<p class="t w" style="font-size:13.76px;line-height:1.8;text-align:justify">${e(d.loveText || "Our wedding story unfolds through soft moments of love — filled with warm smiles, quiet tenderness, and timeless memories that will stay in our hearts forever.")}</p>`, "", an("up")));
       E.push(box(Y(2890.3), 15, 400.2, 265.2, ph(6), "ft", an("flip")));
       E.push(box(Y(3160.3), 15, 250.3, 389.6, ph(7), "", an("left")));
-      E.push(box(Y(3160.3), 275, 147.9, 200, ph(8), "", an("up")));
+      E.push(box(Y(3160.3), 275, 147.9, 200, ph(8), "ft", an("up")));
       E.push(box(Y(3366), 274.7, 150.8, 183.1, ph(9), "ft", an("down")));
       E.push(box(Y(3560.3), 15, 195.2, 284.7, ph(10), "", an("left")));
       E.push(box(Y(3560.3), 220, 195.2, 284.7, ph(11), "", an("right")));
