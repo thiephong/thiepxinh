@@ -40,6 +40,8 @@ body{background:#eeeeee;font-family:var(--serif)}
 .gb{position:absolute;box-sizing:border-box}
 .gb p{margin:0}
 .gb .ph{position:absolute;inset:0;border-radius:0}
+/* ô ảnh ngang / thấp: giữ khuôn mặt (thường ở 1/4 trên ảnh dọc) */
+.ft .ph img{object-position:50% 20%}
 .t{font-family:Lora,Georgia,serif;color:${OL};text-align:center;line-height:1.5}
 .t.up{text-transform:uppercase}.t.b{font-weight:700}.t.dk{color:${INK}}.t.w{color:#fff}
 .olive{background:${OL}}
@@ -103,6 +105,8 @@ body{background:#eeeeee;font-family:var(--serif)}
       const [a, b] = H.names(d);
       const album = (d.photos.album || []).filter(Boolean), demo = o.demoPhotos || [];
       const pool = [d.photos.cover, ...album].filter(Boolean);
+      /* thứ tự ô ảnh (ảnh bìa + album): 0 ảnh lớn đầu · 1-2 cặp ảnh khối olive · 3 ảnh giữa, 4 phải, 5 trái (cụm 3) · 6 ảnh ngang Golden Hour ·
+         7 ảnh dọc lớn · 8, 9 hai ảnh nhỏ bên phải · 10-11, 12-13 hai hàng ảnh đôi · ảnh cuối = photos.foot */
       const pic = i => pool.length ? pool[i % pool.length] : (demo[i % Math.max(1, demo.length)] || "");
       const ph = (i, label = "Ảnh cưới") => H.ph(pic(i), label);
       const p0 = U.parts(d.party.date);
@@ -160,10 +164,10 @@ body{background:#eeeeee;font-family:var(--serif)}
       E.push(box(Y(2724.3), 225, 103.2, 62.8, `<p style="font:400 42.14px/1.5 'Great Vibes',cursive;color:#fff;text-align:center">of</p>`, "", an("up")));
       E.push(box(Y(2740.3), 305, 124.7, 48.2, `<p class="t up w" style="font-size:31.82px;text-align:left">Love</p>`, "", an("up")));
       E.push(box(Y(2794.7), 15, 399.9, 75.7, `<p class="t w" style="font-size:13.76px;line-height:1.8;text-align:justify">${e(d.loveText || "Our wedding story unfolds through soft moments of love — filled with warm smiles, quiet tenderness, and timeless memories that will stay in our hearts forever.")}</p>`, "", an("up")));
-      E.push(box(Y(2890.3), 15, 400.2, 265.2, ph(6), "", an("flip")));
+      E.push(box(Y(2890.3), 15, 400.2, 265.2, ph(6), "ft", an("flip")));
       E.push(box(Y(3160.3), 15, 250.3, 389.6, ph(7), "", an("left")));
       E.push(box(Y(3160.3), 275, 147.9, 200, ph(8), "", an("up")));
-      E.push(box(Y(3366), 274.7, 150.8, 183.1, ph(9), "", an("down")));
+      E.push(box(Y(3366), 274.7, 150.8, 183.1, ph(9), "ft", an("down")));
       E.push(box(Y(3560.3), 15, 195.2, 284.7, ph(10), "", an("left")));
       E.push(box(Y(3560.3), 220, 195.2, 284.7, ph(11), "", an("right")));
       E.push(box(Y(3855.3), 15, 195.2, 284.7, ph(12), "", an("left")));
@@ -179,7 +183,7 @@ body{background:#eeeeee;font-family:var(--serif)}
       E.push(box(Y(4529), 0, 430, 72.2, `<p style="font:400 48.16px/1.5 'Monsieur La Doulaise',cursive;color:${OL};text-align:center">Countdown</p>`, "", an("zoom")));
       E.push(box(Y(4609), 39.6, 350.5, 79.5, H.count()));
       /* ===== cảm ơn ===== */
-      E.push(box(Y(4721.7), 0, 430, 312.9, H.ph(d.photos.foot || pic(6), "Ảnh cưới")));
+      E.push(box(Y(4721.7), 0, 430, 312.9, H.ph(d.photos.foot || pic(6), "Ảnh cưới"), "ft"));
       E.push(box(Y(4820), 0, 430, 215, "", "grad"));
       E.push(box(Y(4835.5), 0, 430, 54.2, `<p style="font:400 36.12px/1.5 'Monsieur La Doulaise',cursive;color:#fff;text-align:center">Thank you</p>`, "", an("up")));
       E.push(box(Y(4894.5), 12.5, 405.1, 84.3, `<p class="t w" style="font-size:13.76px">${e(d.thanks || "")}</p>`, "", an("up")));
