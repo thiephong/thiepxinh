@@ -8,7 +8,7 @@
      • data-stagger="120" trên khối: con data-a tự lệch thời gian; data-sway / data-bob: lắc / nhún liên tục
        (+ data-d độ trễ ms, data-t thời lượng ms) lên phần tử
      • data-px="0.2" để parallax; data-scene để có biến --p (0→1) khi cuộn; data-progress cho thanh tiến độ
-     • anim: { open: "envelope|gate|film|book|flipcard|scroll|ticket|vinyl|curtain", ambient: "petals|snow|sparkle|dust|rise|fall", gallery: "strip|polaroid|…", burst: true }
+     • anim: { open: "envelope|gate|film|book|flipcard|scroll|ticket|vinyl|curtain|door", ambient: "petals|snow|sparkle|dust|rise|fall", gallery: "strip|polaroid|…", burst: true }
    Xem docs/how-to-add-animation.md
    ============================================================ */
 (function () {
@@ -306,6 +306,13 @@
     TXA.openers.curtain = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("ct-open"); await wait(lite ? 1000 : 1800); await fadeOut(cover); done();
+    };
+
+    /* cửa trượt: hai cánh trượt ra hai bên (cánh và dấu sáp do mẫu vẽ: .dr-l/.dr-r) */
+    TXA.openers.door = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("dr-open"); await wait(lite ? 500 : 900); TXA.start(); await wait(lite ? 1100 : 2000);
+      cover.style.pointerEvents = "none"; await fadeOut(cover); done();
     };
 
     /* ---------- khởi động (gọi sau khi mở thiệp) ---------- */
