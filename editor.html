@@ -127,10 +127,14 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <script src="assets/util.js"></script>
 <script src="assets/api.js"></script>
 <script src="assets/engine.js"></script>
+<script src="assets/anim.js"></script>
 <script src="templates/ngoc-trai.js"></script>
 <script src="templates/nhung-do.js"></script>
 <script src="templates/tulip-trang.js"></script>
 <script src="templates/hien-dai.js"></script>
+<script src="templates/thu-tay.js"></script>
+<script src="templates/vuon-xuan.js"></script>
+<script src="templates/thuoc-phim.js"></script>
 <script src="assets/app.js"></script>
 <script>
 {
@@ -195,7 +199,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       <div class="two" style="grid-template-columns:110px minmax(0,1fr)"><label class="field"><span>Giờ</span><input type="time" data-p="timeline.${i}.0" value="${e(r[0])}"></label><label class="field"><span>Nội dung</span><input data-p="timeline.${i}.1" value="${e(r[1])}" placeholder="Đón khách"></label></div>
       <span class="lbl">Biểu tượng</span><div class="icp">${Object.keys(TX.H.icons).map(k => `<button type="button" data-icon="${i},${k}" aria-pressed="${r[2] === k}" aria-label="${k}">${TX.H.icons[k]}</button>`).join("")}</div></div>`).join("") + `<button class="addrow" type="button" data-add="timeline">+ Thêm hoạt động</button>`;
   const dressHTML = () => `<p class="note2">Gợi ý trang phục cho khách mời theo màu sắc chủ đạo của tiệc cưới.</p><div class="field"><span>Màu gợi ý</span><div class="colors">${(data.dress || []).map((c, i) => `<span class="cx"><input type="color" value="${e(c)}" data-p="dress.${i}" aria-label="Màu ${i + 1}"><button type="button" data-rm="dress.${i}" aria-label="Bỏ màu">×</button></span>`).join("")}${(data.dress || []).length < 6 ? `<button class="cadd" type="button" data-add="dress" aria-label="Thêm màu">+</button>` : ""}</div></div>` + fArea("dressNote", "Ghi chú", { rows: 2 });
-  const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
+  const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["", "Theo mẫu"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"], ["strip", "Dải phim"], ["polaroid", "Polaroid"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
   const rsvpHTML = () => `<p class="note2 info">Khách mời xác nhận tham dự ngay trên thiệp. Danh sách xem ở mục Thiệp của tôi → Khách mời.</p>`
     + fSeg("rsvp.mode", "Kiểu hiển thị", [["button", "Nút bấm"], ["inline", "Hiện trực tiếp"]], { hint: data.rsvp.mode === "inline" ? "Form xác nhận hiện sẵn trên thiệp." : "Khách bấm nút để mở form xác nhận." })
     + fSeg("rsvp.limit", "Số người mỗi thiệp", [[false, "Khách tự chọn"], [true, "Giới hạn"]], { hint: data.rsvp.limit ? "" : "Khách tự chọn 1 đến 5+ người." })

@@ -28,7 +28,7 @@ Khoảng cách: bội số 4px; padding section dọc 56–88px; khung nội dun
 
 ## 1. Thư Tay – tối giản thanh lịch
 - **Màu:** nền giấy ngà `#f7f3ec`, nền phụ `#efe8dc`, mực `#2b2722`, chữ phụ `#7a7166`, nhấn xanh ô liu đậm `#4a5a3a`, dấu sáp đỏ rượu `#7d2430`, đường kẻ `#d8cfc0`.
-- **Font:** Cormorant Garamond (serif, tiêu đề và tên), Jost (sans mảnh, nhãn in hoa giãn 0,3em), Pinyon Script (chữ ký trên dấu sáp và lời cảm ơn).
+- **Font:** Cormorant Garamond (serif, tiêu đề và tên), Be Vietnam Pro 300 (sans mảnh, nhãn in hoa giãn 0,3em), Great Vibes (chữ ký trên dấu sáp và lời cảm ơn). Ban đầu định dùng Jost và Pinyon Script nhưng đã bỏ vì không chắc có bộ chữ tiếng Việt.
 - **Bố cục:** một cột hẹp (340px nội dung), mỗi phần là một "chương" đánh số La Mã (I. Lời mời, II. Hai gia đình…), kẻ chỉ mảnh vẽ dần khi cuộn. Hero là số ngày khổng lồ "16·01" xếp dọc, ảnh khung vòm nhỏ ở giữa. Các buổi tiệc dạng "thẻ vé" có đường răng cưa. Album lưới gọn hai cột, ảnh đầu tiên khổ rộng.
 - **Hiệu ứng:** mở phong bì có dấu sáp; chữ tên hiện từng ký tự; đường kẻ SVG vẽ dần; không có hạt nền (giữ sự tĩnh lặng), chỉ có một lớp vân giấy rất nhẹ.
 
@@ -40,6 +40,6 @@ Khoảng cách: bội số 4px; padding section dọc 56–88px; khung nội dun
 
 ## 3. Thước Phim – hiện đại, điện ảnh
 - **Màu:** nền than `#121112`, nền phụ `#1c1a1b`, chữ trắng ngà `#f2ede6`, chữ phụ `#a39a91`, nhấn đỏ phim `#e2463b`, kem `#e9d8bd`.
-- **Font:** Anton (display in hoa, khổng lồ), Instrument Serif (nghiêng, cho tên và trích dẫn), Inter (thân).
+- **Font:** Anton (display in hoa, khổng lồ), Playfair Display nghiêng (tên và trích dẫn; thay Instrument Serif vì thiếu tiếng Việt), Inter (thân).
 - **Bố cục:** hero ảnh tràn viền có Ken Burns, chữ "FOREVER." khổng lồ dùng `mix-blend-mode: difference`, tên hai người ở hai góc như poster phim. Dải chữ chạy ngang (marquee) tên và ngày. Section "Save the date" dính khi cuộn, số ngày phóng to dần. Ảnh đôi xếp chéo, có parallax ngược chiều. Câu chuyện tình yêu đánh số như cảnh phim ("SCENE 01"). Các buổi tiệc dạng "lịch chiếu". Album dạng dải phim cuộn ngang có lỗ phim. Thanh tiến độ đỏ chạy ở đỉnh màn hình.
 - **Hiệu ứng:** đếm ngược phim 3-2-1 rồi cửa chớp mở; chữ lộ dần bằng mask; parallax; section dính; hạt bụi sáng bay lên.

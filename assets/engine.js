@@ -22,7 +22,7 @@
     ],
     sd: { event: 1, timeFmt: "24", countdown: true, envPhoto: "", calBg: "" },
     photos: { cover: "", album: ["", "", "", "", ""], groom: "", bride: "", foot: "" },
-    gallery: "3d",
+    gallery: "",
     story: [
       { when: "2019", title: "Lần đầu gặp gỡ", text: "Một ngày rất bình thường, không ai nghĩ rằng đó là khởi đầu của cả một hành trình." },
       { when: "2021", title: "Chính thức yêu nhau", text: "Từ những tin nhắn đầu tiên đến những chuyến đi chung, hai người dần trở thành một phần không thể thiếu của nhau." },
@@ -121,7 +121,9 @@
   sec.album = (d, o) => {
     let pics = d.photos.album.filter(Boolean);
     if (!pics.length) pics = o.demoPhotos.length ? o.demoPhotos.slice(1, 9) : ["", "", "", ""];
-    const mode = d.gallery || "3d";
+    const mode = d.gallery || o.gallery || "3d";
+    if (mode === "strip") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-strip rv" data-strip tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gs"><div class="gsi">${H.ph(p, "Ảnh " + (i + 1))}</div></div>`).join("")}</div></section>`;
+    if (mode === "polaroid") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-pola">${pics.map((p, i) => `<figure class="gp" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-a="fall" data-d="${(i % 2) * 120}">${H.ph(p, "Ảnh " + (i + 1))}</figure>`).join("")}</div></section>`;
     if (mode === "grid" || mode === "mosaic") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-${mode} rv">${pics.map((p, i) => `<div class="gi">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2>
       <div class="track rv" id="track" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="slide">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div>
@@ -148,6 +150,8 @@
   /* bản đồ thật: có toạ độ thì nhúng theo toạ độ; thiệp thật không có toạ độ thì tìm theo địa chỉ; bản xem thử dùng hình minh hoạ */
   const embedSrc = (p, o) => p.lat && p.lng ? `https://maps.google.com/maps?q=${+p.lat},${+p.lng}&z=16&hl=vi&output=embed`
     : (o.mode === "live" && p.address ? "https://maps.google.com/maps?q=" + encodeURIComponent([p.venue, p.address].filter(Boolean).join(", ")) + "&z=15&hl=vi&output=embed" : "");
+  H.embed = embedSrc; H.mapHref = mapHref; H.MAP = MAP;
+  H.count = () => `<div class="count" aria-live="polite"><div><b id="cdD">–</b><span>Ngày</span></div><div><b id="cdH">–</b><span>Giờ</span></div><div><b id="cdM">–</b><span>Phút</span></div><div><b id="cdS">–</b><span>Giây</span></div></div>`;
   sec.venue = (d, o) => {
     const places = d.events.filter(p => p.venue || p.address);
     if (!places.length) return "";
@@ -361,6 +365,15 @@ button{font:inherit;cursor:pointer;color:inherit}
 .s-rsvp .sheet.inline{transform:none;max-width:420px;margin:0 auto;border-radius:16px;border:1px solid var(--line2);max-height:none;box-shadow:0 20px 40px -30px rgba(0,0,0,.4)}
 .foot{max-width:320px;margin:0 auto 22px;aspect-ratio:.8;border-radius:14px;overflow:hidden}.foot .ph{height:100%}
 .nocd .count{display:none!important}
+.g-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 18% 14px;margin:8px -24px 0;scrollbar-width:none}
+.g-strip::-webkit-scrollbar{display:none}
+.gs{flex:0 0 64%;scroll-snap-align:center}
+.gsi{transform:scale(calc(.86 + .14 * var(--k,1)));opacity:calc(.45 + .55 * var(--k,1));transition:transform .2s linear,opacity .2s linear}
+.gsi .ph{aspect-ratio:.72;border-radius:6px}
+.g-pola{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:26px;padding:0 4px}
+.gp{margin:0;padding:8px 8px 30px;background:#fff;box-shadow:0 14px 26px -16px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}
+.gp .ph{aspect-ratio:.85}
+.gp:nth-child(3n+1){grid-column:span 2;width:78%;justify-self:center}.gp:nth-child(3n+1) .ph{aspect-ratio:1.25}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes drop{50%{transform:translateY(-8px)}}
 @keyframes roll{to{transform:translateY(-50%)}}
@@ -562,9 +575,25 @@ button{font:inherit;cursor:pointer;color:inherit}
         if (el < 5000) requestAnimationFrame(f); else cv.remove();
       })(t0);
     };
-    const start = () => { reveal(); flow(); tlDraw(); petals(); startAuto(); };
+    const A = window.TXA, AC = C.anim || null;
+    const start = () => { reveal(); flow(); tlDraw(); if (!AC) petals(); startAuto(); if (A) A.start(); };
     const cover = $("#cover");
-    if (cover && o.cover) {
+    const opener = A && AC && AC.open && A.openers[AC.open];
+    if (cover && o.cover && opener) {
+      document.body.classList.add("locked");
+      let busy = false;
+      $("#open").addEventListener("click", () => {
+        if (busy) return; busy = true;
+        if (au) { au.preload = "auto"; play(); }
+        opener(cover, () => {
+          if (AC.burst !== false) petalBurst();
+          document.body.classList.remove("locked"); scrollTo(0, 0);
+          if (mBtn && au) mBtn.hidden = false;
+          start(); cover.classList.add("gone");
+          if (LIVE && !reduce) setTimeout(autoScroll, 3000);
+        });
+      });
+    } else if (cover && o.cover) {
       document.body.classList.add("locked");
       $("#open").addEventListener("click", () => {
         if (au) { au.preload = "auto"; play(); }
@@ -589,9 +618,20 @@ button{font:inherit;cursor:pointer;color:inherit}
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
-    const ctx = { e, H, d, o, guestLine };
+    const ctx = { e, H, d, o, guestLine, sec };
+    o.gallery = t.anim && t.anim.gallery;
     const S = d.show;
-    const body = [
+    if (t.order) {
+      /* mẫu tự khai báo thứ tự section; section riêng của mẫu ghi đè section chung */
+      const WHEN = {
+        hero: () => true, note: () => S.note && d.coverNote, info: () => true, couple: () => S.couple,
+        story: () => S.story && d.story.some(x => x.title || x.text), album: () => S.album, party: () => S.sd, venue: () => S.events,
+        timeline: () => S.timeline && d.timeline.some(r => r[0] || r[1]), dress: () => S.dress && (d.dress || []).length,
+        rsvp: () => S.rsvp && d.rsvp.mode === "inline", wishes: () => S.wishes, gift: () => S.gift && d.banks.some(b => b.num), thanks: () => S.thanks
+      };
+      const run = k => { const f = (t.sections && t.sections[k]) || (k === "hero" ? t.hero : sec[k]); if (!f || (WHEN[k] && !WHEN[k]())) return ""; return f.length > 1 ? f(d, o) : f(k === "hero" || (t.sections && t.sections[k]) ? ctx : d); };
+      var body = t.order.map(k => { try { return run(k); } catch (er) { console.error("section " + k, er); return ""; } }).join("\n");
+    } else var body = [
       t.hero(ctx),
       S.note && d.coverNote ? sec.note(d) : "",
       sec.info(d, o),
@@ -608,19 +648,19 @@ button{font:inherit;cursor:pointer;color:inherit}
       S.thanks ? sec.thanks(d) : ""
     ].join("\n");
     const [a, b] = H.names(d);
-    const C = JSON.stringify({ data: d, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes } }).replace(/</g, "\\u003c");
+    const C = JSON.stringify({ data: d, anim: t.anim || null, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes } }).replace(/</g, "\\u003c");
     return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thiệp cưới ${e(a.short)} & ${e(b.short)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">
-<style>${BASE_CSS}\n${t.css}</style></head>
+<style>${BASE_CSS}\n${t.palette ? ":root{" + Object.entries(t.palette).map(([k, v]) => `--${k}:${v}`).join(";") + "}" : ""}\n${t.anim && window.TXA_SRC ? TXA_SRC.css : ""}\n${t.css}</style></head>
 <body class="${o.mode === "thumb" ? "thumb" : ""}${d.sd.countdown === false ? " nocd" : ""}">
 ${t.cover ? t.cover(ctx) : ""}
-<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>
+${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>`}
 <main class="page">${body}</main>
 ${o.mode === "thumb" ? "" : modals(d)}
 ${d.music && o.mode !== "thumb" ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
 ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã hết thời gian dùng thử.<br>Vui lòng liên hệ cô dâu chú rể.</p></div>` : ""}
-<script>window.CARD=${C};${t.script || ""}\n(${RUNTIME.toString()})();</script>
+<script>window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;
   };
   TX.H = H;
