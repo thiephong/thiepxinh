@@ -8,3 +8,13 @@
 6. Tinh chỉnh → commit → đẩy nhánh. **Không merge vào main** cho tới khi Dương duyệt.
 
 Ngoài phạm vi đợt này: ảnh AI thật (cần Dương tạo theo prompt ở `04-asset-library.md`).
+
+## Trạng thái (15/12/2026)
+
+- [x] Asset Library `assets/lib.js`
+- [x] Animation Engine: drop/pin/flip/roll/fly, sway/bob, stagger, openers book/flipcard/scroll, ambient rise/fall
+- [x] 3 mẫu `ky-niem`, `nga-kim`, `cuon-hy` đã đăng ký ở index/editor/my/t
+- [x] `tests/regression.py`: 10 mẫu × 3 bộ dữ liệu × 2 chế độ chuyển động — không lỗi, không cuộn ngang, không kẹt khoá cuộn
+- [x] Chụp kiểm tra mobile 390px và desktop 1280px
+- [ ] Ảnh AI thật cho hoa màu nước (chờ Dương tạo)
+- [ ] Dương duyệt → merge vào main

@@ -618,7 +618,7 @@ button{font:inherit;cursor:pointer;color:inherit}
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
-    const ctx = { e, H, d, o, guestLine, sec };
+    const ctx = { e, H, d, o, guestLine, sec, A: window.TXL };
     o.gallery = t.anim && t.anim.gallery;
     const S = d.show;
     if (t.order) {
