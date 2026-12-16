@@ -193,7 +193,28 @@
     work.scrollLeft = wx * s + wrap.offsetLeft - ax; work.scrollTop = wy * s + wrap.offsetTop - ay;
     drawOverlay();
   }
-  const fitZoom = () => setZoom(Math.min(1.2, (work.clientWidth - 80) / W));
+  const fitZoom = () => setZoom(Math.min(1.2, (work.clientWidth - (MOB.matches ? 20 : 80)) / W));
+
+  /* ---------- điện thoại: các bảng là ngăn kéo từ dưới lên, mở một cái mỗi lần; khung thiệp co lại phía trên ---------- */
+  const MOB = matchMedia("(max-width:760px)");
+  function sheet(which) {
+    const B = document.body.classList, was = ["tab", "props", "layers"].find(k => B.contains("m-" + k)) || null;
+    if (!MOB.matches) which = null;
+    ["tab", "props", "layers"].forEach(k => B.toggle("m-" + k, k === which));
+    B.toggle("m-open", !!which);
+    document.querySelectorAll("#mNav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === which));
+    document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.setAttribute("aria-selected", MOB.matches ? which === "tab" && b.dataset.tab === S.tab : b.dataset.tab === S.tab));
+    if (!!was !== !!which) {           // vùng làm việc đổi chiều cao → giữ đối tượng đang chọn trong tầm nhìn
+      requestAnimationFrame(() => { drawOverlay(); keepSelVisible(); });
+    }
+  }
+  function keepSelVisible() {
+    if (!S.sel || S.sel.k !== "layer") return;
+    const L = layer(S.sel.id), g = L && geom(L); if (!g) return;
+    const top = wrap.offsetTop + g.y * S.scale, bot = top + g.h * S.scale;
+    if (top < work.scrollTop + 10 || bot > work.scrollTop + work.clientHeight - 10) work.scrollTo({ top: top - Math.max(20, (work.clientHeight - g.h * S.scale) / 2), behavior: "smooth" });
+  }
+  MOB.addEventListener && MOB.addEventListener("change", () => { sheet(null); fitZoom(); });
 
   /* ---------- lớp phủ: khung chọn, tay nắm, đường gióng ---------- */
   const HANDLES = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
@@ -206,6 +227,8 @@
   }
   function drawOverlay(guides) {
     const s = S.scale; let h = "";
+    /* cảm ứng: chỉ layer đang chọn chặn cuộn (kéo được), chỗ khác vuốt để cuộn bình thường */
+    const D = DOC(); if (D && D.body) { D.querySelectorAll(".tx-tsel").forEach(e => e.classList.remove("tx-tsel")); const se = S.sel && S.sel.k === "layer" && layerEl(S.sel.id); if (se) se.classList.add("tx-tsel"); }
     if (S.hover && (!S.sel || S.sel.id !== S.hover)) {
       const L = layer(S.hover), g = L && !L.hidden && geom(L);
       if (g) h += `<div class="hbox" style="left:${g.x * s}px;top:${g.y * s}px;width:${g.w * s}px;height:${g.h * s}px;transform:rotate(${g.rot}deg)"></div>`;
@@ -242,11 +265,16 @@
       if (opts.scroll && sid) { const el = secEl(sid); if (el) { const tg = sel.k === "layer" ? geom(layer(sel.id)) : { y: el.getBoundingClientRect().top }; if (tg) work.scrollTo({ top: wrap.offsetTop + tg.y * S.scale - 120, behavior: "smooth" }); } }
     }
     drawOverlay(); refreshPanels();
+    if (MOB.matches) {
+      const pb = document.querySelector('#mNav [data-m="props"]'); if (pb) pb.classList.toggle("dot", sel.k !== "page");
+      if (opts.inserted && document.body.classList.contains("m-tab")) sheet(null);
+    }
   }
   const refreshPanels = () => { renderProps(); renderLayers(); if (S.tab === "sections") renderTab(); };
 
   /* ---------- sự kiện trong iframe ---------- */
   function hookFrame(doc) {
+    const st = doc.createElement("style"); st.textContent = ".tx-tsel,.tx-tsel *{touch-action:none}"; doc.head.appendChild(st);
     doc.addEventListener("pointerdown", onFramePointerDown, true);
     doc.addEventListener("dblclick", onFrameDbl, true);
     doc.addEventListener("pointermove", e => {
@@ -283,8 +311,10 @@
       select(sEl ? { k: "section", id: sEl.dataset.sid } : { k: "page" });
       return;
     }
-    if (!S.sel || S.sel.id !== L.id) select({ k: "layer", id: L.id });
-    startMove(L, e.clientX, e.clientY, 1, e.pointerId, e.target);
+    const was = S.sel && S.sel.id === L.id;
+    if (!was) select({ k: "layer", id: L.id });
+    if (e.pointerType === "touch" && !was) return;      // chạm lần đầu chỉ chọn; chạm lần nữa rồi kéo để di chuyển (tránh kéo nhầm khi cuộn)
+    startMove(L, e.clientX, e.clientY, 1, e.pointerId, e.target, e.pointerType === "touch" && was);
   }
   function onFrameDbl(e) {
     const t = e.target.closest("[data-lid]"); if (!t) return;
@@ -310,7 +340,7 @@
     }
     return { x: bx ? bx.x : nx, y: by ? by.y : ny, gx: bx && bx.g, gy: by && by.g };
   }
-  function startMove(L, x, y, unit, pid, target) {
+  function startMove(L, x, y, unit, pid, target, tapEdit) {
     if (L.locked) return;
     drag = { mode: "move", L, sx: x, sy: y, unit, x0: L.x, y0: topOf(L), moved: false, pid };
     try { target.setPointerCapture(pid); } catch (er) { }
@@ -329,11 +359,12 @@
       drawOverlay(gl); renderPropsLive();
     };
     const up = () => {
-      doc.removeEventListener("pointermove", mv, true); doc.removeEventListener("pointerup", up, true);
+      doc.removeEventListener("pointermove", mv, true); doc.removeEventListener("pointerup", up, true); doc.removeEventListener("pointercancel", up, true);
+      if (!drag) return;
       const moved = drag.moved; drag = null;
-      if (moved) { repaintLayer(L.id); snap(); renderProps(); } else drawOverlay();
+      if (moved) { repaintLayer(L.id); snap(); renderProps(); } else { drawOverlay(); if (tapEdit && L.type === "text") startTextEdit(L); }
     };
-    doc.addEventListener("pointermove", mv, true); doc.addEventListener("pointerup", up, true);
+    doc.addEventListener("pointermove", mv, true); doc.addEventListener("pointerup", up, true); doc.addEventListener("pointercancel", up, true);
   }
   /* tấm chắn trong suốt khi kéo tay nắm: giữ sự kiện chuột ở trang chính kể cả khi con trỏ đi qua iframe,
      và không phụ thuộc phần tử tay nắm (lớp phủ được vẽ lại liên tục) */
@@ -434,7 +465,7 @@
     insertLayer(L);
     if (L.props && L.props.font) ensureFont(fontName(L.props.font)) ? render(true) : (el ? el.insertAdjacentHTML("beforeend", TXC.layerHTML(S.design, L.id, ctx())) : render(true));
     else if (el) el.insertAdjacentHTML(section(sid) && section(sid).type === "flow" ? "afterbegin" : "beforeend", TXC.layerHTML(S.design, L.id, ctx())); else render(true);
-    snap(); select({ k: "layer", id: L.id });
+    snap(); select({ k: "layer", id: L.id }, { inserted: true });
   }
   function delLayer(id) { S.design.layers = S.design.layers.filter(L => L.id !== id); const el = layerEl(id); if (el) el.remove(); snap(); select(null); }
   function dupLayer(id, off = 14) {
@@ -493,9 +524,18 @@
 
   /* ---------- bảng trái ---------- */
   const ICON = { text: "T", image: "Ả", deco: "✿", shape: "■", widget: "⚙" };
-  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderTab(); });
+  document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.onclick = () => {
+    if (MOB.matches) {
+      if (b.dataset.tab === "page") { select({ k: "page" }); return sheet(document.body.classList.contains("m-props") && S.sel.k === "page" ? null : "props"); }
+      if (document.body.classList.contains("m-tab") && S.tab === b.dataset.tab) return sheet(null);
+      S.tab = b.dataset.tab; renderTab(); return sheet("tab");
+    }
+    S.tab = b.dataset.tab; renderTab();
+  });
+  document.querySelectorAll("#mNav button").forEach(b => b.onclick = () => sheet(document.body.classList.contains("m-" + b.dataset.m) ? null : b.dataset.m));
+  $("sheetX").onclick = () => sheet(null);
   function renderTab() {
-    document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+    document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.setAttribute("aria-selected", MOB.matches ? document.body.classList.contains("m-tab") && b.dataset.tab === S.tab : b.dataset.tab === S.tab));
     const T = $("tabBody"), cs = curSec();
     const secName = cs ? (cs === "cover" ? "Bìa" : (section(cs) || {}).name) : null;
     const target = `<p class="note">Thêm vào: <b>${esc(secName || (S.design.sections[0] || {}).name || "")}</b>${cs ? "" : " (chọn một section trên thiệp để đổi)"}</p>`;
@@ -1068,6 +1108,7 @@
     if (kind === "error") { m.textContent = "Không kết nối được máy chủ: " + (msg || ""); x.innerHTML = `<button class="tb pri" onclick="location.reload()">Thử lại</button>`; }
   }
   async function boot() {
+    if (MOB.matches) { try { if (!localStorage.getItem("txs:mhint")) { setTimeout(() => toast("Chạm để chọn · chạm lần nữa rồi kéo để di chuyển · chạm chữ đã chọn để sửa"), 1800); localStorage.setItem("txs:mhint", "1"); } } catch (er) { } }
     if (!API.demo && !API.session()) return gate("login");
     try { S.me = await API.whoami(); }
     catch (er) { return gate(er.code === "AUTH" ? "login" : "error", er.message); }
