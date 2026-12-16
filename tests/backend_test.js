@@ -12,7 +12,7 @@ E.g.append("Users", { email: "Vhdvip@gmail.com", name: "Admin", token: "TA", tok
 E.g.append("Users", { email: "khach@gmail.com", name: "Khách", token: "TK", tokenExp: far });
 E.g.append("Users", { email: "het@gmail.com", name: "Hết hạn", token: "TX", tokenExp: Date.now() - 1000 });
 
-const design = { schema: 1, width: 430, page: { bg: { color: "#fff" }, css: ".a{color:red}</style><script>alert(1)</script>@import url(x.css); .b{background:url(javascript:alert(1))}", script: "alert(1)" },
+const design = { schema: 1, width: 430, page: { bg: { color: "#fff" }, css: ".a{color:red}</style><script>alert(1)</script>@import url(x.css); .b{background:url(javascript:alert(1))} .c{background:url('assets/lib/img/x.webp')} .d{background:url(\"https://lh3.googleusercontent.com/d/1\")} .e{background:url('//evil.com/x')} .f{background:url( 'http://evil.com/x')}", script: "alert(1)" },
   cover: { h: 760 }, sections: [{ id: "s1", name: "S1", type: "free", h: 600 }],
   layers: [{ id: "t1", sec: "s1", type: "text", x: 0, y: 0, w: 100, h: 30, props: { html: '<p onclick="x()">Chào <b>bạn</b><script>alert(1)</script><img src=x onerror=alert(1)></p>' } },
            { id: "d1", sec: "s1", type: "deco", x: 0, y: 0, w: 50, h: 50, props: { src: "lib:flowers/tulip-olive-spray" } }] };
@@ -30,6 +30,7 @@ check("Admin tạo mẫu (bản nháp rev 1)", r.ok && r.data.rev === 1 && r.dat
 r = call("tplGet", { token: "TA", id: "tulip-1", version: "draft" });
 const dd = r.data && r.data.design;
 check("Server làm sạch HTML chữ (bỏ script, onclick, img)", dd && dd.layers[0].props.html === "<p>Chào <b>bạn</b>alert(1)</p>", dd && dd.layers[0].props.html);
+check("CSS giữ ảnh thư viện (url có nháy) và ảnh https, chặn url khác", dd && /url\('assets\/lib\/img\/x\.webp'\)/.test(dd.page.css) && /url\("https:\/\/lh3/.test(dd.page.css) && !/evil/.test(dd.page.css), dd && dd.page.css);
 check("Server bỏ JavaScript trong CSS / script của thiết kế", dd && !/<|@import|javascript:/i.test(dd.page.css) && dd.page.script === undefined, dd && dd.page.css);
 check("Không tạo trùng mã", call("tplCreate", { token: "TA", id: "tulip-1", name: "x", design }).code === "EXISTS");
 check("Từ chối ảnh dataURL chưa tải lên", /tải lên/.test(call("tplCreate", { token: "TA", id: "bad-1", name: "x", design: Object.assign({}, design, { layers: [{ id: "i", sec: "s1", type: "image", x: 0, y: 0, w: 1, h: 1, props: { src: "data:image/png;base64,AAAA" } }] }) }).error));

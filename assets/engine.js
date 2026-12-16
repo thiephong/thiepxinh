@@ -227,6 +227,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .datebox{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;margin:18px auto 0;max-width:300px}
 .datebox .s{font:600 15px var(--serif);letter-spacing:.1em;border-block:1px solid var(--line);padding:6px 0}
 .datebox .d{font:700 56px/1 var(--serif);color:var(--hl)}
+.datebox,.yr,.split b,.ann,.cal p{font-variant-numeric:lining-nums}
 .yr{font:600 20px var(--serif);letter-spacing:.4em;margin-top:6px;padding-left:.4em}
 .lunar{margin-top:8px;font:italic 500 16px var(--serif);opacity:.85}
 .decor{position:absolute;pointer-events:none}

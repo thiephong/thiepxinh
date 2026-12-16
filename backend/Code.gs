@@ -396,7 +396,7 @@ function checkDesign(d) {
   if (d.layers.length > MAX_LAYERS) throw new Error('Thiết kế có quá nhiều layer (tối đa ' + MAX_LAYERS + ')');
   const TYPES = { text: 1, image: 1, deco: 1, shape: 1, widget: 1 };
   const srcOk = s => !s || /^(lib:[a-z0-9-]+\/[a-z0-9-]+|assets\/[\w\/.-]+|https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\/[^\s"'<>]+)$/i.test(String(s));
-  const cleanCss = c => String(c || '').replace(/</g, '').replace(/@import/gi, '').replace(/javascript:/gi, '').replace(/expression\s*\(/gi, '').replace(/url\(\s*['"]?\s*(?!https:\/\/|assets\/|data:image\/svg)[^)]*\)/gi, 'none');
+  const cleanCss = c => String(c || '').replace(/</g, '').replace(/@import/gi, '').replace(/javascript:/gi, '').replace(/expression\s*\(/gi, '').replace(/url\(\s*(?!['"]?\s*(?:https:\/\/|assets\/|data:image\/svg))[^)]*\)/gi, 'none');
   const cleanHtml = h => String(h || '').replace(/<(?!\/?(p|br|b|strong|i|em|u|span)\b)[^>]*>/gi, '').replace(/<(\/?)(p|br|b|strong|i|em|u|span)\b[^>]*>/gi, '<$1$2>');
   const ids = {};
   d.sections.forEach(s => { if (!s || typeof s.id !== 'string') throw new Error('Section thiếu mã'); ids[s.id] = 1; if (s.cls) s.cls = String(s.cls).replace(/[^\w -]/g, ''); if (s.bg && !srcOk(s.bg.image)) throw new Error('Ảnh nền section phải được tải lên trước khi lưu'); });

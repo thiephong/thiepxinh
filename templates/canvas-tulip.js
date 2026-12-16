@@ -39,8 +39,11 @@
 .cv-olive .block{margin:0;border-radius:0;background:transparent;padding-top:10px;padding-bottom:20px}.cv-olive .block::before,.cv-olive .block::after{display:none}
 .cv-olive .s-book{background:transparent}
 .s-party .cal{background:rgba(246,240,228,.97);border-radius:2px}
-.grid .wd{color:${INK}!important}.grid .wd svg{display:none}
-.grid .wd::before{content:"";position:absolute;inset:-6px -4px;background:url('${LIB("decorations", "pearl-heart")}') center/contain no-repeat;animation:pulse 1.8s ease-in-out infinite}
+.grid .wd{color:${CREAM}!important;font-weight:700}.grid .wd i{position:relative;z-index:2;font-style:normal;margin-top:-2px}
+.grid .wd svg{width:40px;height:37px;color:${OL};z-index:1;animation:pulse 1.8s ease-in-out infinite}
+.grid .wd::before{content:"";position:absolute;inset:-9px -7px;z-index:3;background:url('${LIB("decorations", "pearl-heart")}') center/contain no-repeat;animation:pulse 1.8s ease-in-out infinite;pointer-events:none}
+.datebox .d{font-family:${SERIF};font-weight:600;font-size:64px;letter-spacing:.02em;font-variant-numeric:lining-nums}
+.datebox .s{font-variant-numeric:lining-nums}.yr{font-weight:600;font-variant-numeric:lining-nums}
 .btn{border-radius:999px}
 .cv-open{border-radius:999px;background:${OL};color:${CREAM};font:600 14.5px ${SANS};letter-spacing:.04em;box-shadow:0 12px 22px -10px rgba(60,70,30,.8)}
 .cv-count .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
