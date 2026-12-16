@@ -20,7 +20,7 @@
   TXC.src = s => {
     s = String(s || "");
     if (s.startsWith("lib:")) return window.TXL ? TXL.lib(...s.slice(4).split("/")) : "";
-    return /^(https?:|\.{0,2}\/|assets\/|blob:)/.test(s) ? s : "";
+    return /^(https?:|\.{0,2}\/|assets\/|blob:|data:image\/(png|jpe?g|webp|gif);)/.test(s) ? s : "";
   };
 
   /* ---------- gắn dữ liệu ---------- */
@@ -30,7 +30,7 @@
     "bride.short": "Tên cô dâu (ngắn)", "bride.full": "Tên cô dâu (đầy đủ)", "bride.role": "Vai vế cô dâu", "bride.father": "Bố cô dâu", "bride.mother": "Mẹ cô dâu", "bride.addr": "Địa chỉ nhà gái",
     "first.short": "Tên người đứng trước", "second.short": "Tên người đứng sau",
     "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc",
-    "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
+    "venue": "Nơi tổ chức tiệc", "address": "Địa chỉ tiệc", "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
     "photo.cover": "Ảnh bìa", "photo.groom": "Ảnh chú rể", "photo.bride": "Ảnh cô dâu", "photo.foot": "Ảnh cuối thiệp"
   };
   TXC.val = (key, ctx) => {
@@ -46,6 +46,7 @@
       case "date.time": return H.t(d, d.party.time);
       case "date.dowtime": return [p.dow, H.t(d, d.party.time)].filter(Boolean).join(" · ");
       case "guest": return o.guest || ""; case "invite": return d.invite || "Thân mời";
+      case "venue": return (d.party || {}).venue || ""; case "address": return (d.party || {}).address || "";
       case "title": return d.title || ""; case "intro": return d.intro || ""; case "thanks": return d.thanks || ""; case "coverNote": return d.coverNote || "";
     }
     const dp = o.demoPhotos || [];
@@ -68,6 +69,7 @@
       let html;
       if (L.bind) {
         const v = TXC.val(L.bind, ctx);
+        if (!v && ctx.o.edit) return `<div class="cv-text cv-empty" style="${e(fontCss(p))}"><span>[${e(TXC.BINDS[L.bind] || L.bind)}]</span></div>`;
         if (!v && p.hideEmpty !== false) return null;
         html = (p.prefix ? e(p.prefix) : "") + e(v).replace(/\n/g, "<br>") + (p.suffix ? e(p.suffix) : "");
         if (L.bind === "guest") html = `${e(TXC.val("invite", ctx))} <b>${e(v)}</b>`;
@@ -103,7 +105,7 @@
 
   const ANIM = { "fade-in": "fade", "slide-up": "fade-up", "slide-down": "fade-down", "slide-left": "slide-r", "slide-right": "slide-l" };
   TXC.layer = (L, i, ctx) => {
-    if (L.hidden) return "";
+    if (L.hidden) return ctx.o.edit ? `<div class="cv-l cv-lhide" data-lid="${e(L.id)}" hidden></div>` : "";
     const inner = TXC.content(L, ctx);
     if (inner == null) return "";
     const a = L.anim || {}, ai = a.in || {}, lp = a.loop || {};
@@ -144,24 +146,39 @@
     } catch (er) { console.error("widget " + k, er); return ""; }
   };
   TXC.section = (design, s, ctx) => {
-    if (s.hidden) return "";
+    if (s.hidden && !ctx.o.edit) return "";
+    const ed = ctx.o.edit ? (s.hidden ? " cv-shide" : "") : "";
     const lay = design.layers.filter(L => L.sec === s.id).map((L, i) => TXC.layer(L, i, ctx)).join("");
     if (s.type === "flow") {
       const body = (s.widgets || []).map(k => TXC.widget(k, ctx)).join("\n");
-      if (!body.trim()) return "";
-      return `<section class="cv-sec cv-flow${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="${e(bgCss(s.bg))};padding:${px(num((s.pad || [])[0], 0))} 0 ${px(num((s.pad || [])[1], 0))}">${lay}<div class="cv-body">${body}</div></section>`;
+      if (!body.trim() && !ctx.o.edit) return "";
+      return `<section class="cv-sec cv-flow${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="${e(bgCss(s.bg))};padding:${px(num((s.pad || [])[0], 0))} 0 ${px(num((s.pad || [])[1], 0))}">${lay}<div class="cv-body">${body.trim() ? body : `<p class="cv-nowidget">Tiện ích ${e((s.widgets || []).join(", ") || "(chưa có)")} đang ẩn vì thiệp chưa có dữ liệu cho phần này</p>`}</div></section>`;
     }
-    return `<section class="cv-sec cv-free${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="height:${px(s.h || 600)};${e(bgCss(s.bg))}">${lay}</section>`;
+    return `<section class="cv-sec cv-free${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="height:${px(s.h || 600)};${e(bgCss(s.bg))}">${lay}</section>`;
   };
   TXC.cover = (design, ctx) => {
     const c = design.cover;
-    if (!c) return "";
+    if (!c || ctx.o.edit) return "";
     const ls = design.layers.filter(L => L.sec === "cover");
     return `<div class="cover cv-cover" id="cover" style="${e(bgCss(c.bg))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
   };
   TXC.body = (design, ctx) => {
     ctx.design = design;
-    return `<div class="cv" style="${e(bgCss(design.page.bg))}">${design.sections.map(s => { try { return TXC.section(design, s, ctx); } catch (er) { console.error("section " + s.id, er); return ""; } }).join("\n")}</div>`;
+    /* chế độ chỉnh sửa: bìa hiện như một section đầu tiên (id "cover") để kéo thả được */
+    const cov = ctx.o.edit && design.cover ? `<section class="cv-sec cv-free cv-coversec" data-sid="cover" style="height:${px(design.cover.h || 760)};${e(bgCss(design.cover.bg))}">${design.layers.filter(L => L.sec === "cover").map((L, i) => TXC.layer(L, i, ctx)).join("")}</section>` : "";
+    return `<div class="cv${ctx.o.edit ? " cv-edit" : ""}" style="${e(bgCss(design.page.bg))}">${cov}${design.sections.map(s => { try { return TXC.section(design, s, ctx); } catch (er) { console.error("section " + s.id, er); return ""; } }).join("\n")}</div>`;
+  };
+
+  /* dựng lại 1 layer / 1 section (trình thiết kế) */
+  TXC.layerHTML = (design, id, ctx) => {
+    const L = design.layers.find(x => x.id === id); if (!L) return "";
+    const i = design.layers.filter(x => x.sec === L.sec).indexOf(L);
+    return TXC.layer(L, i, ctx);
+  };
+  TXC.sectionHTML = (design, sid, ctx) => {
+    ctx.design = design;
+    if (sid === "cover") return TXC.body(design, ctx).match(/<section class="cv-sec cv-free cv-coversec"[\s\S]*?<\/section>/)[0];
+    const s = design.sections.find(x => x.id === sid); return s ? TXC.section(design, s, ctx) : "";
   };
 
   /* ---------- CSS + script dùng chung cho mọi thiết kế ---------- */
@@ -190,7 +207,18 @@
 .cv-cover{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
 .cv-cover.gone{display:none}
 .cv-stage{position:relative;width:${W}px;zoom:var(--kc,1);transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .9s ease .2s}
-.cv-cover.lift-open .cv-stage{transform:translateY(-38px) scale(1.05);opacity:0}`;
+.cv-cover.lift-open .cv-stage{transform:translateY(-38px) scale(1.05);opacity:0}
+/* chế độ chỉnh sửa */
+.cv-edit [data-a],.cv-edit .rv,.cv-edit .pre{opacity:1!important;transform:none!important;transition:none!important;filter:none!important}
+.cv-edit *,.cv-edit *::before,.cv-edit *::after{animation:none!important}
+.cv-edit [data-px]{transform:none!important}
+.cv-edit .cv-l,.cv-edit .cv-l.cv-deco{pointer-events:auto;cursor:move}
+.cv-edit .cv-l *{pointer-events:none!important}
+.cv-edit .cv-flow>.cv-body{pointer-events:none}
+.cv-edit .cv-empty{opacity:.45;font-style:italic}
+.cv-edit .cv-shide{opacity:.3}
+.cv-edit .cv-sec{outline:1px dashed rgba(120,120,120,.35);outline-offset:-1px}
+.cv-nowidget{margin:0;padding:28px 20px;text-align:center;font:13px var(--sans,sans-serif);color:var(--soft,#888);border:1px dashed rgba(0,0,0,.2);background:rgba(255,255,255,.4)}`;
   TXC.SCRIPT = `
 (function(){
   var cv=document.querySelector('.cv'), st=document.querySelector('.cv-stage');

@@ -287,3 +287,46 @@ Như vậy phân quyền nằm ở server, không chỉ là ẩn nút.
   - Hiển thị gần như trùng bản code (`research/nang-cap-thu-vien/canvas-vs-code.jpg`).
 - **Regression:** tất cả mẫu + `tulip-canvas` × 3 bộ dữ liệu × 2 chế độ hiệu ứng: không lỗi, không tràn ngang, không kẹt khoá cuộn.
 - **Engine:** `TX.add` bỏ qua danh sách công khai nếu `t.hidden`.
+
+---
+
+## 11. Kết quả giai đoạn 2 — Studio (16/12/2026)
+
+**Mở:** `studio.html?tpl=tulip-canvas`. Không cần build. Phần điều khiển kéo / đổi cỡ / xoay **tự viết**, không dùng Moveable:
+- máy làm việc không tải được thư viện ngoài để kiểm thử;
+- trang không phụ thuộc CDN.
+
+| Khu vực | Đã có |
+|---|---|
+| **Thanh trên** | Logo · tên thiết kế (sửa trực tiếp) · Hoàn tác / Làm lại · Zoom − / + / 100% / Vừa khung · trạng thái lưu · Xem trước · Lưu · Xuất bản (khoá tới GĐ3) · menu ⋯ (xuất / nhập JSON, bỏ nháp) · Thoát |
+| **Trái — Section** | Danh sách (gồm Bìa), thêm section tự do / tiện ích, nhân bản (kèm layer), xoá (hỏi xác nhận), lên / xuống, ẩn / hiện |
+| **Trái — Văn bản** | Tiêu đề, đoạn văn, chữ nhỏ cách đều, nội dung tuỳ chỉnh. 10 dòng gắn dữ liệu: tên cô dâu / chú rể (ngắn, đầy đủ), ngày, âm lịch, thứ · giờ, nơi tổ chức, địa chỉ, khách mời |
+| **Trái — Ảnh** | Tải từ máy (tự thu nhỏ 1600px, WebP), thư viện ảnh mẫu, ô ảnh cưới khách thay được, ảnh khung polaroid. Chọn sẵn một ảnh thì bấm ảnh khác sẽ thay. |
+| **Trái — Trang trí** | Thư viện `assets/lib/img/index.json` theo nhóm (phụ kiện, hoa, khung, minh hoạ, bộ Green Love, bộ hoa khô nâu), hình dạng (chữ nhật, tròn, đường kẻ). Chọn sẵn thì bấm để thay, Shift để thêm. |
+| **Trái — Nền** | Nền / texture thư viện hoặc tải lên, áp cho section đang chọn hoặc toàn thiệp |
+| **Trái — Tiện ích** | Đếm ngược, nút mở thiệp (đặt tự do). 13 khối chạy theo dòng (thông tin, tiệc, album, RSVP, lời chúc, quà…) thêm vào section tiện ích hoặc tạo section mới. |
+| **Canvas** | Hiển thị đúng khổ 430px bằng chính bộ hiển thị của thiệp khách. Zoom 25–300% (nút, Ctrl + cuộn, Ctrl ±/0). Kéo vùng (Space + kéo, chuột giữa). Rê chuột hiện viền. Bấm để chọn, Alt + bấm chọn lớp bên dưới. Kéo thả có đường gióng (mép / giữa section và các layer khác; Alt tắt gióng). 8 tay nắm đổi cỡ đúng cả khi đã xoay; ảnh giữ tỉ lệ. Tay xoay bám 0 / 45 / 90° (Shift: bước 15°). Kéo đáy để đổi chiều cao section. Nháy đúp sửa chữ trực tiếp. Menu chuột phải. |
+| **Phải — Thuộc tính** | **Chữ:** gắn dữ liệu / chữ tự do, font (15 font Google có tiếng Việt, tự nạp), cỡ, màu, đậm, nghiêng, in hoa, căn lề, giãn dòng, giãn chữ, bóng chữ. **Ảnh:** nguồn (ảnh bìa / chú rể / cô dâu / album…), thay, xoá, lấp đầy / vừa khung, cắt (ngang, dọc, phóng), bo góc, bóng, khung polaroid. **Trang trí:** thay hình, lật ngang / dọc, bóng đổ. **Hình dạng:** nền, viền. **Mọi đối tượng:** X / Y / rộng / cao / xoay / độ mờ, neo mép trên / dưới, khoá, ẩn, căn giữa, hiệu ứng (xuất hiện 8 kiểu + trễ + thời lượng, lặp: lắc / bồng bềnh / nhịp, parallax), quyền của khách. **Section:** tên, cao hoặc lề, tiện ích, nền, lớp CSS. **Thiệp:** màu chủ đạo, nền, màn mở, hiệu ứng nền, kiểu album, CSS nâng cao. |
+| **Phải — Layer** | Danh sách theo section đang chọn (trên cùng trước), đồng bộ với canvas. Đổi tên (nháy đúp), ẩn, khoá, kéo thả đổi thứ tự, lên / xuống / lên đầu / xuống cuối, nhân bản, xoá. |
+| **Phím tắt** | Ctrl+Z / Y (Ctrl+Shift+Z), Ctrl+C / V, Ctrl+D, Delete, mũi tên (Shift ×10), Ctrl+] / [ (+Shift), Ctrl+L, Ctrl+H, Ctrl+S, Esc |
+| **Lưu** | Undo / redo 200 bước. Tự lưu nháp trong trình duyệt sau 0,8 giây. Lưu thủ công (Ctrl+S). Mở lại hỏi khôi phục nháp. Cảnh báo khi đóng tab chưa lưu. Xuất / nhập file JSON. |
+| **Xem trước** | Mở tab mới với thiệp hoàn chỉnh như khách thấy: bìa, nút mở, hiệu ứng. |
+
+**Kiểm thử tự động:** `tests/studio_test.py` mô phỏng chuột và bàn phím thật, **43/43 đạt**. Các bước:
+1. Chọn đối tượng, kéo, đổi cỡ giữ tỉ lệ, xoay.
+2. Thêm chữ rồi sửa trực tiếp; đổi font / cỡ / đậm / căn.
+3. Thêm ảnh, cắt ảnh, gắn khung; thêm hoa, lật.
+4. Đổi nền section.
+5. Layer: đồng bộ, lên / xuống cuối, ẩn, khoá, đổi tên.
+6. Phím tắt: copy / paste, nhân bản, xoá, undo / redo, mũi tên.
+7. Section: thêm, nhân bản, đổi thứ tự, xoá; thêm tiện ích.
+8. Zoom; hiệu ứng.
+9. Lưu → tải lại trang → khôi phục; xem trước.
+10. Không có lỗi JavaScript.
+
+**Chưa làm (để GĐ3–4):**
+- lưu lên máy chủ, xuất bản, lịch sử phiên bản, phân quyền server
+- ảnh tải lên Drive (hiện là dataURL trong bản nháp)
+- chọn nhiều đối tượng cùng lúc
+- chữ uốn cong
+- giao diện điện thoại

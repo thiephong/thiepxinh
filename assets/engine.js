@@ -697,6 +697,14 @@ ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã h
 <script>window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;
   };
+  /* ngữ cảnh hiển thị (dùng cho trình thiết kế canvas: dựng lại từng layer mà không dựng cả thiệp) */
+  TX.ctx = function (data, opts = {}) {
+    const d = TX.norm(data);
+    const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
+    if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
+    const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
+    return { e, H, d, o, guestLine, sec, A: window.TXL };
+  };
   /* thanh thao tác nhanh dùng chung: Lời chúc · Quà mừng · Tham dự · Chia sẻ + nút phát/dừng tự cuộn (mẫu tự làm thanh riêng thì đặt t.ownBar) */
   const QI = {
     wish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
