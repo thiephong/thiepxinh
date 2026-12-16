@@ -330,3 +330,39 @@ Như vậy phân quyền nằm ở server, không chỉ là ẩn nút.
 - chọn nhiều đối tượng cùng lúc
 - chữ uốn cong
 - giao diện điện thoại
+
+## 12. Kết quả Giai đoạn 3 — Lưu trữ máy chủ, phiên bản, phân quyền
+
+**Admin:** `vhdvip@gmail.com` (hằng `ADMINS` trong `backend/Code.gs`, so khớp không phân biệt hoa thường). Muốn thêm admin: thêm email vào mảng rồi triển khai phiên bản mới.
+
+### Dữ liệu
+| Nơi | Nội dung |
+|---|---|
+| Sheet `Templates` | id, name, category, status (draft/published/archived), currentVersion, draftFileId, draftRev, thumb, desc, tags, created, updated, updatedBy |
+| Sheet `TemplateVersions` | templateId, version, fileId, note, created, by |
+| Drive "Thiệp Xinh - Thiết kế mẫu (JSON)" | `<id>.draft.json` (ghi đè khi lưu nháp) và `<id>.vN.json` (bất biến, tạo khi xuất bản) |
+
+### API (Apps Script)
+`whoami`, `tplList`, `tplGet(id, version='current'|'draft'|n)`, `tplCreate`, `tplSaveDraft(baseRev)`, `tplPublish(baseRev)`, `tplVersions`, `tplRestore`, `tplStatus`, `tplDuplicate`.
+
+- **Phân quyền ở máy chủ:** mọi thao tác ghi, xem nháp, xem phiên bản cũ đều qua `needAdmin` → `FORBIDDEN`. Khách chỉ thấy mẫu `published` và đúng phiên bản hiện hành; mẫu `archived` ẩn khỏi danh sách.
+- **Chống ghi đè:** mỗi lần lưu tăng `draftRev`; client gửi `baseRev`, lệch → `CONFLICT` kèm `{rev, updated, by}`. Studio hỏi: tải bản máy chủ hoặc ghi đè có chủ ý.
+- **Làm sạch dữ liệu:** kiểm tra schema/loại layer/section; nguồn ảnh chỉ `lib:`, `assets/`, ảnh Drive; chặn `data:`; HTML chữ chỉ giữ thẻ định dạng đơn giản; CSS bỏ `<`, `@import`, `javascript:`, `expression(`, url ngoài; giới hạn 600 KB / 600 layer.
+- `LockService` cho mọi thao tác ghi; `CacheService` (chia khúc 90 KB) cho bản khách đọc.
+
+### Studio
+- Cổng vào: chưa đăng nhập → nút Google; không phải admin → bị chặn (máy chủ vẫn kiểm tra từng lệnh).
+- Lưu (Ctrl+S) → ảnh tải từ máy được đưa lên Drive trước → lưu nháp. **Tự lưu mỗi 30 giây** khi có thay đổi.
+- Mất mạng / lỗi: giữ bản nháp trong trình duyệt (`txs:draft:<id>` kèm `baseRev`), tự thử lại sau 20 giây; tải lại trang sẽ hỏi khôi phục.
+- Xuất bản (ghi chú phiên bản) · Lịch sử phiên bản (xem, khôi phục thành nháp) · Lưu trữ/hiện lại · Quản lý mẫu (mở, nhân bản, mẫu mới, đưa mẫu dựng sẵn lên máy chủ).
+- Thiệp khách đã tạo không bị ảnh hưởng khi xuất bản phiên bản mới (GĐ4 sẽ ghim phiên bản vào thiệp).
+
+### Kiểm thử
+- `tests/backend_test.js` — 44/44 (Code.gs chạy trong giả lập `tests/gas_mock.js`).
+- `tests/studio_server_test.py` — 30/30 đầu–cuối với máy chủ giả lập `tests/mock_api.js` (chạy chính Code.gs): quyền khách/chưa đăng nhập, gọi thẳng API bị chặn, tạo/lưu/xuất bản v1–v2, khách chỉ thấy bản xuất bản, lịch sử & khôi phục, xung đột, mất mạng + tải lại trang, tự lưu 30 giây, lưu trữ, nhân bản.
+- `tests/studio_test.py` — 43/43 (GĐ2, chạy chế độ demo).
+
+### Triển khai
+1. Mở dự án Apps Script → dán `backend/Code.gs` mới → Lưu.
+2. Chạy hàm `setup` một lần (tạo 2 sheet mới + thư mục Drive).
+3. Triển khai → Quản lý tùy chọn triển khai → ✏️ Sửa → Phiên bản: **Phiên bản mới** → Triển khai. (Giữ nguyên URL `/exec`.)

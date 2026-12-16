@@ -121,15 +121,36 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 /* ===== thông báo ===== */
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:90;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1}
+.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#f3f4f6;color:var(--soft);white-space:nowrap}
+.chip.pub{background:#dcfce7;color:#166534}.chip.draft{background:#fef3c7;color:#92400e}.chip.arc{background:#e5e7eb;color:#374151}.chip.local{background:#e0f2fe;color:#075985}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:80;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.25);width:100%;max-width:760px;max-height:86vh;overflow:auto;padding:18px 20px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.tbl td .pill{padding:5px 9px;font-size:12px}
 #mobileNote{position:fixed;inset:0;background:rgba(17,24,39,.7);z-index:100;display:none;place-items:center;padding:24px}
 #mobileNote div{background:#fff;border-radius:16px;padding:22px;max-width:360px;text-align:center}
-@media (max-width:760px){#mobileNote{display:grid}}
+@media (max-width:760px){.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#f3f4f6;color:var(--soft);white-space:nowrap}
+.chip.pub{background:#dcfce7;color:#166534}.chip.draft{background:#fef3c7;color:#92400e}.chip.arc{background:#e5e7eb;color:#374151}.chip.local{background:#e0f2fe;color:#075985}
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:80;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.25);width:100%;max-width:760px;max-height:86vh;overflow:auto;padding:18px 20px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.tbl td .pill{padding:5px 9px;font-size:12px}
+#mobileNote{display:grid}}
 </style>
 </head>
 <body>
 <header id="top">
   <a class="logo" href="index.html" title="Về trang chủ"><i>✿</i>Studio</a>
   <input id="dName" aria-label="Tên thiết kế" spellcheck="false">
+  <span id="chip" class="chip" title="Trạng thái mẫu trên máy chủ"></span>
   <div class="grp">
     <button class="tb" id="bUndo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button class="tb" id="bRedo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
@@ -145,10 +166,13 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
   <span id="status">Đang tải…</span>
   <button class="tb" id="bPreview" title="Xem trước như khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Xem trước</button>
   <button class="tb" id="bSave" title="Lưu (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Lưu</button>
-  <button class="tb pri" id="bPublish" title="Xuất bản phiên bản mới (cần máy chủ — giai đoạn 3)" disabled>Xuất bản</button>
+  <button class="tb pri" id="bPublish" title="Xuất bản phiên bản mới cho khách dùng">Xuất bản</button>
   <div class="menu" id="mMore">
     <button class="tb" id="bMore" aria-label="Thêm" title="Thêm">⋯</button>
     <div class="dd">
+      <button id="bMgr">Quản lý mẫu…</button>
+      <button id="bVers">Lịch sử phiên bản…</button>
+      <button id="bArchive">Lưu trữ mẫu (ẩn với khách)</button>
       <button id="bExport">Xuất file thiết kế (.json)</button>
       <label>Nhập file thiết kế…<input type="file" id="fImport" accept=".json,application/json" hidden></label>
       <button id="bReset">Bỏ bản nháp, mở lại mẫu gốc</button>
@@ -193,10 +217,13 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 </aside>
 
 <div id="toast" role="status"></div>
+<div id="modal" class="modal" hidden><div class="mbox"><div class="mhead"><b id="mTitle"></b><button class="ib" id="mClose" aria-label="Đóng">✕</button></div><div id="mBody"></div></div></div>
+<div id="gate" class="modal" hidden><div class="mbox" style="max-width:420px;text-align:center"><p class="ph" style="font-size:17px">Thiệp Xinh Studio</p><p id="gateMsg" style="color:var(--soft)">Đăng nhập bằng tài khoản admin để thiết kế và xuất bản mẫu.</p><div id="gateLogin" style="display:flex;justify-content:center;margin:14px 0"></div><p id="gateExtra"></p></div></div>
 <div id="mobileNote"><div><p><b>Trình thiết kế dùng trên máy tính hoặc máy tính bảng.</b></p><p>Trên điện thoại, chế độ sửa nhanh (chữ, ảnh) sẽ có ở bản dành cho khách.</p><button class="tb pri" onclick="this.closest('#mobileNote').remove()">Vẫn tiếp tục</button></div></div>
 
 <script src="assets/config.js"></script>
 <script src="assets/util.js"></script>
+<script src="assets/api.js"></script>
 <script src="assets/engine.js"></script>
 <script src="assets/anim.js"></script>
 <script src="assets/lib.js"></script>
