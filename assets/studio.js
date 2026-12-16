@@ -319,6 +319,15 @@
     };
     doc.addEventListener("pointermove", mv, true); doc.addEventListener("pointerup", up, true);
   }
+  /* tấm chắn trong suốt khi kéo tay nắm: giữ sự kiện chuột ở trang chính kể cả khi con trỏ đi qua iframe,
+     và không phụ thuộc phần tử tay nắm (lớp phủ được vẽ lại liên tục) */
+  function dragShield(cursor, mv, up) {
+    const sh = document.createElement("div");
+    sh.style.cssText = `position:fixed;inset:0;z-index:999;cursor:${cursor || "default"}`;
+    document.body.appendChild(sh);
+    const u = ev => { sh.remove(); removeEventListener("pointermove", mv, true); removeEventListener("pointerup", u, true); up(ev); };
+    addEventListener("pointermove", mv, true); addEventListener("pointerup", u, true);
+  }
   /* tay nắm trên lớp phủ (toạ độ màn hình) */
   ov.addEventListener("pointerdown", e => {
     const hd = e.target.closest("[data-h]"); if (!hd) return;
@@ -327,7 +336,6 @@
     const L = layer(S.sel.id); if (!L || L.locked) return;
     const g = geom(L), fr = frame.getBoundingClientRect();
     const cX = fr.left + g.cx * S.scale, cY = fr.top + g.cy * S.scale;
-    hd.setPointerCapture(e.pointerId);
     const keep = (L.type === "image" || L.type === "deco");
     const st = { x: L.x, top: topOf(L), w: L.w, h: L.h, rot: L.rot || 0, px: e.clientX, py: e.clientY };
     const mv = ev => {
@@ -352,17 +360,14 @@
       if (el) Object.assign(el.style, { left: L.x + "px", width: L.w + "px", height: L.h + "px", transform: L.rot ? `rotate(${L.rot}deg)` : "" }, L.anchor === "bottom" ? { bottom: L.y + "px" } : { top: L.y + "px" });
       drawOverlay(); renderPropsLive();
     };
-    const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); repaintLayer(L.id); snap(); renderProps(); };
-    hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
+    dragShield(getComputedStyle(hd).cursor, mv, () => { repaintLayer(L.id); snap(); renderProps(); });
   });
   /* kéo cạnh dưới để đổi chiều cao section tự do */
   function startSecResize(e) {
     const sid = S.sel.id, s = sid === "cover" ? S.design.cover : section(sid); if (!s) return;
-    const h0 = s.h || 600, y0 = e.clientY, el = secEl(sid), hd = e.target;
-    hd.setPointerCapture(e.pointerId);
+    const h0 = s.h || 600, y0 = e.clientY, el = secEl(sid);
     const mv = ev => { s.h = Math.max(120, Math.round(h0 + (ev.clientY - y0) / S.scale)); el.style.height = s.h + "px"; frame.style.height = Math.max(600, DOC().documentElement.scrollHeight) + "px"; layout(); drawOverlay(); };
-    const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); snap(); renderProps(); };
-    hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
+    dragShield("ns-resize", mv, () => { snap(); renderProps(); });
   }
 
   /* ---------- sửa chữ trực tiếp ---------- */
@@ -394,6 +399,13 @@
   }
 
   /* ---------- thao tác layer ---------- */
+  /* chèn layer vào cuối nhóm section của nó (trên cùng của section) để mảng luôn gọn theo section */
+  function insertLayer(n) {
+    const a = S.design.layers; let i = -1;
+    a.forEach((x, k) => { if (x.sec === n.sec) i = k; });
+    if (i < 0) { const order = ["cover", ...S.design.sections.map(s => s.id)], si = order.indexOf(n.sec); a.forEach((x, k) => { if (order.indexOf(x.sec) < si) i = k; }); }
+    a.splice(i + 1, 0, n);
+  }
   function addLayer(L, sid) {
     sid = sid || curSec() || (S.design.sections[0] || {}).id;
     L.sec = sid; L.id = L.id || uid("l");
@@ -403,7 +415,7 @@
       const sr = el.getBoundingClientRect(), vTop = (work.scrollTop - wrap.offsetTop) / S.scale + work.clientHeight / S.scale / 2;
       L.x = r1((W - L.w) / 2); L.y = r1(Math.min(Math.max(10, vTop - sr.top - L.h / 2), Math.max(10, el.offsetHeight - L.h - 10)));
     }
-    S.design.layers.push(L);
+    insertLayer(L);
     if (L.props && L.props.font) ensureFont(fontName(L.props.font)) ? render(true) : (el ? el.insertAdjacentHTML("beforeend", TXC.layerHTML(S.design, L.id, ctx())) : render(true));
     else if (el) el.insertAdjacentHTML(section(sid) && section(sid).type === "flow" ? "afterbegin" : "beforeend", TXC.layerHTML(S.design, L.id, ctx())); else render(true);
     snap(); select({ k: "layer", id: L.id });
@@ -446,7 +458,7 @@
     const i = S.design.sections.findIndex(s => s.id === sid); if (i < 0) return;
     const s = clone(S.design.sections[i]); s.id = uid("s"); s.name += " (bản sao)";
     S.design.sections.splice(i + 1, 0, s);
-    secLayers(sid).forEach(L => { const n = clone(L); n.id = uid("l"); n.sec = s.id; S.design.layers.push(n); });
+    secLayers(sid).forEach(L => { const n = clone(L); n.id = uid("l"); n.sec = s.id; insertLayer(n); });
     render(true); snap(); select({ k: "section", id: s.id });
   }
   function delSection(sid) {
@@ -778,7 +790,7 @@
       : `<li class="empty" style="display:block">Section này chưa có layer</li>`;
     U.querySelectorAll("li[data-id]").forEach(li => {
       const id = li.dataset.id;
-      li.onclick = ev => { const a = ev.target.closest("[data-la]"); if (a) { ev.stopPropagation(); setLayer(id, X => { if (a.dataset.la === "eye") X.hidden ? delete X.hidden : X.hidden = true; else X.locked ? delete X.locked : X.locked = true; }); drawOverlay(); renderProps(); return; } select({ k: "layer", id }, { scroll: true }); };
+      li.onclick = ev => { const a = ev.target.closest("[data-la]"); if (a) { ev.stopPropagation(); setLayer(id, X => { if (a.dataset.la === "eye") X.hidden ? delete X.hidden : X.hidden = true; else X.locked ? delete X.locked : X.locked = true; }); drawOverlay(); renderProps(); return; } if (S.sel && S.sel.id === id) return; select({ k: "layer", id }, { scroll: true }); };
       li.querySelector(".nm").ondblclick = ev => {
         ev.stopPropagation(); const L = layer(id), inp = document.createElement("input"); inp.value = L.name || ""; ev.target.replaceWith(inp); inp.focus(); inp.select();
         const done = () => { if (inp.value.trim() && inp.value !== L.name) { L.name = inp.value.trim(); snap(); } renderLayers(); renderProps(); };
@@ -825,7 +837,7 @@
       case "undo": return travel(-1);
       case "redo": return travel(1);
       case "copy": if (L) { S.clip = clone(L); toast("Đã sao chép " + (L.name || "")); } return;
-      case "paste": if (S.clip) { const n = clone(S.clip); n.id = uid("l"); n.name = (n.name || n.type); const sid = curSec() || n.sec; n.sec = sid; n.x = r1(n.x + 14); n.y = r1(n.y + 14); S.design.layers.push(n); repaintSection(sid); snap(); select({ k: "layer", id: n.id }); } return;
+      case "paste": if (S.clip) { const n = clone(S.clip); n.id = uid("l"); n.name = (n.name || n.type); const sid = curSec() || n.sec; n.sec = sid; n.x = r1(n.x + 14); n.y = r1(n.y + 14); insertLayer(n); repaintSection(sid); snap(); select({ k: "layer", id: n.id }); } return;
       case "dup": if (L) dupLayer(L.id); return;
       case "del": if (L) delLayer(L.id); else if (S.sel && S.sel.k === "section" && S.sel.id !== "cover") delSection(S.sel.id); return;
       case "front": case "up": case "down": case "back": if (L) zorder(L.id, c); return;
