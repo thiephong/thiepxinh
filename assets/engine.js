@@ -122,7 +122,7 @@
     let pics = d.photos.album.filter(Boolean);
     if (!pics.length) pics = o.demoPhotos.length ? o.demoPhotos.slice(1, 9) : ["", "", "", ""];
     const mode = d.gallery || o.gallery || "3d";
-    if (mode === "strip") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-strip rv" data-strip tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gs"><div class="gsi">${H.ph(p, "Ảnh " + (i + 1))}</div></div>`).join("")}</div></section>`;
+    if (mode === "strip" || mode === "coverflow") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-strip${mode === "coverflow" ? " cf" : ""} rv" data-strip tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gs"><div class="gsi">${H.ph(p, "Ảnh " + (i + 1))}</div></div>`).join("")}</div></section>`;
     if (mode === "polaroid") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-pola">${pics.map((p, i) => `<figure class="gp" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-a="fall" data-d="${(i % 2) * 120}">${H.ph(p, "Ảnh " + (i + 1))}</figure>`).join("")}</div></section>`;
     if (mode === "grid" || mode === "mosaic") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-${mode} rv">${pics.map((p, i) => `<div class="gi">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2>
@@ -380,6 +380,8 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .g-strip::-webkit-scrollbar{display:none}
 .gs{flex:0 0 64%;scroll-snap-align:center}
 .gsi{transform:scale(calc(.86 + .14 * var(--k,1)));opacity:calc(.45 + .55 * var(--k,1));transition:transform .2s linear,opacity .2s linear}
+.g-strip.cf{perspective:900px;gap:0;padding:26px 22% 18px}.g-strip.cf .gs{flex-basis:58%}
+.g-strip.cf .gsi{transform:rotateY(calc((1 - var(--k,1)) * var(--s,0) * -38deg)) scale(calc(.78 + .22 * var(--k,1)));opacity:calc(.55 + .45 * var(--k,1));box-shadow:0 18px 30px -16px rgba(0,0,0,.4);border-radius:14px;overflow:hidden;transform-style:preserve-3d}
 .gsi .ph{aspect-ratio:.72;border-radius:6px}
 .g-pola{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:26px;padding:0 4px}
 .gp{margin:0;padding:8px 8px 30px;background:#fff;box-shadow:0 14px 26px -16px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}

@@ -200,7 +200,7 @@
       scenes.forEach(el => { const r = el.getBoundingClientRect(), span = Math.max(1, r.height - H); el.style.setProperty("--p", lite ? 1 : Math.max(0, Math.min(1, -r.top / span)).toFixed(3)); });
       if (bars.length) { const sp = scrollY / Math.max(1, document.documentElement.scrollHeight - H); bars.forEach(b => b.style.setProperty("--sp", sp.toFixed(4))); }
     };
-    const stripTick = s => { const mid = s.scrollLeft + s.clientWidth / 2; [...s.children].forEach(c => { const dd = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth; c.style.setProperty("--k", Math.max(0, 1 - dd).toFixed(3)); }); };
+    const stripTick = s => { const mid = s.scrollLeft + s.clientWidth / 2; [...s.children].forEach(c => { const dd = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth; c.style.setProperty("--k", Math.max(0, 1 - dd).toFixed(3)); c.style.setProperty("--s", c.offsetLeft + c.offsetWidth / 2 < mid ? -1 : 1); }); };
     let ticking = false;
     const tick = () => { if (ticking) return; ticking = true; raf(() => { ticking = false; onScroll(); }); };
 
@@ -312,6 +312,13 @@
     TXA.openers.door = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("dr-open"); await wait(lite ? 500 : 900); TXA.start(); await wait(lite ? 1100 : 2000);
+      cover.style.pointerEvents = "none"; await fadeOut(cover); done();
+    };
+
+    /* thẻ nâng lên: mẫu tự định nghĩa .lift-open (thẻ bay lên, phụ kiện tản ra), nền mờ dần lộ thiệp */
+    TXA.openers.lift = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      cover.classList.add("lift-open"); await wait(lite ? 600 : 1100); TXA.start();
       cover.style.pointerEvents = "none"; await fadeOut(cover); done();
     };
 
