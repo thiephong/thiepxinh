@@ -333,7 +333,7 @@ Như vậy phân quyền nằm ở server, không chỉ là ẩn nút.
 
 ## 12. Kết quả Giai đoạn 3 — Lưu trữ máy chủ, phiên bản, phân quyền
 
-**Admin:** `vhdvip@gmail.com` (hằng `ADMINS` trong `backend/Code.gs`, so khớp không phân biệt hoa thường). Muốn thêm admin: thêm email vào mảng rồi triển khai phiên bản mới.
+**Admin:** `vhdvip@gmail.com` và `duongcool.official@gmail.com` (admin cũ, giữ lại) (hằng `ADMINS` trong `backend/Code.gs`, so khớp không phân biệt hoa thường). Muốn thêm admin: thêm email vào mảng rồi triển khai phiên bản mới.
 
 ### Dữ liệu
 | Nơi | Nội dung |

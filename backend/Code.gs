@@ -7,7 +7,7 @@
 const CLIENT_ID = '1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleusercontent.com';          // giống APP.CLIENT_ID trong assets/config.js
 const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
-const ADMINS = ['vhdvip@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
+const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
 const MAX_UPLOAD_MB = 10;
 const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (không gắn với Sheet)
 
