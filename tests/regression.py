@@ -5,7 +5,7 @@ old={"title":"Save the date","groom":{"full":"Thái Hữu Chiến","short":"Hữ
  "ceremony":{"date":"2026-12-28","time":"11:30","place":"Tư gia"},"party":{"date":"2026-12-27","time":"16:00","venue":"Nhà trai","address":"Cẩm Giang","label":"Tiệc nhà trai","lat":20.9,"lng":106.2},
  "party2":{"label":"Tiệc nhà gái","time":"16:00","venue":"Nhà gái","address":"Cẩm Sơn","sameMap":True},"photos":{"cover":"","album":[]},"timeline":[["17:00","Đón"]],"banks":[{"who":"CR","name":"X","bank":"Agribank","num":"123","qr":""}],"show":{"album":True}}
 empty={"groom":{"full":"A Rất Rất Dài Tên Họ Nguyễn Văn Trường Giang","short":"Trường Giang"},"bride":{"full":"B","short":"B"},"events":[{"title":"Tiệc","date":"2027-05-01","time":""}],"photos":{"cover":"","album":[]},"story":[],"timeline":[],"banks":[],"dress":[],"coverNote":"","intro":"","thanks":""}
-TPL=["ky-niem-hoa","ngoc-trai","nhung-do","tulip-trang","hien-dai","thu-tay","vuon-xuan","thuoc-phim","ky-niem","ky-niem-lam","ky-niem-hong","nga-kim","nga-kim-den","nga-kim-navy","cuon-hy","cuon-hy-xanh","cuon-hy-lam","chuyen-bay","chuyen-bay-hoang-hon","dia-nhac","dia-nhac-xanh","rem-nhung","rem-nhung-luc"]
+TPL=["ky-niem-hoa","tulip-canvas","ngoc-trai","nhung-do","tulip-trang","hien-dai","thu-tay","vuon-xuan","thuoc-phim","ky-niem","ky-niem-lam","ky-niem-hong","nga-kim","nga-kim-den","nga-kim-navy","cuon-hy","cuon-hy-xanh","cuon-hy-lam","chuyen-bay","chuyen-bay-hoang-hon","dia-nhac","dia-nhac-xanh","rem-nhung","rem-nhung-luc"]
 with sync_playwright() as p:
     b=p.chromium.launch()
     for rm in ["no-preference","reduce"]:
