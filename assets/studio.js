@@ -204,15 +204,27 @@
     B.toggle("m-open", !!which);
     document.querySelectorAll("#mNav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === which));
     document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.setAttribute("aria-selected", MOB.matches ? which === "tab" && b.dataset.tab === S.tab : b.dataset.tab === S.tab));
-    if (!!was !== !!which) {           // vùng làm việc đổi chiều cao → giữ đối tượng đang chọn trong tầm nhìn
-      requestAnimationFrame(() => { drawOverlay(); keepSelVisible(); });
+    if (!!was !== !!which) {           // vùng làm việc đổi chiều cao → thu nhỏ cho vừa trọn đối tượng đang chọn, đóng bảng thì trả cỡ cũ
+      requestAnimationFrame(() => {
+        if (which) { S.zoomBeforeSheet = S.scale; fitSel(); }
+        else if (S.zoomBeforeSheet) { setZoom(S.zoomBeforeSheet); S.zoomBeforeSheet = 0; keepSelVisible(); }
+        drawOverlay();
+      });
     }
   }
-  function keepSelVisible() {
+  /* thu nhỏ (không phóng to) để đối tượng đang chọn lọt trọn vùng nhìn, rồi cuộn tới giữa */
+  function fitSel() {
+    if (!S.sel || S.sel.k !== "layer") return keepSelVisible();
+    const L = layer(S.sel.id), g = L && geom(L); if (!g) return;
+    const k = Math.min(S.scale, (work.clientHeight - 56) / g.h, (work.clientWidth - 20) / W);
+    if (k < S.scale - 0.01) setZoom(Math.max(0.25, k));
+    keepSelVisible(true);
+  }
+  function keepSelVisible(force) {
     if (!S.sel || S.sel.k !== "layer") return;
     const L = layer(S.sel.id), g = L && geom(L); if (!g) return;
     const top = wrap.offsetTop + g.y * S.scale, bot = top + g.h * S.scale;
-    if (top < work.scrollTop + 10 || bot > work.scrollTop + work.clientHeight - 10) work.scrollTo({ top: top - Math.max(20, (work.clientHeight - g.h * S.scale) / 2), behavior: "smooth" });
+    if (force || top < work.scrollTop + 10 || bot > work.scrollTop + work.clientHeight - 10) work.scrollTo({ top: top - Math.max(20, (work.clientHeight - g.h * S.scale) / 2), behavior: "smooth" });
   }
   MOB.addEventListener && MOB.addEventListener("change", () => { sheet(null); fitZoom(); });
 
@@ -534,6 +546,8 @@
   });
   document.querySelectorAll("#mNav button").forEach(b => b.onclick = () => sheet(document.body.classList.contains("m-" + b.dataset.m) ? null : b.dataset.m));
   $("sheetX").onclick = () => sheet(null);
+  $("mzOut").onclick = () => setZoom(S.scale / 1.2); $("mzIn").onclick = () => setZoom(S.scale * 1.2);
+  $("mzFit").onclick = () => { if (document.body.classList.contains("m-open") && S.sel && S.sel.k === "layer") { setZoom(1); fitSel(); } else fitZoom(); };
   function renderTab() {
     document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.setAttribute("aria-selected", MOB.matches ? document.body.classList.contains("m-tab") && b.dataset.tab === S.tab : b.dataset.tab === S.tab));
     const T = $("tabBody"), cs = curSec();
@@ -576,7 +590,7 @@
       const demo = (APP.DEMO_PHOTOS || []);
       const L = S.sel && S.sel.k === "layer" ? layer(S.sel.id) : null, isImg = L && L.type === "image";
       T.innerHTML = `<p class="ph">Ảnh</p>${isImg ? `<p class="note">Đang chọn ảnh <b>${esc(L.name || "")}</b>: bấm một ảnh bên dưới để <b>thay</b>.</p>` : target}
-        <label class="pill big" style="text-align:center;cursor:pointer"><b>⬆ Tải ảnh từ máy tính</b><small>JPG, PNG, WebP — tự thu nhỏ tối đa 1600px</small><input type="file" id="fUp" accept="image/*" hidden></label>
+        <label class="pill big" style="text-align:center;cursor:pointer"><b>⬆ Tải ảnh lên</b><small>JPG, PNG, WebP — tự thu nhỏ tối đa 1600px</small><input type="file" id="fUp" accept="image/*" hidden></label>
         <div class="btnRow" style="margin:6px 0 2px"><button class="pill" id="aPhotoBind">+ Ô ảnh cưới (khách thay được)</button><button class="pill" id="aPola">+ Ảnh khung polaroid</button></div>
         <p class="sub">Thư viện ảnh mẫu</p><div class="lib">${demo.map(u => `<button data-u="${esc(u)}" style="background-image:url('${esc(u)}');background-size:cover" title="Ảnh mẫu"></button>`).join("")}</div>`;
       $("fUp").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; const url = await shrink(f); placeImage(url); };

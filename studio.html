@@ -142,7 +142,7 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 .tbl th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);font-weight:600}
 .tbl td .pill{padding:5px 9px;font-size:12px}
 /* ===== điện thoại: thanh công cụ ở đáy, bảng thành ngăn kéo ===== */
-#mNav,#sheetX{display:none}
+#mNav,#sheetX,#mZoom{display:none}
 @media (max-width:760px){
   :root{--top:50px;--nav:58px;--sheet:48vh}
   #top{gap:4px;padding:0 6px;overflow-x:auto;scrollbar-width:none}#top::-webkit-scrollbar{display:none}
@@ -169,8 +169,11 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
   body.m-layers #props{display:none}body.m-layers #layers{flex:1;border:0;padding-top:6px}
   #work{left:0;right:0;bottom:var(--nav);touch-action:manipulation}
   body.m-open #work{bottom:calc(var(--nav) + var(--sheet))}
-  body.m-open #sheetX{display:grid;position:fixed;right:8px;bottom:calc(var(--nav) + var(--sheet) - 40px);z-index:26;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;place-items:center;font-size:15px;color:var(--soft)}
+  body.m-open #sheetX{display:grid;position:fixed;right:8px;bottom:calc(var(--nav) + var(--sheet) - 40px);z-index:35;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;place-items:center;font-size:15px;color:var(--soft)}
   #canvasWrap{margin:16px auto 60px}
+  #mZoom{display:flex;position:fixed;left:8px;bottom:calc(var(--nav) + 8px);z-index:24;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12);overflow:hidden}
+  body.m-open #mZoom{bottom:calc(var(--nav) + var(--sheet) + 8px)}
+  #mZoom button{width:38px;height:34px;border:0;background:none;font-size:18px;color:var(--ink)}#mZoom button+button{border-left:1px solid var(--line)}
   .sbox .h{width:20px;height:20px;margin:-10px 0 0 -10px;touch-action:none}
   .sbox .h.r{width:22px;height:22px;margin:-11px 0 0 -11px}
   .secbox .rs{height:16px;bottom:-10px;touch-action:none}
@@ -256,15 +259,16 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 <div id="modal" class="modal" hidden><div class="mbox"><div class="mhead"><b id="mTitle"></b><button class="ib" id="mClose" aria-label="Đóng">✕</button></div><div id="mBody"></div></div></div>
 <div id="gate" class="modal" hidden><div class="mbox" style="max-width:420px;text-align:center"><p class="ph" style="font-size:17px">Thiệp Xinh Studio</p><p id="gateMsg" style="color:var(--soft)">Đăng nhập bằng tài khoản admin để thiết kế và xuất bản mẫu.</p><div id="gateLogin" style="display:flex;justify-content:center;margin:14px 0"></div><p id="gateExtra"></p></div></div>
 <button id="sheetX" aria-label="Đóng bảng">✕</button>
+<div id="mZoom"><button id="mzOut" aria-label="Thu nhỏ">−</button><button id="mzFit" aria-label="Vừa khung">⤢</button><button id="mzIn" aria-label="Phóng to">+</button></div>
 
-<script src="assets/config.js?v=g3m"></script>
-<script src="assets/util.js?v=g3m"></script>
-<script src="assets/api.js?v=g3m"></script>
-<script src="assets/engine.js?v=g3m"></script>
-<script src="assets/anim.js?v=g3m"></script>
-<script src="assets/lib.js?v=g3m"></script>
-<script src="assets/canvas.js?v=g3m"></script>
-<script src="templates/canvas-tulip.js?v=g3m"></script>
-<script src="assets/studio.js?v=g3m"></script>
+<script src="assets/config.js?v=g3m2"></script>
+<script src="assets/util.js?v=g3m2"></script>
+<script src="assets/api.js?v=g3m2"></script>
+<script src="assets/engine.js?v=g3m2"></script>
+<script src="assets/anim.js?v=g3m2"></script>
+<script src="assets/lib.js?v=g3m2"></script>
+<script src="assets/canvas.js?v=g3m2"></script>
+<script src="templates/canvas-tulip.js?v=g3m2"></script>
+<script src="assets/studio.js?v=g3m2"></script>
 </body>
 </html>
