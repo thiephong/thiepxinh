@@ -303,6 +303,17 @@ button{font:inherit;cursor:pointer;color:inherit}
 .thanks p{font:italic 500 19px/1.5 var(--serif);color:var(--soft);max-width:30ch;margin:0 auto}
 .thanks .sig{font:400 46px/1.2 var(--script);color:var(--accent);margin-top:12px;max-width:none}
 .confetti{position:fixed;width:10px;height:14px;z-index:90;pointer-events:none;animation:conf 1.6s cubic-bezier(.15,.6,.4,1) forwards}
+.tx-bar{position:fixed;z-index:55;display:flex;gap:2px;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(calc(-50% - 30px));padding:5px;border-radius:18px;background:rgba(255,255,255,.93);box-shadow:0 6px 20px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tx-bar button,.tx-bar a{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;padding:6px 0 5px;border:0;border-radius:13px;background:transparent;color:#3a3433;font:500 10px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tx-bar button:active,.tx-bar a:active{background:rgba(0,0,0,.06)}
+.tx-bar svg{width:20px;height:20px;color:var(--accent)}
+.tx-play{position:fixed;right:20px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 68px);z-index:56;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.2);display:grid;place-items:center;cursor:pointer}
+.tx-play svg{width:22px;height:22px}.tx-play .i-pause{display:none}.tx-play.on .i-pause{display:block}.tx-play.on .i-play{display:none}
+.tx-toast{position:fixed;left:50%;bottom:96px;z-index:80;transform:translate(-50%,20px);padding:10px 16px;border-radius:99px;background:rgba(20,20,20,.88);color:#fff;font:500 13px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
+.tx-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:699px){body:not(:has(#music:not([hidden]))) .tx-bar{transform:translateX(-50%)}}
+body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer-events:none}
+@media (min-width:700px){.tx-bar{flex-direction:column;left:auto;right:18px;bottom:auto;top:50%;transform:translateY(-50%)}.tx-play{right:22px;bottom:92px}}
 .music{position:fixed;right:16px;bottom:16px;z-index:50;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center}
 .music .disc{position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(255,255,255,.6)}
 .music .eq{display:flex;align-items:flex-end;gap:3px;height:18px}
@@ -549,6 +560,22 @@ button{font:inherit;cursor:pointer;color:inherit}
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(ev => addEventListener(ev, e => { if (e.target && e.target.closest && e.target.closest("[data-txs]")) return; TXS.stop(); }, { passive: true }));
     const autoScroll = () => { if (!reduce) TXS.start(); };
 
+    /* thanh thao tác nhanh: chia sẻ + phát/dừng tự cuộn */
+    const toastEl = $(".tx-toast"), toast = t => { if (!toastEl) return; toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 2200); };
+    const shareLink = () => { let u = ""; try { u = parent.location.href; } catch (er) {} if (!u || /^about:/.test(u)) u = document.referrer || location.href; try { const x = new URL(u); x.searchParams.delete("k"); x.hash = ""; u = x.toString(); } catch (er) {} return u; };
+    $$("[data-share]").forEach(b => b.addEventListener("click", () => {
+      const u = shareLink();
+      const fb = () => { const a = document.createElement("textarea"); a.value = u; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast("Đã sao chép link thiệp"); } catch (er) { toast(u); } a.remove(); };
+      const copy = () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => toast("Đã sao chép link thiệp"), fb); else fb(); };
+      if (navigator.share) navigator.share({ title: document.title, url: u }).catch(er => { if (!er || er.name !== "AbortError") copy(); }); else copy();
+    }));
+    const pBtn = $("[data-play]");
+    if (pBtn) {
+      const syncP = () => { pBtn.classList.toggle("on", TXS.on); pBtn.setAttribute("aria-pressed", TXS.on); pBtn.setAttribute("aria-label", TXS.on ? "Dừng tự cuộn" : "Tự cuộn thiệp"); };
+      document.addEventListener("txs", syncP);
+      pBtn.addEventListener("click", () => { if (TXS.on) TXS.stop(); else { if (scrollY >= document.documentElement.scrollHeight - innerHeight - 2) scrollTo(0, 0); TXS.start(); } });
+    }
+
     /* nhạc */
     const au = $("#bgm"), mBtn = $("#music"); let playing = false;
     const setM = on => { playing = on; mBtn.classList.toggle("on", on); mBtn.setAttribute("aria-pressed", on); mBtn.setAttribute("aria-label", on ? "Tắt nhạc nền" : "Bật nhạc nền"); };
@@ -662,11 +689,26 @@ ${t.cover ? t.cover(ctx) : ""}
 ${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>`}
 <main class="page">${body}</main>
 ${o.mode === "thumb" ? "" : modals(d)}
+${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
 ${d.music && o.mode !== "thumb" ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
 ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã hết thời gian dùng thử.<br>Vui lòng liên hệ cô dâu chú rể.</p></div>` : ""}
 <script>window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;
   };
+  /* thanh thao tác nhanh dùng chung: Lời chúc · Quà mừng · Tham dự · Chia sẻ + nút phát/dừng tự cuộn (mẫu tự làm thanh riêng thì đặt t.ownBar) */
+  const QI = {
+    wish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>',
+    rsvp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>'
+  };
+  const quickBar = d => `<nav class="tx-bar" aria-label="Thao tác nhanh">
+${d.show.wishes ? `<button type="button" data-open="wishM">${QI.wish}Lời chúc</button>` : ""}
+${d.show.gift && d.banks.some(x => x.num) ? `<button type="button" data-open="giftM">${QI.gift}Quà mừng</button>` : ""}
+${d.show.rsvp ? (d.rsvp.mode === "inline" ? `<a href="#rsvpSec">${QI.rsvp}Tham dự</a>` : `<button type="button" data-open="rsvp">${QI.rsvp}Tham dự</button>`) : ""}
+<button type="button" data-share>${QI.share}Chia sẻ</button></nav>
+<button class="tx-play" type="button" data-txs data-play aria-label="Tự cuộn thiệp" aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+<div class="tx-toast" role="status"></div>`;
   TX.H = H;
   window.TX = TX;
 })();

@@ -30,6 +30,7 @@
     badge: "Mới",
     fonts: "family=Lora:ital,wght@0,400;0,500;0,700;1,400&family=Great+Vibes&family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Monsieur+La+Doulaise",
     palette: P,
+    ownBar: true,
     anim: { open: "door", ambient: "", gallery: "strip", burst: false },
     order: ["hero"],
     css: `${A.css}
