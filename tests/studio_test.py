@@ -91,6 +91,8 @@ with sync_playwright() as p:
     E("STUDIO.select({k:'section',id:'s-hero'})"); pg.click("#tabs [data-tab=image]"); pg.wait_for_timeout(200)
     n0 = nL(); pg.click("#tabBody .lib button >> nth=2"); pg.wait_for_timeout(900)
     iid = E("STUDIO.S.sel.id"); check("Thêm ảnh từ thư viện", nL() == n0 + 1 and L(iid)["type"] == "image")
+    # ảnh khít một chiều thì chiều đó bị khoá → tăng Phóng trước rồi mới dịch
+    pg.evaluate("(()=>{const z=document.querySelector(\"#props input[data-k='props.crop.zoom']\");z.value=1.3;z.dispatchEvent(new Event('input'));z.dispatchEvent(new Event('change'))})()"); pg.wait_for_timeout(400)
     pg.locator("#props input[data-k='props.crop.fy']").fill("20"); pg.wait_for_timeout(300)
     pg.evaluate("document.querySelector(\"#props input[data-k='props.crop.fy']\").dispatchEvent(new Event('change'))"); pg.wait_for_timeout(300)
     check("Cắt ảnh (chỉnh khung dọc)", (L(iid)["props"].get("crop") or {}).get("fy") == 20, L(iid)["props"].get("crop"))

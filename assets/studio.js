@@ -497,10 +497,35 @@
     let k = 0; S.design.layers = arr.map(x => x.sec === L.sec ? same[k++] : x);
     repaintSection(L.sec); snap(); renderLayers();
   }
+  /* cắt ảnh: chỉ đổi kiểu của ảnh đang hiển thị (không vẽ lại → ảnh không bị tải lại, không nháy) */
+  function cropImg(L) { const el = layerEl(L.id); return el && el.querySelector("img:not(.cv-frame)"); }
+  function cropLive(L) {
+    const img = cropImg(L); if (!img) return repaintLayer(L.id);
+    const c = L.props.crop || {}, fx = c.fx == null ? 50 : c.fx, fy = c.fy == null ? 50 : c.fy;
+    img.style.objectPosition = fx + "% " + fy + "%";
+    img.style.transform = c.zoom > 1 ? `scale(${c.zoom})` : ""; img.style.transformOrigin = c.zoom > 1 ? fx + "% " + fy + "%" : "";
+  }
+  /* ảnh "Lấp đầy" khít đúng một chiều của khung thì chiều đó không còn phần thừa để dịch, trừ khi phóng to */
+  function cropAvail(P, L) {
+    const img = cropImg(L), box = P.querySelector(".cropNote"); if (!img || !box) return;
+    const upd = () => {
+      if (!img.naturalWidth || !img.clientWidth) return;
+      const c = L.props.crop || {}, zoomed = (c.zoom || 1) > 1.001, fit = L.props.fit || "cover";
+      const ar = img.naturalWidth / img.naturalHeight, br = img.clientWidth / img.clientHeight;
+      /* Lấp đầy: ảnh hẹp hơn khung → khít bề ngang, dư bề dọc; ảnh rộng hơn → ngược lại; Vừa khung: không dư chiều nào */
+      const noX = !zoomed && (fit === "contain" || ar <= br * 1.01), noY = !zoomed && (fit === "contain" || ar >= br * 0.99);
+      const set = (k, off) => { const r = P.querySelector(`input[data-k="props.crop.${k}"]`); if (r) { r.disabled = off; r.closest(".f").style.opacity = off ? .45 : ""; } };
+      set("fx", noX); set("fy", noY);
+      const m = noX && noY ? "Ảnh đang vừa khít khung nên chưa dịch được. Tăng <b>Phóng</b> để dịch ảnh." : noX ? "Ảnh vừa khít bề ngang khung nên chưa dịch ngang được. Tăng <b>Phóng</b> để dịch ngang." : noY ? "Ảnh vừa khít bề dọc khung nên chưa dịch dọc được. Tăng <b>Phóng</b> để dịch dọc." : "";
+      box.innerHTML = m; box.hidden = !m;
+    };
+    if (img.complete) upd(); else img.addEventListener("load", upd, { once: true });
+    const z = P.querySelector('input[data-k="props.crop.zoom"]'); if (z) z.addEventListener("input", () => setTimeout(upd));
+  }
   function setLayer(id, fn, opts = {}) {
     const L = layer(id); if (!L) return;
     fn(L);
-    if (opts.full) render(true); else repaintLayer(id);
+    if (opts.crop) cropLive(L); else if (opts.full) render(true); else repaintLayer(id);
     opts.live ? snapSoon() : snap();
     renderLayers();
   }
@@ -706,7 +731,7 @@
       h += F("Nguồn ảnh", sel("bind", L.bind || "", [["", "— Ảnh cố định —"], ["photo.cover", "Ảnh bìa (khách thay)"], ["photo.groom", "Ảnh chú rể"], ["photo.bride", "Ảnh cô dâu"], ["photo.foot", "Ảnh cuối thiệp"], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ["album." + i, "Ảnh album " + (i + 1)])]));
       h += `<div class="btnRow" style="margin:-2px 0 8px"><button class="pill" data-do="replace">Thay ảnh…</button><button class="pill" data-do="delimg">Xoá ảnh</button></div>`;
       h += F("Hiển thị", `<div class="seg"><button data-set="props.fit" data-v="cover" aria-pressed="${(p.fit || "cover") === "cover"}">Lấp đầy</button><button data-set="props.fit" data-v="contain" aria-pressed="${p.fit === "contain"}">Vừa khung</button></div>`);
-      h += `<details class="sec2" open><summary>Cắt ảnh</summary>${F("Ngang (%)", rng("props.crop.fx", c.fx == null ? 50 : c.fx, 0, 100, 1))}${F("Dọc (%)", rng("props.crop.fy", c.fy == null ? 50 : c.fy, 0, 100, 1))}${F("Phóng", rng("props.crop.zoom", c.zoom || 1, 1, 3, .05))}</details>`;
+      h += `<details class="sec2" open><summary>Cắt ảnh</summary><p class="note cropNote" hidden></p>${F("Ngang (%)", rng("props.crop.fx", c.fx == null ? 50 : c.fx, 0, 100, 1))}${F("Dọc (%)", rng("props.crop.fy", c.fy == null ? 50 : c.fy, 0, 100, 1))}${F("Phóng", rng("props.crop.zoom", c.zoom || 1, 1, 3, .05))}</details>`;
       h += `<div class="g2"><label>Bo góc${num("props.radius", p.radius || 0)}</label><label>Bóng đổ${sel("props.boxShadow", p.boxShadow || "", [["", "Không"], ["0 10px 24px rgba(0,0,0,.18)", "Mềm"], ["0 18px 40px rgba(0,0,0,.28)", "Đậm"]])}</label></div>`;
       h += F("Khung ảnh", sel("frame", p.frame ? "pola" : "", [["", "Không khung"], ["pola", "Polaroid giấy kem"]]));
     }
@@ -734,8 +759,9 @@
   const getP = (o, path) => path.split(".").reduce((a, k) => a == null ? a : a[k], o);
   const setP = (o, path, v) => { const ks = path.split("."), last = ks.pop(); let a = o; ks.forEach(k => { if (a[k] == null || typeof a[k] !== "object") a[k] = {}; a = a[k]; }); if (v === undefined || v === "") delete a[last]; else a[last] = v; };
   function bindProps(P, L) {
+    if (L.type === "image") cropAvail(P, L);
     const apply = (k, raw, live) => {
-      const opts = { live };
+      const opts = { live, crop: /^props\.crop\./.test(k) };
       setLayer(L.id, X => {
         let v = raw;
         if (k === "name") { X.name = v; return; }
@@ -755,7 +781,7 @@
         if (isNum) v = v === "" ? undefined : +v;
         setP(X, k, v);
       }, opts);
-      if (!live) renderPropsSoon();
+      if (!live && !opts.crop) renderPropsSoon();
     };
     P.querySelectorAll("[data-k]").forEach(inp => {
       const k = inp.dataset.k;
