@@ -80,6 +80,8 @@ with sync_playwright() as p:
     g = guest("{a:'tplGet',id:'tulip-canvas'}")
     check("Xuất bản v2 → khách mới dùng phiên bản mới", g["data"]["version"] == 2 and abs([L for L in g["data"]["design"]["layers"] if L["id"] == "h-n1"][0]["x"] - (x_v1 + 20)) < .01, g["data"]["version"])
 
+    pg.evaluate("window.onbeforeunload=null"); pg.reload(); pg.wait_for_timeout(3500)
+    check("Tải lại mẫu đã xuất bản: chip ghi đúng số phiên bản", "Đã xuất bản v2" in pg.evaluate("document.getElementById('chip').textContent"), pg.evaluate("document.getElementById('chip').textContent"))
     # ---- 6. lịch sử + khôi phục ----
     pg.click("#bMore"); pg.click("#bVers"); pg.wait_for_timeout(1500)
     check("Lịch sử phiên bản liệt kê v2 (hiện hành) và v1", pg.evaluate("document.querySelectorAll('#mBody [data-rs]').length===2 && /hiện hành/.test(document.querySelector('#mBody tr:nth-child(2)').textContent)"))

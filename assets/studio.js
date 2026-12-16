@@ -76,7 +76,11 @@
     try {
       const srv = await API.tplGet(S.tid, "draft");
       d = srv.design; name = srv.name || name; srvUpdated = srv.updated || 0;
-      S.remote = true; S.rev = srv.rev; S.meta = { status: srv.status, version: srv.version || 0 };
+      S.remote = true; S.rev = srv.rev;
+      /* bản nháp trả version "draft"; số phiên bản đang xuất bản nằm ở currentVersion (máy chủ cũ: hỏi danh sách phiên bản) */
+      let cv = typeof srv.version === "number" ? srv.version : srv.currentVersion;
+      if (cv == null && srv.status !== "draft") { try { const vs = await API.tplVersions(S.tid); cv = (vs.find(v => v.current) || vs.reduce((m, v) => v.version > (m ? m.version : 0) ? v : m, null) || {}).version; } catch (er) { } }
+      S.meta = { status: srv.status, version: cv || 0 };
     } catch (er) {
       if (er.code === "AUTH") return gate("login");
       if (er.code !== "NOTFOUND") { toast("Không kết nối được máy chủ: " + er.message); S.offline = true; }

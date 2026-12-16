@@ -192,7 +192,7 @@ const ACTIONS = {
     const want = b.version == null || b.version === '' ? 'current' : b.version;
     if (want === 'draft') {
       if (!adm) throw codeErr('Chỉ admin xem được bản nháp của mẫu', 'FORBIDDEN');
-      return Object.assign(tplPub(t, true), { version: 'draft', rev: Number(t.draftRev) || 0, design: readJson(t.draftFileId) });
+      return Object.assign(tplPub(t, true), { version: 'draft', currentVersion: Number(t.currentVersion) || 0, rev: Number(t.draftRev) || 0, design: readJson(t.draftFileId) });
     }
     if (!adm && t.status !== 'published') throw codeErr('Mẫu chưa được xuất bản', 'NOTFOUND');
     const v = want === 'current' ? Number(t.currentVersion) : Number(want);

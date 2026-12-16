@@ -60,7 +60,7 @@
     tplList: () => Object.values(tdb().t).map(t => ({ ...t, design: undefined })).sort((a, b) => b.updated - a.updated),
     tplGet: ({ id, version }) => {
       const d = tdb(), t = d.t[id]; if (!t) throw terr("Không tìm thấy mẫu", "NOTFOUND");
-      if (version === "draft") return { ...t, version: "draft", design: JSON.parse(JSON.stringify(t.design)) };
+      if (version === "draft") return { ...t, version: "draft", currentVersion: t.version || 0, design: JSON.parse(JSON.stringify(t.design)) };
       const v = version == null || version === "current" ? t.version : +version, row = (d.v[id] || []).find(x => x.version === v);
       if (!row) throw terr("Mẫu chưa có phiên bản xuất bản", "NOTFOUND");
       return { ...t, version: v, design: row.design };
