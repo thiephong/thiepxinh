@@ -30,7 +30,7 @@
     "bride.short": "Tên cô dâu (ngắn)", "bride.full": "Tên cô dâu (đầy đủ)", "bride.role": "Vai vế cô dâu", "bride.father": "Bố cô dâu", "bride.mother": "Mẹ cô dâu", "bride.addr": "Địa chỉ nhà gái",
     "first.short": "Tên người đứng trước", "second.short": "Tên người đứng sau",
     "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc",
-    "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
+    "venue": "Nơi tổ chức tiệc", "address": "Địa chỉ tiệc", "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
     "photo.cover": "Ảnh bìa", "photo.groom": "Ảnh chú rể", "photo.bride": "Ảnh cô dâu", "photo.foot": "Ảnh cuối thiệp"
   };
   TXC.val = (key, ctx) => {
@@ -46,6 +46,7 @@
       case "date.time": return H.t(d, d.party.time);
       case "date.dowtime": return [p.dow, H.t(d, d.party.time)].filter(Boolean).join(" · ");
       case "guest": return o.guest || ""; case "invite": return d.invite || "Thân mời";
+      case "venue": return (d.party || {}).venue || ""; case "address": return (d.party || {}).address || "";
       case "title": return d.title || ""; case "intro": return d.intro || ""; case "thanks": return d.thanks || ""; case "coverNote": return d.coverNote || "";
     }
     const dp = o.demoPhotos || [];

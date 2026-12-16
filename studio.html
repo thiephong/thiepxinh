@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiệp Xinh Studio — Trình thiết kế thiệp</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--line:#e2e5ea;--ink:#1f2430;--soft:#6b7280;--acc:#d94f7a;--acc2:#fde7ef;--sel:#3b82f6;--top:52px;--left:300px;--right:300px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:13px/1.4 "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+/* ===== thanh trên ===== */
+#top{position:fixed;left:0;right:0;top:0;height:var(--top);display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.logo{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--acc);text-decoration:none;margin-right:6px;white-space:nowrap}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-size:14px}
+#dName{width:220px;border:1px solid transparent;border-radius:7px;padding:6px 8px;font-weight:600;background:transparent}
+#dName:hover,#dName:focus{border-color:var(--line);outline:none;background:#fafafa}
+.tb{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;min-width:34px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#fff;white-space:nowrap}
+.tb:hover{background:#f5f6f8}.tb:disabled{opacity:.4;cursor:default}
+.tb.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.tb.pri:hover{filter:brightness(1.05)}
+.tb svg{width:17px;height:17px}
+.grp{display:flex;gap:4px;align-items:center;padding:0 6px;border-left:1px solid var(--line)}
+#zoomPct{width:56px;text-align:center;border:0;background:transparent;font-weight:600}
+#status{color:var(--soft);font-size:12px;min-width:120px;text-align:right}
+#status.warn{color:#b45309}#status.err{color:#dc2626}
+.sp{flex:1}
+.menu{position:relative}
+.menu .dd{position:absolute;right:0;top:40px;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:6px;display:none;z-index:40}
+.menu.open .dd{display:block}
+.dd button,.dd label{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;cursor:pointer}
+.dd button:hover,.dd label:hover{background:#f3f4f6}
+/* ===== trái ===== */
+#left{position:fixed;left:0;top:var(--top);bottom:0;width:var(--left);display:flex;background:var(--panel);border-right:1px solid var(--line);z-index:10}
+#tabs{width:64px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:6px 4px}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:8px 2px;border-radius:9px;font-size:10.5px;color:var(--soft)}
+#tabs button svg{width:20px;height:20px}
+#tabs button[aria-selected=true]{background:var(--acc2);color:var(--acc);font-weight:600}
+#tabBody{flex:1;overflow:auto;padding:12px}
+.ph{font-weight:700;font-size:13px;margin:4px 0 10px}
+.sub{font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:14px 0 6px}
+.btnRow{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;text-align:left}
+.pill:hover{border-color:var(--acc);color:var(--acc)}
+.big{display:block;width:100%;margin-bottom:6px;padding:10px 12px}
+.big b{display:block}.big small{color:var(--soft)}
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lib button{aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:#f7f7f8 center/contain no-repeat;padding:0}
+.lib button:hover{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 9px;font-size:12px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.secList{list-style:none;margin:0;padding:0}
+.secList li{display:flex;align-items:center;gap:6px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px;background:#fff;cursor:pointer}
+.secList li.on{border-color:var(--sel);background:#eff6ff}
+.secList li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.secList li small{color:var(--soft);font-size:11px}
+.secList li .ib{display:none}.secList li:hover .ib,.secList li.on .ib{display:inline-grid}
+.ib{border:0;background:none;padding:3px;border-radius:5px;color:var(--soft);display:inline-grid;place-items:center}
+.ib:hover{background:#eef0f3;color:var(--ink)}.ib svg{width:15px;height:15px}
+.ib:disabled{opacity:.3}
+/* ===== giữa ===== */
+#work{position:fixed;left:var(--left);right:var(--right);top:var(--top);bottom:0;overflow:auto;background:var(--bg) radial-gradient(#d7dbe2 1px,transparent 1px) 0 0/18px 18px}
+#work.pan{cursor:grab}#work.panning{cursor:grabbing}
+#canvasWrap{position:relative;margin:40px auto 120px}
+#frameBox{position:absolute;left:0;top:0;width:430px;transform-origin:0 0;box-shadow:0 10px 40px rgba(30,40,60,.18);background:#fff}
+#frame{display:block;width:430px;border:0;height:1200px}
+#overlay{position:absolute;left:0;top:0;pointer-events:none}
+.sbox{position:absolute;border:1.5px solid var(--sel);pointer-events:none;transform-origin:50% 50%}
+.sbox.lock{border-style:dashed;border-color:#9ca3af}
+.sbox .h{position:absolute;width:11px;height:11px;margin:-6px 0 0 -6px;background:#fff;border:1.5px solid var(--sel);border-radius:3px;pointer-events:auto}
+.sbox .h.r{border-radius:50%;width:13px;height:13px;margin:-7px 0 0 -7px}
+.sbox .stem{position:absolute;left:50%;top:-26px;width:1px;height:20px;background:var(--sel)}
+.sbox .tag{position:absolute;left:-1px;top:-22px;background:var(--sel);color:#fff;font-size:10.5px;padding:2px 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.hbox{position:absolute;border:1px solid rgba(59,130,246,.55);pointer-events:none}
+.secbox{position:absolute;border:2px solid rgba(217,79,122,.8);pointer-events:none}
+.secbox .tag{position:absolute;right:-2px;top:-22px;background:var(--acc);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:4px 4px 0 0}
+.secbox .rs{position:absolute;left:50%;bottom:-7px;width:44px;height:10px;margin-left:-22px;background:var(--acc);border-radius:5px;pointer-events:auto;cursor:ns-resize}
+.guide{position:absolute;background:#f43f5e;pointer-events:none}
+#ctx{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.15);padding:5px;min-width:200px}
+#ctx button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:7px 10px;border-radius:6px;text-align:left}
+#ctx button:hover{background:#f3f4f6}#ctx button kbd{color:var(--soft);font:11px system-ui}
+#ctx hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+/* ===== phải ===== */
+#right{position:fixed;right:0;top:var(--top);bottom:0;width:var(--right);background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:10}
+#props{flex:1 1 60%;overflow:auto;padding:12px}
+#layers{flex:0 0 40%;border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:160px}
+#layers .lh{display:flex;align-items:center;gap:2px;padding:8px 8px 6px 12px;font-weight:700}
+#layers .lh span{flex:1}
+#layerList{list-style:none;margin:0;padding:0 6px 10px;overflow:auto;flex:1}
+#layerList li{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+#layerList li:hover{background:#f6f7f9}
+#layerList li.on{background:#eff6ff;border-color:#bfdbfe}
+#layerList li.off .nm{opacity:.45;text-decoration:line-through}
+#layerList .ty{width:22px;height:22px;border-radius:5px;background:#f1f2f4;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--soft);flex:none}
+#layerList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#layerList input{flex:1;min-width:0;border:1px solid var(--sel);border-radius:4px;padding:1px 4px}
+.f{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;margin-bottom:7px}
+.f>label{color:var(--soft);font-size:12px}
+.f input[type=text],.f input[type=number],.f select,.f textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;min-width:0}
+.f textarea{min-height:64px;resize:vertical}
+.f input[type=color]{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;padding:2px;background:#fff}
+.f input[type=range]{width:100%}
+.f .rg{display:flex;gap:6px;align-items:center}.f .rg output{min-width:34px;text-align:right;color:var(--soft);font-size:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:7px}
+.g2 label,.g4 label{display:block;font-size:11px;color:var(--soft)}
+.g2 input,.g4 input{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 6px;min-width:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:6px 0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.note{background:#fff8e6;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;color:#92400e;font-size:12px;margin:6px 0 10px}
+.empty{color:var(--soft);text-align:center;padding:24px 8px}
+details.sec2{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+/* ===== thông báo ===== */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:90;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+#mobileNote{position:fixed;inset:0;background:rgba(17,24,39,.7);z-index:100;display:none;place-items:center;padding:24px}
+#mobileNote div{background:#fff;border-radius:16px;padding:22px;max-width:360px;text-align:center}
+@media (max-width:760px){#mobileNote{display:grid}}
+</style>
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="index.html" title="Về trang chủ"><i>✿</i>Studio</a>
+  <input id="dName" aria-label="Tên thiết kế" spellcheck="false">
+  <div class="grp">
+    <button class="tb" id="bUndo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button class="tb" id="bRedo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  </div>
+  <div class="grp">
+    <button class="tb" id="bZout" title="Thu nhỏ (Ctrl −)" aria-label="Thu nhỏ">−</button>
+    <input id="zoomPct" aria-label="Mức phóng" readonly>
+    <button class="tb" id="bZin" title="Phóng to (Ctrl +)" aria-label="Phóng to">+</button>
+    <button class="tb" id="bZ100" title="Zoom 100%">100%</button>
+    <button class="tb" id="bZfit" title="Vừa khung">Vừa</button>
+  </div>
+  <span class="sp"></span>
+  <span id="status">Đang tải…</span>
+  <button class="tb" id="bPreview" title="Xem trước như khách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Xem trước</button>
+  <button class="tb" id="bSave" title="Lưu (Ctrl+S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Lưu</button>
+  <button class="tb pri" id="bPublish" title="Xuất bản phiên bản mới (cần máy chủ — giai đoạn 3)" disabled>Xuất bản</button>
+  <div class="menu" id="mMore">
+    <button class="tb" id="bMore" aria-label="Thêm" title="Thêm">⋯</button>
+    <div class="dd">
+      <button id="bExport">Xuất file thiết kế (.json)</button>
+      <label>Nhập file thiết kế…<input type="file" id="fImport" accept=".json,application/json" hidden></label>
+      <button id="bReset">Bỏ bản nháp, mở lại mẫu gốc</button>
+    </div>
+  </div>
+  <a class="tb" id="bExit" href="index.html" title="Thoát trình chỉnh sửa">✕</a>
+</header>
+
+<aside id="left">
+  <nav id="tabs" role="tablist" aria-label="Công cụ">
+    <button role="tab" data-tab="sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="6" rx="1"/><rect x="4" y="11" width="16" height="10" rx="1"/></svg>Section</button>
+    <button role="tab" data-tab="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Văn bản</button>
+    <button role="tab" data-tab="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Ảnh</button>
+    <button role="tab" data-tab="deco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 7c0-3 4-4 5-1 3-1 4 3 1 4 3 1 2 5-1 4 0 3-4 4-5 1-1 3-5 2-5-1-3 1-4-3-1-4-3-1-2-5 1-4 1-3 5-2 5 1z"/><circle cx="12" cy="12" r="2"/></svg>Trang trí</button>
+    <button role="tab" data-tab="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15 9 9l12 12M14 14l3-3 4 4"/></svg>Nền</button>
+    <button role="tab" data-tab="widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13v8M13 17h8"/></svg>Tiện ích</button>
+    <button role="tab" data-tab="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Thiệp</button>
+  </nav>
+  <div id="tabBody"></div>
+</aside>
+
+<main id="work" tabindex="-1">
+  <div id="canvasWrap">
+    <div id="frameBox"><iframe id="frame" title="Khung thiết kế"></iframe></div>
+    <div id="overlay"></div>
+  </div>
+</main>
+
+<aside id="right">
+  <div id="props"></div>
+  <div id="layers">
+    <div class="lh"><span>Layer</span>
+      <button class="ib" data-act="front" title="Đưa lên đầu (Ctrl+Shift+])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7M5 3h14"/></svg></button>
+      <button class="ib" data-act="up" title="Đưa lên (Ctrl+])"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      <button class="ib" data-act="down" title="Đưa xuống (Ctrl+[)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+      <button class="ib" data-act="back" title="Đưa xuống cuối (Ctrl+Shift+[)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7M5 21h14"/></svg></button>
+      <button class="ib" data-act="dup" title="Nhân bản (Ctrl+D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+      <button class="ib" data-act="del" title="Xoá (Delete)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </div>
+    <ul id="layerList" aria-label="Danh sách layer"></ul>
+  </div>
+</aside>
+
+<div id="toast" role="status"></div>
+<div id="mobileNote"><div><p><b>Trình thiết kế dùng trên máy tính hoặc máy tính bảng.</b></p><p>Trên điện thoại, chế độ sửa nhanh (chữ, ảnh) sẽ có ở bản dành cho khách.</p><button class="tb pri" onclick="this.closest('#mobileNote').remove()">Vẫn tiếp tục</button></div></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/util.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/lib.js"></script>
+<script src="assets/canvas.js"></script>
+<script src="templates/canvas-tulip.js"></script>
+<script src="assets/studio.js"></script>
+</body>
+</html>
