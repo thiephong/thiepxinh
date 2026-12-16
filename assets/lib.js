@@ -193,6 +193,10 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
   A.petals = pack => { const P = A.packs[pack]; return P && P.canh ? Array.from({ length: P.canh }, (_, i) => A.pk(pack, "canh-" + (i + 1))) : []; };
 
   /* ---------- ảnh thật (nếu có) ---------- */
+  /* thư viện ảnh theo nhóm: backgrounds | textures | flowers | dried-flowers | decorations | frames | illustrations
+     A.lib("flowers","tulip-olive-spray") → URL; A.limg(nhóm, tên, lớp, style, lazy) → <img> trang trí (ẩn với trình đọc màn hình) */
+  A.lib = (group, name) => `${A.base}lib/img/${group}/${name}.webp`;
+  A.limg = (group, name, cls = "", style = "", lazy = true) => `<img class="tx-lib ${cls}" src="${A.lib(group, name)}" alt="" aria-hidden="true" decoding="async"${lazy ? ' loading="lazy"' : ""}${style ? ` style="${style}"` : ""}>`;
   A.manifest = window.TXL_MANIFEST || {};
   A.img = (key, fallback = "", cls = "") => { const m = A.manifest[key]; return m ? `<img class="tx-img ${cls}" src="${m.src}" alt="" aria-hidden="true" loading="lazy">` : fallback; };
 
@@ -206,7 +210,7 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
 @keyframes tx-shine{0%,55%{background-position:100% 0}100%{background-position:-150% 0}}
 .tx-xi,.tx-cloud,.tx-lantern,.tx-spray,.tx-pearls,.tx-deco,.tx-twine,.tx-bow,.tx-drule{display:block;overflow:visible}
 .tx-plane,.tx-arm{display:block;overflow:visible}
-.tx-pk{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.tx-pk,.tx-lib{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .tx-vinyl{position:relative;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle,transparent 31%,#111 31.5%,#111 33%,transparent 33.5%),repeating-radial-gradient(circle,#161413 0 1.5px,#221f1d 2px 3px),#151312;box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
 .tx-vinyl::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.13) 60deg,transparent 80deg 200deg,rgba(255,255,255,.1) 225deg,transparent 245deg)}
 .tx-vl{position:absolute;inset:32%;border-radius:50%;overflow:hidden;display:grid;place-items:center;text-align:center;background:var(--vl,#c8553d)}
