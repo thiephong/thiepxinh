@@ -67,15 +67,31 @@
     });
     d.layers = out; return d;
   };
-  function load() {
+  /* tải mẫu: bản nháp trên máy chủ → nếu chưa có thì mẫu có sẵn trong mã → bản nháp trong máy (nếu mới hơn) */
+  async function load() {
+    setStatus("Đang tải mẫu…");
     const t = TX.map[S.tid];
-    let d = t && t.design ? clone(t.design) : blank(), name = t ? t.name : "Thiết kế mới";
+    let d = null, name = t ? t.name : "Thiết kế mới", srvUpdated = 0;
+    S.remote = false; S.rev = 0; S.meta = { status: "local", version: 0 };
+    try {
+      const srv = await API.tplGet(S.tid, "draft");
+      d = srv.design; name = srv.name || name; srvUpdated = srv.updated || 0;
+      S.remote = true; S.rev = srv.rev; S.meta = { status: srv.status, version: srv.version || 0 };
+    } catch (er) {
+      if (er.code === "AUTH") return gate("login");
+      if (er.code !== "NOTFOUND") { toast("Không kết nối được máy chủ: " + er.message); S.offline = true; }
+    }
+    if (!d) d = t && t.design ? clone(t.design) : blank();
     let draft = null;
     try { draft = JSON.parse(localStorage.getItem(KEY()) || "null"); } catch (er) { }
-    if (draft && draft.design && confirm(`Có bản nháp chưa lưu lên máy chủ của "${draft.name || name}" (lúc ${new Date(draft.at).toLocaleString("vi-VN")}).\nKhôi phục bản nháp này?`)) { d = draft.design; name = draft.name || name; }
+    if (draft && draft.design && draft.at > srvUpdated && confirm(`Có bản nháp chưa lưu lên máy chủ của "${draft.name || name}" (lúc ${new Date(draft.at).toLocaleString("vi-VN")}).\nKhôi phục bản nháp này?`)) { d = draft.design; name = draft.name || name; }
     S.design = normalize(d); S.name = name; $("dName").value = name;
-    S.hist = []; S.hp = -1; snap(); S.saved = S.hist[0]; afterChange();
-    render(); select({ k: "page" });
+    S.hist = []; S.hp = -1; snap();
+    /* bản khôi phục từ máy: coi như chưa lưu lên máy chủ */
+    S.saved = draft && d === draft.design ? "" : S.hist[0];
+    afterChange(); chip();
+    render(); select({ k: "page" }); renderTab();
+    requestAnimationFrame(fitZoom);
   }
 
   /* ---------- lịch sử (undo/redo): ảnh chụp JSON ---------- */
@@ -103,12 +119,12 @@
   function afterChange() {
     $("bUndo").disabled = S.hp <= 0; $("bRedo").disabled = S.hp >= S.hist.length - 1;
     const dirty = state() !== S.saved;
-    setStatus(dirty ? "Có thay đổi · tự lưu trong máy" : "Đã lưu bản nháp", dirty ? "" : "");
+    if (!S.saving) setStatus(dirty ? (S.remote ? "Có thay đổi chưa lưu lên máy chủ" : "Chưa có trên máy chủ · bấm Lưu để tạo") : (S.remote ? "Đã lưu lên máy chủ" : "Mẫu có sẵn (chưa lưu lên máy chủ)"), dirty && S.offline ? "warn" : "");
     clearTimeout(draftT);
     draftT = setTimeout(() => {
       try {
-        if (state() === (S.hist[0] || "") ) { localStorage.removeItem(KEY()); return; }
-        localStorage.setItem(KEY(), JSON.stringify({ design: S.design, name: S.name, at: Date.now() }));
+        if (state() === S.saved) { localStorage.removeItem(KEY()); return; }
+        localStorage.setItem(KEY(), JSON.stringify({ design: S.design, name: S.name, at: Date.now(), baseRev: S.rev }));
       } catch (er) { setStatus("Không lưu được bản nháp (bộ nhớ trình duyệt đầy)", "err"); }
     }, 800);
   }
@@ -843,7 +859,7 @@
       case "front": case "up": case "down": case "back": if (L) zorder(L.id, c); return;
       case "lock": if (L) { setLayer(L.id, X => { X.locked ? delete X.locked : X.locked = true; }); drawOverlay(); renderProps(); } return;
       case "hide": if (L) { setLayer(L.id, X => { X.hidden ? delete X.hidden : X.hidden = true; }); drawOverlay(); renderProps(); } return;
-      case "save": return save();
+      case "save": save(); return;
     }
   }
   let space = false;
@@ -851,7 +867,7 @@
     if (S.editing) return;
     const tag = (e.target.tagName || ""), typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable;
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-    if (mod && k === "s") { e.preventDefault(); return save(); }
+    if (mod && k === "s") { e.preventDefault(); save(); return; }
     if (typing) return;
     if (e.code === "Space") { space = true; work.classList.add("pan"); e.preventDefault(); return; }
     if (mod && k === "z" && !e.shiftKey) { e.preventDefault(); return cmd("undo"); }
@@ -903,24 +919,174 @@
   work.addEventListener("scroll", () => { if (ctxEl) closeCtx(); });
 
   /* ---------- lưu / xem trước / xuất nhập ---------- */
-  function save() {
+  /* ảnh tải từ máy (dataURL) → tải lên Drive trước khi lưu (máy chủ không nhận dataURL) */
+  async function uploadPending() {
+    const refs = [];
+    S.design.layers.forEach(L => { if (L.props && /^data:image\//.test(L.props.src || "")) refs.push([L.props, "src"]); });
+    [S.design.page, S.design.cover, ...S.design.sections].forEach(o => { if (o && o.bg && /^data:image\//.test(o.bg.image || "")) refs.push([o.bg, "image"]); });
+    if (!refs.length) return false;
+    const done = {};
+    for (let i = 0; i < refs.length; i++) {
+      const [o, k] = refs[i], v = o[k];
+      setStatus(`Đang tải ảnh lên (${i + 1}/${refs.length})…`);
+      if (!done[v]) done[v] = await API.uploadDataURL(v, "studio-" + S.tid + ".webp");
+      o[k] = done[v];
+    }
+    return true;
+  }
+  async function save(opt = {}) {
     if (S.editing) finishTextEdit();
     if (pendingSnap) snap();
-    try { localStorage.setItem(KEY(), JSON.stringify({ design: S.design, name: S.name, at: Date.now() })); } catch (er) { setStatus("Không lưu được (bộ nhớ trình duyệt đầy)", "err"); return; }
-    S.saved = state(); setStatus("Đã lưu bản nháp " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }));
-    toast("Đã lưu bản nháp trong trình duyệt. Lưu lên máy chủ & xuất bản: giai đoạn 3.");
+    if (S.saving) return false;
+    S.saving = true; setStatus(opt.auto ? "Đang tự lưu…" : "Đang lưu…");
+    try {
+      if (await uploadPending()) { snap(); render(true); }
+      const st0 = state();
+      if (!S.remote) {
+        const r = await API.tplCreate({ id: S.tid, name: S.name, design: S.design, category: "thiep-cuoi" });
+        S.remote = true; S.rev = r.rev; S.meta = { status: "draft", version: 0 };
+      } else {
+        const r = await API.tplSaveDraft({ id: S.tid, name: S.name, design: S.design, baseRev: S.rev });
+        S.rev = r.rev;
+      }
+      S.saved = st0; S.offline = false; S.conflict = false;
+      if (state() === S.saved) localStorage.removeItem(KEY());
+      S.saving = false; afterChange(); chip();
+      setStatus("Đã lưu lên máy chủ " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }));
+      if (!opt.auto) toast("Đã lưu bản nháp lên máy chủ");
+      return true;
+    } catch (er) {
+      S.saving = false;
+      if (er.code === "AUTH") { gate("login"); return false; }
+      if (er.code === "CONFLICT") {
+        S.conflict = true;
+        if (opt.auto) { setStatus("Bản trên máy chủ đã thay đổi ở nơi khác — bấm Lưu để xử lý", "warn"); return false; }
+        if (confirm(er.message + "\n\nOK: tải bản trên máy chủ (bỏ thay đổi đang sửa ở đây)\nHủy: GHI ĐÈ bản trên máy chủ bằng bản đang sửa")) { localStorage.removeItem(KEY()); S.saved = state(); location.reload(); return false; }
+        S.rev = er.extra && er.extra.rev != null ? er.extra.rev : S.rev; S.conflict = false;
+        return save();
+      }
+      S.offline = true;
+      try { localStorage.setItem(KEY(), JSON.stringify({ design: S.design, name: S.name, at: Date.now(), baseRev: S.rev })); } catch (e2) { }
+      setStatus("Chưa lưu được lên máy chủ — đã giữ bản nháp trong máy, sẽ thử lại", "err");
+      if (!opt.auto) toast("Lưu thất bại: " + er.message);
+      clearTimeout(S.retryT); S.retryT = setTimeout(() => { if (state() !== S.saved) save({ auto: true }); }, 20000);
+      return false;
+    }
   }
-  function preview() {
-    if (S.editing) finishTextEdit();
-    TX.addCanvas({ id: "__preview", name: S.name, hidden: true }, S.design);
+  /* tự lưu lên máy chủ mỗi 30 giây khi có thay đổi */
+  setInterval(() => { if (S.remote && !S.saving && !S.conflict && !S.editing && state() !== S.saved && navigator.onLine !== false) save({ auto: true }); }, 30000);
+  addEventListener("offline", () => { S.offline = true; setStatus("Mất kết nối — thay đổi được giữ trong máy", "warn"); });
+  addEventListener("online", () => { if (S.remote && state() !== S.saved) save({ auto: true }); else afterChange(); });
+
+  /* trạng thái mẫu */
+  function chip() {
+    const c = $("chip"), m = S.meta || {};
+    const map = { local: ["Chưa lên máy chủ", "local"], draft: ["Nháp · chưa xuất bản", "draft"], published: ["Đã xuất bản v" + m.version, "pub"], archived: ["Lưu trữ · v" + m.version, "arc"] };
+    const [t, k] = map[m.status] || ["", ""]; c.textContent = t; c.className = "chip " + k;
+    $("bArchive").textContent = m.status === "archived" ? "Hiện lại mẫu cho khách" : "Lưu trữ mẫu (ẩn với khách)";
+    $("bArchive").disabled = !S.remote || !m.version;
+  }
+  async function publish() {
+    if (!S.remote || state() !== S.saved) { if (!(await save())) return; }
+    const note = prompt("Ghi chú cho phiên bản mới (khách mới sẽ dùng phiên bản này; thiệp đã tạo không bị ảnh hưởng):", "");
+    if (note === null) return;
+    setStatus("Đang xuất bản…");
+    try {
+      const r = await API.tplPublish(S.tid, note, S.rev);
+      S.meta = { status: "published", version: r.version }; chip(); afterChange();
+      toast(`Đã xuất bản phiên bản ${r.version}`);
+    } catch (er) { if (er.code === "AUTH") return gate("login"); setStatus("Xuất bản thất bại", "err"); toast(er.message); }
+  }
+  async function versions() {
+    $("mMore").classList.remove("open");
+    if (!S.remote) return toast("Mẫu chưa có trên máy chủ — hãy Lưu trước");
+    modal("Lịch sử phiên bản", `<p class="empty">Đang tải…</p>`);
+    try {
+      const list = await API.tplVersions(S.tid);
+      $("mBody").innerHTML = list.length ? `<p class="note">Khôi phục sẽ chép phiên bản cũ thành <b>bản nháp</b> để bạn xem lại; bấm <b>Xuất bản</b> nếu muốn khách dùng lại phiên bản đó. Lịch sử không bị xoá.</p>
+        <table class="tbl"><tr><th>Phiên bản</th><th>Ghi chú</th><th>Ngày</th><th>Người xuất bản</th><th></th></tr>
+        ${list.map(v => `<tr><td><b>v${v.version}</b>${v.current ? ' <span class="chip pub">hiện hành</span>' : ""}</td><td>${esc(v.note || "—")}</td><td>${new Date(v.created).toLocaleString("vi-VN")}</td><td>${esc(v.by || "")}</td>
+        <td style="white-space:nowrap"><button class="pill" data-pv="${v.version}">Xem</button> <button class="pill" data-rs="${v.version}">Khôi phục</button></td></tr>`).join("")}</table>`
+        : `<p class="empty">Chưa có phiên bản nào. Bấm <b>Xuất bản</b> để tạo phiên bản đầu tiên.</p>`;
+      $("mBody").querySelectorAll("[data-pv]").forEach(b => b.onclick = async () => { const r = await API.tplGet(S.tid, +b.dataset.pv); previewDesign(r.design, S.name + " · v" + b.dataset.pv); });
+      $("mBody").querySelectorAll("[data-rs]").forEach(b => b.onclick = async () => {
+        if (!confirm(`Khôi phục phiên bản ${b.dataset.rs} thành bản nháp?${state() !== S.saved ? "\nThay đổi chưa lưu ở đây sẽ mất." : ""}`)) return;
+        try {
+          const r = await API.tplRestore(S.tid, +b.dataset.rs);
+          S.design = normalize(r.design); S.rev = r.rev; S.hist = []; S.hp = -1; snap(); S.saved = S.hist[0];
+          localStorage.removeItem(KEY()); afterChange(); render(); select({ k: "page" }); closeModal();
+          toast(`Đã khôi phục v${b.dataset.rs} thành bản nháp`);
+        } catch (er) { toast(er.message); }
+      });
+    } catch (er) { $("mBody").innerHTML = `<p class="empty">${esc(er.message)}</p>`; }
+  }
+  async function toggleArchive() {
+    $("mMore").classList.remove("open");
+    const to = S.meta.status === "archived" ? "published" : "archived";
+    if (to === "archived" && !confirm("Ẩn mẫu này khỏi thư viện của khách? Thiệp khách đã tạo vẫn hoạt động bình thường.")) return;
+    try { await API.tplStatus(S.tid, to); S.meta.status = to; chip(); toast(to === "archived" ? "Đã lưu trữ mẫu" : "Mẫu đã hiện lại cho khách"); } catch (er) { toast(er.message); }
+  }
+  /* quản lý mẫu: danh sách trên máy chủ + mẫu canvas có sẵn trong mã */
+  const slugify = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 36);
+  async function openManager(locked) {
+    $("mMore").classList.remove("open");
+    modal("Quản lý mẫu thiệp", `<p class="empty">Đang tải…</p>`, locked);
+    let list = [];
+    try { list = await API.tplList(); } catch (er) { if (er.code === "AUTH") return gate("login"); $("mBody").innerHTML = `<p class="empty">${esc(er.message)}</p>`; return; }
+    const onSrv = new Set(list.map(t => t.id));
+    const builtin = Object.values(TX.map).filter(t => t.kind === "canvas" && t.design && t.id[0] !== "_" && !onSrv.has(t.id));
+    const st = t => ({ draft: '<span class="chip draft">Nháp</span>', published: `<span class="chip pub">Xuất bản v${t.version}</span>`, archived: `<span class="chip arc">Lưu trữ v${t.version}</span>` })[t.status] || "";
+    $("mBody").innerHTML = `<div class="btnRow" style="margin-bottom:12px"><button class="pill" id="mNew"><b>+ Mẫu mới (trang trắng)</b></button></div>
+      <table class="tbl"><tr><th>Mẫu</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr>
+      ${list.map(t => `<tr><td><b>${esc(t.name)}</b><br><small style="color:var(--soft)">${esc(t.id)}</small></td><td>${st(t)}</td><td>${t.updated ? new Date(t.updated).toLocaleString("vi-VN") : ""}<br><small style="color:var(--soft)">${esc(t.updatedBy || "")}</small></td>
+        <td style="white-space:nowrap"><a class="pill" href="studio.html?tpl=${encodeURIComponent(t.id)}">Mở</a> <button class="pill" data-dup="${esc(t.id)}">Nhân bản</button></td></tr>`).join("")}
+      ${builtin.map(t => `<tr><td><b>${esc(t.name)}</b><br><small style="color:var(--soft)">${esc(t.id)} · mẫu có sẵn trong mã</small></td><td><span class="chip local">Chưa lên máy chủ</span></td><td></td>
+        <td><a class="pill" href="studio.html?tpl=${encodeURIComponent(t.id)}">Mở &amp; lưu lên máy chủ</a></td></tr>`).join("")}
+      ${!list.length && !builtin.length ? '<tr><td colspan="4" class="empty">Chưa có mẫu nào</td></tr>' : ""}</table>`;
+    $("mNew").onclick = async () => {
+      const name = prompt("Tên mẫu mới:", "Mẫu mới"); if (!name) return;
+      const id = slugify(name) + "-" + Math.random().toString(36).slice(2, 6);
+      try { await API.tplCreate({ id, name, design: blank(), category: "thiep-cuoi" }); location.href = "studio.html?tpl=" + encodeURIComponent(id); } catch (er) { toast(er.message); }
+    };
+    $("mBody").querySelectorAll("[data-dup]").forEach(b => b.onclick = async () => {
+      const src = list.find(t => t.id === b.dataset.dup), name = prompt("Tên bản sao:", src.name + " (bản sao)"); if (!name) return;
+      try { const r = await API.tplDuplicate(src.id, slugify(name) + "-" + Math.random().toString(36).slice(2, 6), name); location.href = "studio.html?tpl=" + encodeURIComponent(r.id); } catch (er) { toast(er.message); }
+    });
+  }
+  function modal(title, html, locked) {
+    $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modal").hidden = false; $("mClose").hidden = !!locked;
+  }
+  const closeModal = () => { $("modal").hidden = true; };
+  $("mClose").onclick = closeModal;
+  /* cổng đăng nhập: chỉ admin vào được Studio (máy chủ cũng kiểm tra từng thao tác) */
+  function gate(kind, msg) {
+    $("gate").hidden = false;
+    const m = $("gateMsg"), x = $("gateExtra"), lg = $("gateLogin");
+    lg.innerHTML = ""; x.innerHTML = "";
+    if (kind === "login") { m.textContent = "Đăng nhập bằng tài khoản admin để thiết kế và xuất bản mẫu."; window.mountLogin(lg, () => location.reload()); }
+    if (kind === "noadmin") { m.innerHTML = `Tài khoản <b>${esc(S.me.email)}</b> không có quyền admin.<br>Studio dành cho người thiết kế mẫu.`; x.innerHTML = `<button class="tb" id="gOut">Đăng nhập tài khoản khác</button> <a class="tb" href="index.html">Về trang chủ</a>`; $("gOut").onclick = () => { localStorage.removeItem("tx-session"); location.reload(); }; }
+    if (kind === "error") { m.textContent = "Không kết nối được máy chủ: " + (msg || ""); x.innerHTML = `<button class="tb pri" onclick="location.reload()">Thử lại</button>`; }
+  }
+  async function boot() {
+    if (!API.demo && !API.session()) return gate("login");
+    try { S.me = await API.whoami(); }
+    catch (er) { return gate(er.code === "AUTH" ? "login" : "error", er.message); }
+    if (!S.me.admin) return gate("noadmin");
+    if (!q.get("tpl")) return openManager(true);
+    await load();
+  }
+  function previewDesign(design, name) {
+    TX.addCanvas({ id: "__preview", name, hidden: true }, design);
     const w = window.open("", "_blank");
     if (!w) return toast("Trình duyệt chặn cửa sổ mới — hãy cho phép cửa sổ bật lên");
     w.document.open(); w.document.write(TX.doc("__preview", null, { mode: "preview", cover: true, guest: "Anh Nam" })); w.document.close();
   }
+  function preview() { if (S.editing) finishTextEdit(); previewDesign(S.design, S.name); }
   $("bUndo").onclick = () => cmd("undo"); $("bRedo").onclick = () => cmd("redo");
   $("bZin").onclick = () => setZoom(S.scale * 1.2); $("bZout").onclick = () => setZoom(S.scale / 1.2);
   $("bZ100").onclick = () => setZoom(1); $("bZfit").onclick = fitZoom;
-  $("bSave").onclick = save; $("bPreview").onclick = preview;
+  $("bSave").onclick = () => save(); $("bPreview").onclick = preview; $("bPublish").onclick = publish;
+  $("bVers").onclick = versions; $("bMgr").onclick = () => openManager(false); $("bArchive").onclick = toggleArchive;
   $("bMore").onclick = () => $("mMore").classList.toggle("open");
   $("dName").oninput = () => { S.name = $("dName").value; snapSoon(); };
   $("dName").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") e.target.blur(); };
@@ -935,12 +1101,11 @@
     catch (er) { toast("File không đúng định dạng thiết kế"); }
     $("mMore").classList.remove("open"); e.target.value = "";
   };
-  $("bReset").onclick = () => { if (!confirm("Bỏ bản nháp và mở lại mẫu gốc? Mọi thay đổi chưa xuất file sẽ mất.")) return; localStorage.removeItem(KEY()); location.reload(); };
-  addEventListener("beforeunload", e => { if (state() !== S.saved && state() !== S.hist[0]) { e.preventDefault(); e.returnValue = ""; } });
+  $("bReset").onclick = () => { if (!confirm("Bỏ các thay đổi chưa lưu lên máy chủ và tải lại bản trên máy chủ?")) return; localStorage.removeItem(KEY()); S.saved = state(); location.reload(); };
+  addEventListener("beforeunload", e => { if (S.design && state() !== S.saved) { e.preventDefault(); e.returnValue = ""; } });
   addEventListener("resize", () => { layout(); drawOverlay(); });
 
   /* ---------- khởi động ---------- */
-  window.STUDIO = { S, cmd, select, layer, section, render, setZoom, save };   // cho kiểm thử tự động
-  load(); renderTab();
-  requestAnimationFrame(fitZoom);
+  window.STUDIO = { S, cmd, select, layer, section, render, setZoom, save, publish, state: () => state() };   // cho kiểm thử tự động
+  boot();
 })();

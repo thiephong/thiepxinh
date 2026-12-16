@@ -8,6 +8,7 @@
   const T = (id, sec, x, y, w, h, props, extra = {}) => Object.assign({ id, sec, type: "text", x, y, w, h, props }, extra);
   const I = (id, sec, type, x, y, w, h, props, extra = {}) => Object.assign({ id, sec, type, x, y, w, h, props }, extra);
   const D = (id, sec, src, x, y, w, h, extra = {}) => Object.assign({ id, sec, type: "deco", x, y, w, h, props: { src } }, extra);
+  const LIB = (g, n) => `assets/lib/img/${g}/${n}.webp`;   /* đường dẫn tương đối: không phụ thuộc tên miền */
   const POLA = { src: "lib:frames/polaroid-cream", win: [5.89, 5.93, 87.89, 73.38] };
   const fadeUp = (delay = 0, dur = 1.1) => ({ in: { type: "fade-up", delay, dur } });
   const sway = (amp = 1.5, origin = "50% 100%") => ({ loop: { type: "sway", amp, origin } });
@@ -22,7 +23,7 @@
     page: {
       fonts: "family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@500;600&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: "#f4ecdf", image: "lib:backgrounds/tulip-olive-paper", size: "480px", repeat: "repeat", position: "0 0" },
-      theme: { outer: `#e6dbcd url('${TXL.lib("backgrounds", "tulip-olive-silk")}') center/cover fixed`, bg: "#f4ecdf", bg2: "#efe6d6", ink: INK, soft: "#6d705c", accent: OL, "accent-ink": CREAM, hl: "#efe6cf", gold: "#b49a62", gold2: "#e4d4a6", block: OL, "block-ink": CREAM, line: "rgba(246,240,228,.38)", line2: "#d8cdb8", ph1: "#ece4d3", ph2: "#d5d2bb", radius: "4px", map0: "#efe6d6", script: SCRIPT, serif: SERIF, sans: SANS, petals: "#fffdf6,#f1ead8", confetti: `${OL},#b49a62,#ffffff` },
+      theme: { outer: `#e6dbcd url('${LIB("backgrounds", "tulip-olive-silk")}') center/cover fixed`, bg: "#f4ecdf", bg2: "#efe6d6", ink: INK, soft: "#6d705c", accent: OL, "accent-ink": CREAM, hl: "#efe6cf", gold: "#b49a62", gold2: "#e4d4a6", block: OL, "block-ink": CREAM, line: "rgba(246,240,228,.38)", line2: "#d8cdb8", ph1: "#ece4d3", ph2: "#d5d2bb", radius: "4px", map0: "#efe6d6", script: SCRIPT, serif: SERIF, sans: SANS, petals: "#fffdf6,#f1ead8", confetti: `${OL},#b49a62,#ffffff` },
       opening: { type: "lift" },
       ambient: { type: "fall", sprites: [1, 2, 3, 4, 5].map(i => "lib:flowers/tulip-olive-petal-" + i) },
       gallery: "coverflow",
@@ -39,7 +40,7 @@
 .cv-olive .s-book{background:transparent}
 .s-party .cal{background:rgba(246,240,228,.97);border-radius:2px}
 .grid .wd{color:${INK}!important}.grid .wd svg{display:none}
-.grid .wd::before{content:"";position:absolute;inset:-6px -4px;background:url('${TXL.lib("decorations", "pearl-heart")}') center/contain no-repeat;animation:pulse 1.8s ease-in-out infinite}
+.grid .wd::before{content:"";position:absolute;inset:-6px -4px;background:url('${LIB("decorations", "pearl-heart")}') center/contain no-repeat;animation:pulse 1.8s ease-in-out infinite}
 .btn{border-radius:999px}
 .cv-open{border-radius:999px;background:${OL};color:${CREAM};font:600 14.5px ${SANS};letter-spacing:.04em;box-shadow:0 12px 22px -10px rgba(60,70,30,.8)}
 .cv-count .count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

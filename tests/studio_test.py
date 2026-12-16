@@ -16,6 +16,10 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("dialog", lambda d: d.accept())
     pg.route(re.compile(r".*(fonts\.g|googleapis|gstatic|vietqr|maps\.google).*"), lambda r: r.abort())
+    # chạy ở chế độ demo (API_URL trống: lưu trong trình duyệt, coi như admin); kiểm thử với máy chủ ở studio_server_test.py
+    def demo_cfg(route):
+        r = route.fetch(); route.fulfill(response=r, body=re.sub(r'API_URL:\s*"[^"]*"', 'API_URL: ""', r.text()))
+    pg.route(re.compile(r".*/assets/config\.js.*"), demo_cfg)
     pg.goto(BASE); pg.wait_for_timeout(3500)
     pg.evaluate("localStorage.clear()")
     pg.reload(); pg.wait_for_timeout(3500)
@@ -181,7 +185,7 @@ with sync_playwright() as p:
     snapshot = E("JSON.stringify(STUDIO.S.design)")
     pg.reload(); pg.wait_for_timeout(4000)
     after = E("JSON.stringify(STUDIO.S.design)")
-    check("Lưu và tải lại thiết kế (khôi phục bản nháp)", after == snapshot and E("STUDIO.S.name") == "Tulip thử nghiệm Studio", f"diff@{next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),-1)}: {snapshot[max(0,next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),0)-80):][:160]} || {after[max(0,next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),0)-80):][:160]} len {len(snapshot)}/{len(after)} name={E('STUDIO.S.name')}")
+    check("Lưu và tải lại thiết kế", after == snapshot and E("STUDIO.S.name") == "Tulip thử nghiệm Studio", f"diff@{next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),-1)}: {snapshot[max(0,next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),0)-80):][:160]} || {after[max(0,next((i for i,(x,y) in enumerate(zip(snapshot,after)) if x!=y),0)-80):][:160]} len {len(snapshot)}/{len(after)} name={E('STUDIO.S.name')}")
 
     # 17. xem trước
     with ctx.expect_page() as pp:

@@ -1,12 +1,13 @@
 /**
  * BACKEND THIỆP ONLINE — Google Apps Script + Google Sheet
  * Cách cài: xem README.md (mục "Cài backend").
- * Sheet tự tạo các trang: Users, Cards, RSVP, Wishes.
+ * Sheet tự tạo các trang: Users, Cards, RSVP, Wishes, Music, Templates, TemplateVersions.
+ * Thiết kế mẫu canvas lưu thành file JSON trên Drive (mỗi phiên bản 1 file) — xem research/canvas-editor-architecture.md mục 4.
  */
 const CLIENT_ID = '1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleusercontent.com';          // giống APP.CLIENT_ID trong assets/config.js
 const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
-const ADMINS = [];             // email admin xem/sửa mọi thiệp, ví dụ ['ban@gmail.com']
+const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
 const MAX_UPLOAD_MB = 10;
 const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (không gắn với Sheet)
 
@@ -15,8 +16,12 @@ const COLS = {
   Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated'],
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
-  Music: ['title', 'artist', 'url']
+  Music: ['title', 'artist', 'url'],
+  Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
+  TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
 };
+const MAX_DESIGN_KB = 600;      // giới hạn 1 thiết kế
+const MAX_LAYERS = 600;
 
 /* ---------------- cổng vào ---------------- */
 function doGet() { return out({ ok: true, data: 'Thiệp Online API đang chạy' }); }
@@ -28,7 +33,7 @@ function doPost(e) {
     if (!fn) throw new Error('Yêu cầu không hợp lệ');
     return out({ ok: true, data: fn(b) });
   } catch (err) {
-    return out({ ok: false, error: String(err.message || err), code: err.code || '' });
+    return out({ ok: false, error: String(err.message || err), code: err.code || '', extra: err.extra || null });
   }
 }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -165,6 +170,141 @@ const ACTIONS = {
       });
       return true;
     });
+  },
+
+  /* ================= MẪU THIỆP CANVAS (giai đoạn 3) =================
+     Phân quyền kiểm tra tại đây (server), không dựa vào giao diện:
+     - Khách / chưa đăng nhập: chỉ xem danh sách & nội dung PHIÊN BẢN ĐÃ XUẤT BẢN của mẫu đang published.
+     - Admin (ADMINS): xem bản nháp, lưu nháp, xuất bản, xem lịch sử, khôi phục, đổi trạng thái, nhân bản, tạo mẫu. */
+  whoami(b) { const u = auth(b); return { email: u.email, name: u.name, admin: isAdmin(u) }; },
+
+  tplList(b) {
+    const u = optAuth(b), adm = u && isAdmin(u);
+    return rows('Templates').filter(t => adm || (t.status === 'published' && Number(t.currentVersion) > 0))
+      .sort((x, y) => Number(y.updated) - Number(x.updated))
+      .map(t => tplPub(t, adm));
+  },
+
+  tplGet(b) {
+    const u = optAuth(b), adm = u && isAdmin(u);
+    const t = find('Templates', 'id', b.id);
+    if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+    const want = b.version == null || b.version === '' ? 'current' : b.version;
+    if (want === 'draft') {
+      if (!adm) throw codeErr('Chỉ admin xem được bản nháp của mẫu', 'FORBIDDEN');
+      return Object.assign(tplPub(t, true), { version: 'draft', rev: Number(t.draftRev) || 0, design: readJson(t.draftFileId) });
+    }
+    if (!adm && t.status !== 'published') throw codeErr('Mẫu chưa được xuất bản', 'NOTFOUND');
+    const v = want === 'current' ? Number(t.currentVersion) : Number(want);
+    if (!v) throw codeErr('Mẫu chưa có phiên bản xuất bản', 'NOTFOUND');
+    if (!adm && v !== Number(t.currentVersion)) throw codeErr('Chỉ admin xem được phiên bản cũ', 'FORBIDDEN');
+    const key = 'tpl:' + t.id + ':' + v;
+    let json = cacheGet(key);
+    if (!json) {
+      const row = rows('TemplateVersions').find(r => r.templateId === t.id && Number(r.version) === v);
+      if (!row) throw codeErr('Không tìm thấy phiên bản ' + v, 'NOTFOUND');
+      json = DriveApp.getFileById(row.fileId).getBlob().getDataAsString();
+      cachePut(key, json);
+    }
+    return Object.assign(tplPub(t, adm), { version: v, design: JSON.parse(json) });
+  },
+
+  tplCreate(b) {
+    const u = needAdmin(b);
+    const id = cleanId(b.id || slug(b.name) + '-' + Math.random().toString(36).slice(2, 6));
+    const json = checkDesign(b.design);
+    return withLock(() => {
+      if (find('Templates', 'id', id)) throw codeErr('Đã có mẫu với mã ' + id, 'EXISTS');
+      const f = designFolder().createFile(id + '.draft.json', json, 'application/json');
+      const now = Date.now();
+      append('Templates', { id, name: clip(b.name || id, 80), category: clip(b.category || 'thiep-cuoi', 40), status: 'draft', currentVersion: 0, draftFileId: f.getId(), draftRev: 1,
+        thumb: clip(b.thumb, 300), desc: clip(b.desc, 300), tags: clip(b.tags, 120), created: now, updated: now, updatedBy: u.email });
+      return Object.assign(tplPub(find('Templates', 'id', id), true), { rev: 1 });
+    });
+  },
+
+  tplSaveDraft(b) {
+    const u = needAdmin(b);
+    const json = checkDesign(b.design);
+    return withLock(() => {
+      const t = find('Templates', 'id', b.id);
+      if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+      const rev = Number(t.draftRev) || 0;
+      if (b.baseRev != null && Number(b.baseRev) !== rev) {
+        const e = codeErr('Bản nháp đã được lưu ở nơi khác (' + (t.updatedBy || '') + ' lúc ' + new Date(Number(t.updated)).toLocaleString('vi-VN') + '). Hãy tải lại để tránh ghi đè.', 'CONFLICT');
+        e.extra = { rev, updated: Number(t.updated), by: t.updatedBy };
+        throw e;
+      }
+      DriveApp.getFileById(t.draftFileId).setContent(json);
+      const patch = { draftRev: rev + 1, updated: Date.now(), updatedBy: u.email };
+      if (b.name) patch.name = clip(b.name, 80);
+      ['desc', 'tags', 'category', 'thumb'].forEach(k => { if (b[k] != null) patch[k] = clip(b[k], k === 'thumb' ? 300 : 300); });
+      update('Templates', t.row, patch);
+      return { rev: rev + 1, updated: patch.updated };
+    });
+  },
+
+  tplPublish(b) {
+    const u = needAdmin(b);
+    return withLock(() => {
+      const t = find('Templates', 'id', b.id);
+      if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+      if (b.baseRev != null && Number(b.baseRev) !== Number(t.draftRev)) throw codeErr('Bản nháp trên máy chủ mới hơn bản bạn đang xem. Hãy tải lại trước khi xuất bản.', 'CONFLICT');
+      const json = DriveApp.getFileById(t.draftFileId).getBlob().getDataAsString();
+      checkDesign(JSON.parse(json));
+      const v = rows('TemplateVersions').filter(r => r.templateId === t.id).reduce((m, r) => Math.max(m, Number(r.version) || 0), 0) + 1;
+      const f = designFolder().createFile(t.id + '.v' + v + '.json', json, 'application/json');
+      f.setDescription('Phiên bản ' + v + ' — chỉ đọc');
+      const now = Date.now();
+      append('TemplateVersions', { templateId: t.id, version: v, fileId: f.getId(), note: clip(b.note, 200), created: now, by: u.email });
+      update('Templates', t.row, { currentVersion: v, status: 'published', updated: now, updatedBy: u.email });
+      return { version: v, created: now };
+    });
+  },
+
+  tplVersions(b) {
+    needAdmin(b);
+    const t = find('Templates', 'id', b.id);
+    if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+    return rows('TemplateVersions').filter(r => r.templateId === t.id)
+      .map(r => ({ version: Number(r.version), note: String(r.note || ''), created: Number(r.created), by: r.by, current: Number(r.version) === Number(t.currentVersion) }))
+      .sort((x, y) => y.version - x.version);
+  },
+
+  /* khôi phục: chép nội dung một phiên bản cũ thành BẢN NHÁP (không xoá lịch sử; muốn dùng thì xuất bản lại) */
+  tplRestore(b) {
+    const u = needAdmin(b);
+    return withLock(() => {
+      const t = find('Templates', 'id', b.id);
+      if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+      const row = rows('TemplateVersions').find(r => r.templateId === t.id && Number(r.version) === Number(b.version));
+      if (!row) throw codeErr('Không tìm thấy phiên bản', 'NOTFOUND');
+      const json = DriveApp.getFileById(row.fileId).getBlob().getDataAsString();
+      DriveApp.getFileById(t.draftFileId).setContent(json);
+      const rev = (Number(t.draftRev) || 0) + 1, now = Date.now();
+      update('Templates', t.row, { draftRev: rev, updated: now, updatedBy: u.email });
+      return { rev, design: JSON.parse(json) };
+    });
+  },
+
+  /* đổi trạng thái: draft | published | archived (archived: khách không thấy, thiệp đã tạo vẫn chạy) */
+  tplStatus(b) {
+    const u = needAdmin(b);
+    if (['draft', 'published', 'archived'].indexOf(b.status) < 0) throw new Error('Trạng thái không hợp lệ');
+    return withLock(() => {
+      const t = find('Templates', 'id', b.id);
+      if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+      if (b.status === 'published' && !Number(t.currentVersion)) throw new Error('Mẫu chưa có phiên bản nào, hãy bấm Xuất bản');
+      update('Templates', t.row, { status: b.status, updated: Date.now(), updatedBy: u.email });
+      return true;
+    });
+  },
+
+  tplDuplicate(b) {
+    needAdmin(b);
+    const t = find('Templates', 'id', b.id);
+    if (!t) throw codeErr('Không tìm thấy mẫu', 'NOTFOUND');
+    return ACTIONS.tplCreate(Object.assign({}, b, { id: b.newId, name: b.name || t.name + ' (bản sao)', category: t.category, desc: t.desc, tags: t.tags, design: readJson(t.draftFileId) }));
   }
 };
 
@@ -219,7 +359,7 @@ function kichHoat() {
   Logger.log('Đã kích hoạt ' + MA_KICH_HOAT + ' đến ' + new Date(Date.now() + PAID_DAYS * 864e5).toLocaleDateString('vi-VN'));
 }
 
-function setup() { Object.keys(COLS).forEach(sheet); folder(); }
+function setup() { Object.keys(COLS).forEach(sheet); folder(); designFolder(); }
 
 /* ---------------- tiện ích ---------------- */
 function active(c) {
@@ -238,7 +378,69 @@ function auth(b) {
   return u;
 }
 function authErr() { const e = new Error('Phiên đăng nhập đã hết, hãy đăng nhập lại'); e.code = 'AUTH'; return e; }
-function isAdmin(u) { return ADMINS.indexOf(u.email) >= 0; }
+function isAdmin(u) { const em = String(u && u.email || '').toLowerCase(); return !!em && ADMINS.some(a => String(a).toLowerCase() === em); }
+function optAuth(b) { if (!b.token) return null; try { return auth(b); } catch (e) { return null; } }
+function needAdmin(b) { const u = auth(b); if (!isAdmin(u)) throw codeErr('Chỉ admin được thực hiện thao tác này', 'FORBIDDEN'); return u; }
+function codeErr(m, code) { const e = new Error(m); e.code = code; return e; }
+function cleanId(s) { s = String(s || '').toLowerCase().trim(); if (!/^[a-z0-9][a-z0-9-]{2,47}$/.test(s)) throw new Error('Mã mẫu chỉ gồm chữ thường không dấu, số, gạch ngang (3–48 ký tự)'); return s; }
+function tplPub(t, adm) {
+  const o = { id: t.id, name: t.name, category: t.category, desc: t.desc, tags: t.tags, thumb: t.thumb, version: Number(t.currentVersion) || 0, updated: Number(t.updated) };
+  if (adm) Object.assign(o, { status: t.status, rev: Number(t.draftRev) || 0, updatedBy: t.updatedBy, created: Number(t.created) });
+  return o;
+}
+function readJson(fileId) { return JSON.parse(DriveApp.getFileById(fileId).getBlob().getDataAsString()); }
+/* kiểm tra & làm sạch thiết kế phía server — không tin dữ liệu từ trình duyệt */
+function checkDesign(d) {
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { throw new Error('Thiết kế không phải JSON hợp lệ'); } }
+  if (!d || d.schema !== 1 || !Array.isArray(d.sections) || !Array.isArray(d.layers) || typeof d.page !== 'object') throw new Error('Thiết kế sai định dạng');
+  if (d.layers.length > MAX_LAYERS) throw new Error('Thiết kế có quá nhiều layer (tối đa ' + MAX_LAYERS + ')');
+  const TYPES = { text: 1, image: 1, deco: 1, shape: 1, widget: 1 };
+  const srcOk = s => !s || /^(lib:[a-z0-9-]+\/[a-z0-9-]+|assets\/[\w\/.-]+|https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\/[^\s"'<>]+)$/i.test(String(s));
+  const cleanCss = c => String(c || '').replace(/</g, '').replace(/@import/gi, '').replace(/javascript:/gi, '').replace(/expression\s*\(/gi, '').replace(/url\(\s*['"]?\s*(?!https:\/\/|assets\/|data:image\/svg)[^)]*\)/gi, 'none');
+  const cleanHtml = h => String(h || '').replace(/<(?!\/?(p|br|b|strong|i|em|u|span)\b)[^>]*>/gi, '').replace(/<(\/?)(p|br|b|strong|i|em|u|span)\b[^>]*>/gi, '<$1$2>');
+  const ids = {};
+  d.sections.forEach(s => { if (!s || typeof s.id !== 'string') throw new Error('Section thiếu mã'); ids[s.id] = 1; if (s.cls) s.cls = String(s.cls).replace(/[^\w -]/g, ''); if (s.bg && !srcOk(s.bg.image)) throw new Error('Ảnh nền section phải được tải lên trước khi lưu'); });
+  ids.cover = 1;
+  d.layers.forEach(L => {
+    if (!L || !TYPES[L.type]) throw new Error('Loại layer không hợp lệ');
+    if (!ids[L.sec]) throw new Error('Layer "' + (L.name || L.id) + '" thuộc section không tồn tại');
+    const p = L.props || (L.props = {});
+    if (!srcOk(p.src)) throw new Error('Ảnh "' + (L.name || L.id) + '" phải được tải lên trước khi lưu');
+    if (p.frame && !srcOk(p.frame.src)) throw new Error('Khung ảnh không hợp lệ');
+    if (p.html) p.html = cleanHtml(p.html);
+    if (L.cls) L.cls = String(L.cls).replace(/[^\w -]/g, '');
+  });
+  if (d.page.bg && !srcOk(d.page.bg.image)) throw new Error('Ảnh nền thiệp phải được tải lên trước khi lưu');
+  if (d.cover && d.cover.bg && !srcOk(d.cover.bg.image)) throw new Error('Ảnh nền bìa phải được tải lên trước khi lưu');
+  d.page.css = cleanCss(d.page.css);
+  delete d.page.script;              // không cho chèn JavaScript qua thiết kế
+  const json = JSON.stringify(d);
+  if (json.length > MAX_DESIGN_KB * 1024) throw new Error('Thiết kế quá lớn (tối đa ' + MAX_DESIGN_KB + ' KB)');
+  return json;
+}
+function designFolder() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('DESIGN_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('Thiệp Xinh - Thiết kế mẫu (JSON)');
+  p.setProperty('DESIGN_FOLDER_ID', f.getId());
+  return f;
+}
+/* cache thiết kế đã xuất bản (bất biến nên không cần xoá), chia khúc vì mỗi khoá tối đa 100 KB */
+function cacheGet(key) {
+  const c = CacheService.getScriptCache(), n = Number(c.get(key + ':n') || 0);
+  if (!n) return null;
+  const parts = c.getAll(Array.from({ length: n }, (_, i) => key + ':' + i));
+  let s = ''; for (let i = 0; i < n; i++) { if (parts[key + ':' + i] == null) return null; s += parts[key + ':' + i]; }
+  return s;
+}
+function cachePut(key, s) {
+  try {
+    const c = CacheService.getScriptCache(), size = 90000, o = {}; let n = 0;
+    for (let i = 0; i < s.length; i += size) o[key + ':' + (n++)] = s.slice(i, i + size);
+    o[key + ':n'] = String(n); c.putAll(o, 21600);
+  } catch (e) {}
+}
 function clip(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16); }
 function withLock(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }

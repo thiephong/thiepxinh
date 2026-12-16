@@ -13,7 +13,8 @@
     const j = await res.json();
     if (!j.ok) {
       if (j.code === "AUTH") { localStorage.removeItem(SKEY); }
-      throw new Error(j.error || "Lỗi máy chủ");
+      const er = new Error(j.error || "Lỗi máy chủ"); er.code = j.code || ""; er.extra = j.extra || null;
+      throw er;
     }
     return j.data;
   }
@@ -49,6 +50,31 @@
     async activate(id) { const d = db(); if (d.cards[id]) { d.cards[id].status = "paid"; save(d); } return true; }
   };
 
+  /* ---------- mẫu canvas (chế độ demo: lưu trong trình duyệt, coi như admin) ---------- */
+  const TKEY = "tx-demo-tpl";
+  const tdb = () => ls.get(TKEY, { t: {}, v: {} });
+  const tsave = d => { if (!ls.set(TKEY, d)) throw new Error("Bộ nhớ trình duyệt đã đầy"); };
+  const terr = (m, code, extra) => { const e = new Error(m); e.code = code; e.extra = extra || null; return e; };
+  const demoTpl = {
+    whoami: () => ({ email: "demo@local", name: "Admin demo", admin: true }),
+    tplList: () => Object.values(tdb().t).map(t => ({ ...t, design: undefined })).sort((a, b) => b.updated - a.updated),
+    tplGet: ({ id, version }) => {
+      const d = tdb(), t = d.t[id]; if (!t) throw terr("Không tìm thấy mẫu", "NOTFOUND");
+      if (version === "draft") return { ...t, version: "draft", design: JSON.parse(JSON.stringify(t.design)) };
+      const v = version == null || version === "current" ? t.version : +version, row = (d.v[id] || []).find(x => x.version === v);
+      if (!row) throw terr("Mẫu chưa có phiên bản xuất bản", "NOTFOUND");
+      return { ...t, version: v, design: row.design };
+    },
+    tplCreate: b => { const d = tdb(), id = b.id; if (d.t[id]) throw terr("Đã có mẫu với mã " + id, "EXISTS"); const now = Date.now(); d.t[id] = { id, name: b.name || id, category: b.category || "thiep-cuoi", status: "draft", version: 0, rev: 1, design: b.design, created: now, updated: now, updatedBy: "demo@local" }; tsave(d); return { ...d.t[id], design: undefined }; },
+    tplSaveDraft: b => { const d = tdb(), t = d.t[b.id]; if (!t) throw terr("Không tìm thấy mẫu", "NOTFOUND"); if (b.baseRev != null && b.baseRev !== t.rev) throw terr("Bản nháp đã được lưu ở nơi khác. Hãy tải lại để tránh ghi đè.", "CONFLICT", { rev: t.rev }); Object.assign(t, { design: b.design, rev: t.rev + 1, updated: Date.now() }, b.name ? { name: b.name } : {}); tsave(d); return { rev: t.rev, updated: t.updated }; },
+    tplPublish: b => { const d = tdb(), t = d.t[b.id]; if (b.baseRev != null && b.baseRev !== t.rev) throw terr("Bản nháp trên máy chủ mới hơn", "CONFLICT"); const list = d.v[b.id] = d.v[b.id] || []; const v = list.reduce((m, x) => Math.max(m, x.version), 0) + 1; list.push({ version: v, note: b.note || "", created: Date.now(), by: "demo@local", design: JSON.parse(JSON.stringify(t.design)) }); Object.assign(t, { version: v, status: "published", updated: Date.now() }); tsave(d); return { version: v }; },
+    tplVersions: b => { const d = tdb(), t = d.t[b.id]; return (d.v[b.id] || []).map(x => ({ version: x.version, note: x.note, created: x.created, by: x.by, current: x.version === t.version })).sort((a, b) => b.version - a.version); },
+    tplRestore: b => { const d = tdb(), t = d.t[b.id], row = (d.v[b.id] || []).find(x => x.version === +b.version); if (!row) throw terr("Không tìm thấy phiên bản", "NOTFOUND"); t.design = JSON.parse(JSON.stringify(row.design)); t.rev++; t.updated = Date.now(); tsave(d); return { rev: t.rev, design: t.design }; },
+    tplStatus: b => { const d = tdb(); d.t[b.id].status = b.status; tsave(d); return true; },
+    tplDuplicate: b => { const t = tdb().t[b.id]; return demoTpl.tplCreate({ id: b.newId, name: b.name || t.name + " (bản sao)", design: t.design }); }
+  };
+  const tpl = (a, b = {}) => DEMO ? Promise.resolve().then(() => demoTpl[a](b)) : call(a, b);
+
   window.API = {
     demo: DEMO,
     session: () => ls.get(SKEY, null),
@@ -73,6 +99,19 @@
     hideWish: (id, at) => DEMO ? demo.hideWish(id, at) : call("hideWish", { id, at }),
     music: () => DEMO ? Promise.resolve([]) : call("music"),
     deleteCard: id => DEMO ? demo.deleteCard(id) : call("delete", { id }),
+    /* mẫu canvas (giai đoạn 3) */
+    whoami: () => tpl("whoami"),
+    tplList: () => tpl("tplList"),
+    tplGet: (id, version) => tpl("tplGet", { id, version }),
+    tplCreate: o => tpl("tplCreate", o),
+    tplSaveDraft: o => tpl("tplSaveDraft", o),
+    tplPublish: (id, note, baseRev) => tpl("tplPublish", { id, note, baseRev }),
+    tplVersions: id => tpl("tplVersions", { id }),
+    tplRestore: (id, version) => tpl("tplRestore", { id, version }),
+    tplStatus: (id, status) => tpl("tplStatus", { id, status }),
+    tplDuplicate: (id, newId, name) => tpl("tplDuplicate", { id, newId, name }),
+    /* tải ảnh dạng dataURL (trình thiết kế) */
+    uploadDataURL: (b64, name) => DEMO ? Promise.resolve(b64) : call("upload", { name: name || "anh.webp", b64 }),
     demoActivate: id => demo.activate(id),
     /* đọc toạ độ từ link Google Maps; link rút gọn cần máy chủ mở hộ */
     async mapCoords(url) {
