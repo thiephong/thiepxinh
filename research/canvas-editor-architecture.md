@@ -269,3 +269,21 @@ Như vậy phân quyền nằm ở server, không chỉ là ẩn nút.
 1. **Thêm email admin vào `ADMINS`** trong Code.gs. Sau GĐ3 cần **triển khai lại Apps Script** (bản mới). Mình sẽ viết hướng dẫn từng bước như lần trước.
 2. *(Tuỳ chọn)* Đăng nhập Mộng Mer trên máy tính để mình quan sát editor thật, bổ sung các mục *(CHƯA THẤY)* trong tài liệu phân tích.
 3. Sau GĐ1 bạn duyệt mẫu Tulip dạng canvas, rồi mới làm GĐ2.
+
+---
+
+## 10. Kết quả giai đoạn 1 (16/12/2026)
+
+- **`assets/canvas.js` (TXC):** hiển thị thiết kế JSON, gồm:
+  - section `free` / `flow`, bìa (`cover`)
+  - layer `text / image / deco / shape / widget`
+  - gắn dữ liệu (`TXC.BINDS`, 31 trường), khung ảnh (polaroid)
+  - cắt ảnh `crop{fx,fy,zoom}`, lật, xoay, độ mờ, neo mép dưới
+  - hiệu ứng vào / lặp / parallax, icon lịch trình theo bộ thiết kế
+  - bù cỡ chữ hệ thống
+- **`TX.addCanvas(meta, design)`:** biến thiết kế thành một mẫu của engine. Modal, RSVP, lời chúc, nhạc, thanh nút, màn mở đều dùng lại.
+- **`templates/canvas-tulip.js`:** mẫu thử *Tulip Trắng · Canvas*: 12 section, 55 layer, cùng bộ ảnh White Tulip & Olive.
+  - **Ẩn khỏi thư viện** (`hidden: true`), xem bằng `t.html?demo=tulip-canvas`.
+  - Hiển thị gần như trùng bản code (`research/nang-cap-thu-vien/canvas-vs-code.jpg`).
+- **Regression:** tất cả mẫu + `tulip-canvas` × 3 bộ dữ liệu × 2 chế độ hiệu ứng: không lỗi, không tràn ngang, không kẹt khoá cuộn.
+- **Engine:** `TX.add` bỏ qua danh sách công khai nếu `t.hidden`.
