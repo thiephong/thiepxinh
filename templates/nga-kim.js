@@ -15,7 +15,7 @@
   const VARIANTS = [
     { id: "nga-kim", name: "Ngà Kim", color: "Ngà" },
     { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", pal: {
-      outer: "#121110", bg: "#1b1a18", bg2: "#232120", ink: "#efe6d4", soft: "#a69b87", accent: "#d8bb84", "accent-ink": "#1b1a18", block: "#f1e8d6", "block-ink": "#1b1a18",
+      outer: "#121110", bg: "#1b1a18", bg2: "#232120", ink: "#efe6d4", soft: "#a69b87", accent: "#d8bb84", "accent-ink": "#1b1a18", block: "#f1e8d6", "block-ink": "#1b1a18", sdgold: "#8a6a35",
       line: "rgba(168,132,76,.35)", line2: "#3b3730", ph1: "#2b2825", ph2: "#45403a", map0: "#232120" },
       x: { cov1: "#2a2724", cov2: "#0d0c0b", card: "#201e1b", tint: "0,0,0" } },
     { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", pal: {
@@ -125,15 +125,15 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .ng-sd{background:var(--block);color:var(--block-ink)}
 .ng-sd .ng-h h2{color:var(--block-ink)}
 .ng-sd .big{font:400 clamp(130px,42vw,190px)/.9 var(--serif);letter-spacing:-.04em}
-.ng-sd .mo{margin-top:6px;font:300 12px var(--sans);letter-spacing:.5em;padding-left:.5em;color:var(--gold2)}
+.ng-sd .mo{margin-top:6px;font:400 12px var(--sans);letter-spacing:.5em;padding-left:.5em;color:var(--sdgold,var(--gold2))}
 .ng-sd .dow{margin-top:18px;font:italic 400 22px var(--serif);color:var(--block-ink)}
-.ng-sd .lunar{margin-top:4px;font:italic 400 15px var(--serif);color:rgba(239,231,216,.65)}
-.ng-sd .when{margin-top:26px;font:300 11.5px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold2)}
-.ng-sd .cal{margin:28px auto 0;max-width:320px;background:transparent;border:1px solid rgba(233,210,156,.35);padding:16px 12px}
+.ng-sd .lunar{margin-top:4px;font:italic 400 15px var(--serif);color:var(--block-ink);opacity:.7}
+.ng-sd .when{margin-top:26px;font:400 11.5px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--sdgold,var(--gold2))}
+.ng-sd .cal{margin:28px auto 0;max-width:320px;background:transparent;border:1px solid color-mix(in srgb,var(--sdgold,var(--gold2)) 45%,transparent);padding:16px 12px}
 .ng-sd .cal p{font:italic 400 20px var(--serif);color:var(--block-ink)}
-.ng-sd .grid span{color:var(--block-ink);font-family:var(--serif)}.ng-sd .grid .h{color:var(--gold2);font:300 10px var(--sans)}
-.ng-sd .grid .wd{color:var(--block)}.ng-sd .grid .wd svg{color:var(--gold2)}
-.ng-sd .btn{color:var(--gold2);border-color:var(--gold)}.ng-sd .btn.solid{background:var(--gold2);color:var(--block);border-color:var(--gold2)}
+.ng-sd .grid span{color:var(--block-ink);font-family:var(--serif)}.ng-sd .grid .h{color:var(--sdgold,var(--gold2));font:400 10px var(--sans)}
+.ng-sd .grid .wd{color:var(--block)}.ng-sd .grid .wd svg{color:var(--sdgold,var(--gold2))}
+.ng-sd .btn{color:var(--sdgold,var(--gold2));border-color:var(--gold)}.ng-sd .btn.solid{background:var(--sdgold,var(--gold2));color:var(--block);border-color:var(--sdgold,var(--gold2))}
 .ng-sd .envp{margin:0 auto 30px;height:220px;max-width:330px;outline:1px solid var(--gold);outline-offset:6px}
 /* địa điểm */
 .ng-pl{display:grid;gap:26px}

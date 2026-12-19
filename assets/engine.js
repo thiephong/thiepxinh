@@ -249,8 +249,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 0;margin-top:6px;font-variant-numeric:tabular-nums}
 .grid span{height:34px;display:grid;place-items:center;font-size:14px}
 .grid .h{font-size:11px;font-weight:600;color:var(--gold);height:24px}
-.grid .wd{position:relative;color:var(--accent-ink);font-weight:600}
-.grid .wd svg{position:absolute;width:34px;height:32px;color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.grid .wd{position:relative;color:var(--accent-ink);font-weight:700}
+.grid .wd svg{position:absolute;width:39px;height:36px;color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
 .grid .wd i{position:relative;font-style:normal}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;font:600 14.5px var(--sans);text-decoration:none;border:1px solid var(--accent);color:var(--accent);background:transparent}
