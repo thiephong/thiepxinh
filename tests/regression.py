@@ -1,11 +1,12 @@
 """Kiểm thử hồi quy thư viện mẫu. Chạy: python3 -m http.server 8801 (trong thư mục dự án) rồi python3 tests/regression.py"""
-import re,json
+import re,json,sys
 from playwright.sync_api import sync_playwright
 old={"title":"Save the date","groom":{"full":"Thái Hữu Chiến","short":"Hữu Chiến","role":"Út nam","father":"Ông A","mother":"Bà B","addr":"Cẩm Giang"},"bride":{"full":"Nguyễn Thị Nga","short":"Thanh Nga","role":"Trưởng nữ","father":"Ông C","mother":"Bà D","addr":"Cẩm Sơn"},
  "ceremony":{"date":"2026-12-28","time":"11:30","place":"Tư gia"},"party":{"date":"2026-12-27","time":"16:00","venue":"Nhà trai","address":"Cẩm Giang","label":"Tiệc nhà trai","lat":20.9,"lng":106.2},
  "party2":{"label":"Tiệc nhà gái","time":"16:00","venue":"Nhà gái","address":"Cẩm Sơn","sameMap":True},"photos":{"cover":"","album":[]},"timeline":[["17:00","Đón"]],"banks":[{"who":"CR","name":"X","bank":"Agribank","num":"123","qr":""}],"show":{"album":True}}
 empty={"groom":{"full":"A Rất Rất Dài Tên Họ Nguyễn Văn Trường Giang","short":"Trường Giang"},"bride":{"full":"B","short":"B"},"events":[{"title":"Tiệc","date":"2027-05-01","time":""}],"photos":{"cover":"","album":[]},"story":[],"timeline":[],"banks":[],"dress":[],"coverNote":"","intro":"","thanks":""}
 TPL=["ky-niem-hoa","tulip-canvas","ngoc-trai","nhung-do","tulip-trang","hien-dai","thu-tay","vuon-xuan","thuoc-phim","ky-niem","ky-niem-lam","ky-niem-hong","nga-kim","nga-kim-den","nga-kim-navy","cuon-hy","cuon-hy-xanh","cuon-hy-lam","chuyen-bay","chuyen-bay-hoang-hon","dia-nhac","dia-nhac-xanh","rem-nhung","rem-nhung-luc"]
+TPL=sys.argv[1:] or TPL  # chạy riêng vài mẫu: python3 tests/regression.py vuon-xuan
 with sync_playwright() as p:
     b=p.chromium.launch()
     for rm in ["no-preference","reduce"]:

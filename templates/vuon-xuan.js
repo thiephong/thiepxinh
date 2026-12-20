@@ -1,74 +1,64 @@
-/* Mẫu: Vườn Xuân — lãng mạn, nhiều hình ảnh và hoa.
-   Mở thiệp: cổng hoa hai cánh xoay mở, cánh hoa bay.
-   Bố cục: hai dải hoa vẽ SVG lắc nhẹ ở hai mép, ảnh trong khung vòm có vòng hoa, polaroid nghiêng có băng dính,
-   câu chuyện tình yêu dạng thân cây leo, album polaroid, cánh hoa rơi suốt thiệp.
-   Ý tưởng tham khảo: Mộc Lan trắng, Ngày chung đôi, Hoa trang trí hai bên. Mọi hoa lá đều vẽ bằng SVG trong code. */
+/* Mẫu: Vườn Xuân — lãng mạn, nhiều hoa (bộ ảnh Romantic Pink).
+   Mở thiệp: cổng hoa hai cánh xoay mở trên nền lụa hồng.
+   Bố cục: vòm hoa thật ôm ảnh cưới, cụm hoa đầu trang lắc nhẹ, vòng hoa quanh ngày cưới, sáp hồng trên thẻ lời mời,
+   polaroid có nơ satin, biểu tượng lịch trình màu nước, hộp quà thật, cánh hoa hồng thật rơi suốt thiệp.
+   Ảnh trang trí tự tạo bằng AI, nằm ở assets/lib/img/ (bộ romantic-pink). */
 (function () {
-  /* ---------- hoa lá SVG ---------- */
-  const flower = (x, y, r, c = "f1", rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})">${[0, 72, 144, 216, 288].map(a => `<ellipse class="${c}" cx="0" cy="${-r * .55}" rx="${r * .42}" ry="${r * .6}" transform="rotate(${a})"/>`).join("")}<circle class="fc" r="${r * .26}"/></g>`;
-  const bud = (x, y, r, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse class="f2" rx="${r * .45}" ry="${r * .7}"/><path class="lf" d="M0 ${r * .5} q${-r * .5} ${-r * .2} ${-r * .55} ${-r * .8} q${r * .3} ${r * .2} ${r * .55} ${r * .8}z"/></g>`;
-  const leaf = (x, y, l, rot) => `<path class="lf" transform="translate(${x} ${y}) rotate(${rot})" d="M0 0 Q${l / 2} ${-l / 3} ${l} 0 Q${l / 2} ${l / 3} 0 0z"/>`;
-  /* dải dây hoa dọc cho mép trái/phải */
-  const vine = (side) => {
-    let g = `<path class="st" d="M30 -10 ${Array.from({ length: 10 }, (_, i) => `Q${i % 2 ? 48 : 12} ${i * 90 + 45} 30 ${i * 90 + 90}`).join(" ")}"/>`;
-    for (let i = 0; i < 10; i++) {
-      const y = i * 90 + 40, xL = i % 2 ? 40 : 20;
-      g += leaf(xL, y, 22, i % 2 ? -20 : 200) + leaf(30, y + 30, 18, i % 2 ? 160 : 20);
-      g += i % 3 === 0 ? flower(i % 2 ? 44 : 16, y + 12, 13, i % 2 ? "f1" : "f3", i * 30) : i % 3 === 1 ? bud(i % 2 ? 16 : 44, y + 6, 12, i % 2 ? -25 : 25) : flower(i % 2 ? 18 : 42, y + 20, 8, "f2", i * 17);
-    }
-    return `<svg class="vine ${side}" viewBox="0 0 60 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${g}</svg>`;
-  };
-  /* vòng hoa ôm đỉnh khung vòm */
-  const wreath = `<svg class="wreath" viewBox="0 0 300 150" aria-hidden="true">${(() => { let g = `<path class="st" d="M20 140 Q20 20 150 14 Q280 20 280 140" fill="none"/>`; const pts = [[24, 120, -80], [34, 78, -60], [58, 44, -40], [92, 24, -20], [130, 16, -5], [170, 16, 5], [208, 24, 20], [242, 44, 40], [266, 78, 60], [276, 120, 80]]; pts.forEach(([x, y, r], i) => { g += leaf(x, y, 20, r - 90 + (i % 2 ? 30 : -30)) + leaf(x, y, 16, r + 90); }); g += flower(150, 14, 18, "f1") + flower(118, 20, 11, "f3", 20) + flower(182, 20, 11, "f3", -20) + bud(86, 30, 12, -40) + bud(214, 30, 12, 40) + flower(40, 96, 10, "f2") + flower(260, 96, 10, "f2"); return g; })()}</svg>`;
-  const corner = `<svg class="corner" viewBox="0 0 90 90" aria-hidden="true">${leaf(10, 70, 30, -60)}${leaf(18, 60, 26, -20)}${leaf(30, 14, 24, 30)}${flower(24, 40, 14, "f1", 10)}${flower(46, 20, 9, "f3")}${bud(10, 18, 10, -20)}</svg>`;
-  const divider = `<svg class="div" viewBox="0 0 160 24" aria-hidden="true" data-a="draw"><path class="st" d="M4 12 H62 M98 12 H156" fill="none"/>${flower(80, 12, 9, "f1")}${leaf(66, 12, 12, 180)}${leaf(94, 12, 12, 0)}</svg>`;
-  const head = (t, sub) => `<header class="vh">${sub ? `<p class="sub" data-a="fade">${U.esc(sub)}</p>` : ""}<h2 data-a="fade-up">${U.esc(t)}</h2>${divider}</header>`;
+  const L = (g, n) => `assets/lib/img/${g}/${n}.webp`;
+  const img = (g, n, cls, extra = "") => `<img class="${cls}" src="${L(g, n)}" alt="" aria-hidden="true" loading="lazy" decoding="async"${extra}>`;
+  const divider = img("flowers", "romantic-pink-sprig", "div", ' data-a="fade"');
+  const corner = img("flowers", "romantic-pink-spray", "corner");
+  const cornerB = img("flowers", "romantic-pink-spray", "corner b");
+  const head = (t, sub, div = true) => `<header class="vh">${sub ? `<p class="sub" data-a="fade">${U.esc(sub)}</p>` : ""}<h2 data-a="fade-up">${U.esc(t)}</h2>${div ? divider : ""}</header>`;
   const W = (k, t, sub) => c => { const h = c.sec[k](c.d, c.o); return h ? h.replace(/<h2 class="rv">[\s\S]*?<\/h2>/, head(t, sub)) : ""; };
+  /* biểu tượng lịch trình màu nước (khoá icon của dữ liệu → ảnh) */
+  const ICON = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
 
   TX.add({
     id: "vuon-xuan",
     name: "Vườn Xuân",
-    desc: "Lãng mạn và nhiều hoa: mở bằng cổng hoa hai cánh, dây hoa lắc nhẹ hai bên, ảnh trong khung vòm có vòng hoa, album polaroid, cánh hoa rơi suốt thiệp.",
+    desc: "Lãng mạn và nhiều hoa thật: hồng vườn, mẫu đơn hồng phấn, hoa baby. Mở bằng cổng hoa trên nền lụa, vòm hoa ôm ảnh cưới, sáp hồng, nơ satin, cánh hoa hồng rơi suốt thiệp.",
     tags: ["Lãng mạn", "Hoa", "Nhiều ảnh"],
     style: "lang-man",
     color: "Hồng",
     badge: "Mới",
     fonts: "family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Quicksand:wght@500;600;700",
     palette: {
-      outer: "#f3e3de", bg: "#fbf1ee", bg2: "#f6e2dc", ink: "#4a3236", soft: "#8b6f73", accent: "#c4697a", "accent-ink": "#fff",
+      outer: "#f1dcd6 url('assets/lib/img/backgrounds/romantic-pink-silk.webp') center/cover fixed", bg: "#fbf1ee", bg2: "#f6e2dc", ink: "#4a3236", soft: "#8b6f73", accent: "#c4697a", "accent-ink": "#fff",
       gold: "#c9a15f", gold2: "#f3dca8", hl: "#fff", block: "#c4697a", "block-ink": "#fff", line: "rgba(255,255,255,.4)", line2: "#efd3cc",
       ph1: "#f6e2dc", ph2: "#e8c5bd", radius: "22px", map0: "#f6e2dc",
       serif: '"Lora",Georgia,serif', sans: '"Quicksand",system-ui,sans-serif', script: '"Great Vibes",cursive',
       fl1: "#eba3b1", fl2: "#f6cdd4", fl3: "#fff5f0", flc: "#e8c46a", leaf: "#8faa82", stem: "#9db590",
       petals: "rgba(235,163,177,.85),rgba(246,205,212,.9),rgba(255,255,255,.95)", confetti: "#c4697a,#eba3b1,#ffffff,#e8c46a,#8faa82"
     },
-    anim: { open: "gate", ambient: "petals", gallery: "polaroid", burst: true },
+    anim: { open: "gate", ambient: "fall", sprites: [1, 2, 3, 4, 5].map(i => L("flowers", "romantic-pink-petal-" + i)), gallery: "polaroid", burst: true },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `
-.f1{fill:var(--fl1)}.f2{fill:var(--fl2)}.f3{fill:var(--fl3);stroke:var(--fl2);stroke-width:.8}.fc{fill:var(--flc)}.lf{fill:var(--leaf)}.st{stroke:var(--stem);stroke-width:1.6;fill:none}
 body{font-family:var(--sans)}
-.page{background:var(--bg)}
-.vines{position:fixed;top:0;bottom:0;left:50%;width:min(460px,100%);transform:translateX(-50%);pointer-events:none;z-index:6}
-.vine{position:absolute;top:-20px;height:calc(100% + 40px);width:46px;transform-origin:50% 0;animation:vx-sway 7s ease-in-out infinite}
-.vine.l{left:-8px}.vine.r{right:-8px;transform:scaleX(-1);animation-name:vx-sway-r;animation-delay:-3s}
-@keyframes vx-sway{50%{transform:rotate(1.4deg)}}
-@keyframes vx-sway-r{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) rotate(1.4deg)}}
+.page{background:linear-gradient(rgba(251,241,238,.62),rgba(251,241,238,.62)),url('${L("backgrounds", "romantic-pink-paper")}') center top/100% auto repeat-y}
+@keyframes vx-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes vx-sway2{0%,100%{transform:scaleY(-1) rotate(1deg)}50%{transform:scaleY(-1) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.vx-top,.fr .arch,.ring .wr,.g-cl{animation:none!important}}
 .sec{padding:60px 40px}
 .vh{text-align:center;margin-bottom:24px}
 .vh .sub{font:600 12px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--accent)}
 .vh h2,.sec>h2{font:400 46px/1.1 var(--script);color:var(--ink);letter-spacing:0;text-transform:none}
-.div{display:block;width:150px;height:24px;margin:6px auto 0}
+.div{display:block;width:170px;height:auto;aspect-ratio:560/155;margin:4px auto 0;filter:drop-shadow(0 3px 4px rgba(120,50,60,.12))}
 .btn{border-radius:999px;font:700 14px var(--sans);letter-spacing:.04em;transition:transform .15s}
 .btn:active{transform:translateY(2px)}
 /* cổng hoa */
 .cover{position:fixed;inset:0;z-index:70;background:var(--bg2)}
 .cover.gone{display:none}
-.gate-l,.gate-r{background:linear-gradient(160deg,#f9e4e0,#f2cfc9);overflow:hidden;box-shadow:inset -1px 0 0 rgba(196,105,122,.35)}
+.gate-l,.gate-r{background:#f2d6cf url('${L("backgrounds", "romantic-pink-silk")}') center/cover;overflow:hidden;box-shadow:inset -1px 0 0 rgba(196,105,122,.35)}
 .gate-r{box-shadow:inset 1px 0 0 rgba(196,105,122,.35)}
-.gate-l svg,.gate-r svg{position:absolute;inset:0;width:100%;height:100%}
-.gate-r svg{transform:scaleX(-1)}
-.g-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,300px);padding:34px 22px 28px;border-radius:200px 200px 22px 22px;background:rgba(255,250,248,.94);text-align:center;box-shadow:0 30px 60px -30px rgba(120,50,60,.45);transition:opacity .5s,transform .6s}
+.gate-l img,.gate-r img{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(120,50,60,.22))}
+.g-sp1{right:-18px;top:-20px;width:min(46vw,210px);transform:rotate(14deg)}
+.g-sp2{right:-30px;bottom:-30px;width:min(52vw,240px);transform:rotate(200deg)}
+.gate-r .g-sp1,.gate-r .g-sp2{right:auto;left:-18px}.gate-r .g-sp1{transform:scaleX(-1) rotate(14deg)}.gate-r .g-sp2{left:-30px;transform:scaleX(-1) rotate(200deg)}
+.g-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(78vw,300px);padding:40px 22px 30px;margin-top:20px;border-radius:200px 200px 22px 22px;background:rgba(255,250,248,.94);text-align:center;box-shadow:0 30px 60px -30px rgba(120,50,60,.45);transition:opacity .5s,transform .6s}
 .gate-go .g-card{opacity:0;transform:translate(-50%,-46%) scale(.94)}
+.g-cl{position:absolute;left:-10%;width:120%;top:-104px;pointer-events:none;transform-origin:50% 30%;animation:vx-sway 7s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(120,50,60,.2))}
+.g-bow{position:absolute;left:50%;bottom:-62px;width:76px;margin-left:-38px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,50,60,.25))}
 .g-card .s{font:600 11.5px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
 .g-card .n{font:400 44px/1.1 var(--script);color:var(--ink);margin:10px 0 4px;overflow-wrap:anywhere}
 .g-card .d{font:500 15px var(--serif);letter-spacing:.3em;color:var(--soft)}
@@ -76,10 +66,12 @@ body{font-family:var(--sans)}
 .g-card .open svg{width:16px;height:15px}
 @keyframes vx-beat{50%{transform:scale(1.05)}}
 /* hero */
-.hero{position:relative;padding:56px 40px 30px;text-align:center}
+.hero{position:relative;isolation:isolate;padding:118px 40px 30px;text-align:center}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url('${L("backgrounds", "romantic-pink-silk")}') center top/cover;-webkit-mask:linear-gradient(#000 40%,transparent 92%);mask:linear-gradient(#000 40%,transparent 92%)}
+.vx-top{position:absolute;right:-18%;top:-46px;width:70%;z-index:3;transform-origin:80% 0;pointer-events:none;transform-origin:50% 0;animation:vx-sway 8s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(120,50,60,.18))}
 .hero .sub{font:600 12px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
-.fr{position:relative;width:min(80%,300px);margin:40px auto 0}
-.fr .wreath{position:absolute;left:-12%;top:-11%;width:124%;z-index:2;pointer-events:none}
+.fr{position:relative;width:min(62%,240px);margin:58px auto 0}
+.fr .arch{position:absolute;left:-30%;top:-16%;width:160%;z-index:2;pointer-events:none;transform-origin:50% 100%;animation:vx-sway 9s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(120,50,60,.22))}
 .fr .ph{aspect-ratio:.74;border-radius:999px 999px 24px 24px;border:6px solid #fff;box-shadow:0 26px 40px -24px rgba(120,50,60,.5)}
 .hero h1{position:relative;z-index:3;margin-top:-34px;font:400 clamp(48px,14vw,60px)/1.02 var(--script);color:var(--ink);text-shadow:0 2px 0 var(--bg),0 0 18px var(--bg);overflow-wrap:anywhere}
 .hero h1 i{display:block;font:italic 400 20px var(--serif);color:var(--accent);margin:2px 0}
@@ -92,8 +84,10 @@ body{font-family:var(--sans)}
 .s-note .note{font:italic 400 19px/1.6 var(--serif);color:var(--soft)}
 /* thẻ hoa */
 .card2{position:relative;background:#fff;border-radius:24px;padding:34px 22px 28px;box-shadow:0 20px 40px -30px rgba(120,50,60,.5);text-align:center}
-.card2 .corner{position:absolute;width:76px;height:76px;left:-14px;top:-16px}
-.card2 .corner.b{left:auto;top:auto;right:-14px;bottom:-16px;transform:rotate(180deg)}
+.card2 .corner{position:absolute;width:64px;height:auto;left:-18px;top:-26px;transform:rotate(-24deg);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,50,60,.2))}
+.card2 .corner.b{left:auto;top:auto;right:-16px;bottom:-24px;transform:rotate(156deg)}
+.card2 .seal{position:absolute;left:50%;top:-34px;width:64px;margin-left:-32px;filter:drop-shadow(0 6px 8px rgba(120,50,60,.3))}
+.vx-info .card2{padding-top:44px;margin-top:66px}
 .vx-info .fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .vx-info .fam small{display:block;font:700 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
 .vx-info .fam b{display:block;font:500 15.5px/1.4 var(--serif)}
@@ -108,6 +102,8 @@ body{font-family:var(--sans)}
 .pol2 figure:nth-child(1){transform:rotate(-4deg)}.pol2 figure:nth-child(2){transform:rotate(3deg);margin-top:30px}
 .pol2 figure::before{content:"";position:absolute;left:50%;top:-12px;width:62px;height:22px;margin-left:-31px;background:rgba(235,163,177,.55);transform:rotate(-4deg)}
 .pol2 .ph{aspect-ratio:.82}
+.pol2 .bow{position:absolute;left:-22px;top:-30px;width:72px;z-index:2;transform:rotate(-18deg);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,50,60,.25))}
+.pol2 figure:nth-child(2) .bow{left:auto;right:-20px;transform:scaleX(-1) rotate(-18deg)}
 .pol2 figcaption{margin-top:8px;text-align:center}.pol2 small{display:block;font:700 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
 .pol2 b{display:block;font:400 26px/1.15 var(--script);color:var(--ink)}
 /* thân cây leo */
@@ -121,8 +117,9 @@ body{font-family:var(--sans)}
 .climb b{display:block;font:600 15.5px/1.3 var(--serif);margin-top:2px}
 .climb p{font-size:13.5px;color:var(--soft);margin-top:4px}
 /* save the date */
-.ring{position:relative;width:220px;height:220px;margin:0 auto;display:grid;place-items:center;text-align:center}
-.ring svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 60s linear infinite}
+.ring{position:relative;width:210px;height:210px;margin:30px auto 26px;display:grid;place-items:center;text-align:center}
+.ring .wr{position:absolute;inset:-26px;width:calc(100% + 52px);height:calc(100% + 52px);object-fit:contain;animation:vx-sway 10s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(120,50,60,.15))}
+.ring>div{position:relative}
 .ring .dw{font:600 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
 .ring b{display:block;font:500 70px/1 var(--serif);color:var(--accent)}
 .ring .my{font:600 13px var(--sans);letter-spacing:.24em;color:var(--soft)}
@@ -139,26 +136,31 @@ body{font-family:var(--sans)}
 .evs .vn{margin-top:12px;font:600 17px var(--serif)}.evs .ad{font-size:14px;color:var(--soft);margin-top:2px}
 .evs .gmap,.evs .map{border-radius:18px;margin-top:14px}
 /* section chung */
-.tl::before{background:var(--line2)}.tl .fill{background:var(--accent)}.tl b{color:var(--accent);font-family:var(--sans)}.tl .ic{color:var(--accent)}
+.tl::before{background:var(--line2)}.tl .fill{background:var(--accent)}.tl b{color:var(--accent);font-family:var(--sans)}
+.tl .ic{width:46px;height:46px;margin:-8px 8px -8px 0}.tl .ic img{width:46px;height:46px;object-fit:contain}
+.box{width:172px;height:190px;background:url('${L("decorations", "romantic-pink-gift")}') center 4px/contain no-repeat}
+.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:34px;right:34px}
+.s-album,.s-gift{position:relative}
+.vx-end{display:block;width:min(92%,380px);margin:10px auto -14px;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(120,50,60,.15))}
 .s-book{background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--ink)}.wish{background:#fff;border-color:var(--line2)}.wish b{color:var(--accent);font-family:var(--serif)}
 .s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sheet h3{font:400 40px var(--script)}
 .thanks{padding:40px 40px 120px}.thanks p{font:italic 400 19px/1.55 var(--serif)}
 .thanks .sig{font:400 56px/1.1 var(--script);color:var(--accent)}
+.thanks .vx-end{margin:18px auto 0}
 .foot{border-radius:50%;aspect-ratio:1;max-width:240px;border:6px solid #fff;box-shadow:0 20px 40px -26px rgba(80,30,40,.5)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
-      const leafWall = `<svg viewBox="0 0 200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M200 0 V600" stroke="rgba(196,105,122,.25)" stroke-width="2"/>${(() => { let g = ""; for (let i = 0; i < 9; i++) { const y = i * 72 + 20; g += leaf(170, y, 40, 200 + (i % 2) * 30) + leaf(150, y + 30, 32, 160) + flower(178 - (i % 3) * 22, y + 14, 16 + (i % 2) * 6, i % 2 ? "f1" : "f3", i * 23) + bud(120 - (i % 2) * 30, y + 40, 12, -30); } for (let i = 0; i < 7; i++) g += flower(20 + (i % 3) * 30, 40 + i * 90, 7, "f2", i * 40); return g; })()}</svg>`;
-      return `<div class="cover" id="cover"><div class="gate"><div class="gate-l">${leafWall}</div><div class="gate-r">${leafWall}</div></div>
-        <div class="g-card"><p class="s">Thiệp mời cưới</p><p class="n">${e(a.short)} &amp; ${e(b.short)}</p><p class="d">${p.d} · ${p.m} · ${p.y}</p>${guestLine}
-        <button class="open" id="open" type="button">${H.heart()}Mở cổng hoa</button></div></div>`;
+      const panel = `${img("flowers", "romantic-pink-spray", "g-sp1")}${img("flowers", "romantic-pink-spray", "g-sp2")}`;
+      return `<div class="cover" id="cover"><div class="gate"><div class="gate-l">${panel}</div><div class="gate-r">${panel}</div></div>
+        <div class="g-card">${img("flowers", "romantic-pink-cluster-top", "g-cl", ' loading="eager"')}<p class="s">Thiệp mời cưới</p><p class="n">${e(a.short)} &amp; ${e(b.short)}</p><p class="d">${p.d} · ${p.m} · ${p.y}</p>${guestLine}
+        <button class="open" id="open" type="button">${H.heart()}Mở cổng hoa</button>${img("decorations", "romantic-pink-bow", "g-bow")}</div></div>`;
     },
     hero: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
-      return `<div class="vines">${vine("l")}${vine("r")}</div>
-      <section class="hero">
+      return `<section class="hero">${img("flowers", "romantic-pink-cluster-top", "vx-top", ' loading="eager"')}
         <p class="sub" data-a="fade">${e(d.title || "Save the date")}</p>
-        <div class="fr" data-a="zoom-in" data-t="1300">${wreath}${H.ph(d.photos.cover || o.demoPhotos[0] || "", "Ảnh cưới")}</div>
+        <div class="fr" data-a="zoom-in" data-t="1300">${img("flowers", "romantic-pink-arch", "arch", ' loading="eager"')}${H.ph(d.photos.cover || o.demoPhotos[0] || "", "Ảnh cưới")}</div>
         <h1><span data-a="fade-up" data-d="200">${e(a.short)}</span><i data-a="fade" data-d="400">và</i><span data-a="fade-up" data-d="500">${e(b.short)}</span></h1>
         <p class="dt" data-a="fade" data-d="600">${p.d} . ${p.m} . ${p.y}</p>
         <p class="lun">${e(U.lunarText(d.party.date))}</p>
@@ -170,21 +172,21 @@ body{font-family:var(--sans)}
       info: ({ e, H, d }) => {
         const [a, b] = H.names(d);
         const fam = p => `<div><small>${p === d.groom ? "Nhà trai" : "Nhà gái"}</small><b>${e(p.father)}</b><b>${e(p.mother)}</b><em>${e(p.addr)}</em></div>`;
-        return `<section class="sec vx-info">${head("Lời mời", "Thân mời đến dự")}<div class="card2" data-a="fade-up">${corner}<svg class="corner b" viewBox="0 0 90 90" aria-hidden="true">${corner.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>
+        return `<section class="sec vx-info">${head("Lời mời", "Thân mời đến dự", false)}<div class="card2" data-a="fade-up">${img("decorations", "seal-pink-rose", "seal")}${corner}${cornerB}
           ${d.show.family ? `<div class="fam">${fam(a)}${fam(b)}</div>` : ""}
           ${d.intro ? `<p class="ann">${e(d.intro)}</p>` : ""}
           <p class="who">${e(a.full)}</p><p class="role">${e(a.role)}</p><p class="amp">cùng</p><p class="who">${e(b.full)}</p><p class="role">${e(b.role)}</p></div></section>`;
       },
       couple: ({ e, H, d, o }) => {
         const [a, b] = H.names(d), src = p => (p === d.groom ? d.photos.groom : d.photos.bride) || "";
-        const f = (p, i) => `<figure data-a="fall" style="--r:${i ? 3 : -4}deg" data-d="${i * 150}">${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.short)}</b></figcaption></figure>`;
+        const f = (p, i) => `<figure data-a="fall" style="--r:${i ? 3 : -4}deg" data-d="${i * 150}">${img("decorations", "romantic-pink-bow", "bow")}${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.short)}</b></figcaption></figure>`;
         return `<section class="sec">${head("Cô dâu & Chú rể")}<div class="pol2">${f(a, 0)}${f(b, 1)}</div></section>`;
       },
       story: ({ e, d }) => `<section class="sec">${head("Chuyện tình yêu", "Từng mùa hoa nở")}<ol class="climb">${d.story.filter(s => s.title || s.text).map((s, i) => `<li data-a="${i % 2 ? "slide-r" : "slide-l"}"><span class="y">${e(s.when)}</span><b>${e(s.title)}</b>${s.text ? `<p>${e(s.text)}</p>` : ""}</li>`).join("")}</ol></section>`,
       party: ({ e, H, d }) => {
         const p = U.parts(d.party.date), m = d.events[d.sd.event] || {};
         const rs = d.show.rsvp ? (d.rsvp.mode === "inline" ? `<a class="btn solid" href="#rsvpSec">Xác nhận tham dự</a>` : `<button class="btn solid" type="button" data-open="rsvp">Xác nhận tham dự</button>`) : "";
-        const ring = `<svg viewBox="0 0 220 220" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283, x = 110 + Math.cos(a) * 96, y = 110 + Math.sin(a) * 96; return (i % 2 ? flower(x, y, 9, i % 4 === 1 ? "f1" : "f3", i * 25) : leaf(x, y, 18, a * 57.3 + 90)); }).join("")}</svg>`;
+        const ring = img("frames", "romantic-pink-wreath", "wr");
         return `<section class="sec vx-sd">${head(d.title || "Save the date", "Ngày chung đôi")}
           ${d.sd.envPhoto ? `<div class="envp" data-a="zoom-in">${H.ph(d.sd.envPhoto, "Ảnh cưới")}</div>` : ""}
           <div class="ring" data-a="zoom-in">${ring}<div><span class="dw">${e(p.dow)}</span><b>${p.d}</b><span class="my">THÁNG ${p.m} · ${p.y}</span></div></div>
@@ -200,13 +202,13 @@ body{font-family:var(--sans)}
             ${src ? `<div class="gmap"><iframe src="${e(src)}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : (p.showMap !== false && o.mode !== "live" ? H.MAP : "")}
             ${p.map || p.address ? `<div class="btns"><a class="btn solid" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</article>`; }).join("")}</div></section>`;
       },
-      album: W("album", "Khoảnh khắc", "Album ảnh cưới"),
-      timeline: W("timeline", "Lịch trình", "Ngày vui"),
+      album: c => { const h = W("album", "Khoảnh khắc", "Album ảnh cưới")(c); return h ? h.replace(/<\/section>\s*$/, img("flowers", "romantic-pink-cluster-bottom", "vx-end") + "</section>") : ""; },
+      timeline: c => { const h = W("timeline", "Lịch trình", "Ngày vui")(c); if (!h) return ""; let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h.replace(/<em class="ic">[\s\S]*?<\/em>/g, () => { const n = ICON[keys[k++]]; return n ? `<em class="ic">${img("illustrations", "romantic-pink-" + n, "")}</em>` : ""; }); },
       dress: W("dress", "Trang phục", "Dress code"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Sổ lưu bút", "Gửi lời chúc"),
       gift: W("gift", "Hộp mừng cưới", "Gửi yêu thương"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}${divider}<p data-a="fade-up" style="margin-top:14px">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}${divider}<p data-a="fade-up" style="margin-top:14px">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p>${img("flowers", "romantic-pink-cluster-bottom", "vx-end")}</footer>`; }
     }
   });
 })();
