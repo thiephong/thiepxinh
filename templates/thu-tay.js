@@ -3,7 +3,11 @@
    Bố cục: một cột hẹp chia "chương" đánh số La Mã, đường kẻ vẽ dần, số ngày khổng lồ, thẻ vé có răng cưa cho từng buổi lễ.
    Ý tưởng tham khảo: Save The Date tối giản, Mộc Lan trắng (xem research/template-catalog.md). Mã và hình vẽ đều viết mới. */
 (function () {
-  const RULE = `<svg class="rule" viewBox="0 0 240 12" aria-hidden="true" data-a="draw"><path d="M2 6H104" stroke="currentColor" stroke-width=".8" fill="none"/><path d="M114 6c3-5 9-5 6 0s3 5 6 0" stroke="currentColor" stroke-width=".9" fill="none"/><circle cx="120" cy="6" r="1.6" fill="currentColor" stroke="none"/><path d="M136 6H238" stroke="currentColor" stroke-width=".8" fill="none"/></svg>`;
+  const L = (g, n) => `assets/lib/img/${g}/${n}.webp`;
+  const img = (g, n, cls, extra = "") => `<img class="${cls}" src="${L(g, n)}" alt="" aria-hidden="true" loading="lazy" decoding="async"${extra}>`;
+  const ICON = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
+  const RULE_OLD = `<svg class="rule" viewBox="0 0 240 12" aria-hidden="true" data-a="draw"><path d="M2 6H104" stroke="currentColor" stroke-width=".8" fill="none"/><path d="M114 6c3-5 9-5 6 0s3 5 6 0" stroke="currentColor" stroke-width=".9" fill="none"/><circle cx="120" cy="6" r="1.6" fill="currentColor" stroke="none"/><path d="M136 6H238" stroke="currentColor" stroke-width=".8" fill="none"/></svg>`;
+  const RULE = img("flowers", "olive-pressed-sprig", "rule", ' data-a="fade"');
   const chap = title => `<header class="chap"><span class="no" aria-hidden="true"></span>${RULE}<h2 data-a="blur">${U.esc(title)}</h2></header>`;
   /* dùng section chung nhưng thay tiêu đề bằng tiêu đề chương */
   const W = (k, title) => c => { const h = c.sec[k](c.d, c.o); return h ? h.replace(/<h2 class="rv">[\s\S]*?<\/h2>/, chap(title)) : ""; };
@@ -12,48 +16,59 @@
   TX.add({
     id: "thu-tay",
     name: "Thư Tay",
-    desc: "Tối giản và sang trọng như một lá thư viết tay: mở bằng phong bì có dấu sáp, chia chương đánh số, đường kẻ vẽ dần, số ngày cỡ lớn.",
+    desc: "Tối giản và sang trọng như một lá thư viết tay: phong bì giấy cotton có dấu sáp olive thật, tem thư, bút máy, nhánh olive ép khô, chia chương đánh số, số ngày cỡ lớn.",
     tags: ["Tối giản", "Sang trọng", "Mở phong bì"],
     style: "toi-gian",
     color: "Kem",
     badge: "Mới",
     fonts: "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Great+Vibes",
     palette: {
-      outer: "#ebe4d8", bg: "#f7f3ec", bg2: "#efe8dc", ink: "#2b2722", soft: "#7a7166", accent: "#4a5a3a", "accent-ink": "#f7f3ec",
+      outer: "#ebe4d8 url('assets/lib/img/backgrounds/ivory-linen-table.webp') center/cover fixed", bg: "#f7f3ec", bg2: "#efe8dc", ink: "#2b2722", soft: "#7a7166", accent: "#4a5a3a", "accent-ink": "#f7f3ec",
       gold: "#a8895a", gold2: "#e7d6b5", hl: "#f7f3ec", block: "#2f3527", "block-ink": "#f2ede4", line: "rgba(242,237,228,.28)", line2: "#d8cfc0",
       ph1: "#ece5d8", ph2: "#d6cbb9", radius: "4px", map0: "#efe8dc",
       serif: '"Cormorant Garamond",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Great Vibes",cursive',
-      env: "#efe6d6", env2: "#e4d8c4", env3: "#e9dfcd", paper: "#fffdf8", seal: "#7d2430", seal2: "#a3434f",
-      petals: "rgba(125,36,48,.55),rgba(168,137,90,.6),rgba(255,255,255,.9)", confetti: "#7d2430,#a8895a,#4a5a3a,#ffffff"
+      env: "#efe6d6", env2: "#e4d8c4", env3: "#e9dfcd", paper: "#fffdf8", seal: "#4a5a3a", seal2: "#6b7a55",
+      petals: "rgba(74,90,58,.5),rgba(168,137,90,.6),rgba(255,255,255,.9)", confetti: "#4a5a3a,#a8895a,#e7d6b5,#ffffff"
     },
     anim: { open: "envelope", ambient: "", gallery: "grid", burst: true },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `
 body{background:var(--outer);counter-reset:chap;font-weight:300}
-.page{box-shadow:0 0 60px rgba(60,40,20,.12);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.page{box-shadow:0 0 60px rgba(60,40,20,.12);background:linear-gradient(rgba(247,243,236,.62),rgba(247,243,236,.62)),url('${L("backgrounds", "ivory-cotton-paper")}') center top/100% auto repeat-y}
+.tt-pen,.tt-bundle,.tt-stamp,.tt-bow,.tt-spray{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(60,40,20,.2))}
 .sec{padding:64px 30px}
 .sec>h2,.block h2{font:500 30px/1.15 var(--serif);letter-spacing:.02em;text-transform:none;color:var(--ink)}
 .chap{text-align:center;margin-bottom:26px;color:var(--gold)}
 .chap .no{display:block;font:500 13px var(--sans);letter-spacing:.4em;padding-left:.4em;color:var(--gold)}
 .chap .no::before{counter-increment:chap;content:counter(chap,upper-roman)}
-.chap .rule{display:block;width:200px;height:12px;margin:10px auto 14px}
+.chap .rule{display:block;width:180px;height:auto;aspect-ratio:520/108;margin:6px auto 10px;object-fit:contain}
 .chap h2{font:italic 500 30px/1.15 var(--serif);color:var(--ink);letter-spacing:.01em;text-transform:none}
 .lbl{font:400 11.5px var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
 .btn{border-radius:2px;font:400 13px var(--sans);letter-spacing:.18em;text-transform:uppercase;border-color:var(--ink);color:var(--ink);min-height:46px}
 .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* bìa: phong bì */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;background:radial-gradient(ellipse at 50% 40%,#fbf8f2,#e8dfd0);text-align:center;padding:24px}
+.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;background:#ebe4d8 url('${L("backgrounds", "ivory-linen-table")}') center/cover;text-align:center;padding:24px}
+.env-back,.env-front,.env-flap{background-image:url('${L("backgrounds", "ivory-cotton-paper")}');background-size:cover;background-position:center}
+.env-letter{background:#fffdf8 url('${L("backgrounds", "ivory-cotton-paper")}') center/cover}
+.cover .seal{width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:0;background:url('${L("decorations", "seal-olive-leaf")}') center/contain no-repeat;box-shadow:none;color:transparent;filter:drop-shadow(0 6px 8px rgba(40,50,30,.4))}.cover .seal::after{border-color:#6b7a55;border-radius:50%}
+.tt-stamp{width:58px;right:7%;top:6%;z-index:4;transform:rotate(6deg)}
+.tt-bundle{width:130px;left:-40px;bottom:-26px;z-index:5;transform:rotate(-8deg)}
+.tt-pen{width:150px;right:-18px;bottom:-12px;z-index:5;transform:rotate(-14deg)}
+.env-go .tt-stamp,.env-go .tt-bundle,.env-go .tt-pen{opacity:0;transition:opacity .4s}
 .cover.gone{display:none}
 .cover .to{font:italic 400 19px var(--serif);color:var(--soft)}
 .cover .to b{display:block;font:400 34px/1.2 var(--script);color:var(--ink);margin-top:4px}
 .env-letter .lt{font:400 13px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
 .env-letter .nm{font:400 34px/1.15 var(--script);color:var(--ink);margin:6px 0}
 .env-letter .dt{font:500 14px var(--serif);letter-spacing:.3em;color:var(--gold)}
-.cover .hint{font:400 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft);animation:hintP 2.2s ease-in-out infinite}
+.cover .hint{position:relative;z-index:6;font:400 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft);animation:hintP 2.2s ease-in-out infinite}
 .cover .guest{margin-top:-6px}
 .cover .to,.cover .hint,.cover .guest{transition:opacity .4s}.env-go .to,.env-go .hint,.env-go .guest{opacity:0}
 /* hero */
-.hero{padding:74px 30px 40px;text-align:center}
+.hero{position:relative;padding:74px 30px 40px;text-align:center}
+.tt-spray{width:170px;left:-22px;top:-8px}
+.archw{position:relative;width:62%;margin:70px auto 0}.archw .arch{width:100%;margin:0}
+.tt-bow{width:92px;left:50%;top:-70px;margin-left:-46px;z-index:3}
 .hero .lbl{display:block}
 .big{display:flex;justify-content:center;align-items:center;gap:16px;margin:22px 0 8px;font:400 clamp(92px,30vw,132px)/.82 var(--serif);color:var(--ink);font-variant-numeric:lining-nums}
 .big i{display:block;width:1px;height:.9em;background:var(--line2);transform:rotate(18deg)}
@@ -69,9 +84,11 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .count span{font:400 10px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
 .s-note{padding:20px 40px 30px}.note{font:italic 400 21px/1.6 var(--serif);color:var(--soft)}
 /* lời mời */
+.tt-info .card3{position:relative;margin:0 -10px;padding:66px 32px 48px;background:url('${L("frames", "ivory-deckle-card")}') center/100% 100% no-repeat;filter:drop-shadow(0 10px 14px rgba(60,40,20,.12))}
+.tt-info .card3 .sealx{position:absolute;left:50%;top:-26px;width:62px;margin-left:-31px;filter:drop-shadow(0 6px 8px rgba(40,50,30,.35))}
 .tt-info .fam{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:14px;font-size:14px;text-align:center}
 .tt-info .fam .bar{background:var(--line2)}
-.tt-info .fam small{display:block;margin-bottom:6px}
+.tt-info .fam small{display:block;margin-bottom:6px;color:var(--gold)}
 .tt-info .fam b{display:block;font:500 18px/1.35 var(--serif)}
 .tt-info .fam em{display:block;font-style:normal;color:var(--soft);font-size:12.5px;margin-top:6px}
 .tt-info .ann{margin:30px auto 0;max-width:28ch;font:400 13px/1.8 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
@@ -101,11 +118,12 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .cal p{font:italic 400 22px var(--serif);color:var(--ink)}
 .grid .h{color:var(--gold);font-family:var(--sans);font-weight:400}
 .grid span{font-family:var(--serif);font-size:16px}
-.grid .wd{color:var(--bg)}.grid .wd svg{color:var(--seal,#7d2430)}
+.grid .wd{color:var(--bg)}.grid .wd svg{color:var(--seal,#4a5a3a)}
 .envp{margin:0 0 26px;border-radius:2px;height:200px}
 /* các buổi lễ: thẻ vé */
 .tix{display:grid;gap:22px}
-.tix .t{position:relative;background:var(--paper,#fffdf8);border:1px solid var(--line2);padding:24px 22px 20px;text-align:center}
+.tix .t .stp{position:absolute;right:12px;top:12px;width:44px;transform:rotate(5deg);filter:drop-shadow(0 3px 4px rgba(60,40,20,.2))}
+.tix .t{position:relative;background:var(--paper,#fffdf8) url('${L("backgrounds", "ivory-cotton-paper")}') center/cover;border:1px solid var(--line2);padding:24px 22px 20px;text-align:center}
 .tix .t::before,.tix .t::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);border:1px solid var(--line2)}
 .tix .t::before{left:-12px;clip-path:inset(0 0 0 50%)}.tix .t::after{right:-12px;clip-path:inset(0 50% 0 0)}
 .tix .tt{font:italic 500 24px var(--serif);color:var(--ink)}
@@ -120,13 +138,16 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .tl::before,.tl .fill{left:66px}.tl b{font-family:var(--serif);font-weight:500;color:var(--ink)}.tl .dot{border-color:var(--gold)}.tl .fill{background:var(--gold)}.tl .ic{color:var(--gold)}
 .s-book{background:var(--bg2);color:var(--ink)}.wish{background:var(--paper,#fffdf8);border-color:var(--line2)}.wish b{color:var(--ink)}
 .s-book .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.box .base,.box .lid{background:var(--accent)}
+.box{width:170px;height:186px;background:url('${L("decorations", "ivory-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
+.tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
 .sheet h3{font:italic 500 28px var(--serif);color:var(--ink)}
 .s-rsvp{background:var(--bg2)}
 .thanks{padding:40px 30px 110px}
 .thanks p{font:italic 400 20px/1.55 var(--serif)}
 .thanks .sig{font:400 50px/1.2 var(--script);color:var(--ink)}
 .thanks .end{margin-top:24px;font:400 11px var(--sans);letter-spacing:.4em;color:var(--gold)}
+.thanks .still{position:relative;height:150px;max-width:320px;margin:26px auto 0}
+.thanks .still .tt-bundle{left:8%;bottom:0;width:150px;transform:rotate(-14deg)}.thanks .still .tt-pen{right:2%;bottom:20px;width:200px;transform:rotate(-18deg)}
 .foot{aspect-ratio:.8;max-width:260px;border-radius:999px 999px 2px 2px}
 .music{background:var(--ink)}`,
     cover: ({ e, H, d, guestLine }) => {
@@ -136,7 +157,7 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
         <div class="env-wrap">
           <div class="env-back"></div>
           <div class="env-letter"><div><p class="lt">Thiệp mời</p><p class="nm">${e(a.short)} &amp; ${e(b.short)}</p><p class="dt">${p.d} · ${p.m} · ${p.y}</p></div></div>
-          <div class="env-front"></div><div class="env-flap"></div>
+          <div class="env-front"></div><div class="env-flap"></div>${img("decorations", "vintage-stamp", "tt-stamp", ' loading="eager"')}${img("flowers", "ivory-dried-bundle", "tt-bundle", ' loading="eager"')}${img("decorations", "fountain-pen", "tt-pen", ' loading="eager"')}
           <button class="seal" id="open" type="button" aria-label="Mở thư">${e(ini(a.short))}</button>
         </div>
         ${guestLine}
@@ -146,12 +167,12 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
     hero: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       const pic = d.photos.cover || o.demoPhotos[0] || "";
-      return `<section class="hero">
+      return `<section class="hero">${img("flowers", "ivory-corner-spray", "tt-spray", ' loading="eager"')}
         <span class="lbl" data-a="fade">${e(d.title || "Save the date")}</span>
         <div class="big" aria-label="Ngày ${p.d} tháng ${p.m}"><span data-a="mask-up">${String(p.d).padStart(2, "0")}</span><i data-a="fade" data-d="300"></i><span data-a="mask-up" data-d="200">${String(p.m).padStart(2, "0")}</span></div>
         <p class="yr2" data-a="fade" data-d="400">${p.y}</p>
         <h1><span data-a="chars" data-d="300">${e(a.short)}</span><em data-a="fade" data-d="700">cùng</em><span data-a="chars" data-d="800">${e(b.short)}</span></h1>
-        <div class="arch" data-a="zoom-out" data-t="1400">${H.ph(pic, "Ảnh cưới")}</div>
+        <div class="archw">${img("decorations", "ivory-silk-bow", "tt-bow", ' loading="eager"')}<div class="arch" data-a="zoom-out" data-t="1400">${H.ph(pic, "Ảnh cưới")}</div></div>
         <p class="lun" data-a="fade">${e(U.lunarText(d.party.date))}</p>
         <div data-a="fade-up">${H.count()}</div>
       </section>`;
@@ -161,13 +182,13 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
       info: ({ e, H, d }) => {
         const [a, b] = H.names(d);
         const fam = (p, lab) => `<div><small class="lbl">${lab}</small><b>${e(p.father)}</b><b>${e(p.mother)}</b><em>${e(p.addr)}</em></div>`;
-        return `<section class="sec tt-info">${chap("Lời mời")}
+        return `<section class="sec tt-info">${chap("Lời mời")}<div class="card3">${img("decorations", "seal-olive-leaf", "sealx")}
           ${d.show.family ? `<div class="fam" data-a="fade-up">${fam(a, a === d.groom ? "Nhà trai" : "Nhà gái")}<span class="bar"></span>${fam(b, b === d.groom ? "Nhà trai" : "Nhà gái")}</div>` : ""}
           ${d.intro ? `<p class="ann" data-a="fade">${e(d.intro)}</p>` : ""}
           <p class="who" data-a="fade-up">${e(a.full)}</p><p class="role">${e(a.role)}</p>
           <p class="amp" data-a="zoom-in">&amp;</p>
           <p class="who" data-a="fade-up">${e(b.full)}</p><p class="role">${e(b.role)}</p>
-        </section>`;
+        </div></section>`;
       },
       couple: ({ e, H, d, o }) => {
         const [a, b] = H.names(d), src = p => (p === d.groom ? d.photos.groom : d.photos.bride) || "";
@@ -190,19 +211,19 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
       venue: ({ e, H, d, o }) => {
         const places = d.events.filter(p => p.venue || p.address);
         if (!places.length) return "";
-        return `<section class="sec">${chap(places.length > 1 ? "Các buổi lễ" : "Địa điểm")}<div class="tix">${places.map((p, i) => { const src = p.showMap !== false ? H.embed(p, o) : ""; return `<article class="t" data-a="fade-up" data-d="${i * 100}">
+        return `<section class="sec">${chap(places.length > 1 ? "Các buổi lễ" : "Địa điểm")}<div class="tix">${places.map((p, i) => { const src = p.showMap !== false ? H.embed(p, o) : ""; return `<article class="t" data-a="fade-up" data-d="${i * 100}">${img("decorations", "vintage-stamp", "stp")}
             <p class="tt">${e(p.title || "")}</p><p class="tm"><span>${e(H.t(d, p.time))}</span><span>·</span><span>${e(H.dm(p.date))}</span></p>
             <hr class="cut"><p class="vn">${e(p.venue)}</p><p class="ad">${e(p.address)}</p>
             ${src ? `<div class="gmap"><iframe src="${e(src)}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : (p.showMap !== false && o.mode !== "live" ? H.MAP : "")}
             ${p.map || p.address ? `<div class="btns"><a class="btn" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Khoảnh khắc"),
-      timeline: W("timeline", "Lịch trình"),
+      timeline: c => { const h = W("timeline", "Lịch trình")(c); if (!h) return ""; let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h.replace(/<em class="ic">[\s\S]*?<\/em>/g, () => { const n = ICON[keys[k++]]; return n ? `<em class="ic">${img("illustrations", "ivory-" + n, "")}</em>` : ""; }); },
       dress: W("dress", "Trang phục"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Sổ lưu bút"),
       gift: W("gift", "Hộp mừng cưới"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">— THƯ HẾT —</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">— THƯ HẾT —</p><div class="still">${img("flowers", "ivory-dried-bundle", "tt-bundle")}${img("decorations", "fountain-pen", "tt-pen")}</div></footer>`; }
     }
   });
 })();
