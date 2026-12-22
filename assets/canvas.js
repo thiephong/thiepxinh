@@ -73,7 +73,7 @@
       case "title": return d.title || ""; case "intro": return d.intro || ""; case "thanks": return d.thanks || ""; case "coverNote": return d.coverNote || "";
     }
     const dp = o.demoPhotos || [];
-    if (k1 === "photo") return (d.photos || {})[k2] || (k2 === "cover" && dp[0]) || (k2 === "groom" && dp[9]) || (k2 === "bride" && dp[10]) || "";
+    if (k1 === "photo") return (d.photos || {})[k2] || (k2 === "cover" && dp[0]) || (k2 === "foot" && dp[dp.length - 1]) || (k2 === "groom" && dp[9]) || (k2 === "bride" && dp[10]) || "";
     if (k1 === "album") { const al = (d.photos || {}).album || []; return al[+k2] || dp[+k2 + 1] || ""; }
     return "";
   };
@@ -117,7 +117,7 @@
       if (p.kind === "glass") {
         const d = shapePath(p.path || "rounded"), gid = "g" + String(L.id).replace(/\W/g, "");
         const stroke = p.stroke === "none" ? "" : `<svg class="cv-rim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".35" stop-color="#b9914f"/><stop offset=".6" stop-color="#f6e6c0"/><stop offset="1" stop-color="#a7803f"/></linearGradient></defs><path d="${d}" fill="none" stroke="${p.stroke && p.stroke !== "gold" ? e(p.stroke) : `url(#${gid})`}" stroke-width="${num(p.strokeWidth, 1.2)}" vector-effect="non-scaling-stroke"/></svg>`;
-        return `<div class="cv-glassw"><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
+        return `<div class="cv-glassw"${p.shadow ? ` style="filter:drop-shadow(${e(p.shadow)})"` : ""}><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
       }
       if (p.kind === "line") return `<div class="cv-shape" style="border-top:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke || "currentColor")};height:0;margin-top:50%"></div>`;
       return `<div class="cv-shape" style="background:${e(p.fill || "transparent")};border-radius:${r};${p.stroke ? `border:${px(p.strokeWidth || 1)} solid ${e(p.stroke)}` : ""}"></div>`;
@@ -135,6 +135,7 @@
 <p class="lnv-copy">${e(p.copy || "Đến dự lễ thành hôn của chúng tôi")}</p><p class="lnv-name">${e(a.short)}</p><p class="lnv-amp">&amp;</p><p class="lnv-name">${e(b.short)}</p><p class="lnv-date">${e(TXC.val("date.dmy", ctx))}</p></div></div></div>
 <div class="lnv-front" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L44 54M100 100L56 54" /></svg></div><div class="lnv-flap" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 100L100 0" /></svg></div>${clasp ? `<img class="lnv-clasp" src="${e(clasp)}" alt="" aria-hidden="true">` : ""}</div>`;
       }
+      if (p.kind === "button") return `<button class="cv-btn" type="button" data-open="${e(p.action || "rsvp")}" style="${e(fontCss(p))}${p.border ? `;border:${e(p.border)}` : ""}">${e(p.label || "Xác nhận tham dự")}</button>`;
       if (p.kind === "calendar") { const U = window.U, dt = (ctx.d.party || {}).date, pp = U && dt ? U.parts(dt) : null; return pp ? `<div class="cv-widget cv-cal"><p class="cv-calh">${e(p.title || `Tháng ${pp.mn} . ${pp.y}`)}</p><div class="grid" id="grid"></div></div>` : ""; }
       if (p.kind === "map") { const pl = (ctx.d.events || []).find(x => x.venue || x.address) || ctx.d.party || {}; const src = H.embed ? H.embed(pl, ctx.o) : ""; return `<div class="cv-widget cv-map">${src ? `<iframe src="${e(src)}" title="Bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : (H.MAP || "")}<a class="cv-mapbtn" href="${e(H.mapHref ? H.mapHref(pl) : "#")}" target="_blank" rel="noopener">${e(p.label || "Chỉ đường")}</a></div>`; }
       if (p.kind === "countdown") return `<div class="cv-widget cv-count">${H.count()}</div>`;
@@ -274,6 +275,7 @@
 .cv-open{width:100%;height:100%;border:0;cursor:pointer;animation:bob 2.4s ease-in-out infinite}
 .cv-count .count{margin:0}
 .cv-ico{width:42px;height:42px;object-fit:contain}
+.cv-btn{width:100%;height:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cv-cal{width:100%;height:100%}.cv-cal .grid{margin:0}
 .cv-map{position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px}.cv-map iframe,.cv-map .map{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cv-mapbtn{position:absolute;left:8px;top:8px;padding:5px 10px;border-radius:4px;background:#fff;color:#1a73e8;font:600 12px var(--sans,sans-serif);text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}

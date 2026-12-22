@@ -18,7 +18,7 @@
   const up = (delay = 0) => ({ in: { type: "slide-up", delay, dur: .8 } });           /* sa-slideUp: 0,8s, so le 0 / 0,15s */
   const A = (d = 0) => ({ anim: up(d) }), B = () => A(.15);
   const PEARL_GLASS = "linear-gradient(165deg,rgba(255,255,255,.70),rgba(255,244,240,.42) 40%,rgba(255,255,255,.30) 62%,rgba(250,236,232,.55))";
-  const FROST = "linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,250,246,.35))";
+  const FROST = "linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,250,246,.62))";
 
   const design = {
     schema: 1, width: 430,
@@ -43,7 +43,7 @@
 .s-rsvp{padding:0 22px}.s-rsvp form,.s-rsvp .rsvp-card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 10px 30px -18px rgba(120,90,80,.5)}
 .s-rsvp .btn,.s-gift .btn{border-radius:999px}
 .btn.solid{background:#9f666c;border-color:#9f666c}
-.s-gift{padding-top:0}.s-gift .hint{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#c89598,#9f666c);color:#fff;font:600 ${Z(10.5)}px ${SANS};letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 18px -8px rgba(91,55,51,.5)}
+.s-gift{padding-top:0}.s-gift .hint{font-size:0!important}.s-gift .hint::after{content:"Hộp mừng cưới · Bấm để mở";font-size:${Z(10.5)}px}.s-gift .hint{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#c89598,#9f666c);color:#fff;font:600 ${Z(10.5)}px ${SANS};letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 18px -8px rgba(91,55,51,.5)}
 .box{width:${Z(250)}px;height:${Z(250)}px;margin:8px auto 0;animation:none;background:url('${LIB("decorations", "pink-gift-closed")}') center/contain no-repeat}
 .box::after{content:"";position:absolute;inset:0;background:url('${LIB("decorations", "pink-gift-open")}') center/contain no-repeat;opacity:0;transition:opacity .45s ease}
 .box.opened::after{opacity:1}
@@ -60,8 +60,8 @@
       { id: "s-album", name: "Album coverflow", type: "flow", widgets: ["album"], pad: [Z(10), Z(30)] },
       { id: "s-grid", name: "Lưới 4 ảnh", type: "free", h: Z(500) },
       { id: "s-venue", name: "Địa điểm", type: "free", h: Z(510) },
-      { id: "s-rsvp", name: "Xác nhận tham dự", type: "flow", widgets: ["rsvp"], pad: [Z(70), Z(30)] },
-      { id: "s-gift", name: "Hộp mừng cưới", type: "flow", widgets: ["gift"], pad: [Z(30), Z(40)] },
+      { id: "s-rsvp", name: "Xác nhận tham dự", type: "free", h: Z(330) },
+      { id: "s-gift", name: "Hộp mừng cưới", type: "flow", widgets: ["gift"], pad: [Z(150), Z(40)] },
       { id: "s-thanks", name: "Cảm ơn", type: "free", h: Z(600) }
     ],
     layers: [
@@ -80,11 +80,11 @@
       dc("h-blur", "s-hero", "lib:flowers/pink-orchid-spray", 150, -250, 300, 330, { name: "Lan hồng mờ (tiền cảnh)", z: 30, flipX: true, opacity: .9 }, { blur: 6 }),
       tx("h-tag1", "s-hero", 24, 23, 151, 57, "TÌNH YÊU<br>LÀ HÀNH TRÌNH<br>ĐẸP NHẤT", { font: PF, size: 11.7, color: "#333", align: "left" }, { name: "Khẩu hiệu trái", z: 21, ...A() }),
       tx("h-tag2", "s-hero", 300, 49, 55, 82, "CÙNG<br>NHAU<br>ĐI QUA<br>MỌI<br>MÙA HOA", { font: PF, size: 10.1, color: "#333", align: "right" }, { name: "Khẩu hiệu phải", z: 22, ...B() }),
-      gl("h-glass1", "s-hero", 2, 68, 371, 482, { path: "wave-frame", fill: PEARL_GLASS, blur: 6, strokeWidth: 1.3 }, { name: "Khung kính-ngọc ảnh bìa", z: 17, ...A() }),
+      gl("h-glass1", "s-hero", 0, 64, 375, 490, { path: "wave-frame", fill: "linear-gradient(150deg,rgba(255,255,255,.95),rgba(246,226,222,.75) 30%,rgba(255,255,255,.85) 55%,rgba(238,218,214,.8))", blur: 6, strokeWidth: 1.8, shadow: "0 10px 18px rgba(150,110,100,.28)" }, { name: "Khung kính-ngọc ảnh bìa", z: 17, ...A() }),
       im("h-photo", "s-hero", "photo.cover", 20, 85, 335, 446, { mask: "wave-frame" }, { name: "Ảnh bìa (mặt nạ sóng)", z: 18, eager: true, ...B() }),
-      gl("h-glass2", "s-hero", -29, 390, 422, 680, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.74),rgba(255,246,242,.62) 30%,rgba(250,240,236,.55))", blur: 10, strokeWidth: 1.2 }, { name: "Tấm kính lời mời", z: 19, ...A() }),
-      dc("h-or1", "s-hero", "lib:flowers/pink-orchid-spray", -62, 86, 190, 260, { name: "Lan hồng trái", z: 23, ...A() }),
-      dc("h-or2", "s-hero", "lib:flowers/pink-orchid-stem", -110, 320, 230, 170, { name: "Cành lan hồng trái dưới", z: 29, rot: 18, ...B() }),
+      gl("h-glass2", "s-hero", -29, 380, 422, 690, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.92),rgba(253,244,240,.86) 25%,rgba(248,238,233,.8) 60%,rgba(250,242,238,.75))", blur: 12, strokeWidth: 1.8, shadow: "0 -6px 16px rgba(150,110,100,.22)" }, { name: "Tấm kính lời mời", z: 19, ...A() }),
+      dc("h-or1", "s-hero", "lib:flowers/pink-orchid-spray", -58, 90, 160, 225, { name: "Lan hồng trái", z: 23, ...A() }),
+      dc("h-or2", "s-hero", "lib:flowers/pink-orchid-stem", -100, 330, 200, 140, { name: "Cành lan hồng trái dưới", z: 29, rot: 18, ...B() }),
       dc("h-or3", "s-hero", "lib:flowers/white-orchid-bloom", -10, 428, 150, 150, { name: "Lan trắng lớn", z: 30, ...A() }),
       dc("h-p1", "s-hero", "lib:decorations/big-pearl", 300, 395, 50, 50, { name: "Ngọc 1", z: 24, ...B() }),
       dc("h-p2", "s-hero", "lib:decorations/big-pearl", 326, 446, 32, 32, { name: "Ngọc 2", z: 24, ...A() }),
@@ -99,7 +99,7 @@
       bd("h-date", "s-hero", "date.slash", 100, 865, 175, 22, { font: BD, size: 20.8 }, { name: "Ngày cưới", z: 30, ...B() }),
       tx("h-rule2", "s-hero", 165, 893, 46, 8, '<i class="ln-rule"></i>', { size: 8 }, { z: 31, ...B() }),
       tx("h-line", "s-hero", 74, 928, 227, 27, "CÙNG VIẾT TIẾP<br>NHỮNG NGÀY HẠNH PHÚC", { font: PF, size: 9.7, letterSpacing: .25 }, { z: 31, ...A() }),
-      dc("h-pearl", "s-hero", "lib:decorations/big-pearl", 220, 740, 200, 200, { name: "Ngọc lớn (lơ lửng)", z: 32, opacity: .65, anim: { in: up(0).in, loop: { type: "float", amp: 10, dur: 3 } } }, { dropShadow: "0 12px 12px #d0bebe" }),
+      dc("h-pearl", "s-hero", "lib:decorations/big-pearl", 250, 770, 220, 220, { name: "Ngọc lớn (lơ lửng)", z: 32, opacity: .55, anim: { in: up(0).in, loop: { type: "float", amp: 10, dur: 3 } } }, { dropShadow: "0 12px 12px #d0bebe" }),
       dc("h-or4", "s-hero", "lib:flowers/white-orchid-spray", -40, 860, 190, 150, { name: "Lan trắng dưới trái", z: 33, rot: -18, ...B() }),
       dc("h-or5", "s-hero", "lib:flowers/white-orchid-spray", 250, 960, 220, 160, { name: "Lan trắng dưới phải", z: 33, flipX: true, ...A() }),
 
@@ -110,14 +110,14 @@
       dc("f-or", "s-family", "lib:flowers/white-orchid-spray", -95, 160, 280, 190, { name: "Lan trắng trái", z: 11, rot: 78, ...A() }),
       tx("f-title", "s-family", 45, 75, 285, 79, "HÀNH TRÌNH<br>CỦA CHÚNG TÔI", { font: PF, size: 23.9, letterSpacing: .1 }, { z: 34, ...B() }),
       tx("f-sub", "s-family", 62, 199, 252, 57, "Từ hai gia đình<br>đến một hạnh phúc", { font: HU, size: 20.6, letterSpacing: .12, lineHeight: 1.25 }, { z: 35, ...A() }),
-      gl("f-c1", "s-family", 15, 282, 158, 192, { path: "rounded", fill: FROST, blur: 8, stroke: "rgba(255,255,255,.85)", strokeWidth: 1 }, { name: "Thẻ kính Nhà trai", z: 39, ...A() }),
-      gl("f-c2", "s-family", 205, 282, 158, 192, { path: "rounded", fill: FROST, blur: 8, stroke: "rgba(255,255,255,.85)", strokeWidth: 1 }, { name: "Thẻ kính Nhà gái", z: 41, ...A() }),
+      gl("f-c1", "s-family", 15, 282, 158, 192, { path: "rounded", fill: FROST, blur: 8, stroke: "rgba(255,255,255,.95)", strokeWidth: 1.2, shadow: "0 8px 16px rgba(140,110,100,.18)" }, { name: "Thẻ kính Nhà trai", z: 39, ...A() }),
+      gl("f-c2", "s-family", 205, 282, 158, 192, { path: "rounded", fill: FROST, blur: 8, stroke: "rgba(255,255,255,.95)", strokeWidth: 1.2, shadow: "0 8px 16px rgba(140,110,100,.18)" }, { name: "Thẻ kính Nhà gái", z: 41, ...A() }),
       tx("f-l1", "s-family", 28, 302, 90, 22, "NHÀ TRAI", { font: PF, size: 15.5, letterSpacing: -.04, align: "left" }, { z: 40, ...B() }),
       tx("f-l2", "s-family", 260, 302, 90, 22, "NHÀ GÁI", { font: PF, size: 15.5, letterSpacing: -.04, align: "right" }, { z: 42, ...B() }),
-      bd("f-gf", "s-family", "groom.father", 28, 326, 135, 20, { font: PF, size: 11.7, align: "left", prefix: "Ông " }, { z: 43, ...A() }),
-      bd("f-gm", "s-family", "groom.mother", 28, 344, 135, 20, { font: PF, size: 11.7, align: "left", prefix: "Bà " }, { z: 43, ...A() }),
-      bd("f-bf", "s-family", "bride.father", 215, 329, 135, 20, { font: PF, size: 11.7, align: "right", prefix: "Ông " }, { z: 45, ...A() }),
-      bd("f-bm", "s-family", "bride.mother", 215, 347, 135, 20, { font: PF, size: 11.7, align: "right", prefix: "Bà " }, { z: 45, ...A() }),
+      bd("f-gf", "s-family", "groom.father", 28, 326, 135, 20, { font: PF, size: 11.7, align: "left" }, { z: 43, ...A() }),
+      bd("f-gm", "s-family", "groom.mother", 28, 344, 135, 20, { font: PF, size: 11.7, align: "left" }, { z: 43, ...A() }),
+      bd("f-bf", "s-family", "bride.father", 215, 329, 135, 20, { font: PF, size: 11.7, align: "right" }, { z: 45, ...A() }),
+      bd("f-bm", "s-family", "bride.mother", 215, 347, 135, 20, { font: PF, size: 11.7, align: "right" }, { z: 45, ...A() }),
       tx("f-r1", "s-family", 31, 374, 30, 8, '<i class="ln-rule"></i>', { size: 8 }, { z: 93, ...A() }),
       tx("f-r2", "s-family", 319, 374, 30, 8, '<i class="ln-rule"></i>', { size: 8 }, { z: 94, ...B() }),
       bd("f-ga", "s-family", "groom.addr", 22, 386, 140, 68, { font: PF, size: 13.5, letterSpacing: -.04, align: "left" }, { z: 44, ...B() }),
@@ -174,8 +174,13 @@
       tx("v-note", "s-venue", 238, 343, 140, 100, "Nơi chúng ta cùng nhau<br>kỷ niệm một khởi đầu mới", { font: HU, size: 18.2, letterSpacing: .12, lineHeight: 1.25 }, { z: 36, ...B() }),
 
       /* ===== XÁC NHẬN THAM DỰ (flow) ===== */
-      tx("r-note", "s-rsvp", 45, 6, 285, 52, "Rất mong bạn xác nhận để chúng tôi<br>chuẩn bị chu đáo hơn", { font: HU, size: 20.5, letterSpacing: .1, lineHeight: 1.2 }, { anchor: "top", z: 37, ...A() }),
       dc("r-bg", "s-rsvp", "lib:flowers/white-orchid-spray", -150, 20, 520, 420, { name: "Lan trắng mờ (nền)", z: 1, opacity: .2 }),
+      tx("r-note", "s-rsvp", 45, 6, 285, 52, "Rất mong bạn xác nhận để chúng tôi<br>chuẩn bị chu đáo hơn", { font: HU, size: 20.5, letterSpacing: .1, lineHeight: 1.2 }, { z: 37, ...A() }),
+      gl("r-card", "s-rsvp", 31, 70, 313, 230, { path: "rounded", fill: "linear-gradient(160deg,rgba(255,255,255,.78),rgba(255,250,247,.6))", blur: 10, stroke: "rgba(255,255,255,.95)", strokeWidth: 1.2, shadow: "0 10px 22px rgba(140,110,100,.2)" }, { name: "Thẻ xác nhận", z: 83, ...B() }),
+      tx("r-k", "s-rsvp", 51, 92, 273, 30, "XÁC NHẬN THAM DỰ", { font: SANS, size: 16.5, weight: 700, color: "#8b636b", letterSpacing: .02 }, { z: 84, ...A() }),
+      tx("r-t", "s-rsvp", 51, 130, 273, 44, "Rất mong được đón tiếp bạn<br>trong ngày trọng đại của chúng tôi", { font: SANS, size: 13, color: "#6e5a5c", lineHeight: 1.4 }, { z: 84, ...B() }),
+      Object.assign({ id: "r-b1", sec: "s-rsvp", type: "widget", name: "Nút xác nhận" }, box(62, 190, 251, 40), { z: 85, props: { kind: "button", action: "rsvp", label: "Xác nhận tham dự", font: SANS, size: Z(14), weight: 600, color: "#fff", bg: "#9f666c", radius: 999 }, ...A() }),
+      Object.assign({ id: "r-b2", sec: "s-rsvp", type: "widget", name: "Nút gửi lời chúc" }, box(62, 240, 251, 40), { z: 85, props: { kind: "button", action: "wishM", label: "Gửi lời chúc", font: SANS, size: Z(14), weight: 500, color: "#6e5a5c", bg: "transparent", border: "1px solid #b59599", radius: 999 }, ...B() }),
 
       /* ===== HỘP MỪNG CƯỚI (flow) ===== */
       tx("m-copy", "s-gift", 19, 0, 96, 170, "Nếu bạn muốn gửi chút yêu thương đến chúng tôi, có thể qua stk sau:", { font: CG, size: 16.9, align: "left", lineHeight: 1.05 }, { anchor: "top", z: 38, ...A() }),
