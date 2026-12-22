@@ -4,6 +4,9 @@
    Nguyên lý học từ khảo sát thieponline.app (research/thieponline/06-selected-3.md). Mã và hình vẽ đều viết mới, tài nguyên từ assets/lib.js. */
 (function () {
   const A = window.TXL;
+  const L = (g, n) => `assets/lib/img/${g}/${n}.webp`;
+  const img = (g, n, cls, extra = "") => `<img class="${cls}" src="${L(g, n)}" alt="" aria-hidden="true" loading="lazy"${extra}>`;
+  const ICON = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
   const BASE = {
     outer: "#e6dac4", bg: "#f7f2e8", bg2: "#efe7d8", ink: "#23211d", soft: "#7b7466", accent: "#8c6c3a", "accent-ink": "#f7f2e8",
     gold: "#a8844c", gold2: "#e9d29c", hl: "#f7f2e8", block: "#22201c", "block-ink": "#efe7d8", line: "rgba(233,210,156,.3)", line2: "#dccfb6",
@@ -13,18 +16,22 @@
     petals: "rgba(233,210,156,.95),rgba(255,255,255,.95),rgba(179,139,78,.85)", confetti: "#e9d29c,#ffffff,#b38b4e,#f3ece0"
   };
   const VARIANTS = [
-    { id: "nga-kim", name: "Ngà Kim", color: "Ngà" },
-    { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", pal: {
+    { id: "nga-kim", name: "Ngà Kim", color: "Ngà", im: { paper: "ivory-cotton-paper", spray: "ivory-corner-spray", cluster: "ivory-corner-spray", icons: "ivory", gift: "ivory-gift", corner: 1 } },
+    { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", im: { paper: "charcoal-gold-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "black-gold-gift", dark: 1 }, pal: {
       outer: "#121110", bg: "#1b1a18", bg2: "#232120", ink: "#efe6d4", soft: "#a69b87", accent: "#d8bb84", "accent-ink": "#1b1a18", block: "#f1e8d6", "block-ink": "#1b1a18", sdgold: "#8a6a35",
       line: "rgba(168,132,76,.35)", line2: "#3b3730", ph1: "#2b2825", ph2: "#45403a", map0: "#232120" },
       x: { cov1: "#2a2724", cov2: "#0d0c0b", card: "#201e1b", tint: "0,0,0" } },
-    { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", pal: {
+    { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", im: { paper: "ivory-linen-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "pearl-gift", sd: "navy-gold-paper" }, pal: {
       outer: "#d6dbe2", bg: "#f6f4ef", bg2: "#eceae4", ink: "#1d2a44", soft: "#67708a", block: "#1d2a44", "block-ink": "#eef0f4", line2: "#d5d8de", ph1: "#e4e6ea", ph2: "#c3c9d3" },
       x: { cov1: "#eff1f4", cov2: "#c8cfda" } }
   ];
   const build = v => {
   const P = Object.assign({}, BASE, v.pal || {});
   const X = Object.assign({}, BASE.x || {}, v.x || {});
+  const M = v.im;
+  const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
+  const ARCH = img("frames", "gold-deco-arch", "ng-af", ' loading="eager"');
+  const CORN = (cls) => img("frames", "gold-deco-corner", "ng-cn " + cls);
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
   const rule = (cls = "") => `<div class="ng-rule ${cls}" data-a="draw">${A.diamondRule({ c: "var(--gold)" })}</div>`;
   const head = (t, sub) => `<header class="ng-h">${sub ? `<span class="lbl" data-a="fade">${U.esc(sub)}</span>` : ""}<h2 data-a="fade-up">${U.esc(t)}</h2>${rule()}</header>`;
@@ -44,7 +51,7 @@
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
     css: `${A.css}
 body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignette: 0 })};font-weight:300}
-.page{background:${A.paper({ tone: P.bg, grain: .045, tint: "120,95,60", vignette: .05 })};box-shadow:0 0 0 1px rgba(168,132,76,.18),0 30px 80px rgba(70,55,30,.25)}
+.page{background:linear-gradient(${rgba(P.bg, M.dark ? .35 : .62)},${rgba(P.bg, M.dark ? .35 : .62)}),url('${L("backgrounds", M.paper)}') center top/100% auto repeat-y,${P.bg};box-shadow:0 0 0 1px rgba(168,132,76,.18),0 30px 80px rgba(70,55,30,.25)}
 .sec{padding:76px 30px;overflow:clip}
 .lbl{display:block;font:300 10.5px var(--sans);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--gold)}
 .ng-h{margin-bottom:34px}
@@ -75,12 +82,14 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .cover .guest{margin:0;font-family:var(--serif)}.cover .guest b{color:var(--accent)}
 .fc-drop .hint,.fc-drop .guest{opacity:0}
 /* ===== hero ===== */
-.hero{position:relative;padding:92px 26px 60px;text-align:center;overflow:clip}
+.hero{position:relative;padding:132px 26px 60px;text-align:center;overflow:clip}
 .hero .drape{position:absolute;left:-4%;right:-4%;top:-6px;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(80,60,40,.2))}
-.hero .drape .tx-pearls{width:100%}
+.hero .drape img{display:block;width:100%;height:auto}
 .hero .drape.two{top:6px;opacity:.9}
-.ng-arch{position:relative;width:76%;margin:28px auto 0;aspect-ratio:300/420}
-.ng-arch .ph{position:absolute;inset:6.5% 8% 4.5%;width:auto;height:auto;border-radius:999px 999px 0 0;-webkit-mask:linear-gradient(#000,#000);mask:linear-gradient(#000,#000)}
+.ng-arch{position:relative;width:72%;margin:28px auto 0;aspect-ratio:436/700}
+.ng-af{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(70,50,20,.25))}
+.ng-arch .ng-fl{position:absolute;z-index:3;left:-17%;bottom:-6%;width:52%;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(60,40,20,.25))}
+.ng-arch .ph{position:absolute;inset:5.5% 6.5% 3.2%;width:auto;height:auto;border-radius:999px 999px 0 0;-webkit-mask:linear-gradient(#000,#000);mask:linear-gradient(#000,#000)}
 .ng-arch .tx-deco{position:absolute;inset:0;width:100%;height:100%;color:var(--gold)}
 .ng-names{position:relative;z-index:2;margin-top:-34px;font:400 clamp(46px,14vw,62px)/1 var(--serif);letter-spacing:-.01em;overflow-wrap:anywhere}
 .ng-names>span{display:block;padding:0 4px}
@@ -156,17 +165,30 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .thanks p{font:italic 400 19px/1.65 var(--serif);color:var(--soft)}
 .thanks .sig{margin-top:14px;font:400 clamp(40px,12vw,52px)/1.1 var(--serif)}
 .thanks .sig em{font:400 1em var(--script);color:var(--gold)}
-.foot{position:relative;width:62%;margin:0 auto 30px;aspect-ratio:300/420}
+.foot{position:relative;width:58%;margin:0 auto 30px;aspect-ratio:436/700}
 .foot .ph{position:absolute;inset:6.5% 8% 4.5%;width:auto;height:auto;border-radius:999px 999px 0 0}
 .foot .tx-deco{position:absolute;inset:0;width:100%;height:100%;color:var(--gold)}
+.foot .ng-af{z-index:2}.foot .ph{inset:5.5% 6.5% 3.2%}
+.fc-f .ng-cn,.fc-b .ng-cn{position:absolute;width:62px;z-index:1;pointer-events:none}.ng-cn.tl1{left:8px;top:8px}.ng-cn.br1{right:8px;bottom:8px;transform:rotate(180deg)}
+.ng-pl article::before{border:0;clip-path:none;inset:6px auto auto 6px;width:60px;height:60px;background:url('${L("frames", "gold-deco-corner")}') 0 0/contain no-repeat}
+.ng-pl article::after{content:"";position:absolute;right:6px;bottom:6px;width:60px;height:60px;background:url('${L("frames", "gold-deco-corner")}') 0 0/contain no-repeat;transform:rotate(180deg);pointer-events:none}
+.ng-duo{position:relative}.ng-duo .ng-fl2{position:absolute;z-index:3;width:110px;right:-24px;top:-38px;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(60,40,20,.22))}
+.ng-sd{position:relative${M.sd ? `;background:url('${L("backgrounds", M.sd)}') center/cover,var(--block)` : ""}}
+.ng-sd .ng-cl{display:block;width:78%;max-width:300px;margin:-34px auto 8px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
+.box{width:170px;height:186px;background:url('${L("decorations", M.gift)}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
+.ng-names{margin-top:20px}.ng-names .bg{background:none;box-shadow:none}
+.ng-st::before{display:none}.ng-st .y,.ng-st b,.ng-st p{background:none}
+${M.corner ? `.ng-sd .ng-cl{position:absolute;left:-14px;top:-10px;width:150px;margin:0}.thanks img.ng-cl{width:200px}` : ""}
+.thanks .ng-cl{display:block;width:70%;max-width:280px;margin:0 auto 18px}
 .music{background:var(--ink)}.music .disc{border-color:var(--gold2)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
         <div class="fc">
           <div class="fc-in">
-            <div class="fc-f"><p class="k">Thiệp mời cưới</p><p class="mono"><span class="tx-foil">${e(ini(a.short))}</span><i></i><span class="tx-foil">${e(ini(b.short))}</span></p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
-            <div class="fc-b"><p class="k">Trân trọng kính mời</p><p class="nm">${e(a.short)}<em class="tx-foil">&amp;</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
+            <div class="fc-f">${CORN("tl1")}${CORN("br1")}<p class="k">Thiệp mời cưới</p><p class="mono"><span class="tx-foil">${e(ini(a.short))}</span><i></i><span class="tx-foil">${e(ini(b.short))}</span></p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
+            <div class="fc-b">${CORN("tl1")}${CORN("br1")}<p class="k">Trân trọng kính mời</p><p class="nm">${e(a.short)}<em class="tx-foil">&amp;</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
           </div>
           ${A.pearls({ W: 360, Hh: 150, x0: 0, y0: 8, x1: 360, y1: 30, sag: 52, r: 6, seed: 9 })}
           <button class="fc-hit" id="open" type="button" aria-label="Mở thiệp"><span class="clasp">${A.pearl(15)}</span></button>
@@ -179,10 +201,10 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       const pic = d.photos.cover || o.demoPhotos[0] || "";
       return `<section class="hero">
-        <div class="drape" data-a="fade-down" data-t="1400">${A.pearls({ W: 480, Hh: 150, x0: -10, y0: 0, x1: 250, y1: 0, sag: 70, r: 5.5, seed: 2 })}</div>
-        <div class="drape two" data-a="fade-down" data-t="1400" data-d="250">${A.pearls({ W: 480, Hh: 150, x0: 230, y0: 0, x1: 490, y1: 0, sag: 92, r: 5, seed: 4 })}</div>
+        <div class="drape" data-a="fade-down" data-t="1400">${img("decorations", "pearl-swag", "", ' loading="eager"')}</div>
+        <div class="drape two" data-a="fade-down" data-t="1400" data-d="250">${img("decorations", "pearl-swag", "", ' loading="eager"')}</div>
         <span class="lbl" data-a="fade" data-d="300">Lễ thành hôn</span>
-        <div class="ng-arch"><div data-a="zoom-out" data-t="1600" style="position:absolute;inset:0">${H.ph(pic, "Ảnh cưới")}</div><div data-a="draw" data-t="1800" style="position:absolute;inset:0">${A.decoFrame({ c: "var(--gold)" })}</div></div>
+        <div class="ng-arch"><div data-a="zoom-out" data-t="1600" style="position:absolute;inset:0">${H.ph(pic, "Ảnh cưới")}</div><div data-a="fade" data-t="1400" style="position:absolute;inset:0">${ARCH}</div>${img("flowers", M.spray, "ng-fl", ' loading="eager"')}</div>
         <h1 class="ng-names"><span data-a="fade-up" data-d="500"><span class="bg"><span class="tx-foil">${e(a.short)}</span></span></span><em data-a="zoom-in" data-d="800">&amp;</em><span data-a="fade-up" data-d="900"><span class="tx-foil">${e(b.short)}</span></span></h1>
         ${rule()}
         <div class="ng-date" data-a="fade-up"><small>${e(p.dow)}</small><span>${p.d} . ${p.m} . ${p.y}</span></div>
@@ -206,13 +228,13 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
       couple: ({ e, H, d, o }) => {
         const [a, b] = H.names(d), src = p => (p === d.groom ? d.photos.groom : d.photos.bride) || "";
         const f = (p, i) => `<figure data-a="fade-up" data-d="${i * 200}"><div class="fr">${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}</div><figcaption><span class="lbl">${p === d.groom ? "Chú rể" : "Cô dâu"}</span><b>${e(p.full)}</b></figcaption></figure>`;
-        return `<section class="sec">${head("Cô dâu & Chú rể")}<div class="ng-duo">${f(a, 0)}${f(b, 1)}</div></section>`;
+        return `<section class="sec">${head("Cô dâu & Chú rể")}<div class="ng-duo">${img("flowers", M.spray, "ng-fl2")}${f(a, 0)}${f(b, 1)}</div></section>`;
       },
       story: ({ e, d }) => `<section class="sec">${head("Chuyện của chúng tôi")}<ol class="ng-st">${d.story.filter(s => s.title || s.text).map((s, i) => `<li data-a="fade-up" data-d="${i * 60}"><span class="y">${e(s.when)}</span><b>${e(s.title)}</b>${s.text ? `<p>${e(s.text)}</p>` : ""}</li>`).join("")}</ol></section>`,
       party: ({ e, H, d }) => {
         const p = U.parts(d.party.date), m = d.events[d.sd.event] || {};
         const rs = d.show.rsvp ? (d.rsvp.mode === "inline" ? `<a class="btn solid" href="#rsvpSec">Xác nhận tham dự</a>` : `<button class="btn solid" type="button" data-open="rsvp">Xác nhận tham dự</button>`) : "";
-        return `<section class="sec ng-sd">${head(d.title || "Save the date", "Ngày trọng đại")}
+        return `<section class="sec ng-sd">${img("flowers", M.cluster, "ng-cl")}${head(d.title || "Save the date", "Ngày trọng đại")}
           ${d.sd.envPhoto ? `<div class="envp" data-a="zoom-out">${H.ph(d.sd.envPhoto, "Ảnh cưới")}</div>` : ""}
           <p class="big tx-foil" data-a="mask-up" data-t="1300">${p.d}</p>
           <p class="mo" data-a="fade">Tháng ${p.m} · ${p.y}</p>
@@ -232,12 +254,12 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
             ${p.map || p.address ? `<div class="btns"><a class="btn" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Khoảnh khắc", "Album"),
-      timeline: W("timeline", "Lịch trình", "Chương trình"),
+      timeline: c => { const h = W("timeline", "Lịch trình", "Chương trình")(c); let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h.replace(/<em class="ic">[\s\S]*?<\/em>/g, () => { const n = ICON[keys[k++]]; return n ? `<em class="ic">${img("illustrations", M.icons + "-" + n, "")}</em>` : ""; }); },
       dress: W("dress", "Trang phục", "Dress code"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời chúc", "Sổ lưu bút"),
       gift: W("gift", "Mừng cưới", "Gửi quà"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot"><div data-a="zoom-out" style="position:absolute;inset:0">${H.ph(d.photos.foot, "Ảnh cưới")}</div><div data-a="draw" data-t="1800" style="position:absolute;inset:0">${A.decoFrame({ c: "var(--gold)" })}</div></div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up"><span class="tx-foil">${e(a.short)}</span> <em>&amp;</em> <span class="tx-foil">${e(b.short)}</span></p>${rule()}</footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot"><div data-a="zoom-out" style="position:absolute;inset:0">${H.ph(d.photos.foot, "Ảnh cưới")}</div><div data-a="fade" style="position:absolute;inset:0">${ARCH}</div></div>` : ""}${img("flowers", M.cluster, "ng-cl")}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up"><span class="tx-foil">${e(a.short)}</span> <em>&amp;</em> <span class="tx-foil">${e(b.short)}</span></p>${rule()}</footer>`; }
     }
   });
   };
