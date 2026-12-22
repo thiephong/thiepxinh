@@ -32,11 +32,20 @@
     "blob": "M50 2C70 1 92 10 97 32S94 72 82 86 58 100 36 96 6 84 3 60 4 22 18 9 36 2 50 2Z",
     "oval": "M50 0C78 0 100 22 100 50S78 100 50 100 0 78 0 50 22 0 50 0Z",
     "arch": "M0 50C0 22 22 0 50 0S100 22 100 50V100H0Z",
-    "rounded": "M8 0H92Q100 0 100 8V92Q100 100 92 100H8Q0 100 0 92V8Q0 0 8 0Z"
+    "rounded": "M8 0H92Q100 0 100 8V92Q100 100 92 100H8Q0 100 0 92V8Q0 0 8 0Z",
+    "arch-wave": "M0 34C0 15 15 0 34 0H66C85 0 100 15 100 34V93C86 99 70 95 52 97S16 100 0 94Z"
   };
   const shapePath = k => TXC.SHAPES[k] || (/^M[\d\sMLCSQTHVZmlcsqthvz.,-]+$/.test(String(k || "")) ? k : "");
+  /* mặt nạ tan mép (gradient) — ảnh cưới hoà vào nền */
+  TXC.FADES = {
+    "fade-bottom": ["linear-gradient(to bottom,#000 68%,transparent 98%)"],
+    "fade-edges": ["linear-gradient(to bottom,transparent 0,#000 12%,#000 74%,transparent 98%)", "linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%)"],
+    "fade-left-bottom": ["linear-gradient(to bottom,#000 66%,transparent 97%)", "linear-gradient(to right,transparent 0,#000 22%)"],
+    "fade-oval": ["radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)"]
+  };
   TXC.maskCss = m => {
     if (!m) return "";
+    if (TXC.FADES[m]) { const g = TXC.FADES[m].join(","), c = TXC.FADES[m].length > 1; return `-webkit-mask-image:${g};mask-image:${g};-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat${c ? ";-webkit-mask-composite:source-in;mask-composite:intersect" : ""}`; }
     let url = "";
     if (String(m).startsWith("lib:") || /^(assets\/|https?:)/.test(m)) url = TXC.src(m);
     else { const d = shapePath(m); if (d) url = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>`); }
@@ -49,7 +58,7 @@
     "groom.short": "Tên chú rể (ngắn)", "groom.full": "Tên chú rể (đầy đủ)", "groom.role": "Vai vế chú rể", "groom.father": "Bố chú rể", "groom.mother": "Mẹ chú rể", "groom.addr": "Địa chỉ nhà trai",
     "bride.short": "Tên cô dâu (ngắn)", "bride.full": "Tên cô dâu (đầy đủ)", "bride.role": "Vai vế cô dâu", "bride.father": "Bố cô dâu", "bride.mother": "Mẹ cô dâu", "bride.addr": "Địa chỉ nhà gái",
     "first.short": "Tên người đứng trước", "second.short": "Tên người đứng sau",
-    "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc", "date.slash": "Ngày cưới 16/01/2027", "date.long": "ngày 16 tháng 1 năm 2027",
+    "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc", "date.slash": "Ngày cưới 16/01/2027", "date.dots": "Ngày cưới 16.01.2027", "date.full": "Thứ Bảy, 16 tháng 01 năm 2027", "welcome.time": "Giờ đón khách", "date.long": "ngày 16 tháng 1 năm 2027",
     "venue": "Nơi tổ chức tiệc", "address": "Địa chỉ tiệc", "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "guestName": "Tên khách (mặc định: Quý khách)", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
     "photo.cover": "Ảnh bìa", "photo.groom": "Ảnh chú rể", "photo.bride": "Ảnh cô dâu", "photo.foot": "Ảnh cuối thiệp"
   };
@@ -63,6 +72,9 @@
       case "date.dmy": return p.d ? `${pad(p.d)} · ${pad(p.m)} · ${p.y}` : "";
       case "date.d": return p.d ? pad(p.d) : ""; case "date.m": return p.m ? pad(p.m) : ""; case "date.y": return p.y || "";
       case "date.dow": return p.dow || ""; case "date.lunar": return U ? U.lunarText(d.party.date) : "";
+      case "date.dots": return p.d ? `${pad(p.d)}.${pad(p.m)}.${p.y}` : "";
+      case "date.full": return p.d ? `${p.dow ? p.dow + ", " : ""}${pad(p.d)} tháng ${pad(p.m)} năm ${p.y}` : "";
+      case "welcome.time": return d.party.welcome ? H.t(d, d.party.welcome) : "";
       case "date.slash": return p.d ? `${pad(p.d)}/${pad(p.m)}/${p.y}` : "";
       case "date.long": return p.d ? `ngày ${+p.d} tháng ${+p.m} năm ${p.y}` : "";
       case "guestName": return o.guest || "Quý khách";
@@ -120,7 +132,7 @@
         return `<div class="cv-glassw"${p.shadow ? ` style="filter:drop-shadow(${e(p.shadow)})"` : ""}><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
       }
       if (p.kind === "line") return `<div class="cv-shape" style="border-top:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke || "currentColor")};height:0;margin-top:50%"></div>`;
-      return `<div class="cv-shape" style="background:${e(p.fill || "transparent")};border-radius:${r};${p.stroke ? `border:${px(p.strokeWidth || 1)} solid ${e(p.stroke)}` : ""}"></div>`;
+      return `<div class="cv-shape" style="background:${e(p.fill || "transparent")};border-radius:${r};${p.stroke ? `border:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke)}` : ""}"></div>`;
     }
     if (L.type === "widget") {
       const { H } = ctx;

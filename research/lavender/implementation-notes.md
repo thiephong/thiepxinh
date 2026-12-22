@@ -1,0 +1,25 @@
+# Lavender — Ghi chú triển khai
+
+- **Dạng mẫu:** mẫu canvas `templates/lavender.js`, id `lavender`, làm trên branch `lavender`.
+  - Khổ thiết kế 430px; toạ độ đo từ mẫu gốc 375px được nhân hệ số 1,147.
+  - Mẫu đang ẩn (`hidden`): chưa hiện trong thư viện cho tới khi duyệt.
+- **Các phần:**
+  - Bìa
+  - Báo tin + gia đình
+  - Thời gian + lịch (lịch là một layer `calendar`)
+  - Khoảnh khắc (2 ảnh mặt nạ `arch-wave`)
+  - Album: kiểu coverflow `stack`, thẻ giữa rộng 62% như mẫu gốc
+  - Địa điểm (layer `map`)
+  - Xác nhận tham dự (khung gạch đứt; bấm vào nút hoặc ô thì mở form của hệ thống)
+  - Mừng cưới: hộp quà của engine, dùng 2 ảnh phong bì đóng / mở
+  - Cảm ơn (ảnh lớn tan 4 mép)
+- **Bổ sung engine** (tương thích ngược):
+  - Mặt nạ gradient tan mép: `fade-bottom`, `fade-left-bottom`, `fade-edges`, `fade-oval`.
+  - Hình `arch-wave` (vòm trên, đáy lượn sóng).
+  - Viền gạch đứt cho hình chữ nhật (`strokeStyle`).
+  - Các trường dữ liệu mới: `date.dots`, `date.full`, `welcome.time`.
+  - Studio thêm các lựa chọn mặt nạ mới.
+- **Khác mẫu gốc:**
+  - Hệ thống Thiệp Xinh cần một màn chạm để mở, để trình duyệt cho phép phát nhạc. Tôi dùng màn mở mờ dần, đơn giản nhất.
+  - Form xác nhận tham dự mở trong cửa sổ của hệ thống, không nhập ngay trong thẻ như mẫu gốc.
+  - Phong bì mừng cưới chuyển trạng thái đóng → mở bằng hai ảnh, không có các lớp nắp lật và thẻ trượt riêng như mẫu gốc. Mã QR hiện trong cửa sổ quà mừng của hệ thống.
