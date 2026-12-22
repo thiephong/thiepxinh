@@ -5,6 +5,10 @@
    Nguyên lý học từ khảo sát thieponline.app (research/thieponline/06-selected-3.md). Mã và hình vẽ đều viết mới, tài nguyên từ assets/lib.js. */
 (function () {
   const A = window.TXL;
+  const L = (g, n) => `assets/lib/img/${g}/${n}.webp`;
+  const img = (g, n, cls, extra = "") => `<img class="${cls}" src="${L(g, n)}" alt="" aria-hidden="true" loading="lazy"${extra}>`;
+  const ICON = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
+  const LT = (ex = ' loading="eager"') => img("decorations", "red-silk-lantern", "ltim", ex);
   const BASE = {
     outer: "#6e120d", bg: "#f6ecd6", bg2: "#efe1c4", ink: "#3a1a10", soft: "#7d5a48", accent: "#a8231b", "accent-ink": "#f8ecd2",
     gold: "#c49a4a", gold2: "#ead08f", hl: "#f8ecd2", block: "#a8231b", "block-ink": "#f8ecd2", line: "rgba(234,208,143,.45)", line2: "#e2cfa6",
@@ -14,21 +18,22 @@
     petals: "rgba(234,208,143,.85),rgba(255,214,190,.75),rgba(196,154,74,.8)", confetti: "#ead08f,#a8231b,#c49a4a,#fff4dc"
   };
   const VARIANTS = [
-    { id: "cuon-hy", name: "Cuộn Thư Hỷ", color: "Đỏ son" },
-    { id: "cuon-hy-xanh", name: "Cuộn Thư Hỷ · Xanh Ngọc", color: "Xanh ngọc", pal: {
+    { id: "cuon-hy", name: "Cuộn Thư Hỷ", color: "Đỏ son", im: { silk: "red-silk-cloud", cl: "red-peony-cluster", sp: "red-peony-spray", cw: 86 } },
+    { id: "cuon-hy-xanh", name: "Cuộn Thư Hỷ · Xanh Ngọc", color: "Xanh ngọc", im: { silk: "jade-silk-cloud", cl: "pink-lotus", sp: "pink-lotus", cw: 60 }, pal: {
       outer: "#123629", accent: "#1f5a45", "accent-ink": "#f3ecd6", block: "#1f5a45", red2: "#123629", ink: "#1d2a22", soft: "#5d6b60", confetti: "#ead08f,#1f5a45,#c49a4a,#fff4dc" },
       x: { r1: "#2d7358", r2: "#1d4f3e", r3: "#123629", cloud: "#e8c98a" } },
-    { id: "cuon-hy-lam", name: "Cuộn Thư Hỷ · Lam Ngọc", color: "Lam", pal: {
+    { id: "cuon-hy-lam", name: "Cuộn Thư Hỷ · Lam Ngọc", color: "Lam", im: { silk: "blue-silk-cloud", cl: "plum-blossom-branch", sp: "plum-blossom-branch", cw: 104 }, pal: {
       outer: "#132a4f", accent: "#1f4078", "accent-ink": "#f2edde", block: "#1f4078", red2: "#132a4f", ink: "#1b2333", soft: "#5f6678", confetti: "#ead08f,#1f4078,#c49a4a,#fff4dc" },
       x: { r1: "#2c5596", r2: "#1f4078", r3: "#132a4f", cloud: "#e8c98a" } }
   ];
   const build = v => {
   const P = Object.assign({}, BASE, v.pal || {});
   const X = Object.assign({}, BASE.x || {}, v.x || {});
+  const M = v.im;
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
   /* nền đỏ có mây chìm */
   const CLOUDS = A.svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'><g fill='none' stroke='#e8c98a' stroke-opacity='.13' stroke-width='1.4' stroke-linecap='round'><path d='M10 40c-10 0-12-14-2-16 1-9 14-10 18-2 4-11 21-11 24 1 6-7 20-4 18 6 10-2 15 10 6 11'/><path d='M100 100c-10 0-12-14-2-16 1-9 14-10 18-2 4-11 21-11 24 1 6-7 20-4 18 6 10-2 15 10 6 11'/><path d='M20 34c3-4 9-4 10 1s-5 8-8 4M110 94c3-4 9-4 10 1s-5 8-8 4'/></g></svg>`);
-  const RED = `${A.grain(.09, "40,5,0")},${CLOUDS} 0 0/180px 120px,radial-gradient(ellipse at 50% 30%,${X.r1},${X.r2} 70%,${X.r3})`;
+  const RED = `radial-gradient(ellipse at 50% 30%,rgba(255,220,170,.10),rgba(0,0,0,.28) 75%),url('${L("backgrounds", M.silk)}') center top/560px auto repeat,${X.r2}`;
   const PAPER = A.paper({ tone: P.bg, grain: .08, tint: "110,70,30", vignette: .06 });
   const cloud = (cls = "") => `<div class="ch-cloud ${cls}" data-a="fade">${A.cloud({ c: "var(--gold)", sw: 1.6 })}</div>`;
   const trien = (txt, cls = "") => `<span class="ch-trien ${cls}">${txt}</span>`;
@@ -88,16 +93,15 @@ body{background:${RED};font-family:var(--body)}
 .hero::after{content:"";position:absolute;inset:10px;border:1px solid rgba(234,208,143,.5);pointer-events:none}
 .hero .tx-fret{position:absolute;color:var(--gold2);opacity:.85}
 .hero .f1{left:16px;top:16px}.hero .f2{right:16px;top:16px;transform:scaleX(-1)}.hero .f3{left:16px;bottom:16px;transform:scaleY(-1)}.hero .f4{right:16px;bottom:16px;transform:scale(-1)}
-.hero .lt{position:absolute;top:-10px;width:58px;z-index:2}.hero .lt.l{left:8%}.hero .lt.r{right:8%;width:50px;top:-26px}
+.hero .lt{position:absolute;top:-2px;width:46px;z-index:2}.hero .lt.l{left:7%}.hero .lt.r{right:7%;width:40px;top:-14px}
 .hero .bgxi{position:absolute;left:50%;top:150px;width:96%;transform:translateX(-50%);color:var(--gold2);opacity:.08;pointer-events:none}
 .hero .lbl{color:var(--gold2);position:relative}
-.ch-moon{position:relative;width:74%;aspect-ratio:1;margin:26px auto 0}
-.ch-moon .ph{position:absolute;inset:7%;width:auto;height:auto;border-radius:50%}
-.ch-moon .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold2);box-shadow:inset 0 0 0 6px rgba(168,35,27,.0),0 0 0 6px rgba(234,208,143,.18)}
-.ch-moon .ring::after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid var(--gold2);opacity:.7}
-.ch-moon .cl{position:absolute;left:-14%;right:-14%;bottom:-6%;z-index:2;color:var(--gold2)}
-.ch-moon .cl svg{width:100%;filter:drop-shadow(0 2px 0 var(--accent))}
-.ch-names{position:relative;margin-top:34px;font:500 clamp(34px,10.5vw,44px)/1.12 var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);overflow-wrap:anywhere}
+.ch-moon{position:relative;width:80%;aspect-ratio:742/760;margin:26px auto 0}
+.ch-moon .ph{position:absolute;inset:11.5%;width:auto;height:auto;border-radius:50%}
+.ch-moon .ring{position:absolute;inset:0;background:url('${L("frames", "moon-gate")}') center/contain no-repeat;filter:drop-shadow(0 10px 18px rgba(30,0,0,.45))}
+.ch-moon .cl{position:absolute;left:50%;width:${M.cw}%;margin-left:-${M.cw / 2}%;bottom:-12%;z-index:2}
+.ch-moon .cl img{display:block;width:100%;filter:drop-shadow(0 8px 10px rgba(20,0,0,.45))}
+.ch-names{position:relative;margin-top:56px;font:500 clamp(34px,10.5vw,44px)/1.12 var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);overflow-wrap:anywhere}
 .ch-names em{display:block;margin:4px 0;font:700 34px/1 var(--script);text-transform:none;letter-spacing:0;color:var(--accent-ink)}
 .ch-date{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;max-width:310px;margin:26px auto 0}
 .ch-date span{padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:400 11.5px var(--sans);letter-spacing:.22em;text-transform:uppercase}
@@ -178,13 +182,19 @@ body{background:${RED};font-family:var(--body)}
 .thanks .lt{position:absolute;top:-14px;width:50px}.thanks .lt.l{left:8%}.thanks .lt.r{right:8%;top:-28px;width:44px}
 .foot{max-width:250px;aspect-ratio:1;margin:0 auto 26px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px var(--accent),0 0 0 7.5px var(--gold2)}
 .foot .ph{border-radius:50%}
+.ltim{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(20,0,0,.4))}
+.s-note .drape{display:block;width:86%;max-width:340px;margin:18px auto 0}
+.ch-fans{position:relative}.ch-fans .fsp{position:absolute;z-index:3;width:120px;right:-26px;top:-40px;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(60,20,10,.25))}
+.ch-pl article .psp{position:absolute;z-index:2;width:96px;right:-14px;top:-14px;pointer-events:none}
+.tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
+.box{width:170px;height:186px;background:url('${L("decorations", "red-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
 .music{background:var(--accent)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chRough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
       <div class="cover" id="cover">
-        <div class="lt l" data-sway style="--so:50% 0;--sa:3deg">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d", text: "囍" })}</div>
-        <div class="lt r" data-sway style="--so:50% 0;--sa:4deg;--sw:4.6s">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div>
+        <div class="lt l" data-sway style="--so:50% 0;--sa:3deg">${LT()}</div>
+        <div class="lt r" data-sway style="--so:50% 0;--sa:4deg;--sw:4.6s">${LT()}</div>
         <div class="sc">
           <div class="sc-silk"><p class="k">THIỆP HỶ</p><div class="sc-draw">${A.xi({ c: "var(--accent)", sw: 5 })}</div><p class="nm">${e(a.short)}<em>&amp;</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p><div class="ch-cloud">${A.cloud({ c: "var(--gold)", sw: 1.6 })}</div></div>
           <div class="sc-rod t"></div><div class="sc-rod b"></div>
@@ -199,11 +209,11 @@ body{background:${RED};font-family:var(--body)}
       const pic = d.photos.cover || o.demoPhotos[0] || "";
       return `<section class="hero">
         ${A.cornerFret({ cls: "f1", s: 52 })}${A.cornerFret({ cls: "f2", s: 52 })}${A.cornerFret({ cls: "f3", s: 52 })}${A.cornerFret({ cls: "f4", s: 52 })}
-        <div class="lt l" data-a="fly" style="--fy:-160px" data-t="1300"><div data-sway style="--so:50% 0;--sa:3deg">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d", text: "囍" })}</div></div>
-        <div class="lt r" data-a="fly" style="--fy:-180px" data-t="1400" data-d="200"><div data-sway style="--so:50% 0;--sa:4deg">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div></div>
+        <div class="lt l" data-a="fly" style="--fy:-160px" data-t="1300"><div data-sway style="--so:50% 0;--sa:3deg">${LT()}</div></div>
+        <div class="lt r" data-a="fly" style="--fy:-180px" data-t="1400" data-d="200"><div data-sway style="--so:50% 0;--sa:4deg">${LT()}</div></div>
         <div class="bgxi" data-a="draw" data-t="2000">${A.xi({ c: "currentColor", sw: 3 })}</div>
         <span class="lbl" data-a="fade" data-d="200">${e(d.title || "Thiệp báo hỷ")}</span>
-        <div class="ch-moon"><div data-a="zoom-out" data-t="1500" style="position:absolute;inset:0">${H.ph(pic, "Ảnh cưới")}</div><span class="ring" data-a="zoom-in" data-d="300"></span><div class="cl" data-a="fly" style="--fx:-60px;--fy:0px" data-t="1600" data-d="500"><div data-bob>${A.cloud({ c: "currentColor", fill: "var(--accent)", sw: 1.8 })}</div></div></div>
+        <div class="ch-moon"><div data-a="zoom-out" data-t="1500" style="position:absolute;inset:0">${H.ph(pic, "Ảnh cưới")}</div><span class="ring" data-a="zoom-in" data-d="300"></span><div class="cl" data-a="fade-up" data-t="1400" data-d="500">${img("flowers", M.cl, "", ' loading="eager"')}</div></div>
         <h1 class="ch-names"><span data-a="fade-up" data-d="400">${e(a.short)}</span><em data-a="zoom-in" data-d="650">&amp;</em><span data-a="fade-up" data-d="800">${e(b.short)}</span></h1>
         <div class="ch-date" data-a="fade-up"><span>${e(p.dow)}</span><b>${p.d}</b><span>Tháng ${p.m}<br>${p.y}</span></div>
         <p class="lun" data-a="fade">${e(U.lunarText(d.party.date))}</p>
@@ -211,7 +221,7 @@ body{background:${RED};font-family:var(--body)}
       </section>`;
     },
     sections: {
-      note: ({ e, d }) => `<section class="sec s-note"><p data-a="words">${e(d.coverNote)}</p>${cloud()}</section>`,
+      note: ({ e, d }) => `<section class="sec s-note"><p data-a="words">${e(d.coverNote)}</p>${img("decorations", "red-silk-drape", "drape")}</section>`,
       info: ({ e, H, d }) => {
         const [a, b] = H.names(d);
         const fam = p => `<div data-a="fade-up">${trien(p === d.groom ? "NHÀ TRAI" : "NHÀ GÁI")}<b>${e(p.father)}</b><b>${e(p.mother)}</b><em>${e(p.addr)}</em></div>`;
@@ -226,7 +236,7 @@ body{background:${RED};font-family:var(--body)}
       couple: ({ e, H, d, o }) => {
         const [a, b] = H.names(d), src = p => (p === d.groom ? d.photos.groom : d.photos.bride) || "";
         const f = (p, i) => `<figure class="ch-fan" data-a="${i ? "slide-r" : "slide-l"}">${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}${FAN}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.full)}</b></figcaption></figure>`;
-        return `<section class="sec">${head("Tân lang · Tân nương")}<div class="ch-fans">${f(a, 0)}${f(b, 1)}</div></section>`;
+        return `<section class="sec">${head("Tân lang · Tân nương")}<div class="ch-fans">${img("flowers", M.sp, "fsp")}${f(a, 0)}${f(b, 1)}</div></section>`;
       },
       story: ({ e, d }) => `<section class="sec">${head("Duyên lành")}<ol class="ch-st">${d.story.filter(s => s.title || s.text).map((s, i) => `<li data-a="fade-up" data-d="${i * 80}"><span class="y">${e(s.when)}</span><b>${e(s.title)}</b>${s.text ? `<p>${e(s.text)}</p>` : ""}</li>`).join("")}</ol></section>`,
       party: ({ e, H, d }) => {
@@ -243,19 +253,19 @@ body{background:${RED};font-family:var(--body)}
       venue: ({ e, H, d, o }) => {
         const places = d.events.filter(p => p.venue || p.address);
         if (!places.length) return "";
-        return `<section class="sec">${head(places.length > 1 ? "Các buổi lễ" : "Địa điểm", "Kính mời")}<div class="ch-pl">${places.map((p, i) => { const src = p.showMap !== false ? H.embed(p, o) : ""; return `<article data-a="fade-up" data-d="${i * 120}">
+        return `<section class="sec">${head(places.length > 1 ? "Các buổi lễ" : "Địa điểm", "Kính mời")}<div class="ch-pl">${places.map((p, i) => { const src = p.showMap !== false ? H.embed(p, o) : ""; return `<article data-a="fade-up" data-d="${i * 120}">${i === 0 ? img("flowers", M.sp, "psp") : ""}
             <p class="bar">${e(p.title || "")}</p><div class="bd"><p class="tm">${e(H.t(d, p.time))} · ${e(H.dm(p.date))}</p>
             <p class="vn">${e(p.venue)}</p><p class="ad">${e(p.address)}</p>
             ${src ? `<div class="gmap"><iframe src="${e(src)}" title="Bản đồ ${e(p.venue)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>` : (p.showMap !== false && o.mode !== "live" ? H.MAP : "")}
             ${p.map || p.address ? `<div class="btns"><a class="btn" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</div></article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Khoảnh khắc", "Album cưới"),
-      timeline: W("timeline", "Trình tự hôn lễ", "Lịch trình"),
+      timeline: c => { const h = W("timeline", "Trình tự hôn lễ", "Lịch trình")(c); let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h.replace(/<em class="ic">[\s\S]*?<\/em>/g, () => { const n = ICON[keys[k++]]; return n ? `<em class="ic">${img("illustrations", "gold-" + n, "")}</em>` : ""; }); },
       dress: W("dress", "Trang phục", "Gợi ý"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời chúc phúc", "Sổ lưu bút"),
       gift: W("gift", "Mừng cưới", "Gửi quà"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="lt l" data-sway style="--so:50% 0">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div><div class="lt r" data-sway style="--so:50% 0">${A.lantern({ c: "#c92e22", c2: "#7a150f", gold: "#e3bd6d" })}</div>${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div data-a="draw" data-t="1600">${A.xi({ c: "currentColor", sw: 4.5 })}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="lt l" data-sway style="--so:50% 0">${LT()}</div><div class="lt r" data-sway style="--so:50% 0">${LT()}</div>${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div data-a="draw" data-t="1600">${A.xi({ c: "currentColor", sw: 4.5 })}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
     }
   });
   };
