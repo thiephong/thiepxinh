@@ -433,7 +433,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     /* đếm ngược */
     if ($("#cdD")) {
       const pad = n => String(n).padStart(2, "0");
-      const tick = () => { const s = Math.max(0, Math.floor((T - Date.now()) / 1000)); $("#cdD").textContent = Math.floor(s / 86400); $("#cdH").textContent = pad(Math.floor(s % 86400 / 3600)); $("#cdM").textContent = pad(Math.floor(s % 3600 / 60)); $("#cdS").textContent = pad(s % 60); };
+      const tick = () => { if (!$("#cdD")) return; const s = Math.max(0, Math.floor((T - Date.now()) / 1000)); $("#cdD").textContent = Math.floor(s / 86400); $("#cdH").textContent = pad(Math.floor(s % 86400 / 3600)); $("#cdM").textContent = pad(Math.floor(s % 3600 / 60)); $("#cdS").textContent = pad(s % 60); };
       tick(); if (!THUMB) setInterval(tick, 1000);
     }
 
@@ -548,7 +548,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       }
     };
     const gb = $("#giftBtn");
-    if (gb) gb.addEventListener("click", () => { const r = gb.getBoundingClientRect(); gb.classList.add("opened"); confetti(r.left + r.width / 2, r.top + r.height / 3, 40); setTimeout(() => { openM("giftM"); gb.classList.remove("opened"); }, reduce ? 0 : 700); });
+    if (gb) gb.addEventListener("click", () => { const r = gb.getBoundingClientRect(); gb.classList.add("opened"); confetti(r.left + r.width / 2, r.top + r.height / 3, 40); setTimeout(() => { openM("giftM"); gb.classList.add("was"); gb.classList.remove("opened"); }, reduce ? 0 : 700); });
     const banks = $(".banks");
     if (banks) banks.addEventListener("click", ev => { const b = ev.target.closest(".copy"); if (!b) return; navigator.clipboard.writeText(b.dataset.num).then(() => { b.textContent = "Đã sao chép"; }, () => { b.textContent = b.dataset.num; }); });
 

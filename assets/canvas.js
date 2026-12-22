@@ -225,7 +225,7 @@
   /* ---------- CSS + script dùng chung cho mọi thiết kế ---------- */
   TXC.CSS = `
 .page{max-width:none;background:transparent;box-shadow:none}
-.cv{width:${W}px;zoom:var(--k,1);margin:0 auto;position:relative;overflow:hidden}
+.cv{width:${W}px;zoom:var(--k,1);margin:0 auto;position:relative;z-index:0;overflow:hidden}
 .cv-sec{position:relative;width:${W}px}
 .cv-flow>.cv-body{position:relative;z-index:5}
 .cv-l{position:absolute;box-sizing:border-box}
