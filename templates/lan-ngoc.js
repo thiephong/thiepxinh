@@ -10,7 +10,8 @@
   const LIB = (g, n) => `assets/lib/img/${g}/${n}.webp`;
   /* toạ độ & cỡ chữ nhập theo khổ 375 (đo từ mẫu), tự quy đổi */
   const box = (x, y, w, h) => ({ x: Z(x), y: Z(y), w: Z(w), h: Z(h) });
-  const tx = (id, sec, x, y, w, h, html, p, extra = {}) => Object.assign({ id, sec, type: "text" }, box(x, y, w, h), { props: Object.assign({ html, color: INK, lineHeight: 1.2, align: "center" }, p, { size: Z(p.size) }) }, extra);
+  const nm = h => String(h).replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim().slice(0, 28) || "Hoạ tiết";
+  const tx = (id, sec, x, y, w, h, html, p, extra = {}) => Object.assign({ id, sec, type: "text", name: nm(html) }, box(x, y, w, h), { props: Object.assign({ html, color: INK, lineHeight: 1.2, align: "center" }, p, { size: Z(p.size) }) }, extra);
   const bd = (id, sec, bind, x, y, w, h, p, extra = {}) => Object.assign({ id, sec, type: "text", bind }, box(x, y, w, h), { props: Object.assign({ color: INK, lineHeight: 1.2, align: "center" }, p, { size: Z(p.size) }) }, extra);
   const im = (id, sec, bind, x, y, w, h, props = {}, extra = {}) => Object.assign({ id, sec, type: "image", bind }, box(x, y, w, h), { props }, extra);
   const dc = (id, sec, src, x, y, w, h, extra = {}, props = {}) => Object.assign({ id, sec, type: "deco" }, box(x, y, w, h), { props: Object.assign({ src }, props) }, extra);
@@ -80,9 +81,9 @@
       dc("h-blur", "s-hero", "lib:flowers/pink-orchid-spray", 150, -250, 300, 330, { name: "Lan hồng mờ (tiền cảnh)", z: 30, flipX: true, opacity: .9 }, { blur: 6 }),
       tx("h-tag1", "s-hero", 24, 23, 151, 57, "TÌNH YÊU<br>LÀ HÀNH TRÌNH<br>ĐẸP NHẤT", { font: PF, size: 11.7, color: "#333", align: "left" }, { name: "Khẩu hiệu trái", z: 21, ...A() }),
       tx("h-tag2", "s-hero", 300, 49, 55, 82, "CÙNG<br>NHAU<br>ĐI QUA<br>MỌI<br>MÙA HOA", { font: PF, size: 10.1, color: "#333", align: "right" }, { name: "Khẩu hiệu phải", z: 22, ...B() }),
-      gl("h-glass1", "s-hero", 0, 64, 375, 490, { path: "wave-frame", fill: "linear-gradient(150deg,rgba(255,255,255,.95),rgba(246,226,222,.75) 30%,rgba(255,255,255,.85) 55%,rgba(238,218,214,.8))", blur: 6, strokeWidth: 1.8, shadow: "0 10px 18px rgba(150,110,100,.28)" }, { name: "Khung kính-ngọc ảnh bìa", z: 17, ...A() }),
+      gl("h-glass1", "s-hero", 0, 64, 375, 490, { path: "wave-frame", fill: "linear-gradient(150deg,rgba(255,255,255,.95),rgba(246,226,222,.75) 30%,rgba(255,255,255,.85) 55%,rgba(238,218,214,.8))", blur: 6, strokeWidth: 2.6, shadow: "0 10px 18px rgba(150,110,100,.32)" }, { name: "Khung kính-ngọc ảnh bìa", z: 17, ...A() }),
       im("h-photo", "s-hero", "photo.cover", 20, 85, 335, 446, { mask: "wave-frame" }, { name: "Ảnh bìa (mặt nạ sóng)", z: 18, eager: true, ...B() }),
-      gl("h-glass2", "s-hero", -29, 380, 422, 690, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.92),rgba(253,244,240,.86) 25%,rgba(248,238,233,.8) 60%,rgba(250,242,238,.75))", blur: 12, strokeWidth: 1.8, shadow: "0 -6px 16px rgba(150,110,100,.22)" }, { name: "Tấm kính lời mời", z: 19, ...A() }),
+      gl("h-glass2", "s-hero", -29, 380, 422, 690, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.92),rgba(253,244,240,.86) 25%,rgba(248,238,233,.8) 60%,rgba(250,242,238,.75))", blur: 12, strokeWidth: 2.4, shadow: "0 -6px 16px rgba(150,110,100,.26)" }, { name: "Tấm kính lời mời", z: 19, ...A() }),
       dc("h-or1", "s-hero", "lib:flowers/pink-orchid-spray", -58, 90, 160, 225, { name: "Lan hồng trái", z: 23, ...A() }),
       dc("h-or2", "s-hero", "lib:flowers/pink-orchid-stem", -100, 330, 200, 140, { name: "Cành lan hồng trái dưới", z: 29, rot: 18, ...B() }),
       dc("h-or3", "s-hero", "lib:flowers/white-orchid-bloom", -10, 428, 150, 150, { name: "Lan trắng lớn", z: 30, ...A() }),
@@ -132,7 +133,7 @@
       bd("t-time", "s-time", "date.time", 100, 90, 175, 38, { font: BD, size: 30.6, letterSpacing: .02 }, { z: 52, ...B() }),
       bd("t-dow", "s-time", "date.dow", 89, 128, 198, 15, { font: PF, size: 10.1, letterSpacing: .06 }, { z: 53, ...A() }),
       bd("t-long", "s-time", "date.long", 89, 143, 198, 15, { font: PF, size: 10.1, letterSpacing: .06 }, { z: 53, ...A() }),
-      bd("t-lunar", "s-time", "date.lunar", 79, 158, 218, 15, { font: PF, size: 10.1, letterSpacing: .06 }, { z: 53, ...A() }),
+      bd("t-lunar", "s-time", "date.lunar", 70, 158, 236, 15, { font: PF, size: 10.1, letterSpacing: .06 }, { z: 53, ...A() }),
       Object.assign({ id: "t-cal", sec: "s-time", type: "widget", name: "Lịch tháng" }, box(81, 191, 214, 170), { z: 50, props: { kind: "calendar" }, ...B() }),
       tx("t-vert", "s-time", 318, 137, 56, 136, "CÙNG<br>NHAU<br>ĐI<br>ĐẾN<br>NGÀY<br>TUYỆT<br>VỜI<br>NÀY", { font: PF, size: 12.8, letterSpacing: .05, lineHeight: 1.12 }, { name: "Chữ dọc", z: 54, ...B() }),
       Object.assign({ id: "t-vline", sec: "s-time", type: "shape", name: "Vạch dọc" }, box(345.5, 279, 1, 69), { z: 55, props: { kind: "rect", fill: GOLD }, ...A() }),
@@ -188,8 +189,8 @@
       dc("m-or2", "s-gift", "lib:flowers/white-orchid-spray", 255, 150, 170, 130, { name: "Lan trắng phải hộp", z: 2, flipX: true, rot: 20, ...A() }),
 
       /* ===== CẢM ƠN ===== */
-      gl("e-ring", "s-thanks", 64, -6, 332, 402, { path: "arch", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { name: "Viền kính ảnh vòm", z: 20, ...A() }),
-      im("e-photo", "s-thanks", "photo.foot", 70, 0, 320, 390, { mask: "arch" }, { name: "Ảnh vòm", z: 21, ...B() }),
+      gl("e-ring", "s-thanks", 112, -6, 300, 402, { path: "arch", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { name: "Viền kính ảnh vòm", z: 20, ...A() }),
+      im("e-photo", "s-thanks", "photo.foot", 118, 0, 288, 390, { mask: "arch" }, { name: "Ảnh vòm", z: 21, ...B() }),
       tx("e-k", "s-thanks", 0, 75, 112, 40, "CẢM ƠN", { font: PF, size: 19, weight: 700, color: INK2 }, { z: 101, ...A() }),
       tx("e-sub", "s-thanks", 8, 132, 108, 50, "VÌ ĐÃ LÀ 1 PHẦN<br>TRONG NGÀY ĐẶC<br>BIỆT CỦA CHÚNG TÔI", { font: SP, size: 8.9, color: INK2, letterSpacing: .04, align: "left", lineHeight: 1.35 }, { z: 102, ...B() }),
       dc("e-or", "s-thanks", "lib:flowers/pink-orchid-spray", -70, 300, 170, 220, { name: "Lan hồng trái (mờ)", z: 40, flipY: true }, { blur: 1.5 }),
