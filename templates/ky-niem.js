@@ -69,8 +69,8 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .btn.solid{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 /* tiêu đề nhãn */
 .kn-h{position:relative;display:inline-block;margin:0 auto 30px;padding:14px 26px 12px;background:var(--paper);box-shadow:0 1px 1px rgba(0,0,0,.08),0 8px 16px -10px rgba(60,40,20,.4);transform:rotate(var(--r))}
-.kn-h::before,.kn-h::after{content:"";position:absolute;top:-9px;width:54px;height:20px;background:rgba(224,206,170,.85);transform:rotate(-8deg)}
-.kn-h::before{left:-16px}.kn-h::after{right:-16px;transform:rotate(9deg);background:rgba(166,182,160,.8)}
+.kn-h::before,.kn-h::after{content:"";position:absolute;top:-10px;width:66px;height:22px;background:url('${L("decorations", "washi-" + ((M.tapes || [])[0] || "mustard"))}') center/100% 100% no-repeat;transform:rotate(-8deg);filter:drop-shadow(0 1px 1px rgba(60,40,20,.18))}
+.kn-h::before{left:-18px}.kn-h::after{right:-18px;transform:rotate(9deg);background-image:url('${L("decorations", "washi-" + ((M.tapes || [])[2] || "sage"))}')}
 .kn-h .no{display:block;font:500 10.5px var(--mono);letter-spacing:.3em;color:var(--accent)}
 .kn-h .no::before{counter-increment:kn;content:"Trang " counter(kn,decimal-leading-zero)}
 .kn-h h2{font:600 31px/1.15 var(--script);color:var(--ink);letter-spacing:0;text-transform:none}
