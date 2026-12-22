@@ -13,14 +13,14 @@
     petals: "rgba(156,74,43,.45),rgba(160,122,79,.5),rgba(127,143,115,.45),rgba(217,194,160,.7)", confetti: "#9c4a2b,#c4a27a,#7f8f73,#fbf7ee"
   };
   const VARIANTS = [
-    { id: "ky-niem", name: "Hộp Kỷ Niệm", color: "Kraft" },
+    { id: "ky-niem", name: "Hộp Kỷ Niệm", color: "Kraft", im: { bundle: "dried-pink-bundle", wax: "gold", tapes: ["mustard", "sage", "pink"] } },
     { id: "ky-niem-hoa", name: "Hộp Kỷ Niệm · Hoa Màu Nước", color: "Kraft", badge: "Ảnh thật", pack: "hoa-kho-nau" },
-    { id: "ky-niem-lam", name: "Hộp Kỷ Niệm · Xanh Lam", color: "Xanh lam", pal: {
+    { id: "ky-niem-lam", name: "Hộp Kỷ Niệm · Xanh Lam", color: "Xanh lam", im: { bundle: "dried-blue-bundle", wax: "navy", tapes: ["mustard", "sage", "navy"], tint: 1 }, pal: {
       outer: "#c4ccd1", bg: "#f2f0ea", bg2: "#e6e8e4", ink: "#22303d", soft: "#5d6b78", accent: "#3f5d7d", "accent-ink": "#f4f6f7", gold: "#6f87a0", gold2: "#d3dde6",
       line: "rgba(34,48,61,.2)", line2: "#cdd4d8", ph1: "#dde3e6", ph2: "#b8c4cc", map0: "#e6e8e4", kraft: "#8da3b6", kraft2: "#6f879c", paper: "#fbfaf6",
       petals: "rgba(63,93,125,.4),rgba(111,135,160,.45),rgba(160,178,184,.5),rgba(201,211,219,.7)", confetti: "#3f5d7d,#8da3b6,#a0b2b8,#fbfaf6" },
       x: { seal2: "#24384d", kraftIn: "#a9b9c6", spray: { stem: "#6f7f8c", plume: "#c9d3db", leaf: "#9fb2b8", leafEdge: "#6d8189", rose: "#8ea3c4", roseEdge: "#4d6487", bud: "#7f95b3", flower: "#fbfaf6", edge: "#b9c5cf" } } },
-    { id: "ky-niem-hong", name: "Hộp Kỷ Niệm · Hồng Đất", color: "Hồng đất", pal: {
+    { id: "ky-niem-hong", name: "Hộp Kỷ Niệm · Hồng Đất", color: "Hồng đất", im: { bundle: "dried-pink-bundle", wax: "terracotta", tapes: ["mustard", "sage", "pink"], tint: 1 }, pal: {
       outer: "#d9bfb3", bg: "#f6ece6", bg2: "#efe0d8", ink: "#43292a", soft: "#80605c", accent: "#a9574f", "accent-ink": "#fbf3ef", gold: "#b38072", gold2: "#ecd3c9",
       line: "rgba(67,41,42,.2)", line2: "#e1cbc1", ph1: "#ecdbd2", ph2: "#d4b5a8", map0: "#efe0d8", kraft: "#c99f93", kraft2: "#b0857a", paper: "#fdf8f4",
       petals: "rgba(169,87,79,.4),rgba(201,159,147,.55),rgba(168,177,152,.45),rgba(236,211,201,.8)", confetti: "#a9574f,#c99f93,#a8b198,#fdf8f4" },
@@ -31,11 +31,16 @@
   const X = Object.assign({}, BASE.x || {}, v.x || {});
   const ini = s => (String(s || "").trim().split(/\s+/).pop() || "?").charAt(0).toUpperCase();
   const K = v.pack || "";
+  const M = v.im || {};
+  const L = (g, n) => `assets/lib/img/${g}/${n}.webp`;
+  const img = (g, n, cls, extra = "") => `<img class="${cls}" src="${L(g, n)}" alt="" aria-hidden="true" loading="lazy"${extra}>`;
+  const ICON = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
+  const wax = (size) => `<img class="kn-wax" src="${L("decorations", "wax-" + M.wax)}" alt="" aria-hidden="true" style="width:${size}px">`;
   const spray = (seed, kinds, cls) => A.spray({ seed, kinds, cls, colors: X.spray });
   /* có bộ ảnh → dùng ảnh màu nước thật, không có → hoa vẽ bằng SVG */
-  const deco = (key, seed, kinds, cls = "") => K ? A.pimg(K, key, cls) : spray(seed, kinds, cls);
+  const deco = (key, seed, kinds, cls = "") => K ? A.pimg(K, key, cls) : img("flowers", key === "bo-hoa" ? M.bundle : "dried-neutral-spray", "kn-fl " + key + " " + cls);
   const sealImg = (size) => `<img class="tx-pk" src="${A.pk(K, "dau-sap")}" alt="" aria-hidden="true" style="width:${size}px">`;
-  const tape = (rot, x, y, kind, w) => `<span class="kn-tp" style="left:${x};top:${y}">${A.tape({ rot, w: w || 92, h: 26, c: kind === 1 ? "rgba(166,182,160,.82)" : kind === 2 ? "rgba(214,170,150,.8)" : "rgba(224,206,170,.85)", pat: kind === 1 ? A.tapePat.stripe("rgba(255,255,255,.35)") : kind === 2 ? A.tapePat.dot("rgba(255,255,255,.55)") : "" })}</span>`;
+  const tape = (rot, x, y, kind, w) => !K ? `<span class="kn-tp" style="left:${x};top:${y}"><img class="kn-wi" src="${L("decorations", "washi-" + M.tapes[kind || 0])}" alt="" aria-hidden="true" style="width:${w || 92}px;transform:translate(-50%,-50%) rotate(${rot}deg)"></span>` : `<span class="kn-tp" style="left:${x};top:${y}">${A.tape({ rot, w: w || 92, h: 26, c: kind === 1 ? "rgba(166,182,160,.82)" : kind === 2 ? "rgba(214,170,150,.8)" : "rgba(224,206,170,.85)", pat: kind === 1 ? A.tapePat.stripe("rgba(255,255,255,.35)") : kind === 2 ? A.tapePat.dot("rgba(255,255,255,.55)") : "" })}</span>`;
   /* tiêu đề: nhãn giấy dán băng keo */
   let n = 0;
   const head = (t, sub) => `<header class="kn-h" data-a="pin" style="--r:${(n++ % 2 ? 1.5 : -1.5)}deg"><span class="no" aria-hidden="true"></span><h2>${U.esc(t)}</h2>${sub ? `<small>${U.esc(sub)}</small>` : ""}</header>${K ? `<div class="kn-div" data-a="fade">${A.pimg(K, "day-hoa")}</div>` : ""}`;
@@ -76,7 +81,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .bk-page{background:${A.paper({ tone: P.paper, grain: .07, tint: "90,60,30", vignette: .05 })};box-shadow:0 30px 60px -24px rgba(50,30,10,.6),inset 6px 0 12px -6px rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
 .bk-page .pg{font:600 30px/1.25 var(--script);color:var(--ink);padding:20px}
 .bk-page .pg small{display:block;margin-top:8px;font:400 11px var(--mono);letter-spacing:.3em;color:var(--soft)}
-.bk-face{background:${A.paper({ tone: P.kraft, grain: .16, tint: "60,35,10", fibers: .09, vignette: .22 })};box-shadow:0 30px 60px -24px rgba(50,30,10,.7),inset -2px 0 0 rgba(255,255,255,.15);overflow:hidden}
+.bk-face{background:${K ? A.paper({ tone: P.kraft, grain: .16, tint: "60,35,10", fibers: .09, vignette: .22 }) : `radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(40,20,5,.28)),url('${L("backgrounds", "kraft-paper")}') center/cover,${P.kraft}`};${!K && M.tint ? "background-blend-mode:normal,luminosity,normal;" : ""}box-shadow:0 30px 60px -24px rgba(50,30,10,.7),inset -2px 0 0 rgba(255,255,255,.15);overflow:hidden}
 .bk-face::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(40,25,10,.38),rgba(40,25,10,.08) 70%,rgba(255,255,255,.1));border-right:1px dashed rgba(255,240,220,.35)}
 .bk-back{background:${A.paper({ tone: X.kraftIn, grain: .12, tint: "60,35,10", vignette: .2 })}}
 .bk-label{position:absolute;left:16%;right:10%;top:9%;padding:20px 14px 18px;background:var(--paper);box-shadow:0 2px 3px rgba(0,0,0,.15);transform:rotate(-1.5deg)}
@@ -199,9 +204,16 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .kn-names.in-wr{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:min(84vw,330px);margin-top:0;padding:0 14% 16% 30%;font-size:clamp(30px,8.6vw,38px);line-height:1.05}
 .kn-bow{position:absolute;left:-34px;top:-30px;width:118px;transform:rotate(-24deg);z-index:3;filter:drop-shadow(0 3px 3px rgba(60,30,10,.25))}
 .tl .ic{width:40px;height:40px;place-items:center}.tl .ic .tx-ico{width:40px;height:40px;object-fit:contain}
+.kn-wi{position:absolute;left:0;top:0;max-width:none;height:auto;opacity:.92;filter:drop-shadow(0 1px 1px rgba(60,40,20,.2))}
+.kn-wax{display:block;height:auto;filter:drop-shadow(0 4px 6px rgba(50,25,10,.35))}
+img.kn-fl{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(60,40,20,.22))}
+${K ? "" : `.box{width:170px;height:186px;background:url('${L("decorations", "kraft-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}`}
+.kn-gift img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(60,40,20,.25))}
+.tl .ic img{width:40px;height:40px;object-fit:contain}
 .kn-gift{width:46%;max-width:180px;margin:-6px auto 6px;transform:rotate(var(--r))}
 .thanks .tx-pk.tk-end{position:absolute;width:96px;left:6px;bottom:20px;opacity:.95}
 .bk-face .tx-pk.bkf{position:absolute;right:-10%;bottom:-8%;width:74%}
+.bk-face img.kn-fl.bkf{position:absolute;left:auto;right:-14%;bottom:4%;width:86%;transform:rotate(-14deg)}
 ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;width:50%;transform:scaleX(-1) rotate(6deg)}.s-inv .tx-pk{position:absolute;width:160px;right:-48px;bottom:-56px;opacity:.95}.s-inv{padding-bottom:90px}.hero{padding-bottom:40px}` : ""}
 .music{background:var(--accent)}`,
     cover: ({ e, H, d, guestLine }) => {
@@ -215,7 +227,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
               ${tape(-35, "14%", "8%", 1, 70)}
             </div><div class="bk-back"></div></div>
           ${A.twine()}
-          <button class="bk-knot" id="open" type="button" aria-label="Mở sổ kỷ niệm">${K ? sealImg(80) : A.seal({ text: ini(a.short) + ini(b.short), c1: P.accent, c2: X.seal2, size: 76, seed: a.short + b.short, font: "Georgia,serif" })}</button>
+          <button class="bk-knot" id="open" type="button" aria-label="Mở sổ kỷ niệm">${K ? sealImg(80) : wax(84)}</button>
         </div>
         ${guestLine}
         <p class="hint">Chạm vào dấu sáp để mở sổ</p>
@@ -233,7 +245,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
           <figure class="tx-pola p1" style="--r:-6deg" data-a="drop">${H.ph(p1, "Ảnh cưới")}${tape(-8, "50%", "0", 0)}<figcaption>chúng mình</figcaption></figure>
           <figure class="tx-pola p2" style="--r:5deg" data-a="drop" data-d="350">${H.ph(p2, "Ảnh cưới")}${tape(12, "78%", "2%", 1, 80)}</figure>
           <div class="st" data-a="pin" data-d="800" style="--r:-7deg"><div class="tx-stamp" style="transform:rotate(-7deg)"><p class="s">${e(p.dow)}</p><p class="d">${p.d}</p><p class="s">THÁNG ${p.m} · ${p.y}</p></div></div>
-          <div class="sl" data-a="pin" data-d="1200" style="--r:10deg">${K ? sealImg(66) : A.seal({ text: ini(a.short) + ini(b.short), c1: P.accent, c2: X.seal2, size: 64, seed: b.short + a.short })}</div>
+          <div class="sl" data-a="pin" data-d="1200" style="--r:10deg">${K ? sealImg(66) : wax(66)}</div>
         </div>
         ${K ? `<div class="kn-wr" data-a="zoom-in" data-t="1400">${A.pimg(K, "vong-hoa")}</div>` : ""}<h1 class="kn-names${K ? " in-wr" : ""}"><span data-a="fade-up" data-d="200">${e(a.short)}</span><em data-a="fade" data-d="400">&amp;</em><span data-a="fade-up" data-d="500">${e(b.short)}</span></h1>
         <p class="kn-dt" data-a="fade">${p.d} . ${p.m} . ${p.y}</p>
@@ -283,7 +295,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
             ${p.map || p.address ? `<div class="btns"><a class="btn" href="${e(H.mapHref(p))}" target="_blank" rel="noopener">Chỉ đường</a></div>` : ""}</div></article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Những tấm hình", "chạm vào ảnh để xem lớn"),
-      timeline: c => K ? A.packIcons(K, W("timeline", "Lịch trình")(c), c.H.icons) : W("timeline", "Lịch trình")(c),
+      timeline: c => { if (K) return A.packIcons(K, W("timeline", "Lịch trình")(c), c.H.icons); const h = W("timeline", "Lịch trình")(c); let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h.replace(/<em class="ic">[\s\S]*?<\/em>/g, () => { const n = ICON[keys[k++]]; return n ? `<em class="ic">${img("illustrations", "ivory-" + n, "tx-ico")}</em>` : ""; }); },
       dress: W("dress", "Trang phục", "gợi ý màu cho bạn"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lưu bút", "để lại vài dòng cho tụi mình"),

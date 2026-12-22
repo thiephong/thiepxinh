@@ -229,7 +229,7 @@ Giữ tên mẫu, dữ liệu và mọi chức năng hiện có.
 | 3 | Tạo bộ White Tulip & Olive (14 ảnh) + hạ tầng thư mục `A.img` | Ảnh trong `assets/lib/img/*` |
 | 4 | Dựng lại Tulip Trắng → chụp trước/sau trên điện thoại và desktop, chạy kiểm thử toàn bộ | **Duyệt mẫu chuẩn với bạn** |
 | 5a | Vườn Xuân, Nhung Đỏ, Thư Tay (ưu tiên 2) | ✅ 20/12/2026 — bộ Romantic Pink, Burgundy Rose, Elegant Ivory; ảnh trước/sau: `vuon-xuan-truoc-sau.jpg`, `nhung-do-truoc-sau.jpg`, `thu-tay-truoc-sau.jpg` |
-| 5b | Ngọc Trai, Ngà Kim ×3, Hộp Kỷ Niệm ×3, Cuộn Thư Hỷ ×3, Rèm Nhung ×2 | 🟡 Ngọc Trai ✅, Ngà Kim ×3 ✅, Rèm Nhung ×2 ✅ (bộ Pearl + Champagne Gold, ảnh trước/sau trong thư mục này); còn Hộp Kỷ Niệm ×3, Cuộn Thư Hỷ ×3 (cần tạo bộ ảnh Vintage Scrapbook và Botanical đỏ) |
+| 5b | Ngọc Trai, Ngà Kim ×3, Hộp Kỷ Niệm ×3, Cuộn Thư Hỷ ×3, Rèm Nhung ×2 | ✅ Ngọc Trai, Ngà Kim ×3, Rèm Nhung ×2 (Pearl + Champagne Gold); Cuộn Thư Hỷ ×3 (Botanical đỏ: lụa gấm, đèn lồng, cổng trăng, mẫu đơn/sen/mai); Hộp Kỷ Niệm Kraft/Lam/Hồng (Vintage Scrapbook: washi, sáp, hoa khô, giấy kraft). Câu lệnh: botanical-scrapbook-prompts.md |
 | 5c | Đĩa Than, Chuyến Bay, Thước Phim, Ảnh Tràn Viền | |
 | 6 | Kiểm thử tổng: 24 biến thể × điện thoại / desktop × có / không hiệu ứng; dung lượng; lỗi ảnh | Gộp vào `main` |
 
