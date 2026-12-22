@@ -123,6 +123,7 @@
     if (!pics.length) pics = o.demoPhotos.length ? o.demoPhotos.slice(1, 9) : ["", "", "", ""];
     const mode = d.gallery || o.gallery || "3d";
     if (mode === "strip" || mode === "coverflow") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-strip${mode === "coverflow" ? " cf" : ""} rv" data-strip tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gs"><div class="gsi">${H.ph(p, "Ảnh " + (i + 1))}</div></div>`).join("")}</div></section>`;
+    if (mode === "stack") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-stack rv" id="gstack" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gk">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     if (mode === "polaroid") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-pola">${pics.map((p, i) => `<figure class="gp" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-a="fall" data-d="${(i % 2) * 120}">${H.ph(p, "Ảnh " + (i + 1))}</figure>`).join("")}</div></section>`;
     if (mode === "grid" || mode === "mosaic") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-${mode} rv">${pics.map((p, i) => `<div class="gi">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2>
@@ -381,6 +382,9 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .g-strip::-webkit-scrollbar{display:none}
 .gs{flex:0 0 64%;scroll-snap-align:center}
 .gsi{transform:scale(calc(.86 + .14 * var(--k,1)));opacity:calc(.45 + .55 * var(--k,1));transition:transform .2s linear,opacity .2s linear}
+.g-stack{position:relative;height:300px;margin:6px 0 10px;touch-action:pan-y;user-select:none;outline:0}
+.g-stack .gk{position:absolute;top:0;bottom:0;left:30%;width:40%;transform-origin:center;transition:transform .5s cubic-bezier(.25,.46,.45,.94),opacity .5s;will-change:transform,opacity}
+.g-stack .gk .ph,.g-stack .gk img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 1.5px 5px rgba(0,0,0,.2);display:block}
 .g-strip.cf{perspective:900px;gap:0;padding:26px 22% 18px}.g-strip.cf .gs{flex-basis:58%}
 .g-strip.cf .gsi{transform:rotateY(calc((1 - var(--k,1)) * var(--s,0) * -38deg)) scale(calc(.78 + .22 * var(--k,1)));opacity:calc(.55 + .45 * var(--k,1));box-shadow:0 18px 30px -16px rgba(0,0,0,.4);border-radius:14px;overflow:hidden;transform-style:preserve-3d}
 .gsi .ph{aspect-ratio:.72;border-radius:6px}
@@ -423,7 +427,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       grid.innerHTML = h;
       const f = x => x.toISOString().replace(/[-:]|\.\d+/g, ""), end = new Date(T.getTime() + 3 * 3600e3);
       const names = d.brideFirst ? [d.bride.short, d.groom.short] : [d.groom.short, d.bride.short];
-      $("#gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Đám cưới " + names.join(" & ")) + "&dates=" + f(T) + "/" + f(end) + "&location=" + encodeURIComponent(d.party.venue + ", " + d.party.address);
+      const gc = $("#gcal"); if (gc) gc.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Đám cưới " + names.join(" & ")) + "&dates=" + f(T) + "/" + f(end) + "&location=" + encodeURIComponent(d.party.venue + ", " + d.party.address);
     }
 
     /* đếm ngược */
@@ -457,6 +461,19 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       ["pointerdown", "wheel", "touchstart"].forEach(ev => track.addEventListener(ev, () => { touched = true; }, { passive: true }));
       startAuto = () => { if (!reduce) setInterval(() => { const r = track.getBoundingClientRect(); if (!touched && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3200); };
       setTimeout(() => go(1), 50);
+    }
+    /* thư viện "stack": ảnh giữa 40% bề ngang, hai bên thu nhỏ dần (.8/.65/.48) và mờ dần, tự chuyển 3s, vuốt được */
+    const gk = $("#gstack");
+    if (gk) {
+      const cards = $$(".gk", gk), n = cards.length; let cur = 0, touched = false;
+      const SC = [1, .8, .65, .48], OP = [1, 1, .3, 0];
+      const lay = () => cards.forEach((c, i) => { let k = i - cur; if (k > n / 2) k -= n; if (k < -n / 2) k += n; const a = Math.min(3, Math.abs(k)); c.style.transform = `translateX(${k * 65}%) scale(${a > 3 ? .48 : SC[a]})`; c.style.opacity = Math.abs(k) > 3 ? 0 : OP[a]; c.style.zIndex = 10 - a; c.style.pointerEvents = Math.abs(k) <= 1 ? "auto" : "none"; });
+      const go = i => { cur = (i + n) % n; lay(); };
+      lay();
+      let sx = 0; gk.addEventListener("touchstart", ev => { sx = ev.touches[0].clientX; touched = true; }, { passive: true });
+      gk.addEventListener("touchend", ev => { const dx = ev.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
+      gk.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") go(cur + 1); if (ev.key === "ArrowLeft") go(cur - 1); });
+      if (!reduce) setInterval(() => { const r = gk.getBoundingClientRect(); if (!touched && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3000);
     }
     {
       /* xem ảnh toàn màn hình */

@@ -29,6 +29,10 @@
 [data-a=draw] path,[data-a=draw] line,[data-a=draw] circle,[data-a=draw] ellipse,[data-a=draw] polyline{transition:stroke-dashoffset calc(var(--t) * 1.6) cubic-bezier(.6,0,.2,1) var(--d)}
 [data-a=chars] .ch,[data-a=words] .wd{display:inline-block;transition:opacity .7s ease calc(var(--d) + var(--i) * var(--step,35ms)),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) + var(--i) * var(--step,35ms))}
 [data-a=words] .wd{--step:80ms}
+[data-a=converge] .cg{display:inline-block;transform-origin:center;padding:.5em .75em;margin:-.5em -.75em}
+.a-pre[data-a=converge] .cg{opacity:0}
+[data-a=converge]:not(.a-pre) .cg{animation:txa-converge calc(var(--t) * .72) cubic-bezier(.25,.46,.45,.94) calc(var(--d) + var(--i) * var(--t) * .04) both}
+@keyframes txa-converge{0%{opacity:0;transform:translate(var(--cx,0),var(--cy,0)) rotate(var(--cr,0deg)) scale(.82)}42%{opacity:.58}82%,100%{opacity:1;transform:none}}
 .a-pre[data-a=chars] .ch,.a-pre[data-a=words] .wd{opacity:0;transform:translateY(.55em)}
 [data-a=type] .caret{display:inline-block;width:1px;height:1em;margin-left:2px;background:currentColor;vertical-align:-.12em;animation:txa-blink .9s steps(1) infinite}
 .txa-amb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
@@ -75,7 +79,7 @@
 [data-sway]{animation:txa-sway var(--sw,5s) ease-in-out var(--sd,0s) infinite alternate;transform-origin:var(--so,50% 100%)}
 @keyframes txa-sway{from{transform:rotate(calc(var(--sa,2deg) * -1))}to{transform:rotate(var(--sa,2deg))}}
 [data-bob]{animation:txa-bob var(--sw,4s) ease-in-out var(--sd,0s) infinite alternate}
-@keyframes txa-bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+@keyframes txa-bob{from{transform:translateY(calc(var(--ba,8px) / -2))}to{transform:translateY(calc(var(--ba,8px) / 2))}}
 /* ---- màn mở: sổ kraft (book) ---- */
 .bk{position:relative;width:min(80vw,330px);aspect-ratio:.75;perspective:1500px}
 .bk-page,.bk-cover{position:absolute;inset:0;border-radius:3px 10px 10px 3px}
@@ -161,6 +165,13 @@
       if (mode === "chars") el.innerHTML = [...txt].map((c, i) => c === " " ? " " : `<span class="ch" aria-hidden="true" style="--i:${i}">${c.replace(/[&<>]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[x]))}</span>`).join("");
       if (mode === "words") el.innerHTML = txt.trim().split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true" style="--i:${i}">${w.replace(/[&<>]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[x]))}</span>`).join(" ");
     };
+    /* chữ hội tụ: tách ký tự trong các nút chữ (giữ nguyên thẻ bọc), mỗi ký tự lệch một chút rồi hội tụ về chỗ */
+    const conv = el => {
+      if (el._split) return; el._split = 1; let i = 0;
+      const rnd = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let t; while ((t = walk.nextNode())) if (t.textContent.trim()) nodes.push(t);
+      nodes.forEach(n => { const f = document.createDocumentFragment(); [...n.textContent].forEach(c => { if (c === " ") { f.appendChild(document.createTextNode(" ")); return; } const s = document.createElement("span"); s.className = "cg"; s.textContent = c; const r1 = rnd(i + 1), r2 = rnd(i + 7.3); s.style.cssText = `--i:${i};--cx:${(-16.5 + r1 * 31.5).toFixed(1)}px;--cy:${(-6 + r2 * 4.5).toFixed(1)}px;--cr:${(-3.8 + r2 * 2.3).toFixed(1)}deg`; i++; f.appendChild(s); }); n.parentNode.replaceChild(f, n); });
+    };
     const drawPrep = el => $$("path,line,circle,ellipse,polyline", el).forEach(p => { try { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p._L = L; } catch (er) {} });
     const show = el => {
       el.classList.remove("a-pre");
@@ -181,6 +192,7 @@
         if (el.dataset.t) el.style.setProperty("--t", el.dataset.t + "ms");
         const m = el.dataset.a;
         if (m === "chars" || m === "words") split(el);
+        if (m === "converge") conv(el);
         if (m === "type") { el.dataset.full = el.textContent; el.setAttribute("aria-label", el.textContent); }
         if (RM) { if (m === "type") el._typed = 1; return; }
         if (m === "draw") drawPrep(el);
@@ -315,6 +327,17 @@
       cover.style.pointerEvents = "none"; await fadeOut(cover); done();
     };
 
+    /* phong bì ngọc (Lan Ngọc): nút mờ đi → nắp lật → thiệp trượt lên → chữ hiện → giữ để đọc → lớp phủ tan mờ */
+    TXA.openers["envelope-pearl"] = async (cover, done) => {
+      if (RM) { await fadeOut(cover); return done(); }
+      const k = 1;   /* giữ đúng nhịp mẫu (không rút ngắn trên máy yếu) */
+      cover.classList.add("lnv-go"); await wait(400 * k);
+      cover.classList.add("lnv-flip"); await wait(1100 * k);
+      cover.classList.add("lnv-up"); await wait(1800 * k);
+      cover.classList.add("lnv-txt"); await wait(2700 * k);
+      TXA.start(); cover.classList.add("lnv-end"); await wait(1200);
+      cover.style.pointerEvents = "none"; done();
+    };
     /* thẻ nâng lên: mẫu tự định nghĩa .lift-open (thẻ bay lên, phụ kiện tản ra), nền mờ dần lộ thiệp */
     TXA.openers.lift = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }

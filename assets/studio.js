@@ -30,6 +30,8 @@
   const FONTS = [
     ["Great Vibes", "cursive", "Great+Vibes"], ["Dancing Script", "cursive", "Dancing+Script:wght@400;600;700"], ["Charm", "cursive", "Charm:wght@400;700"],
     ["Pacifico", "cursive", "Pacifico"], ["Lobster", "cursive", "Lobster"],
+    ["Imperial Script", "cursive", "Imperial+Script"], ["Hurricane", "cursive", "Hurricane"], ["Ephesis", "cursive", "Ephesis"],
+    ["Bodoni Moda", "serif", "Bodoni+Moda:opsz,wght@6..96,400"], ["Spectral", "serif", "Spectral"],
     ["Playfair Display", "serif", "Playfair+Display:ital,wght@0,400;0,600;0,700;1,400"], ["Cormorant Garamond", "serif", "Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500"],
     ["Lora", "serif", "Lora:ital,wght@0,400;0,600;1,400"], ["Noto Serif", "serif", "Noto+Serif:ital,wght@0,400;0,700;1,400"], ["Merriweather", "serif", "Merriweather:ital,wght@0,400;0,700;1,400"],
     ["Be Vietnam Pro", "sans-serif", "Be+Vietnam+Pro:wght@400;500;600;700"], ["Montserrat", "sans-serif", "Montserrat:wght@400;500;600;700"], ["Quicksand", "sans-serif", "Quicksand:wght@400;600"],
@@ -657,11 +659,11 @@
     const tgt = isBg ? (curSec() || "page") : null;
     T.innerHTML = `<p class="ph">${isBg ? "Nền" : "Trang trí"}</p>
       ${isBg ? `<p class="note">Áp nền cho: <b>${esc(tgt === "page" ? "toàn thiệp" : tgt === "cover" ? "Bìa" : (section(tgt) || {}).name)}</b>. Chỉnh màu, kích thước, vị trí nền ở bảng bên phải.</p>` : (L && L.type === "deco" ? `<p class="note">Đang chọn <b>${esc(L.name)}</b>: bấm hình để <b>thay</b>, giữ Shift để thêm mới.</p>` : target)}
-      ${!isBg ? `<div class="btnRow" style="margin-bottom:8px"><button class="pill" data-sh="rect">▭ Chữ nhật</button><button class="pill" data-sh="ellipse">◯ Tròn</button><button class="pill" data-sh="line">― Đường kẻ</button></div>` : `<label class="pill big" style="text-align:center;cursor:pointer"><b>⬆ Tải ảnh nền</b><input type="file" id="fBg" accept="image/*" hidden></label>`}
+      ${!isBg ? `<div class="btnRow" style="margin-bottom:8px"><button class="pill" data-sh="rect">▭ Chữ nhật</button><button class="pill" data-sh="ellipse">◯ Tròn</button><button class="pill" data-sh="line">― Đường kẻ</button><button class="pill" data-sh="glass">◇ Tấm kính</button></div>` : `<label class="pill big" style="text-align:center;cursor:pointer"><b>⬆ Tải ảnh nền</b><input type="file" id="fBg" accept="image/*" hidden></label>`}
       <div class="chips">${groups.map(([g, v]) => `<button data-g="${esc(g)}" aria-pressed="${g === S.libTab}">${esc(v.label)}</button>`).join("")}</div>
       <div class="lib">${items.map(it => `<button data-n="${esc(it.n)}" data-w="${it.w}" data-h="${it.h}" title="${esc(it.n)}" style="background-image:url('${esc(TXL.lib(S.libTab, it.n))}')"></button>`).join("")}</div>`;
     T.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.libTab = b.dataset.g; renderTab(); });
-    T.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const k = b.dataset.sh; addLayer({ type: "shape", name: { rect: "Hình chữ nhật", ellipse: "Hình tròn", line: "Đường kẻ" }[k], w: k === "line" ? 240 : 160, h: k === "line" ? 10 : 160, props: { kind: k, fill: k === "line" ? "" : "#e9e1d3", stroke: k === "line" ? "#b49a62" : "", strokeWidth: 1 } }); });
+    T.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const k = b.dataset.sh; addLayer(k === "glass" ? { type: "shape", name: "Tấm kính", w: 240, h: 300, props: { kind: "glass", path: "wave-top", blur: 8, strokeWidth: 1.2 } } : { type: "shape", name: { rect: "Hình chữ nhật", ellipse: "Hình tròn", line: "Đường kẻ" }[k], w: k === "line" ? 240 : 160, h: k === "line" ? 10 : 160, props: { kind: k, fill: k === "line" ? "" : "#e9e1d3", stroke: k === "line" ? "#b49a62" : "", strokeWidth: 1 } }); });
     if ($("fBg")) $("fBg").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; applyBg(await shrink(f, 1400), "cover"); };
     T.querySelectorAll("[data-n]").forEach(b => b.onclick = ev => {
       const src = `lib:${S.libTab}/${b.dataset.n}`, w = +b.dataset.w, h = +b.dataset.h;
@@ -696,7 +698,7 @@
   const sel = (k, v, opts) => `<select data-k="${k}">${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${String(val) === String(v == null ? "" : v) ? " selected" : ""}>${esc(lab)}</option>`; }).join("")}</select>`;
   const col = (k, v) => `<input type="color" data-k="${k}" value="${/^#[0-9a-f]{6}$/i.test(v || "") ? v : "#000000"}">`;
   const txt = (k, v, ph = "") => `<input type="text" data-k="${k}" value="${esc(v || "")}" placeholder="${esc(ph)}">`;
-  const ANIMS = [["none", "Không"], ["fade-in", "Hiện dần"], ["fade-up", "Trượt lên"], ["fade-down", "Trượt xuống"], ["slide-left", "Trượt từ phải"], ["slide-right", "Trượt từ trái"], ["zoom-in", "Phóng to dần"], ["drop", "Rơi xuống"], ["flip", "Lật"]];
+  const ANIMS = [["none", "Không"], ["fade-in", "Hiện dần"], ["fade-up", "Trượt lên"], ["fade-down", "Trượt xuống"], ["slide-left", "Trượt từ phải"], ["slide-right", "Trượt từ trái"], ["zoom-in", "Phóng to dần"], ["drop", "Rơi xuống"], ["flip", "Lật"], ["converge", "Chữ hội tụ (tên)"]];
   function geoFields(L) {
     return `<div class="g4"><label>X${num("x", L.x)}</label><label>Y${num("top", topOf(L))}</label><label>Rộng${num("w", L.w)}</label><label>Cao${num("h", L.h)}</label></div>
       <div class="g2"><label>Xoay (°)${num("rot", L.rot || 0)}</label><label>Độ mờ (%)${num("opacity", Math.round((L.opacity == null ? 1 : L.opacity) * 100), 5, 'min="0" max="100"')}</label></div>`;
@@ -708,6 +710,7 @@
       <div class="g2"><label>Trễ (giây)${num("anim.in.delay", ai.delay || 0, .1)}</label><label>Thời lượng${num("anim.in.dur", ai.dur || 1.1, .1)}</label></div>
       ${F("Chuyển động lặp", sel("anim.loop.type", lp.type || "none", [["none", "Không"], ["sway", "Lắc nhẹ (hoa lá)"], ["float", "Bồng bềnh"], ["pulse", "Nhịp đập"]]))}
       ${lp.type === "sway" ? F("Biên độ (°)", num("anim.loop.amp", lp.amp == null ? 1.5 : lp.amp, .5)) : ""}
+      ${lp.type === "float" ? `<div class="g2"><label>Biên độ (px)${num("anim.loop.amp", lp.amp == null ? 8 : lp.amp, 1)}</label><label>Chu kỳ (giây)${num("anim.loop.dur", lp.dur || 4, .5)}</label></div>` : ""}
       ${F("Parallax", sel("anim.parallax", a.parallax || 0, [[0, "Không"], [-0.08, "Chậm hơn (nổi)"], [0.06, "Nhanh hơn"]]))}
       <p class="note" style="margin:4px 0 0">Hiệu ứng chạy khi xem thiệp (bấm Xem trước). Trong khung thiết kế, mọi thứ đứng yên để dễ căn chỉnh.</p></details>`;
   }
@@ -737,6 +740,7 @@
       h += F("Hiển thị", `<div class="seg"><button data-set="props.fit" data-v="cover" aria-pressed="${(p.fit || "cover") === "cover"}">Lấp đầy</button><button data-set="props.fit" data-v="contain" aria-pressed="${p.fit === "contain"}">Vừa khung</button></div>`);
       h += `<details class="sec2" open><summary>Cắt ảnh</summary><p class="note cropNote" hidden></p>${F("Ngang (%)", rng("props.crop.fx", c.fx == null ? 50 : c.fx, 0, 100, 1))}${F("Dọc (%)", rng("props.crop.fy", c.fy == null ? 50 : c.fy, 0, 100, 1))}${F("Phóng", rng("props.crop.zoom", c.zoom || 1, 1, 3, .05))}</details>`;
       h += `<div class="g2"><label>Bo góc${num("props.radius", p.radius || 0)}</label><label>Bóng đổ${sel("props.boxShadow", p.boxShadow || "", [["", "Không"], ["0 10px 24px rgba(0,0,0,.18)", "Mềm"], ["0 18px 40px rgba(0,0,0,.28)", "Đậm"]])}</label></div>`;
+      h += F("Mặt nạ ảnh", sel("props.mask", p.mask || "", [["", "Không"], ["wave-frame", "Khung lượn sóng"], ["wavy-rect", "Chữ nhật bo sóng"], ["wave-band", "Dải sóng"], ["wave-top", "Mép trên lượn sóng"], ["blob", "Khối hữu cơ"], ["oval", "Oval"], ["arch", "Vòm"], ["rounded", "Bo góc"]]));
       h += F("Khung ảnh", sel("frame", p.frame ? "pola" : "", [["", "Không khung"], ["pola", "Polaroid giấy kem"]]));
     }
     if (L.type === "deco") {
@@ -744,7 +748,9 @@
       h += F("Lật", `<div class="seg"><button data-tg="flipX" aria-pressed="${!!L.flipX}">↔ Ngang</button><button data-tg="flipY" aria-pressed="${!!L.flipY}">↕ Dọc</button></div>`);
       h += F("Bóng đổ", sel("props.dropShadow", p.dropShadow || "", [["", "Không"], ["0 6px 8px rgba(40,30,20,.25)", "Mềm"], ["0 16px 20px rgba(40,30,20,.3)", "Nổi cao"]]));
     }
-    if (L.type === "shape") h += `<div class="g2"><label>Màu nền${col("props.fill", p.fill)}</label><label>Màu viền${col("props.stroke", p.stroke)}</label></div><div class="g2"><label>Độ dày viền${num("props.strokeWidth", p.strokeWidth || 1)}</label><label>Bo góc${num("props.radius", p.radius || 0)}</label></div>`;
+    if (L.type !== "widget") h += F("Làm mờ (px) — tiền cảnh ngoài tiêu điểm", num("props.blur", p.blur || 0, .5, 'min="0" max="20"'));
+    if (L.type === "shape" && p.kind === "glass") h += F("Hình tấm kính", sel("props.path", p.path || "rounded", [["", "Không"], ["wave-frame", "Khung lượn sóng"], ["wavy-rect", "Chữ nhật bo sóng"], ["wave-band", "Dải sóng"], ["wave-top", "Mép trên lượn sóng"], ["blob", "Khối hữu cơ"], ["oval", "Oval"], ["arch", "Vòm"], ["rounded", "Bo góc"]].slice(1))) + `<div class="g2"><label>Độ mờ kính (px)${num("props.blur", p.blur == null ? 8 : p.blur, 1)}</label><label>Độ dày viền${num("props.strokeWidth", p.strokeWidth || 1.2, .1)}</label></div>` + F("Viền", sel("props.stroke", p.stroke || "gold", [["gold", "Vàng ánh kim"], ["rgba(255,255,255,.85)", "Trắng mờ"], ["none", "Không viền"]])) + F("Lớp kính (CSS background)", txt("props.fill", p.fill || ""));
+    else if (L.type === "shape") h += `<div class="g2"><label>Màu nền${col("props.fill", p.fill)}</label><label>Màu viền${col("props.stroke", p.stroke)}</label></div><div class="g2"><label>Độ dày viền${num("props.strokeWidth", p.strokeWidth || 1)}</label><label>Bo góc${num("props.radius", p.radius || 0)}</label></div>`;
     if (L.type === "widget" && p.kind === "open") h += F("Chữ trên nút", txt("props.label", p.label));
     h += `<p class="sub">Vị trí &amp; kích thước</p>${geoFields(L)}`;
     if (L.type !== "image" && L.type !== "text") h += "";
@@ -860,9 +866,9 @@
       <div class="g2"><label>Khối nhấn${col("theme.block", th.block)}</label><label>Chữ trên khối${col("theme.block-ink", th["block-ink"])}</label></div>
       <p class="sub">Nền toàn thiệp</p>${bgFields("bg.", pg.bg)}
       <p class="sub">Hiệu ứng</p>
-      ${F("Màn mở thiệp", sel("opening.type", (pg.opening || {}).type || "", [["", "Mờ dần"], ["lift", "Thẻ nâng lên"], ["door", "Cửa trượt"], ["envelope", "Phong bì"], ["curtain", "Rèm"], ["gate", "Cổng"], ["book", "Mở sách"]]))}
+      ${F("Màn mở thiệp", sel("opening.type", (pg.opening || {}).type || "", [["", "Mờ dần"], ["lift", "Thẻ nâng lên"], ["door", "Cửa trượt"], ["envelope", "Phong bì"], ["curtain", "Rèm"], ["gate", "Cổng"], ["book", "Mở sách"], ["envelope-pearl", "Phong bì ngọc (Lan Ngọc)"]]))}
       ${F("Hiệu ứng nền", sel("ambient.type", (pg.ambient || {}).type || "", [["", "Không"], ["fall", "Cánh hoa rơi"]]))}
-      ${F("Album", sel("gallery", pg.gallery || "strip", [["strip", "Dải trượt"], ["coverflow", "Băng chuyền 3D"], ["polaroid", "Polaroid"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"]]))}
+      ${F("Album", sel("gallery", pg.gallery || "strip", [["strip", "Dải trượt"], ["coverflow", "Băng chuyền 3D"], ["polaroid", "Polaroid"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["stack", "Coverflow phẳng tự chạy"]]))}
       <details class="sec2"><summary>CSS nâng cao (admin)</summary><textarea data-css style="width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px" spellcheck="false">${esc(pg.css || "")}</textarea><button class="pill" data-css-apply style="margin-top:6px">Áp dụng CSS</button></details>
       <p class="sub">Thống kê</p><p style="color:var(--soft)">${S.design.sections.length} section · ${S.design.layers.length} layer</p>`;
     P.innerHTML = h;

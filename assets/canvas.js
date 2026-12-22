@@ -23,14 +23,34 @@
     return /^(https?:|\.{0,2}\/|assets\/|blob:|data:image\/(png|jpe?g|webp|gif);)/.test(s) ? s : "";
   };
 
+  /* ---------- hình dạng dùng chung: mặt nạ ảnh + tấm kính (toạ độ 0..100, co giãn theo khung) ---------- */
+  TXC.SHAPES = {
+    "wave-frame": "M8 6C20 1 30 5 42 3S66 0 78 4 96 3 97 14 99 30 96 44 99 62 96 80 98 92 88 97 72 99 58 96 44 99 28 97 12 99 4 92 2 80 5 66 1 50 4 34 1 18 8 6Z",
+    "wave-top": "M0 9C10 2 22 1 34 6S56 12 68 7 88 0 100 5V100H0Z",
+    "wave-band": "M0 14C14 4 30 3 46 10S76 18 88 9 98 4 100 6V88C86 97 70 98 54 91S24 83 12 92 2 96 0 95Z",
+    "wavy-rect": "M10 2C30 4 52 0 74 3S96 1 98 12 96 34 99 56 96 80 98 92 88 99 66 96 40 99 18 97 2 98 1 86 4 62 1 40 3 18 10 2Z",
+    "blob": "M50 2C70 1 92 10 97 32S94 72 82 86 58 100 36 96 6 84 3 60 4 22 18 9 36 2 50 2Z",
+    "oval": "M50 0C78 0 100 22 100 50S78 100 50 100 0 78 0 50 22 0 50 0Z",
+    "arch": "M0 50C0 22 22 0 50 0S100 22 100 50V100H0Z",
+    "rounded": "M8 0H92Q100 0 100 8V92Q100 100 92 100H8Q0 100 0 92V8Q0 0 8 0Z"
+  };
+  const shapePath = k => TXC.SHAPES[k] || (/^M[\d\sMLCSQTHVZmlcsqthvz.,-]+$/.test(String(k || "")) ? k : "");
+  TXC.maskCss = m => {
+    if (!m) return "";
+    let url = "";
+    if (String(m).startsWith("lib:") || /^(assets\/|https?:)/.test(m)) url = TXC.src(m);
+    else { const d = shapePath(m); if (d) url = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}"/></svg>`); }
+    return url ? `-webkit-mask:url("${url}") center/100% 100% no-repeat;mask:url("${url}") center/100% 100% no-repeat` : "";
+  };
+
   /* ---------- gắn dữ liệu ---------- */
   const pad = n => String(n).padStart(2, "0");
   TXC.BINDS = {
     "groom.short": "Tên chú rể (ngắn)", "groom.full": "Tên chú rể (đầy đủ)", "groom.role": "Vai vế chú rể", "groom.father": "Bố chú rể", "groom.mother": "Mẹ chú rể", "groom.addr": "Địa chỉ nhà trai",
     "bride.short": "Tên cô dâu (ngắn)", "bride.full": "Tên cô dâu (đầy đủ)", "bride.role": "Vai vế cô dâu", "bride.father": "Bố cô dâu", "bride.mother": "Mẹ cô dâu", "bride.addr": "Địa chỉ nhà gái",
     "first.short": "Tên người đứng trước", "second.short": "Tên người đứng sau",
-    "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc",
-    "venue": "Nơi tổ chức tiệc", "address": "Địa chỉ tiệc", "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
+    "date.dmy": "Ngày cưới 16 · 01 · 2027", "date.d": "Ngày", "date.m": "Tháng", "date.y": "Năm", "date.dow": "Thứ", "date.lunar": "Ngày âm lịch", "date.time": "Giờ tiệc", "date.dowtime": "Thứ · giờ tiệc", "date.slash": "Ngày cưới 16/01/2027", "date.long": "ngày 16 tháng 1 năm 2027",
+    "venue": "Nơi tổ chức tiệc", "address": "Địa chỉ tiệc", "title": "Tiêu đề thiệp", "intro": "Lời báo hỷ", "invite": "Chữ mời", "guest": "Dòng tên khách mời", "guestName": "Tên khách (mặc định: Quý khách)", "thanks": "Lời cảm ơn", "coverNote": "Lời ngỏ",
     "photo.cover": "Ảnh bìa", "photo.groom": "Ảnh chú rể", "photo.bride": "Ảnh cô dâu", "photo.foot": "Ảnh cuối thiệp"
   };
   TXC.val = (key, ctx) => {
@@ -43,6 +63,9 @@
       case "date.dmy": return p.d ? `${pad(p.d)} · ${pad(p.m)} · ${p.y}` : "";
       case "date.d": return p.d ? pad(p.d) : ""; case "date.m": return p.m ? pad(p.m) : ""; case "date.y": return p.y || "";
       case "date.dow": return p.dow || ""; case "date.lunar": return U ? U.lunarText(d.party.date) : "";
+      case "date.slash": return p.d ? `${pad(p.d)}/${pad(p.m)}/${p.y}` : "";
+      case "date.long": return p.d ? `ngày ${+p.d} tháng ${+p.m} năm ${p.y}` : "";
+      case "guestName": return o.guest || "Quý khách";
       case "date.time": return H.t(d, d.party.time);
       case "date.dowtime": return [p.dow, H.t(d, d.party.time)].filter(Boolean).join(" · ");
       case "guest": return o.guest || ""; case "invite": return d.invite || "Thân mời";
@@ -81,7 +104,7 @@
       const c = p.crop || {}, fit = p.fit || (L.type === "deco" ? "contain" : "cover");
       const st = `object-fit:${fit};object-position:${num(c.fx, 50)}% ${num(c.fy, 50)}%${c.zoom > 1 ? `;transform:scale(${c.zoom});transform-origin:${num(c.fx, 50)}% ${num(c.fy, 50)}%` : ""}`;
       const img = src ? `<img src="${e(src)}" alt="" ${L.type === "deco" ? 'aria-hidden="true"' : ""} loading="${L.eager ? "eager" : "lazy"}" decoding="async" style="${st}">` : `<div class="cv-ph">${e(L.name || "Ảnh")}</div>`;
-      const box = [p.radius && `border-radius:${px(p.radius)}`, p.boxShadow && `box-shadow:${p.boxShadow}`, p.border && `border:${p.border}`].filter(Boolean).join(";");
+      const box = [p.radius && `border-radius:${px(p.radius)}`, p.boxShadow && `box-shadow:${p.boxShadow}`, p.border && `border:${p.border}`, TXC.maskCss(p.mask)].filter(Boolean).join(";");
       const filt = p.dropShadow ? ` style="filter:drop-shadow(${e(p.dropShadow)})"` : "";
       if (p.frame && p.frame.src) {
         const w = p.frame.win || [0, 0, 100, 100];
@@ -91,12 +114,29 @@
     }
     if (L.type === "shape") {
       const r = p.kind === "ellipse" ? "50%" : px(p.radius || 0);
+      if (p.kind === "glass") {
+        const d = shapePath(p.path || "rounded"), gid = "g" + String(L.id).replace(/\W/g, "");
+        const stroke = p.stroke === "none" ? "" : `<svg class="cv-rim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".35" stop-color="#b9914f"/><stop offset=".6" stop-color="#f6e6c0"/><stop offset="1" stop-color="#a7803f"/></linearGradient></defs><path d="${d}" fill="none" stroke="${p.stroke && p.stroke !== "gold" ? e(p.stroke) : `url(#${gid})`}" stroke-width="${num(p.strokeWidth, 1.2)}" vector-effect="non-scaling-stroke"/></svg>`;
+        return `<div class="cv-glassw"><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
+      }
       if (p.kind === "line") return `<div class="cv-shape" style="border-top:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke || "currentColor")};height:0;margin-top:50%"></div>`;
       return `<div class="cv-shape" style="background:${e(p.fill || "transparent")};border-radius:${r};${p.stroke ? `border:${px(p.strokeWidth || 1)} solid ${e(p.stroke)}` : ""}"></div>`;
     }
     if (L.type === "widget") {
       const { H } = ctx;
-      if (p.kind === "open") return `<button class="cv-open" id="open" type="button" style="${e(fontCss(p))}">${e(p.label || "Mở thiệp")}</button>`;
+      if (p.kind === "open") return `<button class="cv-open${p.breathe ? " lnv-btn" : ""}" id="open" type="button" style="${e(fontCss(p))}">${e(p.label || "Mở thiệp")}</button>`;
+      if (p.kind === "envelope") {
+        const [a, b] = H.names(ctx.d), paper = TXC.src(p.paper), clasp = TXC.src(p.clasp);
+        const pp = paper ? `background-image:url('${e(paper)}');background-size:${e(p.paperSize || "360px")}` : "";
+        return `<div class="lnv" style="--lnv-ink:${e(p.color || "#523b36")};--lnv-acc:${e(p.accent || "#8f4f55")};--lnv-gold:${e(p.gold || "#b69257")}">
+<div class="lnv-back" style="${pp}"></div>
+<div class="lnv-cardw"><div class="lnv-card" style="${pp}"><div class="lnv-in">
+<p class="lnv-k">${e(p.kicker || "Trân trọng kính mời")}</p><p class="lnv-guest">${e(ctx.o.guest || p.guest || "Quý khách")}</p><i class="lnv-rule"></i>
+<p class="lnv-copy">${e(p.copy || "Đến dự lễ thành hôn của chúng tôi")}</p><p class="lnv-name">${e(a.short)}</p><p class="lnv-amp">&amp;</p><p class="lnv-name">${e(b.short)}</p><p class="lnv-date">${e(TXC.val("date.dmy", ctx))}</p></div></div></div>
+<div class="lnv-front" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L44 54M100 100L56 54" /></svg></div><div class="lnv-flap" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 100L100 0" /></svg></div>${clasp ? `<img class="lnv-clasp" src="${e(clasp)}" alt="" aria-hidden="true">` : ""}</div>`;
+      }
+      if (p.kind === "calendar") { const U = window.U, dt = (ctx.d.party || {}).date, pp = U && dt ? U.parts(dt) : null; return pp ? `<div class="cv-widget cv-cal"><p class="cv-calh">${e(p.title || `Tháng ${pp.mn} . ${pp.y}`)}</p><div class="grid" id="grid"></div></div>` : ""; }
+      if (p.kind === "map") { const pl = (ctx.d.events || []).find(x => x.venue || x.address) || ctx.d.party || {}; const src = H.embed ? H.embed(pl, ctx.o) : ""; return `<div class="cv-widget cv-map">${src ? `<iframe src="${e(src)}" title="Bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : (H.MAP || "")}<a class="cv-mapbtn" href="${e(H.mapHref ? H.mapHref(pl) : "#")}" target="_blank" rel="noopener">${e(p.label || "Chỉ đường")}</a></div>`; }
       if (p.kind === "countdown") return `<div class="cv-widget cv-count">${H.count()}</div>`;
       return "";
     }
@@ -112,12 +152,12 @@
     const flip = (L.flipX || L.flipY) ? `transform:scale(${L.flipX ? -1 : 1},${L.flipY ? -1 : 1})` : "";
     let h = `<div class="cv-c" style="${flip}">${inner}</div>`;
     if (lp.type === "sway") h = `<div class="cv-fill" data-sway style="--sa:${num(lp.amp, 1.5)}deg;--so:${e(lp.origin || "50% 100%")}${lp.dur ? `;animation-duration:${lp.dur}s` : ""}">${h}</div>`;
-    else if (lp.type === "float") h = `<div class="cv-fill" data-bob>${h}</div>`;
+    else if (lp.type === "float") h = `<div class="cv-fill" data-bob${lp.amp || lp.dur ? ` style="${lp.amp ? `--ba:${num(lp.amp)}px;` : ""}${lp.dur ? `--sw:${num(lp.dur) / 2}s` : ""}"` : ""}>${h}</div>`;
     else if (lp.type === "pulse") h = `<div class="cv-fill cv-pulse"${lp.dur ? ` style="animation-duration:${lp.dur}s"` : ""}>${h}</div>`;
     if (ai.type && ai.type !== "none") h = `<div class="cv-fill" data-a="${e(ANIM[ai.type] || ai.type)}"${ai.delay ? ` data-d="${Math.round(ai.delay * 1000)}"` : ""}${ai.dur ? ` data-t="${Math.round(ai.dur * 1000)}"` : ""}>${h}</div>`;
     if (a.parallax) h = `<div class="cv-fill" data-px="${num(a.parallax)}">${h}</div>`;
     const pos = L.anchor === "bottom" ? `bottom:${px(L.y)}` : `top:${px(L.y)}`;
-    const st = `left:${px(L.x)};${pos};width:${px(L.w)};height:${px(L.h)};z-index:${num(L.z, i + 1)}${L.rot ? `;transform:rotate(${num(L.rot)}deg)` : ""}${L.opacity != null && L.opacity < 1 ? `;opacity:${L.opacity}` : ""}`;
+    const st = `left:${px(L.x)};${pos};width:${px(L.w)};height:${px(L.h)};z-index:${num(L.z, i + 1)}${L.rot ? `;transform:rotate(${num(L.rot)}deg)` : ""}${L.opacity != null && L.opacity < 1 ? `;opacity:${L.opacity}` : ""}${(L.props || {}).blur ? `;filter:blur(${num(L.props.blur)}px)` : ""}`;
     return `<div class="cv-l cv-${L.type}${L.cls ? " " + e(L.cls) : ""}" data-lid="${e(L.id)}" style="${e(st)}">${h}</div>`;
   };
 
@@ -199,16 +239,51 @@
 .cv-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cv-ph{width:100%;height:100%;display:grid;place-items:center;background:var(--ph1,#eee);color:var(--soft,#999);font:12px var(--sans,sans-serif)}
 .cv-shape{width:100%;height:100%}
+.cv-glassw{position:relative;width:100%;height:100%}
+.cv-glass{position:absolute;inset:0}
+.cv-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(120,90,40,.25))}
+/* phong bì ngọc (màn mở envelope-pearl) */
+.lnv{position:relative;width:100%;height:100%;perspective:1400px;color:var(--lnv-ink)}
+.lnv-back,.lnv-front,.lnv-flap,.lnv-card{position:absolute;left:0;right:0;background-color:#f4efe7;background-repeat:repeat}
+.lnv-back{top:0;bottom:0;box-shadow:0 18px 40px -18px rgba(90,60,40,.45);border-radius:3px}
+.lnv-front{bottom:0;height:100%;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);filter:brightness(1.02);box-shadow:inset 0 0 0 1px rgba(182,146,87,.35);z-index:3}
+.lnv-flap{top:0;height:58%;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform 1.1s cubic-bezier(.5,0,.3,1),filter 1.1s;z-index:4;filter:brightness(1.04) drop-shadow(0 3px 4px rgba(90,60,40,.18))}
+.lnv-front svg,.lnv-flap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lnv-front path,.lnv-flap path{fill:none;stroke:var(--lnv-gold);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.8}.lnv-front path{opacity:.45}
+.lnv-clasp{position:absolute;left:50%;top:58%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:5;transition:top 1.1s cubic-bezier(.5,0,.3,1),opacity .6s;filter:drop-shadow(0 3px 4px rgba(90,60,40,.35))}
+.lnv-cardw{position:absolute;left:0;right:0;top:-220%;bottom:0;overflow:hidden;z-index:2;pointer-events:none}
+.lnv-card{left:6%;right:6%;top:70.6%;height:46.9%;border-radius:999px 999px 4px 4px/150px 150px 4px 4px;box-shadow:inset 0 0 0 1px rgba(182,146,87,.8),inset 0 0 0 6px rgba(255,255,255,.55),inset 0 0 0 7px rgba(182,146,87,.45),0 10px 30px -12px rgba(90,60,40,.4);z-index:2;transition:transform 2s cubic-bezier(.3,.7,.2,1)}
+.lnv-in{position:absolute;left:0;right:0;top:13%;text-align:center;padding:0 9%;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .75s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+.lnv-in p{margin:0}
+.lnv-k,.lnv-copy{font:400 13px/1.35 "Playfair Display",Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+.lnv-copy{font-size:11.5px;letter-spacing:.11em}
+.lnv-guest{margin-top:12px;color:var(--lnv-acc);font:400 28px/1.1 "Playfair Display",Georgia,serif}
+.lnv-rule{display:block;width:66%;height:1px;margin:12px auto;background:linear-gradient(90deg,transparent,var(--lnv-gold) 18%,var(--lnv-gold) 47%,transparent 47%,transparent 53%,var(--lnv-gold) 53%,var(--lnv-gold) 82%,transparent)}
+.lnv-name{margin-top:8px!important;color:#936c75;font:400 40px/1.05 "Imperial Script",cursive}
+.lnv-amp{color:#b08b4f;font:400 36px/.8 "Imperial Script",cursive}
+.lnv-date{margin-top:12px!important;font:400 20px/1 "Bodoni Moda",Georgia,serif;letter-spacing:.1em}
+.cv-cover.lnv-go #open,.cv-cover.lnv-go .lnv-hide{opacity:0;filter:blur(5px);transform:translateY(-8px) scale(.94);pointer-events:none;transition:opacity .58s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1),filter .5s}
+.cv-cover.lnv-flip .lnv-flap{transform:rotateX(180deg);filter:brightness(.97);z-index:1}
+.cv-cover.lnv-flip .lnv-clasp{top:-4%;opacity:0}
+.cv-cover.lnv-up .lnv-card{transform:translateY(-54%)}
+.cv-cover.lnv-txt .lnv-in{opacity:1;transform:none}
+.cv-cover.lnv-end{opacity:0;filter:blur(8px);transform:scale(1.015);transition:opacity 1.2s ease,filter 1.2s ease,transform 1.2s ease;pointer-events:none}
+.cv-open.lnv-btn{animation:lnv-breathe 2.2s ease-in-out infinite}
+@keyframes lnv-breathe{0%,100%{box-shadow:inset 0 1px rgba(255,255,255,.55),0 8px 22px rgba(91,55,51,.2)}50%{box-shadow:inset 0 1px rgba(255,255,255,.65),0 10px 28px rgba(143,79,85,.34),0 0 0 4px rgba(225,194,133,.12)}}
 .cv-pulse{animation:pulse 1.8s ease-in-out infinite}
 .cv-l.cv-deco,.cv-l.cv-deco *{pointer-events:none}
 .cv-open{width:100%;height:100%;border:0;cursor:pointer;animation:bob 2.4s ease-in-out infinite}
 .cv-count .count{margin:0}
 .cv-ico{width:42px;height:42px;object-fit:contain}
+.cv-cal{width:100%;height:100%}.cv-cal .grid{margin:0}
+.cv-map{position:relative;width:100%;height:100%;overflow:hidden;border-radius:6px}.cv-map iframe,.cv-map .map{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cv-mapbtn{position:absolute;left:8px;top:8px;padding:5px 10px;border-radius:4px;background:#fff;color:#1a73e8;font:600 12px var(--sans,sans-serif);text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .cv-cover{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
 .cv-cover.gone{display:none}
 .cv-stage{position:relative;width:${W}px;zoom:var(--kc,1);transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .9s ease .2s}
 .cv-cover.lift-open .cv-stage{transform:translateY(-38px) scale(1.05);opacity:0}
 /* chế độ chỉnh sửa */
+.cv-edit .lnv-in{opacity:1;transform:none}
+.cv-edit .lnv-cardw{top:0}.cv-edit .lnv-card{top:6%;height:94%}
 .cv-edit [data-a],.cv-edit .rv,.cv-edit .pre{opacity:1!important;transform:none!important;transition:none!important;filter:none!important}
 .cv-edit *,.cv-edit *::before,.cv-edit *::after{animation:none!important}
 .cv-edit [data-px]{transform:none!important}
