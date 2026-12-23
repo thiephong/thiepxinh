@@ -260,6 +260,8 @@
 
     /* ---------- màn mở thiệp ---------- */
     const fadeOut = async cover => { cover.style.transition = "opacity .7s ease"; cover.style.opacity = "0"; await wait(700); };
+    /* mờ dần nhẹ: không có cánh hoa hay hiệu ứng thừa */
+    TXA.openers.fade = async (cover, done) => { TXA.start(); cover.style.transition = "opacity .9s ease"; cover.style.opacity = "0"; cover.style.pointerEvents = "none"; await wait(RM ? 60 : 900); done(); };
     TXA.openers.envelope = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("env-go"); await wait(2150);

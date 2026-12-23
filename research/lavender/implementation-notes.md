@@ -19,6 +19,7 @@
   - Viền gạch đứt cho hình chữ nhật (`strokeStyle`).
   - Các trường dữ liệu mới: `date.dots`, `date.full`, `welcome.time`.
   - Studio thêm các lựa chọn mặt nạ mới.
+- **Sửa engine:** thông số `blur` của tấm kính không còn làm mờ cả lớp (trước đó viền kính bị nhoè, ảnh hưởng cả Lan Ngọc); thẻ bo góc dùng border-radius theo px; thêm kiểu mở `fade`.
 - **Khác mẫu gốc:**
   - Hệ thống Thiệp Xinh cần một màn chạm để mở, để trình duyệt cho phép phát nhạc. Tôi dùng màn mở mờ dần, đơn giản nhất.
   - Form xác nhận tham dự mở trong cửa sổ của hệ thống, không nhập ngay trong thẻ như mẫu gốc.

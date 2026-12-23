@@ -540,6 +540,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     const confetti = (x, y, n) => {
       if (reduce) return;
       const cols = getComputedStyle(document.body).getPropertyValue("--confetti").split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean);
+      if (!cols.length) return;
       for (let i = 0; i < n; i++) {
         const c = document.createElement("i"); c.className = "confetti";
         const a = Math.random() * Math.PI * 2, dd = 90 + Math.random() * 160;
@@ -613,6 +614,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       const x = cv.getContext("2d"), dp = Math.min(devicePixelRatio || 1, 2), W = innerWidth, Hh = innerHeight;
       cv.width = W * dp; cv.height = Hh * dp; x.setTransform(dp, 0, 0, dp, 0, 0);
       const cols = (getComputedStyle(document.body).getPropertyValue("--petals") + "," + getComputedStyle(document.body).getPropertyValue("--confetti")).split(/,(?![^(]*\))/).map(c => c.trim()).filter(Boolean);
+      if (!cols.length) { cv.remove(); return; }
       const P = [];
       const shoot = (ox, oy, dir, n) => { for (let i = 0; i < n; i++) { const a = (-90 + dir * (12 + Math.random() * 34)) * Math.PI / 180, v = Hh * (0.018 + Math.random() * 0.014); P.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 6 + Math.random() * 7, a: Math.random() * 6.28, va: (Math.random() - .5) * .3, w: Math.random() * 6.28, ws: .05 + Math.random() * .08, c: cols[Math.random() * cols.length | 0], heart: Math.random() < .18 }); } };
       shoot(-10, Hh + 10, 1, 70); shoot(W + 10, Hh + 10, -1, 70);

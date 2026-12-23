@@ -26,7 +26,7 @@
     page: {
       fonts: "family=Imperial+Script&family=Playfair+Display:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400&family=Hurricane&family=Cormorant+Garamond:wght@400;500&family=Spectral&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: "#ebe3db" },
-      theme: { outer: `#e8ded6 url('${LIB("backgrounds", "ivory-satin")}') center/cover fixed`, bg: "#ebe3db", bg2: "#f3ede7", ink: INK, soft: "#9a8c80", accent: "#9f666c", "accent-ink": "#fff", hl: "#f6eee9", gold: GOLD, line: "#e2d6cc", block: "rgba(255,255,255,.5)", "block-ink": INK },
+      theme: { outer: `#e8ded6 url('${LIB("backgrounds", "ivory-satin")}') center/cover fixed`, bg: "#ebe3db", bg2: "#f3ede7", ink: INK, soft: "#9a8c80", accent: "#9f666c", "accent-ink": "#fff", hl: "#f6eee9", gold: GOLD, petals: "#f3cfd3,#fbeeea", confetti: "#e7b4ba,#f6dfe0,#e1c285,#ffffff", line: "#e2d6cc", block: "rgba(255,255,255,.5)", "block-ink": INK },
       opening: { type: "envelope-pearl" },
       gallery: "stack",
       css: `
@@ -84,7 +84,7 @@
       tx("h-tag2", "s-hero", 300, 49, 55, 82, "CÙNG<br>NHAU<br>ĐI QUA<br>MỌI<br>MÙA HOA", { font: PF, size: 10.1, color: "#333", align: "right" }, { name: "Khẩu hiệu phải", z: 22, ...B() }),
       gl("h-glass1", "s-hero", 0, 64, 375, 490, { path: "wave-frame", fill: "linear-gradient(150deg,rgba(255,255,255,.95),rgba(246,226,222,.75) 30%,rgba(255,255,255,.85) 55%,rgba(238,218,214,.8))", blur: 6, strokeWidth: 2.6, shadow: "0 10px 18px rgba(150,110,100,.32)" }, { name: "Khung kính-ngọc ảnh bìa", z: 17, ...A() }),
       im("h-photo", "s-hero", "photo.cover", 20, 85, 335, 446, { mask: "wave-frame" }, { name: "Ảnh bìa (mặt nạ sóng)", z: 18, eager: true, ...B() }),
-      gl("h-glass2", "s-hero", -29, 380, 422, 690, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.92),rgba(253,244,240,.86) 25%,rgba(248,238,233,.8) 60%,rgba(250,242,238,.75))", blur: 12, strokeWidth: 2.4, shadow: "0 -6px 16px rgba(150,110,100,.26)" }, { name: "Tấm kính lời mời", z: 19, ...A() }),
+      gl("h-glass2", "s-hero", -29, 380, 422, 690, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.92),rgba(253,244,240,.86) 25%,rgba(248,238,233,.8) 60%,rgba(235,227,219,0) 97%)", blur: 12, strokeWidth: 2.4, shadow: "0 -6px 16px rgba(150,110,100,.26)" }, { name: "Tấm kính lời mời", z: 19, ...A() }),
       dc("h-or1", "s-hero", "lib:flowers/pink-orchid-spray", -58, 90, 160, 225, { name: "Lan hồng trái", z: 23, ...A() }),
       dc("h-or2", "s-hero", "lib:flowers/pink-orchid-stem", -100, 330, 200, 140, { name: "Cành lan hồng trái dưới", z: 29, rot: 18, ...B() }),
       dc("h-or3", "s-hero", "lib:flowers/white-orchid-bloom", -10, 428, 150, 150, { name: "Lan trắng lớn", z: 30, ...A() }),
@@ -122,8 +122,8 @@
       bd("f-bm", "s-family", "bride.mother", 215, 347, 135, 20, { font: PF, size: 11.7, align: "right" }, { z: 45, ...A() }),
       tx("f-r1", "s-family", 31, 374, 30, 8, '<i class="ln-rule"></i>', { size: 8 }, { z: 93, ...A() }),
       tx("f-r2", "s-family", 319, 374, 30, 8, '<i class="ln-rule"></i>', { size: 8 }, { z: 94, ...B() }),
-      bd("f-ga", "s-family", "groom.addr", 22, 386, 140, 68, { font: PF, size: 13.5, letterSpacing: -.04, align: "left" }, { z: 44, ...B() }),
-      bd("f-ba", "s-family", "bride.addr", 213, 390, 140, 68, { font: PF, size: 13.5, letterSpacing: -.04, align: "right" }, { z: 47, ...A() }),
+      bd("f-ga", "s-family", "groom.addr", 28, 386, 104, 78, { font: PF, size: 13.5, letterSpacing: -.04, align: "left" }, { z: 44, ...B() }),
+      bd("f-ba", "s-family", "bride.addr", 246, 386, 104, 78, { font: PF, size: 13.5, letterSpacing: -.04, align: "right" }, { z: 47, ...A() }),
       gl("f-ring", "s-family", 94, 402, 188, 190, { path: "oval", fill: "linear-gradient(160deg,rgba(255,255,255,.8),rgba(250,236,232,.5))", blur: 4, strokeWidth: 1 }, { name: "Viền kính ảnh tròn", z: 48, anim: { in: up(.15).in, loop: { type: "float", amp: 10, dur: 3 } } }),
       im("f-photo", "s-family", "album.0", 99, 407, 178, 180, { mask: "oval" }, { name: "Ảnh tròn (lơ lửng)", z: 49, anim: { in: up(.15).in, loop: { type: "float", amp: 10, dur: 3 } } }),
 

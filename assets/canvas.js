@@ -128,8 +128,11 @@
       const r = p.kind === "ellipse" ? "50%" : px(p.radius || 0);
       if (p.kind === "glass") {
         const d = shapePath(p.path || "rounded"), gid = "g" + String(L.id).replace(/\W/g, "");
-        const stroke = p.stroke === "none" ? "" : `<svg class="cv-rim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".35" stop-color="#b9914f"/><stop offset=".6" stop-color="#f6e6c0"/><stop offset="1" stop-color="#a7803f"/></linearGradient></defs><path d="${d}" fill="none" stroke="${p.stroke && p.stroke !== "gold" ? e(p.stroke) : `url(#${gid})`}" stroke-width="${num(p.strokeWidth, 1.2)}" vector-effect="non-scaling-stroke"/></svg>`;
-        return `<div class="cv-glassw"${p.shadow ? ` style="filter:drop-shadow(${e(p.shadow)})"` : ""}><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
+        const bgc = p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))", bl = `-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)`;
+        /* thẻ bo góc: dùng border-radius theo px để góc luôn tròn đều và viền sắc */
+        if ((p.path || "rounded") === "rounded") return `<div class="cv-glassr" style="border-radius:${num(p.radius, 19)}px;background:${e(bgc)};${bl};${p.stroke === "none" ? "" : `border:${num(p.strokeWidth, 1.2)}px solid ${e(!p.stroke || p.stroke === "gold" ? "#cba968" : p.stroke)};`}box-shadow:${p.shadow ? e(p.shadow) + "," : ""}inset 0 0 9px rgba(255,255,255,.55)"></div>`;
+        const stroke = p.stroke === "none" ? "" : `<svg class="cv-rim"${p.shadow ? ` style="filter:drop-shadow(${e(p.shadow)})"` : ""} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfae"/><stop offset=".35" stop-color="#b9914f"/><stop offset=".6" stop-color="#f6e6c0"/><stop offset="1" stop-color="#a7803f"/></linearGradient></defs><path d="${p.path === "wave-top" ? d.replace(/V100H0Z$/, "") : d}" fill="none" stroke="${p.stroke && p.stroke !== "gold" ? e(p.stroke) : `url(#${gid})`}" stroke-width="${num(p.strokeWidth, 1.2)}" vector-effect="non-scaling-stroke"/></svg>`;
+        return `<div class="cv-glassw"><div class="cv-glass" style="${e(TXC.maskCss(d))};background:${e(p.fill || "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,247,242,.38) 45%,rgba(255,255,255,.55))")};-webkit-backdrop-filter:blur(${num(p.blur, 8)}px);backdrop-filter:blur(${num(p.blur, 8)}px)"></div>${stroke}</div>`;
       }
       if (p.kind === "line") return `<div class="cv-shape" style="border-top:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke || "currentColor")};height:0;margin-top:50%"></div>`;
       return `<div class="cv-shape" style="background:${e(p.fill || "transparent")};border-radius:${r};${p.stroke ? `border:${px(p.strokeWidth || 1)} ${p.strokeStyle || "solid"} ${e(p.stroke)}` : ""}"></div>`;
@@ -170,7 +173,7 @@
     if (ai.type && ai.type !== "none") h = `<div class="cv-fill" data-a="${e(ANIM[ai.type] || ai.type)}"${ai.delay ? ` data-d="${Math.round(ai.delay * 1000)}"` : ""}${ai.dur ? ` data-t="${Math.round(ai.dur * 1000)}"` : ""}>${h}</div>`;
     if (a.parallax) h = `<div class="cv-fill" data-px="${num(a.parallax)}">${h}</div>`;
     const pos = L.anchor === "bottom" ? `bottom:${px(L.y)}` : `top:${px(L.y)}`;
-    const st = `left:${px(L.x)};${pos};width:${px(L.w)};height:${px(L.h)};z-index:${num(L.z, i + 1)}${L.rot ? `;transform:rotate(${num(L.rot)}deg)` : ""}${L.opacity != null && L.opacity < 1 ? `;opacity:${L.opacity}` : ""}${(L.props || {}).blur ? `;filter:blur(${num(L.props.blur)}px)` : ""}`;
+    const st = `left:${px(L.x)};${pos};width:${px(L.w)};height:${px(L.h)};z-index:${num(L.z, i + 1)}${L.rot ? `;transform:rotate(${num(L.rot)}deg)` : ""}${L.opacity != null && L.opacity < 1 ? `;opacity:${L.opacity}` : ""}${(L.props || {}).blur && L.props.kind !== "glass" ? `;filter:blur(${num(L.props.blur)}px)` : ""}`;
     return `<div class="cv-l cv-${L.type}${L.cls ? " " + e(L.cls) : ""}" data-lid="${e(L.id)}" style="${e(st)}">${h}</div>`;
   };
 
@@ -252,6 +255,7 @@
 .cv-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cv-ph{width:100%;height:100%;display:grid;place-items:center;background:var(--ph1,#eee);color:var(--soft,#999);font:12px var(--sans,sans-serif)}
 .cv-shape{width:100%;height:100%}
+.cv-glassr{width:100%;height:100%;box-sizing:border-box}
 .cv-glassw{position:relative;width:100%;height:100%}
 .cv-glass{position:absolute;inset:0}
 .cv-rim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(120,90,40,.25))}
