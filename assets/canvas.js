@@ -98,6 +98,8 @@
     p.shadow && `text-shadow:${p.shadow}`, p.bg && `background:${p.bg}`, p.padding && `padding:${p.padding}`, p.radius && `border-radius:${px(p.radius)}`
   ].filter(Boolean).join(";");
 
+  /* buổi tiệc chính (cùng buổi với tên nơi tiệc và lịch), không có địa chỉ thì lấy buổi đầu tiên có địa chỉ */
+  const mainEv = d => { const E = d.events || [], m = E[(d.sd || {}).event]; return m && (m.venue || m.address) ? m : E.find(x => x.venue || x.address) || d.party || {}; };
   TXC.content = (L, ctx) => {
     const p = L.props || {};
     if (L.type === "text") {
@@ -109,7 +111,7 @@
         html = (p.prefix ? e(p.prefix) : "") + e(v).replace(/\n/g, "<br>") + (p.suffix ? e(p.suffix) : "");
         if (L.bind === "guest") html = `${e(TXC.val("invite", ctx))} <b>${e(v)}</b>`;
       } else html = p.html || "";
-      return `<div class="cv-text" style="${e(fontCss(p))}"><span>${html}</span></div>`;
+      return `<div class="cv-text"${p.fitText ? " data-fit" : ""} style="${e(fontCss(p))}"><span>${html}</span></div>`;
     }
     if (L.type === "image" || L.type === "deco") {
       const src = L.bind ? TXC.val(L.bind, ctx) : TXC.src(p.src);
@@ -151,8 +153,17 @@
 <div class="lnv-front" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L44 54M100 100L56 54" /></svg></div><div class="lnv-flap" style="${pp}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L50 100L100 0" /></svg></div>${clasp ? `<img class="lnv-clasp" src="${e(clasp)}" alt="" aria-hidden="true">` : ""}</div>`;
       }
       if (p.kind === "button") return `<button class="cv-btn" type="button" data-open="${e(p.action || "rsvp")}" style="${e(fontCss(p))}${p.border ? `;border:${e(p.border)}` : ""}">${e(p.label || "Xác nhận tham dự")}</button>`;
+      if (p.kind === "mapbtn") { const pl = mainEv(ctx.d); return `<a class="cv-btn" href="${e(H.mapHref ? H.mapHref(pl) : "#")}" target="_blank" rel="noopener" style="${e(fontCss(p))};text-decoration:none;box-sizing:border-box${p.border ? `;border:${e(p.border)}` : ""}">${e(p.label || "Xem đường đi")}</a>`; }
       if (p.kind === "calendar") { const U = window.U, dt = (ctx.d.party || {}).date, pp = U && dt ? U.parts(dt) : null; return pp ? `<div class="cv-widget cv-cal"><p class="cv-calh">${e(p.title || `Tháng ${pp.mn} . ${pp.y}`)}</p><div class="grid" id="grid"></div></div>` : ""; }
-      if (p.kind === "map") { const pl = (ctx.d.events || []).find(x => x.venue || x.address) || ctx.d.party || {}; const src = H.embed ? H.embed(pl, ctx.o) : ""; return `<div class="cv-widget cv-map">${src ? `<iframe src="${e(src)}" title="Bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : (H.MAP || "")}<a class="cv-mapbtn" href="${e(H.mapHref ? H.mapHref(pl) : "#")}" target="_blank" rel="noopener">${e(p.label || "Chỉ đường")}</a></div>`; }
+      if (p.kind === "map") { const pl = mainEv(ctx.d); const src = H.embed ? H.embed(pl, ctx.o) : ""; return `<div class="cv-widget cv-map">${src ? `<iframe src="${e(src)}" title="Bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : (H.MAP || "")}<a class="cv-mapbtn" href="${e(H.mapHref ? H.mapHref(pl) : "#")}" target="_blank" rel="noopener">${e(p.label || "Chỉ đường")}</a></div>`; }
+      /* hộp quà ảnh thật: chạm → ảnh mở hiện, thẻ QR trồi lên; chạm lần nữa → cửa sổ mừng cưới */
+      if (p.kind === "giftbox") {
+        const bk = ctx.d.show.gift ? ctx.d.banks.filter(b => b.num) : []; if (!bk.length) return null;
+        const qr = H.vietqr(bk[0]);
+        return `<button class="cv-gift" type="button" aria-label="Mở hộp quà mừng"><img class="gc" src="${e(TXC.src(p.closed))}" alt="" loading="lazy"><img class="go" src="${e(TXC.src(p.open))}" alt="" loading="lazy"><span class="gq">${qr ? `<img src="${e(qr)}" alt="Mã QR" onerror="this.style.display='none'">` : ""}<small>Chạm để xem</small></span></button>`;
+      }
+      if (p.kind === "schedule") { const T = (ctx.d.timeline || []).filter(r => r[0] || r[1]); return T.length ? `<div class="cv-widget cv-sched" style="${e(fontCss(p))}">${T.map(r => `<div class="row"><b>${e(H.t(ctx.d, r[0]))}</b><i></i><span>${e(r[1])}</span></div>`).join("")}</div>` : null; }
+      if (p.kind === "dress") { const D = ctx.d.show.dress ? (ctx.d.dress || []) : []; return D.length ? `<div class="cv-widget cv-dress">${D.map(c => `<i style="background:${e(c.color || c)}"></i>`).join("")}</div>` : null; }
       if (p.kind === "countdown") return `<div class="cv-widget cv-count">${H.count()}</div>`;
       return "";
     }
@@ -160,6 +171,7 @@
   };
 
   const ANIM = { "fade-in": "fade", "slide-up": "fade-up", "slide-down": "fade-down", "slide-left": "slide-r", "slide-right": "slide-l" };
+  const opCss = (s, o) => `transform:perspective(1100px) translate(${num(s.x, 0)}px,${num(s.y, 0)}px) rotateX(${num(s.rx, 0)}deg) rotateY(${num(s.ry, 0)}deg) rotate(${num(s.r, 0)}deg) scale(${num(s.s, 1)});opacity:${num(s.o, 1)}${(s.org || o.org) ? `;transform-origin:${e(s.org || o.org)}` : ""}`;
   TXC.layer = (L, i, ctx) => {
     if (L.hidden) return ctx.o.edit ? `<div class="cv-l cv-lhide" data-lid="${e(L.id)}" hidden></div>` : "";
     const inner = TXC.content(L, ctx);
@@ -169,8 +181,14 @@
     let h = `<div class="cv-c" style="${flip}">${inner}</div>`;
     if (lp.type === "sway") h = `<div class="cv-fill" data-sway style="--sa:${num(lp.amp, 1.5)}deg;--so:${e(lp.origin || "50% 100%")}${lp.dur ? `;animation-duration:${lp.dur}s` : ""}">${h}</div>`;
     else if (lp.type === "float") h = `<div class="cv-fill" data-bob${lp.amp || lp.dur ? ` style="${lp.amp ? `--ba:${num(lp.amp)}px;` : ""}${lp.dur ? `--sw:${num(lp.dur) / 2}s` : ""}"` : ""}>${h}</div>`;
+    else if (lp.type === "twinkle") h = `<div class="cv-fill cv-twk" style="animation-duration:${num(lp.dur, 3)}s;animation-delay:-${(i * .37 % 3).toFixed(2)}s">${h}</div>`;
+    else if (lp.type === "spin") h = `<div class="cv-fill cv-spin" style="animation-duration:${num(lp.dur, 6)}s">${h}</div>`;
+    else if (lp.type === "shine") { const u = (L.props || {}).src ? TXC.src(L.props.src) : ""; h = `${h}<div class="cv-shine" style="${u ? `-webkit-mask:url('${e(u)}') center/contain no-repeat;mask:url('${e(u)}') center/contain no-repeat;` : ""}--shd:${num(lp.dur, 5)}s" aria-hidden="true"></div>`; }
     else if (lp.type === "pulse") h = `<div class="cv-fill cv-pulse"${lp.dur ? ` style="animation-duration:${lp.dur}s"` : ""}>${h}</div>`;
     if (ai.type && ai.type !== "none") h = `<div class="cv-fill" data-a="${e(ANIM[ai.type] || ai.type)}"${ai.delay ? ` data-d="${Math.round(ai.delay * 1000)}"` : ""}${ai.dur ? ` data-t="${Math.round(ai.dur * 1000)}"` : ""}>${h}</div>`;
+    /* màn mở "stage": lớp ở bìa có trạng thái đầu (pre) và trạng thái khi mở (open); đơn vị px, độ, giây */
+    if ((a.open || a.pre) && !ctx.o.edit) h = `<div class="cv-fill cv-op" data-o="${e(JSON.stringify(a.open || {}))}" style="${opCss(a.pre || {}, a.open || {})}">${h}</div>`;
+    if (L.link && !ctx.o.edit) h = `<button class="cv-link" type="button" data-go="${e(L.link)}" aria-label="${e(L.linkLabel || "Tới mục này")}">${h}</button>`;
     if (a.parallax) h = `<div class="cv-fill" data-px="${num(a.parallax)}">${h}</div>`;
     const pos = L.anchor === "bottom" ? `bottom:${px(L.y)}` : `top:${px(L.y)}`;
     const st = `left:${px(L.x)};${pos};width:${px(L.w)};height:${px(L.h)};z-index:${num(L.z, i + 1)}${L.rot ? `;transform:rotate(${num(L.rot)}deg)` : ""}${L.opacity != null && L.opacity < 1 ? `;opacity:${L.opacity}` : ""}${(L.props || {}).blur && L.props.kind !== "glass" ? `;filter:blur(${num(L.props.blur)}px)` : ""}`;
@@ -216,7 +234,7 @@
     const c = design.cover;
     if (!c || ctx.o.edit) return "";
     const ls = design.layers.filter(L => L.sec === "cover");
-    return `<div class="cover cv-cover" id="cover" style="${e(bgCss(c.bg))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
+    return `<div class="cover cv-cover" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(bgCss(c.bg))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
   };
   TXC.body = (design, ctx) => {
     ctx.design = design;
@@ -286,6 +304,23 @@
 .cv-cover.lnv-end{opacity:0;filter:blur(8px);transform:scale(1.015);transition:opacity 1.2s ease,filter 1.2s ease,transform 1.2s ease;pointer-events:none}
 .cv-open.lnv-btn{animation:lnv-breathe 2.2s ease-in-out infinite}
 @keyframes lnv-breathe{0%,100%{box-shadow:inset 0 1px rgba(255,255,255,.55),0 8px 22px rgba(91,55,51,.2)}50%{box-shadow:inset 0 1px rgba(255,255,255,.65),0 10px 28px rgba(143,79,85,.34),0 0 0 4px rgba(225,194,133,.12)}}
+.cv-twk{animation:cv-twk 3s ease-in-out infinite}@keyframes cv-twk{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.cv-spin{animation:cv-spin 6s linear infinite}@keyframes cv-spin{to{transform:rotate(360deg)}}
+.cv-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cv-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,246,214,.75),transparent);transform:skewX(-18deg);animation:cv-shine var(--shd,5s) ease-in-out infinite}
+@keyframes cv-shine{0%,55%{left:-60%}100%{left:130%}}
+.cv-link{all:unset;display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s}.cv-link:active{transform:scale(.97)}.cv-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
+.cv-l:has(>.cv-link),.cv-l:has(.cv-link) *{pointer-events:auto!important}
+.cv:not(.cv-edit) .cv-pass,.cv:not(.cv-edit) .cv-pass *{pointer-events:none!important}
+.cv-op{will-change:transform,opacity;backface-visibility:visible}
+.cv-gift{all:unset;position:relative;display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cv-gift>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transition:opacity .5s,transform .6s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 14px 16px rgba(40,30,20,.2))}
+.cv-gift .go{opacity:0;transform:scale(.96)}.cv-gift.on .go{opacity:1;transform:none}.cv-gift.on .gc{opacity:0;transform:scale(1.03)}
+.cv-gift .gq{position:absolute;left:32%;bottom:44%;width:36%;padding:7px 7px 5px;box-sizing:border-box;background:#fff;border-radius:8px;box-shadow:0 8px 22px rgba(40,30,20,.28);text-align:center;opacity:0;transform:translateY(46%) scale(.7);transition:transform .7s cubic-bezier(.2,1.2,.4,1) .3s,opacity .3s .3s;font:500 11px/1.3 var(--sans);color:var(--ink)}
+.cv-gift .gq img{display:block;width:100%;aspect-ratio:1;object-fit:contain}.cv-gift .gq small{display:block;font-size:11px;padding-top:3px}.cv-gift.on .gq{opacity:1;transform:rotate(-3deg)}
+.cv-gift:not(.on):hover .gc{transform:scale(1.02)}.cv-gift:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:10px}
+.cv-sched .row{display:flex;align-items:center}.cv-sched .row b{font-weight:inherit;flex:none}.cv-sched .row span{flex:1}
+.cv-dress{display:flex;justify-content:center;gap:16px}.cv-dress i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){.cv-twk,.cv-spin,.cv-shine::after{animation:none!important}}
 .cv-pulse{animation:pulse 1.8s ease-in-out infinite}
 .cv-l.cv-deco,.cv-l.cv-deco *{pointer-events:none}
 .cv-open{width:100%;height:100%;border:0;cursor:pointer;animation:bob 2.4s ease-in-out infinite}
@@ -321,6 +356,10 @@
     if(st){ var h=parseFloat(st.style.height)||760; st.style.setProperty('--kc',Math.min(vw/${W}, window.innerHeight/h, 1.3).toFixed(4)); }
   }
   fit(); addEventListener('resize',fit);
+  /* tên dài: tự co chữ cho vừa một dòng */
+  function shrink(){[].slice.call(document.querySelectorAll('[data-fit]')).forEach(function(b){var s=b.firstElementChild;if(!s)return;if(!b._fs)b._fs=parseFloat(getComputedStyle(b).fontSize);s.style.whiteSpace='nowrap';s.style.width='auto';b.style.fontSize=b._fs+'px';var r=document.createRange();r.selectNodeContents(s);var k=b.offsetWidth?b.getBoundingClientRect().width/b.offsetWidth:1,w=Math.max(s.scrollWidth,s.offsetWidth),W0=b.clientWidth;s.style.width='';if(w>W0+1)b.style.fontSize=Math.max(10,b._fs*W0/w*.98)+'px'})}
+  shrink(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(shrink);
+  [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){b.addEventListener('click',function(){var t=document.querySelector('[data-sid="'+b.dataset.go+'"]');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})})});
   /* bù cỡ chữ hệ thống (Android / trình duyệt trong app) để chữ không phình ra làm vỡ bố cục */
   try{
     var root=cv||document.body, p=document.createElement('span'), q=document.createElement('i');
@@ -338,6 +377,22 @@
     }
   }catch(er){}
 })();`;
+
+  /* ---------- bộ hàm viết mẫu gọn (toạ độ theo khổ 430) ---------- */
+  TXC.kit = (ink, font) => {
+    const nm = h => String(h).replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim().slice(0, 28) || "Hoạ tiết";
+    const L = (type, id, sec, x, y, w, h, props, extra) => Object.assign({ id, sec, type, x, y, w, h, props }, extra);
+    const T = p => Object.assign({ color: ink, font, lineHeight: 1.25, align: "center", size: 15 }, p);
+    return {
+      tx: (id, sec, x, y, w, h, html, p, ex) => L("text", id, sec, x, y, w, h, Object.assign({ html }, T(p)), Object.assign({ name: nm(html) }, ex)),
+      bd: (id, sec, bind, x, y, w, h, p, ex) => L("text", id, sec, x, y, w, h, T(/\.short$/.test(bind) ? Object.assign({ fitText: true }, p) : p), Object.assign({ bind, name: TXC.BINDS[bind] || bind }, ex)),
+      im: (id, sec, bind, x, y, w, h, p, ex) => L("image", id, sec, x, y, w, h, p || {}, Object.assign({ bind, name: TXC.BINDS[bind] || "Ảnh cưới" }, ex)),
+      dc: (id, sec, src, x, y, w, h, ex, p) => L("deco", id, sec, x, y, w, h, Object.assign({ src }, p), Object.assign({ name: "Trang trí" }, ex)),
+      sh: (id, sec, x, y, w, h, p, ex) => L("shape", id, sec, x, y, w, h, Object.assign({ kind: "rect" }, p), Object.assign({ name: "Mảng màu" }, ex)),
+      wd: (id, sec, x, y, w, h, p, ex) => L("widget", id, sec, x, y, w, h, p, Object.assign({ name: p.label || p.kind }, ex)),
+      A: (type, delay, dur) => ({ anim: { in: { type, delay: delay || 0, dur: dur || 1 } } })
+    };
+  };
 
   /* ---------- đăng ký một thiết kế thành mẫu của engine ---------- */
   TX.addCanvas = function (meta, design) {

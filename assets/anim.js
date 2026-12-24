@@ -22,6 +22,10 @@
 .a-pre[data-a=zoom-in]{opacity:0;transform:scale(.9)}
 .a-pre[data-a=zoom-out]{opacity:0;transform:scale(1.08)}
 .a-pre[data-a=blur]{opacity:0;filter:blur(12px)}
+.a-pre[data-a=write]{clip-path:inset(-60% 99% -60% -8%)}
+[data-a=write]{clip-path:inset(-60% -8% -60% -8%)}
+.a-pre[data-a=settle]{opacity:0;transform:scale(1.28)}
+[data-a=settle]{--t:1500ms}
 .a-pre[data-a=mask-up]{clip-path:inset(100% -20% -20% -20%)}
 [data-a=mask-up]{clip-path:inset(-60% -20% -20% -20%)}
 .a-pre[data-a=fall]{opacity:0;transform:translateY(-60px) rotate(calc(var(--r,0deg) * -3))}
@@ -339,6 +343,24 @@
       cover.classList.add("lnv-txt"); await wait(2700 * k);
       TXA.start(); cover.classList.add("lnv-end"); await wait(1200);
       cover.style.pointerEvents = "none"; done();
+    };
+    /* hoạt cảnh từng lớp: mỗi lớp bìa tự khai báo chuyển động (data-o: x,y,r,rx,ry,s,o,t,d,z) */
+    TXA.openers.stage = async (cover, done) => {
+      if (RM) { TXA.start(); await fadeOut(cover); return done(); }
+      let max = 0;
+      $$(".cv-op", cover).forEach(el => {
+        let o = {}; try { o = JSON.parse(el.dataset.o || "{}"); } catch (er) {}
+        if (!Object.keys(o).length) return;
+        const t = +o.t || .9, d = +o.d || 0, ez = o.e === "out" ? "cubic-bezier(.2,.8,.3,1)" : "cubic-bezier(.45,.05,.25,1)";
+        max = Math.max(max, t + d);
+        el.style.transition = `transform ${t}s ${ez} ${d}s,opacity ${o.to || Math.min(t, .7)}s ease ${o.od != null ? o.od : d}s`;
+        const v = (k, f) => o[k] != null ? o[k] : f;
+        el.style.transform = `perspective(1100px) translate(${v("x", 0)}px,${v("y", 0)}px) rotateX(${v("rx", 0)}deg) rotateY(${v("ry", 0)}deg) rotate(${v("r", 0)}deg) scale(${v("s", 1)})`;
+        el.style.opacity = v("o", 1);
+        if (o.z != null) setTimeout(() => { el.closest(".cv-l").style.zIndex = o.z; }, (d + t * .42) * 1000);
+      });
+      cover.classList.add("st-go");
+      await wait(max * 1000 + (+cover.dataset.hold || 0)); TXA.start(); cover.style.pointerEvents = "none"; await fadeOut(cover); done();
     };
     /* thẻ nâng lên: mẫu tự định nghĩa .lift-open (thẻ bay lên, phụ kiện tản ra), nền mờ dần lộ thiệp */
     TXA.openers.lift = async (cover, done) => {

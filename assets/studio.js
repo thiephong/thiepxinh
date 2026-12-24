@@ -698,7 +698,7 @@
   const sel = (k, v, opts) => `<select data-k="${k}">${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}"${String(val) === String(v == null ? "" : v) ? " selected" : ""}>${esc(lab)}</option>`; }).join("")}</select>`;
   const col = (k, v) => `<input type="color" data-k="${k}" value="${/^#[0-9a-f]{6}$/i.test(v || "") ? v : "#000000"}">`;
   const txt = (k, v, ph = "") => `<input type="text" data-k="${k}" value="${esc(v || "")}" placeholder="${esc(ph)}">`;
-  const ANIMS = [["none", "Không"], ["fade-in", "Hiện dần"], ["fade-up", "Trượt lên"], ["fade-down", "Trượt xuống"], ["slide-left", "Trượt từ phải"], ["slide-right", "Trượt từ trái"], ["zoom-in", "Phóng to dần"], ["drop", "Rơi xuống"], ["flip", "Lật"], ["converge", "Chữ hội tụ (tên)"]];
+  const ANIMS = [["none", "Không"], ["fade-in", "Hiện dần"], ["fade-up", "Trượt lên"], ["fade-down", "Trượt xuống"], ["slide-left", "Trượt từ phải"], ["slide-right", "Trượt từ trái"], ["zoom-in", "Phóng to dần"], ["drop", "Rơi xuống"], ["flip", "Lật"], ["converge", "Chữ hội tụ (tên)"], ["write", "Viết dần từ trái (chữ ký)"], ["settle", "Thu nhỏ về chỗ (ảnh)"], ["mask-up", "Kéo màn từ dưới"], ["fall", "Lá rơi vào chỗ"], ["roll", "Lăn vào (đĩa nhạc)"]];
   function geoFields(L) {
     return `<div class="g4"><label>X${num("x", L.x)}</label><label>Y${num("top", topOf(L))}</label><label>Rộng${num("w", L.w)}</label><label>Cao${num("h", L.h)}</label></div>
       <div class="g2"><label>Xoay (°)${num("rot", L.rot || 0)}</label><label>Độ mờ (%)${num("opacity", Math.round((L.opacity == null ? 1 : L.opacity) * 100), 5, 'min="0" max="100"')}</label></div>`;
@@ -708,10 +708,12 @@
     return `<details class="sec2"${ai.type || lp.type ? " open" : ""}><summary>Hiệu ứng</summary>
       ${F("Xuất hiện", sel("anim.in.type", ai.type || "none", ANIMS))}
       <div class="g2"><label>Trễ (giây)${num("anim.in.delay", ai.delay || 0, .1)}</label><label>Thời lượng${num("anim.in.dur", ai.dur || 1.1, .1)}</label></div>
-      ${F("Chuyển động lặp", sel("anim.loop.type", lp.type || "none", [["none", "Không"], ["sway", "Lắc nhẹ (hoa lá)"], ["float", "Bồng bềnh"], ["pulse", "Nhịp đập"]]))}
+      ${F("Chuyển động lặp", sel("anim.loop.type", lp.type || "none", [["none", "Không"], ["sway", "Lắc nhẹ (hoa lá)"], ["float", "Bồng bềnh"], ["pulse", "Nhịp đập"], ["shine", "Ánh kim quét qua"], ["twinkle", "Lấp lánh"], ["spin", "Xoay tròn"]]))}
       ${lp.type === "sway" ? F("Biên độ (°)", num("anim.loop.amp", lp.amp == null ? 1.5 : lp.amp, .5)) : ""}
       ${lp.type === "float" ? `<div class="g2"><label>Biên độ (px)${num("anim.loop.amp", lp.amp == null ? 8 : lp.amp, 1)}</label><label>Chu kỳ (giây)${num("anim.loop.dur", lp.dur || 4, .5)}</label></div>` : ""}
+      ${/^(shine|twinkle|spin)$/.test(lp.type) ? F("Chu kỳ (giây)", num("anim.loop.dur", lp.dur || 5, .5)) : ""}
       ${F("Parallax", sel("anim.parallax", a.parallax || 0, [[0, "Không"], [-0.08, "Chậm hơn (nổi)"], [0.06, "Nhanh hơn"]]))}
+      ${L.sec === "cover" ? ["pre", "open"].map(k => { const o = a[k] || {}; return `<div class="hint" style="margin-top:8px">${k === "pre" ? "Trước khi mở thiệp" : "Khi chạm mở (màn mở: Hoạt cảnh từng lớp)"}</div><div class="g4"><label>Dời X${num(`anim.${k}.x`, o.x || 0)}</label><label>Dời Y${num(`anim.${k}.y`, o.y || 0)}</label><label>Xoay${num(`anim.${k}.r`, o.r || 0)}</label><label>Phóng${num(`anim.${k}.s`, o.s == null ? 1 : o.s, .05)}</label></div><div class="g4"><label>Đậm (0-1)${num(`anim.${k}.o`, o.o == null ? 1 : o.o, .1)}</label>${k === "open" ? `<label>Dài (giây)${num("anim.open.t", o.t || .9, .1)}</label><label>Trễ${num("anim.open.d", o.d || 0, .1)}</label>` : ""}</div>`; }).join("") : F("Chạm để tới mục", sel("link", L.link || "", [["", "Không"], ...S.design.sections.map(x => [x.id, x.name || x.id])]))}
       <p class="note" style="margin:4px 0 0">Hiệu ứng chạy khi xem thiệp (bấm Xem trước). Trong khung thiết kế, mọi thứ đứng yên để dễ căn chỉnh.</p></details>`;
   }
   function renderProps() {
@@ -787,7 +789,7 @@
         if (k === "anim.parallax") { X.anim = X.anim || {}; if (+v) X.anim.parallax = +v; else delete X.anim.parallax; return; }
         if (/^anim\.(in|loop)\.type$/.test(k) && v === "none") { const part = k.split(".")[1]; if (X.anim) delete X.anim[part]; return; }
         if (k === "props.html") v = sanitize(v);
-        const isNum = /size|lineHeight|letterSpacing|radius|strokeWidth|delay|dur|amp|crop\./.test(k);
+        const isNum = /^anim\.(pre|open)\.|size|lineHeight|letterSpacing|radius|strokeWidth|delay|dur|amp|crop\./.test(k);
         if (isNum) v = v === "" ? undefined : +v;
         setP(X, k, v);
       }, opts);
@@ -866,7 +868,7 @@
       <div class="g2"><label>Khối nhấn${col("theme.block", th.block)}</label><label>Chữ trên khối${col("theme.block-ink", th["block-ink"])}</label></div>
       <p class="sub">Nền toàn thiệp</p>${bgFields("bg.", pg.bg)}
       <p class="sub">Hiệu ứng</p>
-      ${F("Màn mở thiệp", sel("opening.type", (pg.opening || {}).type || "", [["", "Mờ dần"], ["lift", "Thẻ nâng lên"], ["door", "Cửa trượt"], ["envelope", "Phong bì"], ["curtain", "Rèm"], ["gate", "Cổng"], ["book", "Mở sách"], ["envelope-pearl", "Phong bì ngọc (Lan Ngọc)"]]))}
+      ${F("Màn mở thiệp", sel("opening.type", (pg.opening || {}).type || "", [["", "Mờ dần"], ["lift", "Thẻ nâng lên"], ["door", "Cửa trượt"], ["envelope", "Phong bì"], ["curtain", "Rèm"], ["gate", "Cổng"], ["book", "Mở sách"], ["envelope-pearl", "Phong bì ngọc (Lan Ngọc)"], ["stage", "Hoạt cảnh từng lớp"], ["fade", "Mờ dần nhẹ"]]))}
       ${F("Hiệu ứng nền", sel("ambient.type", (pg.ambient || {}).type || "", [["", "Không"], ["fall", "Cánh hoa rơi"]]))}
       ${F("Album", sel("gallery", pg.gallery || "strip", [["strip", "Dải trượt"], ["coverflow", "Băng chuyền 3D"], ["polaroid", "Polaroid"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["stack", "Coverflow phẳng tự chạy"]]))}
       <details class="sec2"><summary>CSS nâng cao (admin)</summary><textarea data-css style="width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px" spellcheck="false">${esc(pg.css || "")}</textarea><button class="pill" data-css-apply style="margin-top:6px">Áp dụng CSS</button></details>

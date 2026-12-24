@@ -550,6 +550,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     let last = null;
     const openM = id => { last = document.activeElement; const m = $("#" + id); m.classList.add("show"); setTimeout(() => (m.querySelector("input,button") || m).focus(), 60); };
     const closeM = m => { m.classList.remove("show"); last && last.focus && last.focus(); };
+    $$(".cv-gift").forEach(b => b.addEventListener("click", () => { if (b.classList.contains("on")) openM("giftM"); else { b.classList.add("on"); b.setAttribute("aria-label", "Xem mã QR lớn và số tài khoản"); } }));
     $$("[data-open]").forEach(b => b.addEventListener("click", () => openM(b.dataset.open)));
     $$(".modal").forEach(m => m.addEventListener("click", ev => { if (ev.target === m || ev.target.closest("[data-close]")) closeM(m); }));
     addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = $(".modal.show"); if (m) closeM(m); } });
@@ -710,7 +711,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     const t = TX.map[tid] || TX.list[0];
     const d = TX.norm(data);
     /* ảnh mẫu chỉ dùng cho bản xem thử của mẫu (chưa có dữ liệu thật), không bao giờ chen vào thiệp của khách */
-    const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
+    const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && ((TX.map[tid] || {}).demo || (window.APP && APP.DEMO_PHOTOS))) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
     const ctx = { e, H, d, o, guestLine, sec, A: window.TXL };
@@ -762,7 +763,7 @@ ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã h
   /* ngữ cảnh hiển thị (dùng cho trình thiết kế canvas: dựng lại từng layer mà không dựng cả thiệp) */
   TX.ctx = function (data, opts = {}) {
     const d = TX.norm(data);
-    const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && window.APP && APP.DEMO_PHOTOS) || [] }, opts);
+    const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && (opts.demo || (window.APP && APP.DEMO_PHOTOS))) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
     return { e, H, d, o, guestLine, sec, A: window.TXL };
