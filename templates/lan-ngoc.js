@@ -205,6 +205,6 @@
   TX.addCanvas({
     id: "lan-ngoc", name: "Lan Ngọc",
     desc: "Phong bì ngọc mở thư, khung kính lượn sóng, lan hồ điệp và ngọc trai; tên hội tụ, thư viện coverflow, hộp quà satin.",
-    tags: ["Sang trọng", "Hồng ngà", "Hoa lan", "Ngọc trai"], color: "Hồng", badge: "Canvas", hidden: true
+    tags: ["Sang trọng", "Hồng ngà", "Hoa lan", "Ngọc trai"], color: "Hồng", badge: "Mới"
   }, design);
 })();
