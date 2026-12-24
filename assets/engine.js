@@ -7,7 +7,7 @@
 (function () {
   const e = s => U.esc(s);
   const TX = { list: [], map: {} };
-  TX.add = t => { if (!t.hidden) TX.list.push(t); TX.map[t.id] = t; };   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
+  TX.add = t => { if (!t.hidden) { TX.list.push(t); TX.list.sort((a, b) => (b.added || "").localeCompare(a.added || "")); } TX.map[t.id] = t; };   /* added "YYYY-MM-DD": mẫu mới nhất đứng đầu */   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
 
   TX.sample = () => ({
     title: "Save the date",

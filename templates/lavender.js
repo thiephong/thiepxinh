@@ -181,6 +181,6 @@
   TX.addCanvas({
     id: "lavender", name: "Lavender",
     desc: "Tử đằng và oải hương tím mộng mơ, thẻ kính mờ, tên in hoa Playfair, coverflow lớn, phong bì lavender mừng cưới.",
-    tags: ["Mộng mơ", "Tím", "Hoa tử đằng", "Lavender"], color: "Tím", badge: "Mới"
+    tags: ["Mộng mơ", "Tím", "Hoa tử đằng", "Lavender"], color: "Tím", badge: "Mới", added: "2026-12-24"
   }, design);
 })();
