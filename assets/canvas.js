@@ -350,7 +350,7 @@
       kind: "canvas", design,
       fonts: pg.fonts || "family=Be+Vietnam+Pro:wght@400;500;600",
       palette: pg.theme || {},
-      anim: { open: (pg.opening || {}).type || "", ambient: (pg.ambient || {}).type || "", sprites: ((pg.ambient || {}).sprites || []).map(TXC.src), gallery: pg.gallery || "strip", burst: false },
+      anim: { open: (pg.opening || {}).type || "", ambient: (pg.ambient || {}).type || "", sprites: ((pg.ambient || {}).sprites || []).map(TXC.src), gallery: pg.gallery || "strip", giftEnv: pg.giftEnv ? Object.fromEntries(Object.entries(pg.giftEnv).map(([a, b]) => [a, TXC.src(b)])) : null, burst: false },
       order, sections: all,
       cover: ctx => TXC.cover(design, ctx),
       css: TXC.CSS + "\n" + (pg.css || ""),

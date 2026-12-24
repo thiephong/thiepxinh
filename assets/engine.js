@@ -123,7 +123,7 @@
     if (!pics.length) pics = o.demoPhotos.length ? o.demoPhotos.slice(1, 9) : ["", "", "", ""];
     const mode = d.gallery || o.gallery || "3d";
     if (mode === "strip" || mode === "coverflow") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-strip${mode === "coverflow" ? " cf" : ""} rv" data-strip tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gs"><div class="gsi">${H.ph(p, "Ảnh " + (i + 1))}</div></div>`).join("")}</div></section>`;
-    if (mode === "stack") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-stack rv" id="gstack" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gk">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
+    if (mode === "stack") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-stack rv" id="gstack" tabindex="0" aria-label="Album ảnh, vuốt ngang để xem">${pics.map((p, i) => `<div class="gk">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}<div class="gd" aria-hidden="true">${pics.map(() => "<i></i>").join("")}</div></div></section>`;
     if (mode === "polaroid") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-pola">${pics.map((p, i) => `<figure class="gp" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg" data-a="fall" data-d="${(i % 2) * 120}">${H.ph(p, "Ảnh " + (i + 1))}</figure>`).join("")}</div></section>`;
     if (mode === "grid" || mode === "mosaic") return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2><div class="g-${mode} rv">${pics.map((p, i) => `<div class="gi">${H.ph(p, "Ảnh " + (i + 1))}</div>`).join("")}</div></section>`;
     return `<section class="sec s-album"><h2 class="rv">Album ảnh</h2>
@@ -176,7 +176,16 @@
   };
   sec.rsvp = d => `<section class="sec s-rsvp" id="rsvpSec"><div class="sheet inline rv" id="rsvp">${rsvpForm(d)}</div></section>`;
   sec.wishes = () => `<section class="sec s-book"><h2 class="rv">Sổ lưu bút</h2><div class="wish-list rv"><div class="wish-roll" id="roll"></div></div><div class="btns rv"><button class="btn solid" type="button" data-open="wishM">Gửi lời chúc</button></div></section>`;
-  sec.gift = () => `<section class="sec s-gift"><h2 class="rv">Hộp quà mừng</h2>
+  /* phong bì nhiều lớp: chạm → nắp lật ra sau, thẻ QR + ảnh cưới + hoa trượt lên; chạm lần nữa → cửa sổ mừng cưới (QR lớn, sao chép STK) */
+  const giftEnv = (d, o, E) => {
+    const bk = d.banks.filter(b => b.num).slice(0, 2), ph = d.photos.cover || d.photos.album.filter(Boolean)[0] || o.demoPhotos[0] || "";
+    const qr = b => { const u = H.vietqr(b); return `<span class="ec q"><b>${e(b.bank)}</b>${u ? `<img src="${e(u)}" alt="Mã QR ${e(b.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">` : ""}<i${u ? ' style="display:none"' : ""}>${e(b.num)}</i><small>${e(b.who || b.name)}</small></span>`; };
+    const im = (c, u) => u ? `<img class="${c}" src="${e(u)}" alt="" aria-hidden="true">` : "";
+    return `<section class="sec s-gift"><h2 class="rv">Hộp quà mừng</h2>
+    <button class="envl n${bk.length}" type="button" id="giftBtn" aria-expanded="false" aria-label="Mở phong bì mừng cưới">${im("ei", E.inner)}<span class="ef">${im("", E.flap)}</span>${ph ? `<span class="ec p">${im("", ph)}</span>` : ""}${bk.map(qr).join("")}${im("eh", E.tips)}${im("eb", E.front)}${im("es", E.seal)}</button>
+    <p class="hint">Chạm vào phong bì để mở</p></section>`;
+  };
+  sec.gift = (d, o) => o && o.giftEnv ? giftEnv(d, o, o.giftEnv) : `<section class="sec s-gift"><h2 class="rv">Hộp quà mừng</h2>
     <button class="box rv" type="button" id="giftBtn" aria-label="Mở hộp quà mừng"><span class="shadow"></span><span class="base"></span><span class="rib"></span><span class="lidgrp"><span class="lid"></span><svg class="bow" viewBox="0 0 70 34"><path d="M35 26C24 8 6 4 4 14s16 14 31 12zM35 26C46 8 64 4 66 14S50 28 35 26z"/><circle cx="35" cy="26" r="6"/></svg></span><i class="spark" style="left:-6px;top:40px"></i><i class="spark" style="right:-4px;top:70px;animation-delay:1s"></i></button>
     <p class="hint">Nhấn để mở</p></section>`;
   sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot rv">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; };
@@ -350,6 +359,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .lb.show{opacity:1;pointer-events:auto}
 .lb img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px}
+.lb .ct{position:absolute;top:28px;left:0;right:0;text-align:center;color:#fff;font:500 14px var(--sans);opacity:.8;pointer-events:none}
 .lb .x{top:16px;right:16px}.lb .pv{left:10px;top:50%}.lb .nx{right:10px;top:50%}
 .slide img{cursor:zoom-in}
 .expired{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.75);color:#fff;text-align:center;padding:30px;font:18px/1.6 var(--sans)}
@@ -384,6 +394,28 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .gsi{transform:scale(calc(.86 + .14 * var(--k,1)));opacity:calc(.45 + .55 * var(--k,1));transition:transform .2s linear,opacity .2s linear}
 .g-stack{position:relative;height:300px;margin:6px 0 10px;touch-action:pan-y;user-select:none;outline:0}
 .g-stack .gk{position:absolute;top:0;bottom:0;left:30%;width:40%;transform-origin:center;transition:transform .5s cubic-bezier(.25,.46,.45,.94),opacity .5s;will-change:transform,opacity}
+.g-stack .gk{cursor:pointer}
+.g-stack .gd{position:absolute;left:0;right:0;bottom:7px;z-index:11;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.g-stack .gd i{width:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.65);box-shadow:0 0 2px rgba(0,0,0,.35);transition:width .3s}.g-stack .gd i.on{width:13px;background:#fff}
+.envl{position:relative;display:block;width:358px;max-width:88%;aspect-ratio:760/482;margin:37px auto 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:var(--sans)}
+.envl>*{position:absolute}.envl>img{display:block;pointer-events:none}
+.envl .ei,.envl .eb{inset:0;width:100%;height:100%}.envl .ei{z-index:1}.envl .eb{z-index:5;filter:drop-shadow(0 -2px 3px rgba(70,40,90,.22))}
+.envl .ef{left:0;top:0;width:100%;height:70.54%;z-index:6;transform-origin:50% 1.5%;transform:perspective(900px) rotateX(0) scaleY(1.07);filter:drop-shadow(0 4px 4px rgba(70,40,90,.3));transition:transform .75s cubic-bezier(.4,.1,.3,1),z-index 0s .34s,filter .4s}
+.envl .ef img{display:block;width:100%;height:100%}
+.envl .es{z-index:7;left:37.2%;top:33%;width:25.7%;filter:drop-shadow(0 3px 4px rgba(70,30,60,.35))}
+.envl .ec{z-index:3;border-radius:3px;overflow:hidden;box-shadow:0 5px 14px rgba(60,35,80,.3);opacity:0;transform:translateY(0) rotate(0);transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .15s}
+.envl .p{z-index:2;width:36%;aspect-ratio:3/4;top:12%;left:32%;border:4px solid #fff;background:#fff}.envl .p img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.envl .q{width:41%;aspect-ratio:3/4;top:14%;left:7%;padding:8px 9px 0;background:linear-gradient(150deg,#fff,#f4ecf8);color:var(--ink);text-align:center;display:block}
+.envl .q b{display:block;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.envl .q small{display:block;font-size:10.5px;line-height:1.4;opacity:.8}.envl .q i{display:block;margin:38% 0;font:600 12px var(--sans);word-break:break-all}
+.envl .q img{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin:3px 0 1px;background:#fff;border-radius:3px}
+.envl.n1 .q{left:51%}.envl.n1 .p{left:9%;width:40%}.envl.n2 .q+.q{left:52%}
+.envl .eh{z-index:4;left:37%;width:26%;bottom:18%;opacity:0;transform:translateY(12%);transition:transform .6s cubic-bezier(.25,.1,.25,1),opacity .15s}
+.envl.on .ef{z-index:1;transform:perspective(900px) rotateX(180deg) scaleY(1);filter:brightness(.9)}
+.envl.on .ec,.envl.on .eh{opacity:1}
+.envl.on .q{transform:translateY(-73%) rotate(-5deg);transition-delay:.5s,.45s}.envl.on.n2 .q+.q,.envl.on.n1 .q{transform:translateY(-73%) rotate(5deg);transition-delay:.6s,.5s}
+.envl.on .p{transform:translateY(-104%) rotate(-1deg);transition-delay:.4s,.4s}.envl.on.n1 .p{transform:translateY(-66%) rotate(-6deg)}
+.envl.on .eh{transform:translateY(-40%);transition-delay:.65s,.55s}
+@media (prefers-reduced-motion:reduce){.envl *{transition:none!important}}
 .g-stack .gk .ph,.g-stack .gk img{width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 1.5px 5px rgba(0,0,0,.2);display:block}
 .g-strip.cf{perspective:900px;gap:0;padding:26px 22% 18px}.g-strip.cf .gs{flex-basis:58%}
 .g-strip.cf .gsi{transform:rotateY(calc((1 - var(--k,1)) * var(--s,0) * -38deg)) scale(calc(.78 + .22 * var(--k,1)));opacity:calc(.55 + .45 * var(--k,1));box-shadow:0 18px 30px -16px rgba(0,0,0,.4);border-radius:14px;overflow:hidden;transform-style:preserve-3d}
@@ -465,25 +497,30 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     /* thư viện "stack": ảnh giữa 40% bề ngang, hai bên thu nhỏ dần (.8/.65/.48) và mờ dần, tự chuyển 3s, vuốt được */
     const gk = $("#gstack");
     if (gk) {
-      const cards = $$(".gk", gk), n = cards.length; let cur = 0, touched = false;
+      const cards = $$(".gk", gk), n = cards.length, dots = $$(".gd i", gk); let cur = 0, hold = 0, sx = null, moved = false;
+      const rest = () => { hold = Date.now() + 6000; };   /* khách vừa chạm: ngừng tự chạy 6 giây */
       const SC = [1, .8, .65, .48], OP = [1, 1, .3, 0];
-      const lay = () => cards.forEach((c, i) => { let k = i - cur; if (k > n / 2) k -= n; if (k < -n / 2) k += n; const a = Math.min(3, Math.abs(k)); c.style.transform = `translateX(${k * 65}%) scale(${a > 3 ? .48 : SC[a]})`; c.style.opacity = Math.abs(k) > 3 ? 0 : OP[a]; c.style.zIndex = 10 - a; c.style.pointerEvents = Math.abs(k) <= 1 ? "auto" : "none"; });
-      const go = i => { cur = (i + n) % n; lay(); };
+      const lay = () => cards.forEach((c, i) => { let k = i - cur; if (k > n / 2) k -= n; if (k < -n / 2) k += n; const a = Math.min(3, Math.abs(k)); c.style.transform = `translateX(${k * 65}%) scale(${a > 3 ? .48 : SC[a]})`; c.style.opacity = Math.abs(k) > 3 ? 0 : OP[a]; c.style.zIndex = 10 - a; c.style.pointerEvents = Math.abs(k) <= 2 ? "auto" : "none"; dots[i] && dots[i].classList.toggle("on", !k); });
+      const go = gk.go = i => { cur = (i + n) % n; lay(); };
       lay();
-      let sx = 0; gk.addEventListener("touchstart", ev => { sx = ev.touches[0].clientX; touched = true; }, { passive: true });
-      gk.addEventListener("touchend", ev => { const dx = ev.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
-      gk.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") go(cur + 1); if (ev.key === "ArrowLeft") go(cur - 1); });
-      if (!reduce) setInterval(() => { const r = gk.getBoundingClientRect(); if (!touched && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3000);
+      /* vuốt / kéo chuột để lướt; chạm ảnh bên cạnh → ảnh đó vào giữa; chạm ảnh giữa → xem toàn màn hình */
+      gk.addEventListener("pointerdown", ev => { sx = ev.clientX; moved = false; rest(); });
+      gk.addEventListener("dragstart", ev => ev.preventDefault());
+      addEventListener("pointerup", ev => { if (sx == null) return; const dx = ev.clientX - sx; sx = null; if (Math.abs(dx) > 30) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { moved = false; }, 60); } });
+      addEventListener("pointercancel", () => { sx = null; });
+      gk.addEventListener("click", ev => { const c = ev.target.closest(".gk"), i = cards.indexOf(c); if (moved || (c && i !== cur)) { ev.stopPropagation(); if (!moved) go(i); } }, true);
+      gk.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") { rest(); go(cur + 1); } if (ev.key === "ArrowLeft") { rest(); go(cur - 1); } });
+      if (!reduce) setInterval(() => { const r = gk.getBoundingClientRect(); if (Date.now() > hold && sx == null && !document.querySelector(".lb.show") && r.top < innerHeight && r.bottom > 0) go(cur + 1); }, 3000);
     }
     {
       /* xem ảnh toàn màn hình */
       const imgs = $$(".s-album img");
       if (imgs.length) {
         const lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Xem ảnh");
-        lb.innerHTML = `<img alt=""><button class="x" type="button" aria-label="Đóng">×</button><button class="pv" type="button" aria-label="Ảnh trước">‹</button><button class="nx" type="button" aria-label="Ảnh sau">›</button>`;
+        lb.innerHTML = `<img alt=""><span class="ct"></span><button class="x" type="button" aria-label="Đóng">×</button><button class="pv" type="button" aria-label="Ảnh trước">‹</button><button class="nx" type="button" aria-label="Ảnh sau">›</button>`;
         document.body.appendChild(lb);
         let li = 0;
-        const show = i => { li = (i + imgs.length) % imgs.length; lb.querySelector("img").src = imgs[li].src; };
+        const show = i => { li = (i + imgs.length) % imgs.length; lb.querySelector("img").src = imgs[li].src; lb.querySelector(".ct").textContent = `${li + 1} / ${imgs.length}`; if (gk && imgs[li].closest(".gk")) gk.go(li); };
         imgs.forEach((im, i) => im.addEventListener("click", () => { show(i); lb.classList.add("show"); }));
         lb.addEventListener("click", ev => { if (ev.target.closest(".pv")) show(li - 1); else if (ev.target.closest(".nx")) show(li + 1); else lb.classList.remove("show"); });
         addEventListener("keydown", ev => { if (!lb.classList.contains("show")) return; if (ev.key === "Escape") lb.classList.remove("show"); if (ev.key === "ArrowRight") show(li + 1); if (ev.key === "ArrowLeft") show(li - 1); });
@@ -549,7 +586,12 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       }
     };
     const gb = $("#giftBtn");
-    if (gb) gb.addEventListener("click", () => { const r = gb.getBoundingClientRect(); gb.classList.add("opened"); confetti(r.left + r.width / 2, r.top + r.height / 3, 40); setTimeout(() => { openM("giftM"); gb.classList.add("was"); gb.classList.remove("opened"); }, reduce ? 0 : 700); });
+    if (gb && gb.classList.contains("envl")) gb.addEventListener("click", () => {
+      if (gb.classList.contains("on")) return openM("giftM");
+      gb.classList.add("on"); gb.setAttribute("aria-expanded", "true"); gb.setAttribute("aria-label", "Xem mã QR lớn và số tài khoản");
+      const h = gb.parentElement.querySelector(".hint"); if (h) h.textContent = "Chạm vào thẻ để xem QR lớn & sao chép số tài khoản";
+    });
+    else if (gb) gb.addEventListener("click", () => { const r = gb.getBoundingClientRect(); gb.classList.add("opened"); confetti(r.left + r.width / 2, r.top + r.height / 3, 40); setTimeout(() => { openM("giftM"); gb.classList.add("was"); gb.classList.remove("opened"); }, reduce ? 0 : 700); });
     const banks = $(".banks");
     if (banks) banks.addEventListener("click", ev => { const b = ev.target.closest(".copy"); if (!b) return; navigator.clipboard.writeText(b.dataset.num).then(() => { b.textContent = "Đã sao chép"; }, () => { b.textContent = b.dataset.num; }); });
 
@@ -672,7 +714,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
     const ctx = { e, H, d, o, guestLine, sec, A: window.TXL };
-    o.gallery = t.anim && t.anim.gallery;
+    o.gallery = t.anim && t.anim.gallery; o.giftEnv = t.anim && t.anim.giftEnv;
     const S = d.show;
     if (t.order) {
       /* mẫu tự khai báo thứ tự section; section riêng của mẫu ghi đè section chung */
@@ -697,7 +739,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       S.dress && (d.dress || []).length ? sec.dress(d) : "",
       S.rsvp && d.rsvp.mode === "inline" ? sec.rsvp(d) : "",
       S.wishes ? sec.wishes(d) : "",
-      S.gift && d.banks.some(b => b.num) ? sec.gift(d) : "",
+      S.gift && d.banks.some(b => b.num) ? sec.gift(d, o) : "",
       S.thanks ? sec.thanks(d) : ""
     ].join("\n");
     const [a, b] = H.names(d);

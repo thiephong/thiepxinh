@@ -24,3 +24,9 @@
   - Hệ thống Thiệp Xinh cần một màn chạm để mở, để trình duyệt cho phép phát nhạc. Tôi dùng màn mở mờ dần, đơn giản nhất.
   - Form xác nhận tham dự mở trong cửa sổ của hệ thống, không nhập ngay trong thẻ như mẫu gốc.
   - Phong bì mừng cưới chuyển trạng thái đóng → mở bằng hai ảnh, không có các lớp nắp lật và thẻ trượt riêng như mẫu gốc. Mã QR hiện trong cửa sổ quà mừng của hệ thống.
+
+## Phong bì mừng cưới nhiều lớp và album chạm để lướt (24/12)
+- `page.giftEnv` (inner, flap, front, seal, tips) bật phong bì 3 lớp trong `engine.js` (`giftEnv`, class `.envl`). Mẫu không khai báo vẫn dùng hộp quà cũ.
+- Lớp ảnh cắt từ hai ảnh phong bì AI bằng `tools/tach-lop-phong-bi.py`.
+- Chạm lần 1: nắp lật ra sau, ảnh cưới + thẻ VietQR (tối đa 2) + hoa trượt lên. Chạm lần 2: cửa sổ QR lớn, sao chép STK. Ảnh QR lỗi mạng thì thẻ hiện số tài khoản.
+- Album `stack`: chạm ảnh bên → vào giữa; chạm ảnh giữa → toàn màn hình; vuốt/kéo chuột; chấm vị trí; ngừng tự chạy 6 giây sau khi chạm. Lan Ngọc dùng chung.

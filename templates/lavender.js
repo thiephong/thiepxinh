@@ -26,6 +26,7 @@
       theme: { outer: `#e6d6e8 url('${LIB("backgrounds", "lavender-mist")}') center/cover fixed`, bg: "#eee2ee", bg2: "#f4ecf4", ink: INK, soft: "#8a6f93", accent: INK, "accent-ink": "#fff", hl: "#f3e9f3", gold: "#b08fbf", petals: "#c9a9e0,#e3cdf0", confetti: "#a98bdc,#c9a9e0,#f3a6c4,#e9def2", line: "#dccbe0", block: "rgba(248,244,236,.3)", "block-ink": INK },
       opening: { type: "fade" },
       gallery: "stack",
+      giftEnv: { inner: "lib:decorations/lav-env-inner", flap: "lib:decorations/lav-env-flap", front: "lib:decorations/lav-env-front", seal: "lib:decorations/lav-env-seal", tips: "lib:flowers/lavender-tips" },
       css: `
 .cv::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.1;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .3 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .lv-heart{display:flex;align-items:center;gap:7px;justify-content:center}.lv-heart::before,.lv-heart::after{content:"";flex:1;height:1px;background:${INK};opacity:.75}
@@ -41,14 +42,7 @@
 .cv-cal .grid .wd::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:${Z(38)}px;height:${Z(34)}px;transform:translate(-50%,-52%);background:linear-gradient(135deg,#f3a6c4,#a98bdc);clip-path:path("M${Z(19)} ${Z(34)}C${Z(6)} ${Z(24)} 0 ${Z(17)} 0 ${Z(10)} 0 ${Z(4.4)} ${Z(4.4)} 0 ${Z(9.7)} 0 ${Z(13.3)} 0 ${Z(16.4)} ${Z(2)} ${Z(19)} ${Z(5)} ${Z(21.6)} ${Z(2)} ${Z(24.7)} 0 ${Z(28.3)} 0 ${Z(33.6)} 0 ${Z(38)} ${Z(4.4)} ${Z(38)} ${Z(10)} ${Z(38)} ${Z(17)} ${Z(32)} ${Z(24)} ${Z(19)} ${Z(34)}Z")}
 .s-album h2,.s-gift h2{display:none}
 .s-album{padding:0}.g-stack{height:${Z(402)}px}.g-stack .gk{left:19%;width:62%}
-.s-gift{padding-top:0}.s-gift .hint{font-size:0!important;margin-top:4px}.s-gift .hint::after{content:"Chạm vào phong bì để mở";font:500 ${Z(12)}px ${SANS};color:${INK}}
-.box.was+.hint::after{content:"Xem lại thông tin mừng cưới"}
-.box{position:relative;overflow:visible;width:${Z(312)}px;height:${Z(198)}px;margin:${Z(32)}px auto 0;animation:none;background:url('${LIB("decorations", "lavender-envelope-closed")}') center/contain no-repeat}
-.box::before{content:"";position:absolute;inset:0;background:inherit;transition:opacity .3s}
-.box.opened,.box.was{background-image:none}
-.box::after{content:"";position:absolute;left:-1.5%;right:0;bottom:0;height:${Z(325)}px;transform:translateY(18px);background:url('${LIB("decorations", "lavender-envelope-open")}') bottom/contain no-repeat;opacity:0;transition:opacity .45s cubic-bezier(.25,.1,.25,1),transform .6s cubic-bezier(0,.55,.45,1)}
-.box.opened::after,.box.was::after{opacity:1;transform:none}
-.box .base,.box .lid,.box .rib,.box .bow,.box .shadow,.box .lidgrp{display:none}
+.s-gift{padding-top:0}.s-gift .hint{margin-top:${Z(8)}px;font:500 ${Z(12)}px ${SANS};color:${INK};letter-spacing:0;text-transform:none}
 .thanks{display:none}`
     },
     cover: { bg: { image: "lib:backgrounds/lavender-mist", size: "cover", position: "center", color: "#eadcea" }, h: 931 },
