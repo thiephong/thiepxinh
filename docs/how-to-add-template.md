@@ -126,3 +126,8 @@ Một thiết kế có thể sinh nhiều mẫu chỉ khác bảng màu. Trong f
 
 ## Hạng mẫu
 Mẫu mới mặc định là Tiêu chuẩn. Muốn xếp Cao cấp, thêm mã mẫu vào `PREMIUM` ở cả `assets/config.js` và `backend/Code.gs`, rồi triển khai lại Apps Script.
+
+## Ảnh bìa cho trang chủ (bắt buộc)
+
+Trang chủ hiện ảnh chụp sẵn trong `assets/thumb/`, không chạy thiệp thật, vì nhiều thiệp chạy cùng lúc làm Safari trên iPhone sập trang.
+Thêm mẫu mới hoặc sửa phần bìa thì chạy `python3 tools/chup-anh-bia.py <id>` rồi tăng `THUMB_V` trong `assets/app.js` và `?v=` của `app.js`.

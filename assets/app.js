@@ -2,6 +2,7 @@
 (function () {
   const A = window.APP, e = U.esc;
   const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="24" rx="4" fill="#f6e4e8" stroke="#a3324f" stroke-width="1.6"/><path d="M4 11l16 12 16-12" fill="none" stroke="#a3324f" stroke-width="1.6"/><path d="M20 29s-7-4.3-7-8.8a3.6 3.6 0 0 1 7-1.4 3.6 3.6 0 0 1 7 1.4c0 4.5-7 8.8-7 8.8z" fill="#a3324f"/></svg>`;
+  const THUMB_V = 1;   /* tăng số này mỗi khi chụp lại ảnh bìa */
   window.App = {
     LOGO,
     header(active) {
@@ -84,17 +85,29 @@
       const f = d.querySelector("#fake");
       if (f) f.onclick = async () => { await API.demoActivate(id, upTo); App.close(d); U.toast("Đã kích hoạt (demo)"); onDone && onDone(); };
     },
-    /* iframe thiệp thu nhỏ, tự co theo khung */
+    /* Hình thiệp thu nhỏ. Dữ liệu mẫu thì dùng ảnh chụp sẵn assets/thumb (tạo bằng tools/chup-anh-bia.py);
+       có dữ liệu riêng (thiệp của khách) hoặc chưa có ảnh thì chạy thiệp thật trong iframe, CHỈ khi khung gần màn hình.
+       Không đặt nhiều iframe cùng lúc: mỗi thiệp tốn hàng chục MB ảnh, Safari trên iPhone sẽ sập trang. */
     mini(el, tid, data, opts) {
-      const f = document.createElement("iframe");
-      f.title = "Xem trước mẫu " + (TX.map[tid] ? TX.map[tid].name : "");
-      f.setAttribute("loading", "lazy");
-      f.setAttribute("tabindex", "-1");
-      f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts));
-      el.appendChild(f);
-      const fit = () => { const k = el.clientWidth / 390; if (!k) return; f.style.transform = `scale(${k})`; if (el.clientHeight) f.style.height = Math.ceil(el.clientHeight / k) + "px"; };
-      new ResizeObserver(fit).observe(el); fit();
-      return f;
+      const name = "Xem trước mẫu " + (TX.map[tid] ? TX.map[tid].name : "");
+      if (data) return App.miniLive(el, tid, data, opts, name);
+      const im = new Image();
+      im.alt = name; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; im.width = 560; im.height = 862;
+      im.onerror = () => { im.remove(); App.miniLive(el, tid, data, opts, name); };
+      el.appendChild(im);
+      im.src = `assets/thumb/${encodeURIComponent(tid)}-${opts && opts.cover ? "c" : "p"}.webp?v=${THUMB_V}`;
+    },
+    miniLive(el, tid, data, opts, name) {
+      let f = null;
+      const fit = () => { if (!f) return; const k = el.clientWidth / 390; if (!k) return; f.style.transform = `scale(${k})`; if (el.clientHeight) f.style.height = Math.ceil(el.clientHeight / k) + "px"; };
+      new ResizeObserver(fit).observe(el);
+      new IntersectionObserver(es => {
+        const on = es[es.length - 1].isIntersecting;
+        if (on && !f) {
+          f = document.createElement("iframe"); f.title = name; f.setAttribute("tabindex", "-1");
+          f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts)); el.appendChild(f); fit();
+        } else if (!on && f) { f.remove(); f = null; }
+      }, { rootMargin: "150px" }).observe(el);
     }
   };
 })();

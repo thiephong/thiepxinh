@@ -19,6 +19,9 @@ with sync_playwright() as p:
     n=pg.evaluate("[TX.list.length,TX.list.filter(t=>App.premium(t.id)).length]")
     ck('Bảng giá có hai hạng',pg.locator('#price .plan').count()==2 and '99.000' in pg.inner_text('#price') and '149.000' in pg.inner_text('#price'))
     pg.locator('#gia').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); shot('gia')
+    import os; thieu=[f'{t}-{k}' for t in pg.evaluate("TX.list.map(t=>t.id)") for k in 'cp' if not os.path.exists(f'assets/thumb/{t}-{k}.webp')]
+    ck('Mẫu công khai nào cũng có ảnh bìa (tools/chup-anh-bia.py)',not thieu,thieu)
+    ck('Trang chủ không chạy thiệp thật (tránh sập Safari iPhone)',pg.locator('.mini iframe').count()==0,pg.locator('.mini iframe').count())
     ck('Trang chủ không tràn ngang',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     pg.locator('#price .pr').click(); pg.wait_for_timeout(2500); shot('loc')
     ck('Bấm bảng giá thì lọc đúng mẫu Cao cấp',pg.locator('#grid .tile').count()==n[1] and pg.locator('#grid .tier.cc').count()==n[1],n)
