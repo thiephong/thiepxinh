@@ -70,10 +70,12 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit}
 .tile .card3{padding:10px 10px 18px;transition:transform .3s}
 .tile button:hover .card3{transform:translateY(-6px) rotate(-1deg)}
-.tile .sticker{position:absolute;top:22px;left:22px;font-size:15px;padding:5px 16px;transform:rotate(-6deg)}
-.tile .pr3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 8px 0}
-.tile .cost{font:800 17px var(--nun);color:var(--pink)}
-.tile .tier{padding:3px 11px;border-radius:999px;font:800 13px var(--nun);background:linear-gradient(120deg,#d9b566,#f7e7b6 50%,#d9b566);color:#4a3310}
+.tile .sticker{position:absolute;top:20px;left:20px;padding:4px 10px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
+/* nhãn hạng: viên nhỏ chữ hoa ở góc phải ảnh */
+.tier{display:inline-block;padding:4px 10px;border-radius:999px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.tier.cc{background:linear-gradient(90deg,#ee9a00,#e4570c)}.tier.tc{background:linear-gradient(90deg,#7a35e0,#a94be6)}
+@media(max-width:480px){.tile .tier,.tile .sticker{top:17px!important;padding:3px 8px!important;font-size:10px!important;letter-spacing:.02em!important}.tile .tier{right:17px!important}.tile .sticker{left:17px!important}}
+.tile .tier{position:absolute;z-index:4;top:20px;right:20px;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
 .tile b{display:block;font:800 21px var(--round);margin:14px 8px 0}
 .tile small{display:block;color:var(--muted);font-weight:700;margin:0 8px}
 
@@ -146,7 +148,11 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 @media(max-width:620px){.stamp{position:relative;right:auto;bottom:auto;margin:30px auto 0}}
 
 /* TẤT CẢ MẪU */
-.chips3{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.seg3{display:flex;width:max-content;max-width:100%;margin:22px auto 0;padding:5px;gap:4px;border-radius:999px;background:#fff;box-shadow:0 8px 24px -14px rgba(120,50,70,.45),0 0 0 1px #f3e4e2}
+.seg3 button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font:800 15px var(--nun);color:var(--ink2);cursor:pointer}
+.seg3 button[aria-pressed=true]{background:var(--pink);color:#fff}
+.cnt3{margin-top:16px;text-align:center;font-weight:700;font-size:15px;color:var(--muted)}.cnt3 b{color:var(--ink2)}
+.chips3{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .chips3 button{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid #f0e2e0;background:#fff;font:800 15px var(--nun);color:var(--muted)}
 .chips3 button[aria-pressed=true]{background:var(--ink2);border-color:var(--ink2);color:#fff}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,230px),1fr));gap:18px;margin-top:28px}
@@ -181,8 +187,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .prev .mini{width:min(300px,78vw);margin:16px auto 0;aspect-ratio:390/700;border-radius:22px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
 .prev .mini iframe{pointer-events:auto}
 .prev .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.prev .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.prev .tg span{font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pinkl);color:var(--pink2)}
+.prev .tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.prev .tg span:not(.tier){font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pinkl);color:var(--pink2)}
 </style>
 </head>
 <body>
@@ -283,7 +289,9 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     <div class="wrap">
       <p class="eyebrow2">Kho mẫu</p>
       <h2 class="pop">Mẫu thiệp cưới online đẹp</h2>
-      <div class="chips3" id="chips" role="group" aria-label="Lọc mẫu"></div>
+      <div class="seg3" id="tiers" role="group" aria-label="Lọc theo hạng"></div>
+      <div class="chips3" id="chips" role="group" aria-label="Lọc theo phong cách"></div>
+      <p class="cnt3" id="cntT" aria-live="polite"></p>
       <div class="grid3" id="grid"></div>
     </div>
   </section>
@@ -381,7 +389,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   card("side r float", pick(1), { cover: true });
 
   /* đường ray mẫu */
-  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${t.badge ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small><div class="pr3"><span class="cost">${U.money(App.price(t.id))}</span>${App.premium(t.id) ? `<span class="tier">Cao cấp</span>` : ""}</div></div></button></div>`;
+  const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
+  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${tierTag(t)}${t.badge && (t.badge !== "Mới" || t.added) ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
   const fill = (host, list) => { host.innerHTML = list.map(tile).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
   fill($("rail"), L.length < 5 ? [...L, ...L].slice(0, 5) : L);
 
@@ -397,15 +406,22 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("tagw").innerHTML = `${e(P.dow)}, ${P.d}.${P.m}.${P.y}<span>${e(S.party.venue)}</span>`;
 
   /* tất cả mẫu + lọc */
-  const TIERS = ["Cao cấp", "Tiêu chuẩn"], hit = t => tag === "Tất cả" || (TIERS.includes(tag) ? App.tierName(t.id) === tag : t.tags.includes(tag));
-  /* chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn */
-  const cnt = {}; L.forEach(t => t.tags.forEach(x => cnt[x] = (cnt[x] || 0) + 1));
-  const tags = ["Tất cả", ...TIERS, ...Object.keys(cnt).filter(x => cnt[x] >= 3).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8)];
-  let tag = "Tất cả";
-  const drawChips = () => { $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join(""); };
-  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; tag = b.textContent; drawChips(); fill($("grid"), L.filter(hit)); };
-  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (!a) return; tag = a.dataset.tier; drawChips(); fill($("grid"), L.filter(hit)); };
-  drawChips(); fill($("grid"), L);
+  const TIERS = ["Tất cả", "Cao cấp", "Tiêu chuẩn"];
+  let tier = "Tất cả", tag = "";
+  /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
+  const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
+  const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
+  const drawGrid = () => {
+    $("tiers").innerHTML = TIERS.map(x => `<button type="button" aria-pressed="${x === tier}">${x}</button>`).join("");
+    $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join("");
+    const list = L.filter(t => (tier === "Tất cả" || App.tierName(t.id) === tier) && (!tag || t.tags.includes(tag)));
+    $("cntT").innerHTML = list.length ? `Hiển thị <b>${list.length}</b> mẫu thiệp` : "Chưa có mẫu nào hợp cả hai lựa chọn. Hãy bỏ bớt một lựa chọn.";
+    fill($("grid"), list);
+  };
+  $("tiers").onclick = ev => { const b = ev.target.closest("button"); if (b) { tier = b.textContent; drawGrid(); } };
+  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { tag = tag === b.textContent ? "" : b.textContent; drawGrid(); } };
+  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tag = ""; drawGrid(); } };
+  drawGrid();
 
   /* hỏi đáp */
   const FAQ = [
@@ -422,7 +438,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   /* xem trước một mẫu */
   function preview(t) {
     const d = App.dialog(`<div class="prev"><h3>${e(t.name)}</h3><p style="color:var(--soft);margin-top:6px">${e(t.desc)}</p>
-      <div class="tg"><span><b>${App.tierName(t.id)} · ${U.money(App.price(t.id))}</b></span>${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
+      <div class="tg">${tierTag(t)}${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
       <div class="mini" id="pv"></div>
       <div class="acts"><a class="btn primary" href="editor.html?tpl=${e(t.id)}">+ Dùng mẫu này</a><a class="btn" href="t.html?demo=${e(t.id)}">Xem thiệp mẫu</a></div></div>`);
     const m = d.querySelector("#pv"), f = document.createElement("iframe");
