@@ -91,11 +91,62 @@
     mini(el, tid, data, opts) {
       const name = "Xem trước mẫu " + (TX.map[tid] ? TX.map[tid].name : "");
       if (data) return App.miniLive(el, tid, data, opts, name);
+      el.dataset.tid = tid;
       const im = new Image();
       im.alt = name; im.loading = "lazy"; im.decoding = "async"; im.draggable = false; im.width = 560; im.height = 862;
       im.onerror = () => { im.remove(); App.miniLive(el, tid, data, opts, name); };
       el.appendChild(im);
       im.src = `assets/thumb/${encodeURIComponent(tid)}-${opts && opts.cover ? "c" : "p"}.webp?v=${THUMB_V}`;
+    },
+    /* Máy tính: để chuột lên thiệp thì thiệp tự mở rồi tự cuộn ngay trong khung, rời chuột thì về ảnh bìa.
+       Mỗi lúc chỉ chạy MỘT thiệp, không tiếng; điện thoại, máy tính bảng không chạy (tránh sập trang trên iPhone). */
+    hoverPlay(root, itemSel) {
+      if (!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let cur = null, run = null;
+      const stop = () => {
+        if (!run) return; const r = run; run = null; r.off = true; clearTimeout(r.t); cancelAnimationFrame(r.raf); r.el.classList.remove("wait");
+        if (r.f) { r.f.classList.remove("on"); setTimeout(() => r.f.remove(), 260); }
+      };
+      const play = item => {
+        const el = item.querySelector(".mini[data-tid]"); if (!el) return;
+        const r = run = { el, off: false, f: null, t: 0, raf: 0 };
+        const wait = ms => new Promise(ok => { r.t = setTimeout(ok, ms); });
+        r.t = setTimeout(async () => {
+          el.classList.add("wait");
+          const f = r.f = document.createElement("iframe"), k = el.clientWidth / 390;
+          f.className = "hv"; f.title = "Thiệp đang chạy thử"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
+          f.style.transform = `scale(${k})`; f.style.height = Math.ceil(el.clientHeight / k) + "px";
+          const ready = new Promise(ok => f.onload = ok);
+          f.srcdoc = TX.doc(el.dataset.tid, null, { mode: "preview", cover: true, silent: true }).replace("</head>", "<style>html{scrollbar-width:none;scroll-behavior:auto!important}::-webkit-scrollbar{display:none}.tx-bar,.music,.tx-play,.tx-toast{display:none!important}</style></head>");
+          el.appendChild(f);
+          await Promise.race([ready, wait(6000)]); if (r.off) return;
+          const w = f.contentWindow, d = f.contentDocument;
+          try { await Promise.race([d.fonts.ready, wait(1200)]); } catch (er) {}
+          if (r.off) return;
+          el.classList.remove("wait"); f.classList.add("on");
+          await wait(650); if (r.off) return;
+          const b = d.getElementById("open"); if (b) b.click();
+          /* chờ màn mở chạy xong (bìa biến mất) rồi mới cuộn */
+          for (let i = 0; i < 60 && !r.off; i++) { const c = d.getElementById("cover"); if (!d.body.classList.contains("locked") && (!c || c.classList.contains("gone"))) break; await wait(150); }
+          await wait(900); if (r.off) return;
+          let y = 0, last = performance.now(), v = 0;
+          const go = now => {
+            if (r.off || !f.isConnected) return;
+            const dt = Math.min(60, now - last) / 1000; last = now; v = Math.min(150, v + 140 * dt); y += v * dt;
+            w.scrollTo(0, y);
+            if (y < d.documentElement.scrollHeight - w.innerHeight) r.raf = requestAnimationFrame(go);
+          };
+          r.raf = requestAnimationFrame(go);
+        }, 220);
+      };
+      root.addEventListener("pointerover", ev => {
+        if (ev.pointerType !== "mouse") return;
+        const it = ev.target.closest(itemSel); if (it === cur) return;
+        cur = it; stop(); if (it && !ev.buttons) play(it);
+      });
+      root.addEventListener("pointerdown", stop);
+      document.documentElement.addEventListener("pointerleave", () => { cur = null; stop(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { cur = null; stop(); } });
     },
     miniLive(el, tid, data, opts, name) {
       let f = null;

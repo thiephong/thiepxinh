@@ -8,7 +8,7 @@
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=t1">
+<link rel="stylesheet" href="assets/app.css?v=d8">
 <style>
 /* Phong cách dễ thương: nền chấm bi, hình dán viền trắng nghiêng, nhãn vàng, chữ hồng nổi, nút 3D, thẻ pastel */
 body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a80;--yellow:#f8d56b;--round:"Baloo 2","Nunito",system-ui,sans-serif;--nun:"Nunito",system-ui,sans-serif;
@@ -345,7 +345,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=h1"></script>
-<script src="assets/engine.js?v=d7"></script>
+<script src="assets/engine.js?v=d8"></script>
 <script src="assets/anim.js?v=d6"></script>
 <script src="assets/lib.js"></script>
 <script src="templates/ngoc-trai.js?v=s1"></script>
@@ -395,7 +395,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="templates/vuon-o-liu.js?v=1"></script>
 <script src="templates/giai-dieu-tim.js?v=d6"></script>
 <script src="templates/nang-kem.js?v=1"></script>
-<script src="assets/app.js?v=d6"></script>
+<script src="assets/app.js?v=d8"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -432,6 +432,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${tierTag(t)}${t.badge && (t.badge !== "Mới" || t.added) ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
   const fill = (host, list) => { host.innerHTML = list.map(tile).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
   fill($("rail"), L.length < 5 ? [...L, ...L].slice(0, 5) : L);
+
+  App.hoverPlay(document.body, ".tile,.stage3 .card3");
 
   /* máy tính: kéo dải mẫu bằng chuột, thả tay thì trôi tiếp rồi dừng ngay ngắn; nút mũi tên lướt 3 mẫu. Cảm ứng dùng cuộn sẵn có */
   {

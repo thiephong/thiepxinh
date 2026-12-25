@@ -760,7 +760,7 @@ ${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;in
 <main class="page">${body}</main>
 ${o.mode === "thumb" ? "" : modals(d)}
 ${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
-${d.music && o.mode !== "thumb" ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
+${d.music && o.mode !== "thumb" && !o.silent ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
 ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã hết thời gian dùng thử.<br>Vui lòng liên hệ cô dâu chú rể.</p></div>` : ""}
 <script>window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;

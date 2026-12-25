@@ -39,6 +39,10 @@ img{max-width:100%}
 .mini{position:relative;overflow:hidden;background:#eee}
 .mini>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;pointer-events:none}
 .mini iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0;pointer-events:none}
+/* rê chuột: thiệp chạy đè lên ảnh bìa */
+.mini iframe.hv{opacity:0;transition:opacity .25s}.mini iframe.hv.on{opacity:1}
+.mini.wait::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;z-index:3;background:#ea5b86;border-radius:3px;animation:hvw 1s ease-in-out infinite alternate}
+@keyframes hvw{to{left:60%}}
 /* khung iPhone viền titan: .phone > .mini (thiệp) hoặc .phone > .scr (màn hình mô phỏng) */
 .phone{position:relative;aspect-ratio:390/844;border-radius:15%/7%;padding:3.4%;
   background:linear-gradient(140deg,#fbfbfb 0%,#c9c9cc 14%,#8f8f94 30%,#e6e6e8 46%,#9d9da2 64%,#d8d8db 82%,#f4f4f5 100%);
