@@ -20,8 +20,10 @@ with sync_playwright() as p:
                 html=pg.evaluate("([t,d])=>TX.doc(t,d,{mode:'live',cover:true,guest:'Anh Nam'})",[t,data])
                 pg.set_content(html); pg.wait_for_timeout(300)
                 if pg.locator("#open").count(): pg.click("#open",force=True)
-                slow = t == "lan-ngoc"   # màn mở phong bì ngọc dài 7,2s (đúng nhịp mẫu)
-                pg.wait_for_timeout((7800 if slow else 3400) if rm=="no-preference" else 1000)
+                # đợi màn mở chạy xong (trang hết khoá cuộn, bìa ẩn hẳn) rồi mới cuộn đo
+                try: pg.wait_for_function("(()=>{const c=document.querySelector('#cover');return !c||(c.classList.contains('gone')&&!document.body.classList.contains('locked'))})()",timeout=15000)
+                except Exception: pass
+                pg.wait_for_timeout(500)
                 cov=pg.evaluate("(()=>{const c=document.querySelector('#cover');return c?getComputedStyle(c).display+':'+c.className:'none'})()")
                 pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(500)
                 for y in range(0,20000,700):
