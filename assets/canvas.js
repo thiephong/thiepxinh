@@ -394,6 +394,17 @@
     };
   };
 
+  /* CSS chung cho lịch, đếm ngược, lịch trình, album: mẫu chỉ cần khai màu và phông. mark: "heart" | "circle" | đường dẫn ảnh */
+  TXC.baseCss = o => {
+    const mk = o.mark === "heart" ? `width:32px;height:29px;background:${o.acc};clip-path:path("M16 29C5 20 0 14.5 0 8.6 0 3.8 3.7 0 8.2 0 11.2 0 14.2 1.7 16 4.4 17.8 1.7 20.8 0 23.8 0 28.3 0 32 3.8 32 8.6 32 14.5 27 20 16 29Z")` : o.mark === "circle" ? `width:32px;height:32px;border-radius:50%;background:${o.acc}` : `width:50px;height:50px;background:url('${o.mark}') center/contain no-repeat;opacity:.55`;
+    return `
+.cv-cal{text-align:center}.cv-calh{margin:0 0 12px;font:500 19px ${o.font};color:${o.ink}}.cv-cal .grid{grid-template-columns:repeat(7,1fr);gap:9px 0;font:400 14px ${o.sans};color:${o.ink}}.cv-cal .grid .h{font-size:11.5px;color:${o.soft}}
+.cv-cal .grid .wd{color:${o.markInk || "#fff"}!important;font-weight:700;position:relative;z-index:0}.cv-cal .grid .wd svg{display:none}.cv-cal .grid .wd::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);${mk}}
+.cv-count .count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:auto}.cv-count .count>*{background:none;border:0;padding:0;box-shadow:none;text-align:center}.cv-count .count b{display:block;font:500 28px/1.15 ${o.font};color:${o.cnt || o.ink}}.cv-count .count span{font:400 12px ${o.sans};color:${o.soft}}
+.cv-sched .row{padding:13px 2px;border-bottom:1px solid ${o.line};font:500 18px ${o.body || o.font};color:${o.ink}}.cv-sched .row b{width:88px;font:500 20px ${o.font};color:${o.acc}}.cv-sched .row i{display:none}.cv-sched .row:last-child{border:0}
+.s-album h2{display:none}.s-album{padding:0}.g-stack{height:330px}.g-stack .gk{left:22%;width:56%}`;
+  };
+
   /* ---------- đăng ký một thiết kế thành mẫu của engine ---------- */
   TX.addCanvas = function (meta, design) {
     const pg = design.page || {};
