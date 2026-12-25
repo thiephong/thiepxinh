@@ -71,6 +71,9 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .tile .card3{padding:10px 10px 18px;transition:transform .3s}
 .tile button:hover .card3{transform:translateY(-6px) rotate(-1deg)}
 .tile .sticker{position:absolute;top:22px;left:22px;font-size:15px;padding:5px 16px;transform:rotate(-6deg)}
+.tile .pr3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 8px 0}
+.tile .cost{font:800 17px var(--nun);color:var(--pink)}
+.tile .tier{padding:3px 11px;border-radius:999px;font:800 13px var(--nun);background:linear-gradient(120deg,#d9b566,#f7e7b6 50%,#d9b566);color:#4a3310}
 .tile b{display:block;font:800 21px var(--round);margin:14px 8px 0}
 .tile small{display:block;color:var(--muted);font-weight:700;margin:0 8px}
 
@@ -128,6 +131,10 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .price3 .k{font:800 13px var(--nun);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .price3 h2{font:800 clamp(30px,6vw,48px)/1.1 var(--round);color:#fff;margin-top:10px;max-width:14ch;text-shadow:0 3px 0 rgba(201,61,104,.35)}
 .price3 p{max-width:40ch;margin-top:12px;font-weight:700;font-size:17px}
+.price3 .plans{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;max-width:560px}
+.price3 .plan{flex:1 1 220px;background:#fff;color:var(--ink2);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 rgba(201,61,104,.35);text-decoration:none;display:block}
+.price3 .plan h3{font:800 19px var(--round);margin:0}.price3 .plan strong{display:block;margin:4px 0 6px;font:800 32px/1.1 var(--round);color:var(--pink)}.price3 .plan span{font-size:15px;font-weight:700;color:var(--muted)}
+.price3 .plan.pr{background:linear-gradient(150deg,#fffdf6,#f8e8bf)}.price3 .plan.pr strong{color:#8a6118}.price3 .plan.pr span{color:#6d5630}
 .price3 .n{display:inline-block;margin-top:14px;background:#fff;color:var(--pink);border-radius:18px;padding:6px 18px;font:800 34px var(--round);transform:rotate(-2deg);box-shadow:0 6px 0 rgba(201,61,104,.35)}
 .price3 ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;font-weight:700}
 .price3 li::before{content:"♥";margin-right:10px}
@@ -263,7 +270,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
         <p class="k">Một lần cho một tấm thiệp</p>
         <h2>Ngày cưới qua đi. Kỷ niệm còn ở lại.</h2>
         <p id="pp"></p>
-        <span class="n" id="price"></span>
+        <div class="plans" id="price"></div>
         <ul id="plist"></ul>
         <a class="b3d wt" href="#tatca">Bắt đầu miễn phí ↗</a>
         <div class="stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cir" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text font-family="Nunito" font-weight="800" font-size="15" letter-spacing="4" fill="#ea5b86"><textPath href="#cir">MỘT LỜI MỜI · MỘT ĐỜI THƯƠNG · MỘT LỜI MỜI · </textPath></text></svg><b>mãi mãi</b></div>
@@ -310,9 +317,9 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 </footer>
 <a class="zalo" id="zalo" target="_blank" rel="noopener" aria-label="Nhắn Zalo hỗ trợ">Zalo</a>
 
-<script src="assets/config.js"></script>
+<script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=h1"></script>
 <script src="assets/engine.js?v=d4"></script>
 <script src="assets/anim.js?v=d4"></script>
 <script src="assets/lib.js"></script>
@@ -341,7 +348,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="templates/hop-thu-hong.js?v=5"></script>
 <script src="templates/sen-som.js?v=5"></script>
 <script src="templates/suong-cam-tu.js?v=3"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=h1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -355,8 +362,10 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("fine").textContent = `Tạo miễn phí · Thử ${APP.TRIAL_DAYS} ngày · Chia sẻ bằng link`;
   $("endh").innerHTML = `Thiệp cưới online của hai bạn.<br>Bắt đầu cùng ${e(APP.BRAND)}.`;
   $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần, ${APP.PRICE_NOTE.toLowerCase()}.`;
-  $("price").textContent = U.money(APP.PRICE);
-  $("plist").innerHTML = ["Đổi mẫu, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và sổ lưu bút", "Hộp quà mừng với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
+  const nPre = TX.list.filter(t => App.premium(t.id)).length;
+  $("price").innerHTML = [["", "Tiêu chuẩn", APP.PRICE, `${TX.list.length - nPre} mẫu, mở thiệp nhẹ nhàng, đủ mọi chức năng.`], ["pr", "Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
+    .map(([c, n, p, d]) => `<a class="plan ${c}" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span></a>`).join("");
+  $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và sổ lưu bút", "Hộp quà mừng với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
@@ -372,7 +381,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   card("side r float", pick(1), { cover: true });
 
   /* đường ray mẫu */
-  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${t.badge ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
+  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${t.badge ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small><div class="pr3"><span class="cost">${U.money(App.price(t.id))}</span>${App.premium(t.id) ? `<span class="tier">Cao cấp</span>` : ""}</div></div></button></div>`;
   const fill = (host, list) => { host.innerHTML = list.map(tile).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
   fill($("rail"), L.length < 5 ? [...L, ...L].slice(0, 5) : L);
 
@@ -388,17 +397,22 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("tagw").innerHTML = `${e(P.dow)}, ${P.d}.${P.m}.${P.y}<span>${e(S.party.venue)}</span>`;
 
   /* tất cả mẫu + lọc */
-  const tags = ["Tất cả", ...new Set(L.flatMap(t => t.tags))];
+  const TIERS = ["Cao cấp", "Tiêu chuẩn"], hit = t => tag === "Tất cả" || (TIERS.includes(tag) ? App.tierName(t.id) === tag : t.tags.includes(tag));
+  /* chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn */
+  const cnt = {}; L.forEach(t => t.tags.forEach(x => cnt[x] = (cnt[x] || 0) + 1));
+  const tags = ["Tất cả", ...TIERS, ...Object.keys(cnt).filter(x => cnt[x] >= 3).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8)];
   let tag = "Tất cả";
   const drawChips = () => { $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join(""); };
-  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; tag = b.textContent; drawChips(); fill($("grid"), L.filter(t => tag === "Tất cả" || t.tags.includes(tag))); };
+  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; tag = b.textContent; drawChips(); fill($("grid"), L.filter(hit)); };
+  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (!a) return; tag = a.dataset.tier; drawChips(); fill($("grid"), L.filter(hit)); };
   drawChips(); fill($("grid"), L);
 
   /* hỏi đáp */
   const FAQ = [
     ["Thiệp cưới online là gì?", "Là một trang web nhỏ thay cho thiệp giấy: có ảnh cưới, nhạc, giờ giấc, bản đồ đường đi, và khách xác nhận tham dự ngay trên thiệp."],
     ["Làm thế nào để tạo thiệp?", "Chọn một mẫu, điền tên, ngày giờ, địa điểm và thêm ảnh. Bấm Xuất bản là có link gửi cho mọi người."],
-    ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt với giá ${U.money(APP.PRICE)} mỗi thiệp.`],
+    ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt một lần cho mỗi thiệp: mẫu Tiêu chuẩn ${U.money(APP.PRICE)}, mẫu Cao cấp ${U.money(APP.PRICE_PREMIUM)}. Hai hạng đủ chức năng như nhau, chỉ khác thiết kế.`],
+    ["Đã kích hoạt rồi có đổi mẫu được không?", `Được. Thiệp Cao cấp đổi sang mẫu nào cũng được. Thiệp Tiêu chuẩn đổi thoải mái trong hạng, muốn dùng mẫu Cao cấp thì trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`],
     ["Xuất bản rồi có sửa được không?", "Được, sửa bao nhiêu lần cũng được. Khách mở lại link là thấy bản mới, link không đổi."],
     ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện \"Thân mời\" đúng tên và tự điền tên khi khách gửi lời chúc."],
     ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, bấm Khách mời để xem số người đến, khách nhà trai hay nhà gái, và sao chép danh sách sang Excel."]
@@ -408,7 +422,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   /* xem trước một mẫu */
   function preview(t) {
     const d = App.dialog(`<div class="prev"><h3>${e(t.name)}</h3><p style="color:var(--soft);margin-top:6px">${e(t.desc)}</p>
-      <div class="tg">${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
+      <div class="tg"><span><b>${App.tierName(t.id)} · ${U.money(App.price(t.id))}</b></span>${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
       <div class="mini" id="pv"></div>
       <div class="acts"><a class="btn primary" href="editor.html?tpl=${e(t.id)}">+ Dùng mẫu này</a><a class="btn" href="t.html?demo=${e(t.id)}">Xem thiệp mẫu</a></div></div>`);
     const m = d.querySelector("#pv"), f = document.createElement("iframe");

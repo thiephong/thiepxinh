@@ -108,5 +108,28 @@ check("Bản xuất bản được lưu cache", !!k);
 check("Chức năng cũ (music) vẫn chạy", call("music", {}).ok);
 check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }).ok);
 
+/* ---------- hạng mẫu ---------- */
+{
+  const fs = require("fs"), path = require("path"), root = path.join(__dirname, "..");
+  const list = (f, re) => (fs.readFileSync(path.join(root, f), "utf8").match(re)[1].match(/['"]([a-z0-9-]+)['"]/g) || []).map(x => x.slice(1, -1)).join();
+  check("Danh sách mẫu Cao cấp ở trang và máy chủ khớp nhau", list("assets/config.js", /PREMIUM: \[([^\]]+)\]/) === list("backend/Code.gs", /const PREMIUM = \[([^\]]+)\]/));
+  const dt = { groom: { short: "An" }, bride: { short: "Bình" } }, sv = (id, template, token) => call("save", { token: token || "TK", id, template, data: dt });
+  let c = sv("", "ngoc-trai").data; const row = id => E.g.find("Cards", "id", id).row;
+  check("Dùng thử: đổi sang mẫu Cao cấp thoải mái", sv(c.id, "sen-som").ok && sv(c.id, "ngoc-trai").ok);
+  E.g.activateRow(row(c.id)); r = call("card", { id: c.id });
+  check("Kích hoạt mẫu Tiêu chuẩn ghi đúng hạng", r.data.status === "paid" && r.data.paidTier === "standard", r);
+  check("Đã trả Tiêu chuẩn: đổi trong hạng được", sv(c.id, "nhung-do").ok);
+  r = sv(c.id, "sen-som"); check("Đã trả Tiêu chuẩn: chặn đổi sang Cao cấp", !r.ok && r.code === "UPGRADE" && call("card", { id: c.id }).data.template === "nhung-do", r);
+  check("Admin đổi hộ khách được", sv(c.id, "sen-som", "TA").ok && sv(c.id, "nhung-do", "TA").ok);
+  const until = call("card", { id: c.id }).data.paidUntil; E.g.upgradeRow(row(c.id));
+  check("Nâng hạng xong đổi sang Cao cấp được, giữ ngày hết hạn", sv(c.id, "sen-som").ok && call("card", { id: c.id }).data.paidUntil === until);
+  check("Hạng Cao cấp dùng lại mẫu Tiêu chuẩn được", sv(c.id, "ngoc-trai").ok); E.g.activateRow(row(c.id));
+  check("Gia hạn không làm mất hạng Cao cấp", call("card", { id: c.id }).data.paidTier === "premium");
+  c = sv("", "lavender").data; E.g.activateRow(row(c.id)); check("Kích hoạt mẫu Cao cấp ghi đúng hạng", call("card", { id: c.id }).data.paidTier === "premium");
+  c = sv("", "ngoc-trai").data; E.g.update("Cards", row(c.id), { status: "paid" });
+  check("Thiệp trả tiền trước khi có hạng: vẫn đổi mẫu tự do", sv(c.id, "sen-som").ok);
+  check("Giá theo hạng", E.g.priceOf("sen-som") === 149000 && E.g.priceOf("ngoc-trai") === 99000 && E.g.priceOf("mau-la") === 99000);
+}
+
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);
 process.exit(bad ? 1 : 0);

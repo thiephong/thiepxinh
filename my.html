@@ -34,9 +34,9 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
   <p style="color:var(--soft)">Quản lý thiệp, xem khách xác nhận tham dự và lời chúc.</p>
   <div class="list" id="list"><div class="empty">Đang tải…</div></div>
 </main>
-<script src="assets/config.js"></script>
+<script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=h1"></script>
 <script src="assets/engine.js?v=d4"></script>
 <script src="assets/anim.js?v=d4"></script>
 <script src="assets/lib.js"></script>
@@ -65,7 +65,7 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
 <script src="templates/song-hy.js?v=5"></script>
 <script src="templates/thu-phong.js?v=5"></script>
 <script src="templates/suong-cam-tu.js?v=3"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=h1"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -83,21 +83,21 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
       const el = document.createElement("article"); el.className = "item";
       el.innerHTML = `<div class="mini"></div><div>
         <h2>${e(names(d).join(" & "))}</h2>
-        <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e(TX.map[c.template] ? TX.map[c.template].name : c.template)} · mã ${e(c.id)}</p>
+        <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e(TX.map[c.template] ? TX.map[c.template].name : c.template)} (${App.tierName(c.template)}) · mã ${e(c.id)}</p>
         <p style="margin-top:6px">${App.status(c)}</p>
         <div class="acts">
           <a class="btn sm primary" href="editor.html?id=${encodeURIComponent(c.id)}">Sửa</a>
           <a class="btn sm" href="t.html?id=${encodeURIComponent(c.id)}">Xem</a>
           <button class="btn sm" type="button" data-g>Khách mời${c.rsvpCount ? " (" + c.rsvpCount + ")" : ""}</button>
           <button class="btn sm" type="button" data-l>Lấy link</button>
-          ${c.status !== "paid" ? `<button class="btn sm ghost" type="button" data-pay>Kích hoạt</button>` : ""}
+          ${c.status !== "paid" ? `<button class="btn sm ghost" type="button" data-pay>Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}
           <button class="btn sm danger" type="button" data-del>Xoá</button>
         </div></div>`;
       list.appendChild(el);
       App.mini(el.querySelector(".mini"), c.template, d, { cover: false });
       el.querySelector("[data-g]").onclick = () => guests(c, d);
       el.querySelector("[data-l]").onclick = () => links(c);
-      const pb = el.querySelector("[data-pay]"); if (pb) pb.onclick = () => App.pay(c.id, load);
+      const pb = el.querySelector("[data-pay]"); if (pb) pb.onclick = () => App.pay(c, load);
       el.querySelector("[data-del]").onclick = () => del(c, d);
     });
   }

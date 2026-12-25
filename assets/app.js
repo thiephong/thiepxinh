@@ -62,20 +62,27 @@
       return `<span class="pill bad">Hết hạn dùng thử</span>`;
     },
     link(id, guest) { return new URL("t.html?id=" + encodeURIComponent(id) + (guest ? "&k=" + encodeURIComponent(guest) : ""), location.href).href; },
-    /* hộp thoại kích hoạt: hiện QR chuyển khoản đúng số tiền và nội dung */
-    pay(id, onDone) {
-      const B = A.BANK, info = "TX " + id;
-      const qr = `https://img.vietqr.io/image/${B.bin}-${B.account}-compact2.png?amount=${A.PRICE}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(B.name)}`;
-      const d = App.dialog(`<h3>Kích hoạt thiệp</h3>
-        <p style="margin-top:6px;color:var(--soft)">${e(A.PRICE_NOTE)}</p>
-        <div class="pay"><img src="${qr}" alt="Mã QR chuyển khoản ${U.money(A.PRICE)}"><div>
-          <p style="font:700 28px var(--display);color:var(--brand)">${U.money(A.PRICE)}</p>
+    /* hạng mẫu và giá: danh sách mẫu Cao cấp nằm trong config.js */
+    premium: tid => (A.PREMIUM || []).includes(tid),
+    price: tid => App.premium(tid) ? A.PRICE_PREMIUM : A.PRICE,
+    tierName: tid => App.premium(tid) ? "Cao cấp" : "Tiêu chuẩn",
+    /* thiệp đã kích hoạt hạng Tiêu chuẩn muốn dùng mẫu Cao cấp thì phải nâng hạng (thiệp kích hoạt trước khi có hạng: paidTier trống, dùng mẫu nào cũng được) */
+    needUpgrade: (c, tid) => !!c && c.status === "paid" && c.paidTier === "standard" && App.premium(tid),
+    /* hộp thoại kích hoạt / nâng hạng: hiện QR chuyển khoản đúng số tiền và nội dung. c = thiệp {id, template} */
+    pay(c, onDone, upTo) {
+      const id = c.id, B = A.BANK, tid = upTo || c.template, info = (upTo ? "NANG " : "TX ") + id, sum = upTo ? A.PRICE_PREMIUM - A.PRICE : App.price(tid);
+      const name = TX.map[tid] ? TX.map[tid].name : tid;
+      const qr = `https://img.vietqr.io/image/${B.bin}-${B.account}-compact2.png?amount=${sum}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(B.name)}`;
+      const d = App.dialog(`<h3>${upTo ? "Nâng lên hạng Cao cấp" : "Kích hoạt thiệp"}</h3>
+        <p style="margin-top:6px;color:var(--soft)">${upTo ? `Mẫu ${e(name)} thuộc hạng Cao cấp. Bạn chỉ trả thêm phần chênh lệch, sau đó dùng được mọi mẫu.` : `Mẫu ${e(name)} · hạng ${App.tierName(tid)}. ${e(A.PRICE_NOTE)}.`}</p>
+        <div class="pay"><img src="${qr}" alt="Mã QR chuyển khoản ${U.money(sum)}"><div>
+          <p style="font:700 28px var(--display);color:var(--brand)">${U.money(sum)}</p>
           <p>Ngân hàng: <b>${e(B.code)}</b></p><p>Số tài khoản: <b>${e(B.account)}</b></p><p>Chủ tài khoản: <b>${e(B.name)}</b></p>
           <p>Nội dung: <b>${e(info)}</b></p></div></div>
-        <p style="margin-top:14px">Sau khi chuyển khoản, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>. Thiệp sẽ được kích hoạt trong ít phút.</p>
+        <p style="margin-top:14px">Sau khi chuyển khoản, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>. Thiệp sẽ được ${upTo ? "nâng hạng" : "kích hoạt"} trong ít phút.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn primary" href="https://zalo.me/${e(A.ZALO)}" target="_blank" rel="noopener">Nhắn Zalo</a>${API.demo ? `<button class="btn ghost" type="button" id="fake">Giả lập đã kích hoạt (demo)</button>` : ""}</div>`);
       const f = d.querySelector("#fake");
-      if (f) f.onclick = async () => { await API.demoActivate(id); App.close(d); U.toast("Đã kích hoạt (demo)"); onDone && onDone(); };
+      if (f) f.onclick = async () => { await API.demoActivate(id, upTo); App.close(d); U.toast("Đã kích hoạt (demo)"); onDone && onDone(); };
     },
     /* iframe thiệp thu nhỏ, tự co theo khung */
     mini(el, tid, data, opts) {
