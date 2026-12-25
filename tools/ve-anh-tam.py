@@ -221,7 +221,7 @@ def _():
 @job('buu/dau')
 def _():   # dấu bưu điện
     c = '#8f2f26'; b = f'<g fill="none" stroke="{c}" stroke-width="5"><circle cx="170" cy="170" r="140"/><circle cx="170" cy="170" r="98"/>' + ''.join(f'<path d="M318 {90 + i * 40}q38 -26 76 0t76 0t76 0t76 0"/>' for i in range(5)) + '</g>'
-    b += f'<defs><path id="a" d="M52 170A118 118 0 0 1 288 170"/><path id="d" d="M60 170A110 110 0 0 0 280 170"/></defs><g fill="{c}" font-family="DejaVu Sans" font-weight="700" text-anchor="middle"><text font-size="24" letter-spacing="3"><textPath href="#a" startOffset="50%">BƯU ĐIỆN TÌNH YÊU</textPath></text><text font-size="20" letter-spacing="3" dy="10"><textPath href="#d" startOffset="50%">GỬI TỚI BẠN</textPath></text><text x="170" y="162" font-size="30">♥</text><text x="170" y="200" font-size="24">HÀ NỘI</text></g>'
+    b += f'<defs><path id="a" d="M52 170A118 118 0 0 1 288 170"/><path id="d" d="M60 170A110 110 0 0 0 280 170"/></defs><g fill="{c}" font-family="DejaVu Sans" font-weight="700" text-anchor="middle"><text font-size="24" letter-spacing="3"><textPath href="#a" startOffset="50%">BƯU ĐIỆN TÌNH YÊU</textPath></text><text font-size="20" letter-spacing="3" dy="10"><textPath href="#d" startOffset="50%">GỬI TỚI BẠN</textPath></text><text x="170" y="162" font-size="30">♥</text><text x="170" y="200" font-size="22">CƯỚI</text></g>'
     im = svg(630, 340, b); a = np.asarray(im).copy(); n = noise(630, 340, 2.2, 2.2, 5); a[..., 3] = (a[..., 3] * np.clip(1.15 - np.clip(n - .5, 0, 1.4) * .7, .12, 1)).astype(np.uint8); return Image.fromarray(a)
 @job('buu/pho')
 def _():   # nét vẽ: cầu Long Biên, tháp Rùa, nhà phố
@@ -310,6 +310,197 @@ def _():   # lau sậy + lá súng ở mép dưới
     for i in range(46):
         x = r.random() * 330 if i % 2 else 900 - r.random() * 330; l = 120 + r.random() * 230; s = r.normal() * 60; c = ('#5f8a7a', '#7fa58c', '#94b48e', '#4c7568')[i % 4]; b += f'<path d="M{x:.0f} 420Q{x + s * .3:.0f} {420 - l * .6:.0f} {x + s:.0f} {420 - l:.0f}Q{x + s * .3 + 7:.0f} {420 - l * .55:.0f} {x + 10:.0f} 420Z" fill="{c}" fill-opacity="{.6 + r.random() * .35:.2f}"/>' + (f'<rect x="{x + s - 5:.0f}" y="{420 - l - 34:.0f}" width="10" height="44" rx="5" fill="#94672c"/>' if i % 9 == 0 else '')
     return blur_edge(svg(900, 420, b), 5)
+
+# ================================================================ ĐỢT 4
+def facet(outer, inner, cols, seed, w, h, extra=''):   # vành pha lê: các mặt cắt giữa hai đa giác
+    r = random.Random(seed); n = len(outer); b = ''
+    for i in range(n):
+        o1, o2, i1, i2 = outer[i], outer[(i + 1) % n], inner[i], inner[(i + 1) % n]; m = ((o1[0] + o2[0] + i1[0] + i2[0]) / 4 + r.uniform(-7, 7), (o1[1] + o2[1] + i1[1] + i2[1]) / 4 + r.uniform(-7, 7))
+        for t in ((o1, o2, m), (o2, i2, m), (i2, i1, m), (i1, o1, m)): b += f'<path d="{P(t)}Z" fill="{r.choice(cols)}" fill-opacity="{r.uniform(.55, .95):.2f}" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>'
+    return svg(w, h, b + extra)
+ICE = ['#ffffff', '#e8f4fb', '#cfe6f3', '#aecfe4', '#8fb8d6', '#dfe3f6', '#f3e9f7', '#bfe3e6']
+def ring(cx, cy, rx, ry, n, a0=0): return [(cx + math.cos(a0 + i * 2 * math.pi / n) * rx, cy + math.sin(a0 + i * 2 * math.pi / n) * ry) for i in range(n)]
+job('bt/khung-o')(lambda: shadow(facet(ring(400, 520, 380, 500, 26), ring(400, 520, 312, 428, 26), ICE, 3, 800, 1040), 6, 9, .35, (60, 100, 140), 12))
+@job('bt/khung-d')
+def _():
+    q = lambda m: [(m + 110, m), (400, m), (690 - m, m), (800 - m, m + 110), (800 - m, 500), (800 - m, 890 - m), (690 - m, 1000 - m), (400, 1000 - m), (m + 110, 1000 - m), (m, 890 - m), (m, 500), (m, m + 110)]; return shadow(facet(q(8), [(x + (400 - x) * .13, y + (500 - y) * .105) for x, y in q(8)], ICE, 5, 800, 1000), 6, 9, .35, (60, 100, 140), 12)
+@job('bt/hoa')
+def _():
+    r = random.Random(2); b = ''
+    for k, (n, l, wd_) in enumerate(((9, 230, 62), (8, 165, 52), (6, 100, 40))):
+        for i in range(n):
+            a = i * 360 / n + k * 17; b += f'<g transform="rotate({a} 260 260)"><path d="M260 260L{260 - wd_} {260 - l * .55}L260 {260 - l}Z" fill="{r.choice(ICE[:4])}" fill-opacity=".85" stroke="#fff" stroke-width="2"/><path d="M260 260L{260 + wd_} {260 - l * .55}L260 {260 - l}Z" fill="{r.choice(ICE[2:])}" fill-opacity=".85" stroke="#fff" stroke-width="2"/></g>'
+    return shadow(svg(520, 520, b + '<circle cx="260" cy="260" r="20" fill="#fff"/><circle cx="260" cy="260" r="11" fill="#cfe6f3"/>'), 5, 8, .35, (60, 100, 140), 8)
+@job('bt/den')
+def _():
+    r = random.Random(6); b = '<g fill="none" stroke="#9db9cf" stroke-width="5"><path d="M400 0V120M400 120Q240 130 150 250M400 120Q560 130 650 250M400 120Q330 160 290 280M400 120Q470 160 510 280"/></g>'
+    def drop(x, y, s): return f'<path d="M{x} {y}L{x - 9 * s} {y + 20 * s}L{x} {y + 38 * s}L{x + 9 * s} {y + 20 * s}Z" fill="{r.choice(ICE)}" stroke="#fff" stroke-width="1.5"/><path d="M{x} {y}L{x} {y + 38 * s}M{x - 9 * s} {y + 20 * s}H{x + 9 * s}" stroke="#8fb8d6" stroke-width="1" opacity=".7"/>'
+    for x, y in ((150, 250), (290, 280), (400, 300), (510, 280), (650, 250)): b += f'<path d="M{x - 26} {y}H{x + 26}L{x + 16} {y + 16}H{x - 16}Z" fill="#dcebf5" stroke="#9db9cf" stroke-width="2"/><rect x="{x - 7}" y="{y - 52}" width="14" height="52" fill="#fff" stroke="#c5d8e6"/><path d="M{x} {y - 84}C{x + 14} {y - 66} {x + 9} {y - 54} {x} {y - 52}C{x - 9} {y - 54} {x - 14} {y - 66} {x} {y - 84}Z" fill="#ffe9b8"/>'
+    for i in range(33):
+        t = i / 32; x = 120 + 560 * t; y = 262 + 150 * math.sin(math.pi * t)
+        for k in range(1 + int(4 * math.sin(math.pi * t))): b += drop(x, y + k * 34 - 60 * math.sin(math.pi * t), .8)
+    return shadow(svg(800, 560, b + drop(400, 430, 2.4)), 4, 8, .3, (60, 100, 140), 8)
+@job('bt/bg')
+def _():
+    w, h = 900, 1350; r = np.random.default_rng(4); im = np.ones((h, w, 3), np.float32) * np.array([232, 242, 249]); Y, X = np.mgrid[:h, :w]
+    for _ in range(26):   # các mặt phẳng khúc xạ lớn
+        a = r.random() * 6.3; d = (X - r.integers(0, w)) * math.cos(a) + (Y - r.integers(0, h)) * math.sin(a); im += (d > 0)[..., None] * (r.random() - .5) * np.array([13, 9, 7]) + (np.exp(-np.abs(d) / 2.2) * 10)[..., None]
+    return Image.fromarray(im.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+job('bt/page')(page('bt/bg'))
+
+job('rv/mep')(lambda: shadow(sheet(1200, 190, (250, 243, 232), 71, amp=13), 5, 7, .3, pad=12)); job('rv/mep-do')(lambda: shadow(sheet(1200, 190, (92, 22, 34), 81, amp=13), 5, 7, .35, pad=12))
+
+@job('mn/man')
+def _():   # màn nhung kéo lên: nếp đứng, đáy lượn vỏ sò, tua vàng
+    w, h = 1100, 1300; x = np.arange(w); X, Y = np.meshgrid(x, np.arange(h)); n = 5; s = w / n; low = h * .86 + 70 * np.abs(np.sin(math.pi * x / s)); u = (X % s) / s; f = np.sin(X / 13.5 + np.sin(Y / 150) * .7) * .5 + np.sin(X / 7.1 + 1) * .2 + np.sin(X / 41.) * .3; cur = np.clip((Y - h * .55) / (h * .35), 0, 1); f = f * (1 - cur * .5) + np.sin((Y - 210 * np.sin(math.pi * u)) / 17.) * .5 * cur
+    c = np.array([126, 14, 26], np.float32) * (1 + .62 * f)[..., None] + np.clip(f - .55, 0, 1)[..., None] * 60; al = np.clip(low[None] - Y, 0, 1); o = Image.fromarray(np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8)); t = ''.join(f'<path d="M{i} {low[i] - 8:.0f}v{54 + 5 * (i % 3)}" stroke="{("#f3d58c", "#c98f38", "#e9c26d")[i // 5 % 3]}" stroke-width="3.6"/>' for i in range(2, w, 5)); q = svg(w, h, t + '<path d="' + P([(i, low[i] - 6) for i in range(0, w, 6)]) + '" fill="none" stroke="#e9c26d" stroke-width="16"/><path d="' + P([(i, low[i] - 6) for i in range(0, w, 6)]) + '" fill="none" stroke="#8a5a1e" stroke-width="3" stroke-dasharray="5 7"/>'); o.alpha_composite(q); return o
+@job('mn/nen')
+def _():   # giá nến ba nhánh
+    b = f'<g {GS} stroke-width="13"><path d="M300 330V640M300 470C220 470 120 460 110 330M300 470C380 470 480 460 490 330"/></g><g fill="url(#g)" stroke="#7a4c17" stroke-width="3"><path d="M210 700Q300 640 390 700L410 726H190Z"/><circle cx="300" cy="560" r="22"/><circle cx="300" cy="470" r="26"/><path d="M262 330H338L322 356H278ZM72 330H148L132 356H88ZM452 330H528L512 356H468Z"/></g>'
+    for x, t in ((300, 150), (110, 200), (490, 180)): b += f'<rect x="{x - 19}" y="{t}" width="38" height="{330 - t}" fill="url(#c)"/><path d="M{x} {t}v-16" stroke="#3a2210" stroke-width="4"/><path d="M{x} {t - 86}C{x + 24} {t - 50} {x + 17} {t - 14} {x} {t - 10}C{x - 17} {t - 14} {x - 24} {t - 50} {x} {t - 86}Z" fill="url(#f)"/>'
+    return shadow(gsvg(600, 740, b, '<linearGradient id="c"><stop stop-color="#e9d9b8"/><stop offset=".4" stop-color="#fffaf0"/><stop offset="1" stop-color="#d3bd92"/></linearGradient><radialGradient id="f" cy=".7"><stop stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd56a"/><stop offset="1" stop-color="#ff9a2e" stop-opacity=".75"/></radialGradient>'), 6, 9, .4, (20, 0, 0), 10)
+
+@job('kv/cong')
+def _():   # một cánh cổng sắt uốn, khớp bản lề bên trái
+    c = '#20281f'; cu = lambda x, y, s, f: f'<path d="M{x} {y}c{f * 60 * s} {-10 * s} {f * 78 * s} {60 * s} {f * 34 * s} {74 * s}c{-f * 34 * s} {8 * s} {-f * 44 * s} {-34 * s} {-f * 14 * s} {-40 * s}c{f * 18 * s} {-2 * s} {f * 22 * s} {18 * s} {f * 8 * s} {22 * s}"/>'
+    b = '<path d="M20 1390V250Q30 190 160 150T480 20V1390M20 1390H480M20 1180H480M20 640H480" stroke-width="16"/>' + ''.join(f'<path d="M{x} {1390}V{262 - (x - 20) * .5 + (18 if x < 200 else -10)}" stroke-width="7"/>' for x in range(78, 470, 57)) + '<g stroke-width="8">' + ''.join(cu(x, 700, 1.1, f) + cu(x, 1000, -1.1, f) for x, f in ((130, 1), (130, -1), (365, 1), (365, -1))) + ''.join(cu(x, 1210, 1, f) for x, f in ((130, 1), (130, -1), (365, 1), (365, -1))) + '</g><g fill="#20281f" stroke="none">' + ''.join(f'<path d="M{x} {248 - (x - 20) * .5 - 26 + (18 if x < 200 else -10)}l-10 26 10 14 10-14z"/>' for x in range(78, 470, 57)) + ''.join(f'<path transform="translate({x} {y}) rotate({a})" d="M0 0C14 -16 40 -16 56 0C40 16 14 16 0 0Z"/>' for x, y, a in ((250, 850, 45), (250, 850, 135), (250, 850, 225), (250, 850, 315), (250, 850, 0), (250, 850, 90), (250, 850, 180), (250, 850, 270))) + '</g>'
+    return shadow(svg(500, 1410, f'<g fill="none" stroke="{c}" stroke-linecap="round">{b}</g><g fill="none" stroke="#8f8a5a" stroke-opacity=".55" stroke-width="2" transform="translate(-3 -3)"><path d="M20 1390V250Q30 190 160 150T480 20V1390M20 1180H480M20 640H480"/></g>'), 6, 8, .4, (0, 0, 0), 0)
+def la(x, y, a, l, w, c, o=1): return f'<path transform="translate({x:.0f} {y:.0f}) rotate({a:.0f})" d="M0 0C{l * .25:.0f} {-w:.0f} {l * .75:.0f} {-w * .9:.0f} {l:.0f} 0C{l * .75:.0f} {w * .9:.0f} {l * .25:.0f} {w:.0f} 0 0Z" fill="{c}" fill-opacity="{o}"/>'
+@job('kv/la')
+def _():   # dải lá xanh thẫm ở mép trên
+    r = random.Random(9); b = ''
+    for k, cs in enumerate((('#16301f', '#1d3b26'), ('#27492f', '#2f5638'), ('#3f6b45', '#527d50'))):
+        for i in range(74): x = r.uniform(-30, 1230); m = 1 - abs(x - 600) / 600; y = r.uniform(-20, 210 - 120 * m - k * 34); b += la(x, y, r.uniform(30, 150), r.uniform(70, 130), r.uniform(15, 26), r.choice(cs)) + ''
+        b += f'<rect y="-6" width="1200" height="{44 - k * 10}" fill="{cs[0]}"/>' if k == 0 else ''
+    return shadow(svg(1200, 330, b), 8, 10, .35, (5, 15, 8), 0)
+@job('kv/tra')
+def _():   # hoa trà trắng nhiều lớp cánh
+    b = ''.join(la(300, 300, a, 285, 58, c) for a, c in ((18, '#27492f'), (150, '#2f5638'), (262, '#1d3b26'), (205, '#3f6b45')))
+    for k, (n, rr, q) in enumerate(((8, 205, 98), (8, 160, 82), (7, 116, 64), (5, 72, 46), (4, 38, 30))):
+        for i in range(n): a = i * 360 / n + k * 23; b += f'<g transform="rotate({a} 300 300)"><path d="M300 300C{300 - q} {300 - rr * .35} {300 - q * .9} {300 - rr} 300 {300 - rr * .94}C{300 + q * .9} {300 - rr} {300 + q} {300 - rr * .35} 300 300Z" fill="url(#t)" stroke="#d9d3bd" stroke-width="1.6"/></g>'
+    b += ''.join(f'<circle cx="{300 + math.cos(i) * 15:.0f}" cy="{300 + math.sin(i) * 15:.0f}" r="5" fill="#e2b84e"/>' for i in range(7)); return shadow(svg(600, 600, b, '<radialGradient id="t" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="205"><stop stop-color="#d9d6bd"/><stop offset=".35" stop-color="#f3f0e2"/><stop offset="1" stop-color="#ffffff"/></radialGradient>'), 6, 9, .35, (5, 15, 8), 6)
+@job('kv/bong')
+def _():   # bóng lá đổ, mờ
+    r = random.Random(3); b = ''
+    for s in range(9):
+        x0, y0, a0 = r.uniform(300, 900), r.uniform(-60, 260), r.uniform(100, 170); 
+        for t in range(14): x, y = x0 + math.cos(math.radians(a0)) * t * 46, y0 + math.sin(math.radians(a0)) * t * 46; b += la(x, y, a0 + 48, 96 - t * 3, 17, '#000') + la(x, y, a0 - 48, 96 - t * 3, 17, '#000')
+    i = svg(900, 900, b); a = np.asarray(i.getchannel('A').filter(ImageFilter.GaussianBlur(7))).astype(np.float32) * .42; e = np.linspace(-1, 1, 900); f = np.clip((1 - np.abs(e)) * 5, 0, 1); a = a * f[None] * f[:, None]; return Image.fromarray(np.dstack([np.full((900, 900, 3), (62, 58, 44)), a]).astype(np.uint8))
+
+@job('nt/nen')
+def _():   # cụm nến trắng (chưa có lửa, lửa vẽ bằng CSS)
+    b = ''
+    for x, t, w in ((90, 210, 74), (196, 90, 86), (310, 260, 70), (404, 160, 80)): b += f'<path d="M{x - w / 2} {t + 10}Q{x} {t - 8} {x + w / 2} {t + 10}V600H{x - w / 2}Z" fill="url(#c{x})"/><ellipse cx="{x}" cy="{t + 9}" rx="{w / 2}" ry="10" fill="#fffdf5" stroke="#e6dcc6"/><path d="M{x} {t + 8}v-22" stroke="#4a3a28" stroke-width="4"/><path d="M{x - w / 2} {t + 14}q6 46 12 0t14 10 8 34 9 -34" fill="#fffef8" opacity=".9"/>'
+    d = ''.join(f'<linearGradient id="c{x}"><stop stop-color="#e2d5bb"/><stop offset=".35" stop-color="#fffdf6"/><stop offset="1" stop-color="#cdbd9c"/></linearGradient>' for x in (90, 196, 310, 404)); return shadow(svg(470, 600, b, d), 6, 9, .3, (30, 20, 10), 8)
+@job('nt/sach')
+def _():
+    b = '<path d="M30 70H870V640H30Z" fill="#7a5a3a"/><path d="M450 60C330 20 160 24 44 50V616C160 592 330 590 450 628Z" fill="url(#l)"/><path d="M450 60C570 20 740 24 856 50V616C740 592 570 590 450 628Z" fill="url(#r)"/>' + ''.join(f'<path d="M450 {628 + i * 3}C330 {590 + i * 3} 160 {592 + i * 3} 44 {616 + i * 3}M450 {628 + i * 3}C570 {590 + i * 3} 740 {592 + i * 3} 856 {616 + i * 3}" stroke="#d6c8a8" fill="none" stroke-width="1.4"/>' for i in range(6)) + '<g fill="none" stroke="#c9a45c" stroke-width="2.5"><path d="M420 92C330 60 180 62 76 84V584C180 564 330 562 420 590ZM480 92C570 60 720 62 824 84V584C720 564 570 562 480 590Z"/></g>'
+    return shadow(svg(900, 680, b, '<linearGradient id="l"><stop stop-color="#fdf8ea"/><stop offset=".82" stop-color="#f7efdb"/><stop offset="1" stop-color="#cdbd9a"/></linearGradient><linearGradient id="r"><stop stop-color="#cdbd9a"/><stop offset=".18" stop-color="#f7efdb"/><stop offset="1" stop-color="#fdf8ea"/></linearGradient>'), 12, 14, .4, (20, 12, 4))
+
+@job('dh/den')
+def _():   # đèn trời
+    return shadow(svg(300, 400, '<path d="M60 40Q150 -10 240 40C284 130 262 260 222 340H78C38 260 16 130 60 40Z" fill="url(#d)"/><path d="M150 14V340M104 22C74 120 84 240 112 340M196 22C226 120 216 240 188 340" stroke="#c2541c" stroke-opacity=".4" stroke-width="3" fill="none"/><path d="M78 340H222L214 356H86Z" fill="#8a3a14"/><ellipse cx="150" cy="348" rx="26" ry="9" fill="#fff6c8"/><text x="150" y="215" text-anchor="middle" font-size="104" font-family="serif" fill="#9c2a14" fill-opacity=".72">囍</text>', '<radialGradient id="d" cy=".88" r=".95"><stop stop-color="#fff3b0"/><stop offset=".32" stop-color="#ffc45e"/><stop offset=".72" stop-color="#ee7a2c"/><stop offset="1" stop-color="#b8401c"/></radialGradient>'), 0, 22, .8, (255, 150, 50), 34)
+@job('dh/pho')
+def _():   # mái ngói phố cổ, cửa sổ sáng đèn
+    r = random.Random(5); b = ''; x = -30
+    while x < 1230:
+        w = r.choice((130, 160, 190)); h_ = r.choice((120, 160, 200)); y = 420 - h_; b += f'<path d="M{x} 420V{y}H{x + w}V420Z" fill="{r.choice(("#2a0f12", "#331316", "#240c10"))}"/><path d="M{x - 26} {y + 8}Q{x + 6} {y - 8} {x + 30} {y - 52}H{x + w - 30}Q{x + w - 6} {y - 8} {x + w + 26} {y + 8}Z" fill="#3f171a"/>' + ''.join(f'<path d="M{x - 10 + k * 13} {y + 3}L{x + 32 + k * (w - 64) / (w / 13)} {y - 50}" stroke="#5a2424" stroke-width="2"/>' for k in range(int((w + 20) / 13)))
+        for k in range(w // 48): b += f'<rect x="{x + 16 + k * 46}" y="{y + 30}" width="26" height="38" rx="3" fill="{r.choice(("#ffc766", "#f2a03c", "#5a2424"))}"/>'
+        for k in range(2): lx = x + 24 + k * (w - 48); b += f'<path d="M{lx} {y + 6}v14" stroke="#c98f38" stroke-width="2"/><ellipse cx="{lx}" cy="{y + 32}" rx="11" ry="13" fill="#ff6a3a"/>'
+        x += w + r.choice((-8, 6))
+    return svg(1200, 420, b)
+
+def baby(x, y, s, r):   # một bông hoa baby
+    return ''.join(f'<circle cx="{x + math.cos(a) * s * .5:.1f}" cy="{y + math.sin(a) * s * .5:.1f}" r="{s * .46:.1f}" fill="#fff" stroke="#e6dccf" stroke-width=".8"/>' for a in [k * 1.257 + r.random() for k in range(5)]) + f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s * .24:.1f}" fill="#efe2b8"/>'
+def nhanh(x, y, a, l, r, dep=3):
+    x2, y2 = x + math.cos(a) * l, y + math.sin(a) * l; b = f'<path d="M{x:.1f} {y:.1f}Q{(x + x2) / 2 + r.uniform(-8, 8):.1f} {(y + y2) / 2:.1f} {x2:.1f} {y2:.1f}" stroke="#9aa886" stroke-width="{.8 + dep * .5:.1f}" fill="none"/>'
+    if dep == 0: return b + baby(x2, y2, r.uniform(9, 16), r)
+    return b + ''.join(nhanh(x2, y2, a + d + r.uniform(-.15, .15), l * r.uniform(.55, .75), r, dep - 1) for d in ((-.55, .05, .6) if dep > 1 else (-.5, .5)))
+@job('vs/tham')
+def _(): r = random.Random(4); return shadow(svg(1200, 420, ''.join(nhanh(x + r.uniform(-14, 14), 430, -math.pi / 2 + r.uniform(-.35, .35), r.uniform(80, 130) * (.65 + .35 * abs(x - 600) / 600), r) for x in range(-10, 1220, 46))), 2, 4, .18, (90, 70, 50), 0)
+@job('vs/day')
+def _():
+    r = random.Random(7); b = ''
+    for x in range(20, 1190, 34): t = x / 1200; y = 20 + 130 * math.sin(math.pi * t); b += nhanh(x, y, math.pi / 2 + r.uniform(-.8, .8), r.uniform(34, 52), r, 2) + la(x, y, r.uniform(20, 160), 44, 8, '#a9b795', .9)
+    return shadow(svg(1200, 330, b), 3, 5, .2, (90, 70, 50), 0)
+@job('vs/vong')
+def _():
+    r = random.Random(8); b = '<circle cx="450" cy="450" r="300" fill="none" stroke="#a99370" stroke-width="7"/>'
+    for i in range(54): a = i * math.pi * 2 / 54; x, y = 450 + math.cos(a) * 300, 450 + math.sin(a) * 300; b += la(x, y, math.degrees(a) + r.uniform(20, 120), 56, 10, r.choice(('#a9b795', '#8fa07c')), .9) + nhanh(x, y, a + r.uniform(-1.3, 1.3), r.uniform(28, 44), r, 2)
+    return shadow(svg(900, 900, b), 3, 5, .2, (90, 70, 50), 0)
+@job('vs/voan')
+def _():   # tấm voan rủ, trong mờ
+    w, h = 900, 1300; X, Y = np.meshgrid(np.linspace(0, 1, w), np.linspace(0, 1, h)); f = np.sin(X * 46 + 2.4 * np.sin(Y * 3.1) + Y * 5) * .5 + np.sin(X * 23 - Y * 4) * .35 + np.sin(X * 91 + Y * 7) * .15; a = .40 + .30 * f; a = np.clip(a, .1, .9) * np.clip(np.minimum(X, 1 - X) * 9, 0, 1) ** .8 * np.clip((1.0 - Y + .03 * np.sin(X * 19)) * 22, 0, 1); c = np.array([255, 251, 246]) - np.clip(-f, 0, 1)[..., None] * np.array([26, 30, 34]); return Image.fromarray(np.dstack([c, a * 255]).clip(0, 255).astype(np.uint8))
+
+@job('lo/lanh')
+def _():   # vải lanh ô liu, sợi dệt
+    w, h = 900, 1350; a = noise(w, h, 60, .8, 3); b = noise(w, h, .8, 60, 4); X, Y = np.meshgrid(np.arange(w), np.arange(h)); wv = ((X // 3 + Y // 3) % 2) * 2 - 1; im = np.array([92, 100, 70], np.float32)[None, None] * (1 + .06 * a + .06 * b + .045 * wv + .05 * noise(w, h, 120, 120, 5))[..., None]; return Image.fromarray(cv2.GaussianBlur(im, (0, 0), .7).clip(0, 255).astype(np.uint8))
+@job('lo/page')
+def _(): i = np.asarray(Image.open(OUT + 'lo/lanh.webp').convert('RGB')).astype(np.float32); m = i.mean((0, 1)); return Image.fromarray(((i - m) * .75 + np.array([240, 231, 210])).clip(0, 255).astype(np.uint8))
+job('lo/lanh2')(page('lo/lanh')); job('lo/page2')(page('lo/page'))
+@job('nt/page')
+def _(): a = np.asarray(page('backgrounds/ivory-satin')()).astype(np.float32); return Image.fromarray((a * .42 + np.array([253, 248, 238]) * .58).astype(np.uint8))
+@job('lo/khung')
+def _():   # khung thêu tròn bằng gỗ
+    b = '<circle cx="450" cy="470" r="400" fill="none" stroke="url(#w)" stroke-width="46"/><circle cx="450" cy="470" r="377" fill="none" stroke="#7a5430" stroke-width="3"/><circle cx="450" cy="470" r="423" fill="none" stroke="#7a5430" stroke-width="3"/><circle cx="450" cy="470" r="400" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="8"/><g stroke="#7a4c17" stroke-width="3"><rect x="414" y="26" width="30" height="50" rx="5" fill="url(#g)"/><rect x="456" y="26" width="30" height="50" rx="5" fill="url(#g)"/><rect x="392" y="40" width="116" height="14" rx="7" fill="url(#g)"/><circle cx="520" cy="47" r="15" fill="url(#g)"/></g>'; return shadow(svg(900, 900, b, '<linearGradient id="w" x2="1" y2="1"><stop stop-color="#e6c18c"/><stop offset=".5" stop-color="#c2935a"/><stop offset="1" stop-color="#d9ae74"/></linearGradient>'), 10, 12, .4, (20, 20, 5), 12)
+def theu(x, y, a, l, w, cs, r):   # lá thêu đâm xô
+    g = f'<g transform="translate({x:.1f} {y:.1f}) rotate({a:.1f})">'; n = int(l / 3.2)
+    for i in range(n): t = (i + .5) / n; q = w * math.sin(math.pi * t) ** .8; X_ = t * l; g += f'<path d="M{X_:.1f} 0L{X_ + 7:.1f} {-q:.1f}M{X_:.1f} 0L{X_ + 7:.1f} {q:.1f}" stroke="{r.choice(cs)}" stroke-width="2.7"/>'
+    return g + f'<path d="M0 0H{l:.0f}" stroke="{cs[0]}" stroke-width="2.4" stroke-dasharray="9 3"/></g>'
+@job('lo/canh')
+def _():
+    r = random.Random(12); cs = ('#5f6f3c', '#7d8c50', '#9aa86a', '#b9c48c'); c = bez([(60, 330), (240, 250), (450, 210), (680, 130), (850, 40)], 40); b = f'<path d="{P(c)}" stroke="#8a6a3e" stroke-width="5" stroke-dasharray="12 3" fill="none"/>'
+    for k, i in enumerate(range(8, len(c) - 4, 11)): (x, y), (x2, y2) = c[i], c[i + 2]; a = math.degrees(math.atan2(y2 - y, x2 - x)); s = 1 if k % 2 else -1; b += theu(x, y, a + s * r.uniform(38, 56), r.uniform(92, 122), 15, cs, r)
+    for x, y in ((300, 286), (520, 240), (650, 190)): b += ''.join(f'<path d="M{x - 15 + i * 3} {y - math.sqrt(max(0, 1 - ((i - 5) / 5.2) ** 2)) * 20:.1f}V{y + math.sqrt(max(0, 1 - ((i - 5) / 5.2) ** 2)) * 20:.1f}" stroke="{r.choice(("#3d3550", "#54476a", "#6c5d80"))}" stroke-width="3.2"/>' for i in range(11))
+    return shadow(svg(900, 420, f'<g stroke-linecap="round" fill="none">{b}</g>'), 2, 2, .4, (20, 20, 5), 0)
+
+def go(w, h, col, seed): n = noise(w, h, 170, 3, seed) * .5 + noise(w, h, 260, 1.1, seed + 1) * .35; X, Y = np.meshgrid(np.arange(w), np.arange(h)); g = np.sin((Y + 26 * noise(w, h, 200, 60, seed + 2)) / 9.) * .3; return Image.fromarray((np.array(col, np.float32)[None, None] * (1 + .13 * n + .10 * g)[..., None]).clip(0, 255).astype(np.uint8))
+@job('hn/go')
+def _():
+    o = go(900, 1350, (78, 34, 30), 3); d = np.asarray(o).astype(np.float32).copy()
+    for y in range(0, 1350, 225): d[y:y + 5] *= .45; d[y + 5:y + 8] *= 1.25
+    return Image.fromarray(d.clip(0, 255).astype(np.uint8))
+job('hn/page')(page('hn/go'))
+@job('hn/ngan')
+def _():   # mặt ngăn kéo gỗ mận, núm đồng
+    o = go(1000, 520, (112, 44, 38), 8).convert('RGBA'); q = svg(1000, 520, '<rect x="6" y="6" width="988" height="508" rx="10" fill="none" stroke="#2c0f0d" stroke-width="12"/><rect x="52" y="52" width="896" height="416" rx="8" fill="none" stroke="#3a1512" stroke-width="7"/><rect x="60" y="60" width="880" height="400" rx="6" fill="none" stroke="#c07a5a" stroke-opacity=".45" stroke-width="3"/><ellipse cx="500" cy="372" rx="74" ry="26" fill="#2c0f0d" opacity=".5"/><path d="M410 330Q500 432 590 330" fill="none" stroke="url(#g)" stroke-width="20" stroke-linecap="round"/><circle cx="410" cy="328" r="22" fill="url(#g)" stroke="#7a4c17" stroke-width="3"/><circle cx="590" cy="328" r="22" fill="url(#g)" stroke="#7a4c17" stroke-width="3"/>'); o.alpha_composite(q); return o
+
+@job('vo/dia')
+def _():   # đĩa sứ viền lá, nhìn từ trên
+    r = random.Random(2); b = '<circle cx="450" cy="450" r="430" fill="url(#s)"/><circle cx="450" cy="450" r="424" fill="none" stroke="#c9a45c" stroke-width="5"/><circle cx="450" cy="450" r="300" fill="url(#i)"/><circle cx="450" cy="450" r="300" fill="none" stroke="#d9d3c2" stroke-width="3"/>'
+    for i in range(36): a = i * 10; b += f'<g transform="rotate({a} 450 450)">' + la(450, 88, 22, 52, 9, '#7d8c50', .85) + la(450, 88, -14, 46, 8, '#a3ae78', .85) + (f'<circle cx="470" cy="106" r="7" fill="#54476a" opacity=".8"/>' if i % 3 == 0 else '') + '</g>'
+    return shadow(svg(900, 900, b, '<radialGradient id="s"><stop offset=".68" stop-color="#f3efe4"/><stop offset=".73" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6d6"/></radialGradient><radialGradient id="i"><stop stop-color="#fffefa"/><stop offset=".9" stop-color="#f7f3e8"/><stop offset="1" stop-color="#e2dccb"/></radialGradient>'), 14, 18, .35, (50, 45, 25))
+SILVER = '<linearGradient id="k"><stop stop-color="#9b8a5a"/><stop offset=".3" stop-color="#f6e6b4"/><stop offset=".6" stop-color="#c7a866"/><stop offset="1" stop-color="#8a7440"/></linearGradient>'
+job('vo/nia')(lambda: shadow(svg(120, 760, '<path d="M22 20V170Q22 230 50 244L46 700Q46 740 60 740T74 700L70 244Q98 230 98 170V20H86V150H76V20H64V150H56V20H44V150H34V20Z" fill="url(#k)" stroke="#7a6536" stroke-width="1.5"/>', SILVER), 6, 6, .35, (50, 45, 25), 10)); job('vo/dao')(lambda: shadow(svg(120, 760, '<path d="M44 20Q92 60 88 330Q86 372 70 380L74 700Q74 740 60 740T46 700L44 380Z" fill="url(#k)" stroke="#7a6536" stroke-width="1.5"/>', SILVER), 6, 6, .35, (50, 45, 25), 10))
+@job('vo/ban')
+def _():   # khăn bàn vải thô kem, nếp gấp, bóng lá
+    w, h = 900, 1350; X, Y = np.meshgrid(np.arange(w), np.arange(h)); im = np.array([233, 226, 206], np.float32)[None, None] * (1 + .025 * noise(w, h, 50, .8, 1) + .025 * noise(w, h, .8, 50, 2) + .02 * noise(w, h, 90, 90, 3) + .05 * np.exp(-np.abs(X - 450) / 5) * 1 - .06 * np.exp(-np.abs(X - 462) / 9))[..., None]; o = Image.fromarray(im.clip(0, 255).astype(np.uint8)).convert('RGBA'); s = Image.open(OUT + 'kv/bong.webp').convert('RGBA').resize((1000, 1000)); s.putalpha(s.getchannel('A').point(lambda v: int(v * .6))); o.alpha_composite(s.crop((0, 0, 900, 1000))); o.alpha_composite(s.transpose(0).crop((0, 0, 900, 650)), (0, 700)); return o.convert('RGB')
+@job('vo/vai')
+def _(): w, h = 900, 1350; im = np.array([239, 233, 216], np.float32)[None, None] * (1 + .02 * noise(w, h, 50, .8, 1) + .02 * noise(w, h, .8, 50, 2) + .012 * noise(w, h, 90, 90, 3))[..., None]; return Image.fromarray(im.clip(0, 255).astype(np.uint8))
+job('vo/page')(page('vo/vai'))
+@job('vo/canh')
+def _():   # cành ô liu + chanh vàng
+    r = random.Random(6); c = bez([(40, 260), (260, 220), (520, 200), (760, 130), (980, 60)], 40); b = f'<path d="{P(c)}" stroke="#7a6440" stroke-width="6" fill="none"/>'
+    for k, i in enumerate(range(6, len(c) - 3, 7)): (x, y), (x2, y2) = c[i], c[i + 2]; a = math.degrees(math.atan2(y2 - y, x2 - x)); b += la(x, y, a + (1 if k % 2 else -1) * r.uniform(28, 60), r.uniform(80, 120), 13, r.choice(('#6f7f49', '#8b9962', '#a9b486', '#5d6d3c')))
+    b += ''.join(f'<g transform="translate({x} {y}) rotate({a})"><path d="M-62 0C-56 -44 -16 -50 6 -48C40 -46 56 -20 74 0C56 20 40 46 6 48C-16 50 -56 44 -62 0Z" fill="url(#y)"/><path d="M-62 0l-12 -6 2 12z" fill="#6f7f49"/></g>' for x, y, a in ((330, 300, 24), (440, 330, -12))) + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="13" ry="17" fill="#4a5230"/><ellipse cx="{x - 4}" cy="{y - 6}" rx="3" ry="5" fill="#a9b486"/>' for x, y in ((610, 226), (700, 196), (180, 262)))
+    return shadow(svg(1020, 400, b, '<radialGradient id="y" cx=".35" cy=".3"><stop stop-color="#fff1a0"/><stop offset=".5" stop-color="#f3cd49"/><stop offset="1" stop-color="#cf9c22"/></radialGradient>'), 8, 9, .3, (50, 45, 25), 8)
+
+@job('gt/dia')
+def _(): return shadow(svg(900, 900, '<circle cx="450" cy="450" r="436" fill="url(#v)"/>' + ''.join(f'<circle cx="450" cy="450" r="{q}" fill="none" stroke="#fff" stroke-opacity="{.05 + .06 * (i % 4 == 0)}" stroke-width="1.6"/>' for i, q in enumerate(range(170, 432, 7))) + '<path d="M450 450L250 66A434 434 0 0 1 420 17ZM450 450L650 834A434 434 0 0 1 480 883Z" fill="#fff" opacity=".13"/>', '<radialGradient id="v"><stop offset=".3" stop-color="#6c4f9a"/><stop offset=".75" stop-color="#4b3478"/><stop offset="1" stop-color="#33225a"/></radialGradient>'), 10, 14, .45, (30, 15, 60), 14)
+@job('gt/can')
+def _(): return shadow(svg(260, 560, '<circle cx="180" cy="80" r="62" fill="#d9d0ea" stroke="#8a7bb0" stroke-width="4"/><circle cx="180" cy="80" r="34" fill="url(#g)" stroke="#8a5a18" stroke-width="3"/><path d="M180 80L170 330Q166 372 130 410L92 456" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"/><path d="M104 430L62 494L92 516L134 452Z" fill="#3a2a66" stroke="#d9d0ea" stroke-width="3"/>'), 8, 8, .4, (30, 15, 60), 8)
+@job('nk/cua')
+def _():   # cánh cửa chớp gỗ sơn kem (bản lề trái)
+    b = '<rect x="4" y="4" width="492" height="1292" fill="#efe3c8" stroke="#b99b6a" stroke-width="5"/>'
+    for y0, y1 in ((60, 620), (680, 1240)):
+        b += f'<rect x="58" y="{y0}" width="384" height="{y1 - y0}" fill="#cdb78c"/>' + ''.join(f'<path d="M62 {y}H438V{y + 25}H62Z" fill="url(#h)" stroke="#a98a58" stroke-width="1.4"/>' for y in range(y0 + 5, y1 - 22, 29))
+    return svg(500, 1300, b + '<circle cx="466" cy="650" r="14" fill="url(#g)" stroke="#7a4c17" stroke-width="2"/>', '<linearGradient id="h" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".7" stop-color="#eadbb8"/><stop offset="1" stop-color="#c2a878"/></linearGradient>')
+@job('nk/tuong')
+def _(): w, h = 900, 1350; n = noise(w, h, 26, 22, 5) * .6 + noise(w, h, 6, 5, 6) * .4; e = n - np.roll(n, 3, 0); e[:3] = 0; im = np.array([239, 224, 193], np.float32)[None, None] * (1 + .008 * noise(w, h, 140, 120, 7))[..., None] + e[..., None] * 9; return Image.fromarray(im.clip(0, 255).astype(np.uint8))
+job('nk/page')(page('nk/tuong'))
+@job('nk/nang')
+def _():   # vệt nắng qua khung cửa sổ chiếu xiên
+    q = ''.join(f'<path d="M{x} {y}h190v250h-190z"/>' for x in (120, 340) for y in (60, 340, 620)); i = svg(900, 1100, f'<g fill="#fff" transform="translate(60 0) skewX(-14) rotate(4 400 500)">{q}</g>'); a = np.asarray(i.getchannel('A').filter(ImageFilter.GaussianBlur(9))).astype(np.float32); return Image.fromarray(np.dstack([np.full((1100, 900, 3), (255, 236, 184)), a * .72]).astype(np.uint8))
 
 if __name__ == '__main__':
     with sync_playwright() as p:

@@ -391,6 +391,14 @@
       sh: (id, sec, x, y, w, h, p, ex) => L("shape", id, sec, x, y, w, h, Object.assign({ kind: "rect" }, p), Object.assign({ name: "Mảng màu" }, ex)),
       wd: (id, sec, x, y, w, h, p, ex) => L("widget", id, sec, x, y, w, h, p, Object.assign({ name: p.label || p.kind }, ex)),
       A: (type, delay, dur) => ({ anim: { in: { type, delay: delay || 0, dur: dur || 1 } } }),
+      /* các cụm chức năng xếp dọc, mẫu tự đặt vị trí và kiểu chữ: ven = nơi tiệc + bản đồ + nút, ngay = giờ + ngày + âm lịch, nut = hai nút trả lời */
+      ven: (sec, y, o) => { const x = o.x || 40, w = o.w || 350, mh = o.mh || 200, bw = o.bw || 200, an = d => ({ z: 5, anim: { in: { type: "fade-up", delay: d, dur: 1 } } }), al = (o.name || {}).align; return [
+        L("text", "v-v", sec, x, y, w, 36, T(o.name), Object.assign({ bind: "venue", name: "Nơi tổ chức tiệc" }, an(0))), L("text", "v-a", sec, x, y + 38, w, 46, T(o.addr), Object.assign({ bind: "address", name: "Địa chỉ tiệc" }, an(.1))),
+        L("widget", "v-m", sec, o.mx || x, y + 96, o.mw || w, mh, { kind: "map" }, { name: "Bản đồ", z: 5 }), L("widget", "v-b", sec, al === "left" ? x : x + (w - bw) / 2, y + 122 + mh, bw, 50, Object.assign({ kind: "mapbtn", label: o.lab || "Xem đường đi" }, o.btn), { name: "Nút chỉ đường", z: 6 })]; },
+      ngay: (sec, y, o) => { const x = o.x || 40, w = o.w || 350, th = Math.round(o.time.size * 1.25), an = (t, d) => ({ z: 5, anim: { in: { type: t, delay: d, dur: 1.2 } } }); return [
+        L("text", "t-h", sec, x, y, w, th, T(o.time), Object.assign({ bind: "date.time", name: "Giờ tiệc" }, an(o.in || "converge", .1))), L("text", "t-f", sec, x, y + th, w, 30, T(o.full), Object.assign({ bind: "date.full", name: "Ngày cưới" }, an("fade-up", .1))), L("text", "t-l", sec, x, y + th + 30, w, 28, T(o.lunar), Object.assign({ bind: "date.lunar", name: "Ngày âm lịch" }, an("fade-up", .15)))]; },
+      nut: (sec, y, o) => { const w = o.w || 260, x = o.x || (430 - w) / 2; return [
+        L("widget", "r-1", sec, x, y, w, 52, Object.assign({ kind: "button", action: "rsvp", label: o.la || "Xác nhận tham dự" }, o.a), { name: "Nút tham dự", z: 6 }), L("widget", "r-2", sec, x, y + 66, w, 48, Object.assign({ kind: "button", action: "wishM", label: o.lb || "Gửi lời chúc" }, o.b), { name: "Nút lời chúc", z: 6 })]; },
       /* khối hai nhà: at = { groom: [x, y, rộng], bride: [x, y, rộng] }, st = { cap, name, addr, step, in, z } */
       fam: (sec, at, st) => Object.keys(at).flatMap((k, i) => {
         const [x, y, w] = at[k], g = st.step || 28, z = st.z || 4, an = d => ({ z, anim: { in: { type: st.in || "fade-up", delay: d + i * .08, dur: 1 } } }), t = (o, ex) => L("text", o, sec, 0, 0, 0, 0, T(ex));
