@@ -78,5 +78,5 @@
       tx("e-t", "s-end", 30, 650, 370, 70, "Cảm ơn bạn", { size: 46, color: "#f7e6bf" }, { z: 6, ...A("converge", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 728, 320, 74, bodyL, { z: 6, ...A("fade", .3) }), tx("e-s", "s-end", 60, 816, 310, 20, "Hẹn gặp ở phòng tranh", capL, { z: 6, ...A("fade", .4) })
     ]
   };
-  TX.addCanvas({ id: "phong-tranh", name: "Phòng Tranh", desc: "Vén tấm nhung là hiện chân dung trong khung vàng. Đi qua từng phòng tranh sơn dầu xanh đêm.", tags: ["Nghệ thuật", "Sơn dầu", "Khung vàng", "Xanh đêm"], color: "Xanh đêm", hidden: true, badge: "Mới", added: "2026-12-26", demo: ["tranh-1", "tranh-2", "tranh-3", "tranh-4", "tranh-1", "tranh-2", "tranh-3", "tranh-4", "tranh-1", "tranh-2", "tranh-3", "tranh-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "phong-tranh", name: "Phòng Tranh", desc: "Vén tấm nhung là hiện chân dung trong khung vàng. Đi qua từng phòng tranh sơn dầu xanh đêm.", tags: ["Nghệ thuật", "Sơn dầu", "Khung vàng", "Xanh đêm"], color: "Xanh đêm", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["tranh-1", "tranh-2", "tranh-3", "tranh-4", "tranh-1", "tranh-2", "tranh-3", "tranh-4", "tranh-1", "tranh-2", "tranh-3", "tranh-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

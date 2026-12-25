@@ -25,6 +25,7 @@ def cut(im,name):
     if name=='__':
         ys,xs=np.where(fg); cx,cy,r=(xs.min()+xs.max())/2,(ys.min()+ys.max())/2,(xs.max()-xs.min()+ys.max()-ys.min())/4-1; yy,xx=np.mgrid[:h,:w]; a=np.clip(r-np.hypot(xx-cx,yy-cy)+.5,0,1).astype(np.float32); return f,a
     if name=='thu/paper': fg=ndi.binary_erosion(fg,iterations=max(2,w//230))
+    if name.split('/')[0] in ('cam','lua','ren') and name not in ('cam/butterfly',): fg=ndi.binary_erosion(fg,iterations=max(2,w//400),border_value=1)   # vật màu nhạt trên nền xám: gọt viền ám xám
     ins=ndi.binary_erosion(fg,iterations=max(1,w//700)); band=ndi.binary_dilation(fg,iterations=1)&~ins
     a=fg.astype(np.float32); soft=np.clip((d-9)/36,0,1); a[band]=soft[band] if name not in SOLID else np.minimum(1,soft[band]*1.2)
     a=cv2.GaussianBlur(a,(3,3),0); aa=np.clip(a,.12,1)[...,None]; col=np.where(a[...,None]<.97,(f-(1-aa)*bg)/aa,f); return np.clip(col,0,255),a

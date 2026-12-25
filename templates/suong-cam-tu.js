@@ -48,7 +48,7 @@
       ...H2("t-t", "s-time", 24, "Ngày thuộc về nhau"), sh("t-w", "s-time", 14, 108, 402, 610, { kind: "glass", path: WASH, fill: "linear-gradient(170deg,rgba(176,192,230,.5),rgba(203,190,226,.42) 60%,rgba(236,238,248,.6))", stroke: "none", blur: 0 }, { name: "Vệt loang", z: 1, ...A("zoom-in", 0, 1.4) }),
       bd("t-h", "s-time", "date.time", 60, 148, 310, 64, { size: 50 }, { z: 4, ...A("converge", .1, 1.4) }), bd("t-f", "s-time", "date.full", 40, 214, 350, 28, { size: 18 }, { z: 4, ...A("fade-up", .1) }), bd("t-l", "s-time", "date.lunar", 40, 244, 350, 24, Object.assign({}, body, { size: 14.5, italic: true }), { z: 4, ...A("fade-up", .15) }),
       wd("t-c", "s-time", 66, 292, 298, 280, { kind: "calendar" }, { name: "Lịch tháng", z: 4, ...A("fade", .2) }), wd("t-cd", "s-time", 70, 606, 290, 64, { kind: "countdown" }, { name: "Đếm ngược", z: 4, ...A("fade-up", .1) }),
-      dc("t-s", "s-time", S("sprig"), -44, 560, 170, 250, { name: "Cành hoa", z: 5, flipX: true, ...mix(A("fade", .2, 1.2), sway(2, 7)) }), dc("t-c2", "s-time", S("corner"), 270, 640, 210, 210, { name: "Cẩm tú", z: 5, flipX: true, ...A("zoom-in", .2, 1.2) }),
+      dc("t-s", "s-time", S("sprig"), -58, 676, 130, 192, { name: "Cành hoa", z: 5, flipX: true, ...mix(A("fade", .2, 1.2), sway(2, 7)) }), dc("t-c2", "s-time", S("corner"), 270, 640, 210, 210, { name: "Cẩm tú", z: 5, flipX: true, ...A("zoom-in", .2, 1.2) }),
 
       /* ===== khoảnh khắc: ảnh giọt nước ===== */
       im("p-1", "s-photos", "album.0", 16, 30, 244, 330, { mask: DROP, crop: { fx: 50, fy: 25 } }, { z: 3, ...A("slide-left", 0, 1.2) }), im("p-2", "s-photos", "album.1", 196, 214, 226, 280, { mask: DROP2, crop: { fx: 50, fy: 20 } }, { z: 4, ...A("slide-right", .15, 1.2) }),
@@ -72,5 +72,5 @@
       tx("e-t", "s-end", 30, 664, 370, 78, "Cảm ơn bạn", { font: LY, size: 60, color: LILAC }, { z: 6, ...A("write", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 744, 320, 76, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "suong-cam-tu", name: "Sương Cẩm Tú", desc: "Hai mảng cẩm tú cầu dạt ra lộ tờ giấy xé, sương màu nước xanh tím và cánh bướm.", tags: ["Màu nước", "Cẩm tú cầu", "Xanh tím", "Mộng mơ"], color: "Xanh", hidden: true, badge: "Mới", added: "2026-12-26", demo: ["cam-1", "cam-2", "cam-3", "cam-4", "cam-1", "cam-3", "cam-2", "cam-4", "cam-1", "cam-2", "cam-4", "cam-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "suong-cam-tu", name: "Sương Cẩm Tú", desc: "Hai mảng cẩm tú cầu dạt ra lộ tờ giấy xé, sương màu nước xanh tím và cánh bướm.", tags: ["Màu nước", "Cẩm tú cầu", "Xanh tím", "Mộng mơ"], color: "Xanh", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["01", "02", "03", "04", "01", "03", "02", "04", "01", "02", "04", "02"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

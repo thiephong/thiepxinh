@@ -69,5 +69,5 @@
       tx("e-t", "s-end", 30, 752, 370, 74, "Cảm ơn bạn", { font: AB, size: 58, color: ROSE }, { z: 6, ...A("write", .1, 1.7) }), bd("e-n", "s-end", "thanks", 55, 828, 320, 72, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-26", demo: ["ren-1", "ren-2", "ren-3", "ren-4", "ren-1", "ren-2", "ren-3", "ren-4", "ren-2", "ren-3", "ren-4", "ren-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["ren-1", "ren-2", "ren-3", "ren-4", "ren-1", "ren-2", "ren-3", "ren-4", "ren-2", "ren-3", "ren-4", "ren-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

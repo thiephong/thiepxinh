@@ -65,5 +65,5 @@
       tx("e-t", "s-end", 30, 742, 370, 66, "Cảm ơn bạn", { font: YE, size: 44, color: GOLD }, { z: 6, ...A("converge", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 814, 320, 76, bodyL, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "phung-kim", name: "Phụng Kim", desc: "Ấn vàng song hỷ mở ra, mây lành rẽ lối, phượng hoàng vàng bay lên ôm vòm ảnh cưới.", tags: ["Á Đông", "Phượng hoàng", "Vàng son", "Truyền thống"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-26", demo: ["phung-1", "phung-2", "phung-3", "phung-4", "phung-1", "phung-2", "phung-3", "phung-4", "phung-2", "phung-2", "phung-4", "phung-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "phung-kim", name: "Phụng Kim", desc: "Ấn vàng song hỷ mở ra, mây lành rẽ lối, phượng hoàng vàng bay lên ôm vòm ảnh cưới.", tags: ["Á Đông", "Phượng hoàng", "Vàng son", "Truyền thống"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["phung-1", "phung-2", "phung-3", "phung-4", "phung-1", "phung-2", "phung-3", "phung-4", "phung-2", "phung-2", "phung-4", "phung-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
