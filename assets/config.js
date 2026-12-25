@@ -18,7 +18,7 @@ window.APP = {
   PRICE_NOTE: "Thiệp hoạt động 12 tháng, sửa không giới hạn",
 
   // Thông tin nhận tiền: dùng để tạo mã VietQR tự điền số tiền + nội dung
-  BANK: { bin: "970436", code: "VCB", account: "0000000000", name: "NGUYEN VAN A" },
+   BANK: { bin: "970436", code: "VCB", account: "9979992697", name: "VU HOANG DUONG" },
   ZALO: "0979992697",                  // số Zalo để khách báo đã chuyển khoản
 
   // Ảnh mẫu cho trang demo của từng mẫu thiệp (để trống = ô giữ chỗ).
