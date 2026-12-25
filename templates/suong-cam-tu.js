@@ -5,7 +5,7 @@
   const cap = { font: SA, size: 12, weight: 500, letterSpacing: .16, transform: "uppercase", color: LILAC }, body = { font: LO, size: 16.5, color: BODY, lineHeight: 1.6 }, btn = { font: SA, size: 14.5, weight: 600, color: "#fff", bg: "#6b7db0", radius: 999 };
   const sway = (amp, dur, origin) => ({ loop: { type: "sway", amp, dur, origin: origin || "50% 100%" } }), mix = (a, b) => ({ anim: Object.assign({}, a.anim, b) });
   const H2 = (id, sec, y, t) => [tx(id, sec, 20, y, 390, 66, t, { fitText: true, font: LY, size: 47, color: LILAC }, { z: 6, ...A("write", .1, 1.6) })];
-  const DROP = "M50 0C54 14 100 42 100 68C100 87 78 100 50 100S0 87 0 68C0 42 46 14 50 0Z", DROP2 = "M88 0C98 22 100 44 96 64C91 88 70 100 46 100C18 100 0 82 0 60C0 26 52 24 88 0Z", WASH = "M9 7C24 0 40 6 55 3S86 0 95 9 97 30 99 46 94 74 97 88 80 99 62 97 34 100 18 97 2 90 3 74 0 48 2 32 1 13 9 7Z";
+  const PETAL = "M0 0H78C92 0 100 9 100 22V54C100 82 80 100 52 100C22 100 0 80 0 52Z", PETAL2 = "M100 0H22C8 0 0 9 0 22V54C0 82 20 100 48 100C78 100 100 80 100 52Z", WASH = "M9 7C24 0 40 6 55 3S86 0 95 9 97 30 99 46 94 74 97 88 80 99 62 97 34 100 18 97 2 90 3 74 0 48 2 32 1 13 9 7Z";
 
   const design = {
     schema: 1, width: 430,
@@ -50,9 +50,9 @@
       wd("t-c", "s-time", 66, 292, 298, 280, { kind: "calendar" }, { name: "Lịch tháng", z: 4, ...A("fade", .2) }), wd("t-cd", "s-time", 70, 606, 290, 64, { kind: "countdown" }, { name: "Đếm ngược", z: 4, ...A("fade-up", .1) }),
       dc("t-s", "s-time", S("sprig"), -58, 676, 130, 192, { name: "Cành hoa", z: 5, flipX: true, ...mix(A("fade", .2, 1.2), sway(2, 7)) }), dc("t-c2", "s-time", S("corner"), 270, 640, 210, 210, { name: "Cẩm tú", z: 5, flipX: true, ...A("zoom-in", .2, 1.2) }),
 
-      /* ===== khoảnh khắc: ảnh giọt nước ===== */
-      im("p-1", "s-photos", "album.0", 16, 30, 244, 330, { mask: DROP, crop: { fx: 50, fy: 25 } }, { z: 3, ...A("slide-left", 0, 1.2) }), im("p-2", "s-photos", "album.1", 196, 214, 226, 280, { mask: DROP2, crop: { fx: 50, fy: 20 } }, { z: 4, ...A("slide-right", .15, 1.2) }),
-      tx("p-q", "s-photos", 262, 66, 152, 120, "Sương tan,<br>em ở ngay<br>trước mắt.", { font: LY, size: 34, color: LILAC, lineHeight: 1.15 }, { z: 5, ...A("write", .3, 1.8) }), im("p-3", "s-photos", "album.2", 34, 430, 300, 300, { mask: "oval", crop: { fx: 50, fy: 30 } }, { z: 3, ...A("zoom-in", .1, 1.3) }),
+      /* ===== khoảnh khắc: ảnh cánh hoa (đỉnh rộng để không cắt đầu người) ===== */
+      im("p-1", "s-photos", "album.0", 18, 30, 232, 330, { mask: PETAL, crop: { fx: 50, fy: 25 } }, { z: 3, ...A("slide-left", 0, 1.2) }), im("p-2", "s-photos", "album.1", 196, 214, 226, 280, { mask: PETAL2, crop: { fx: 50, fy: 20 } }, { z: 4, ...A("slide-right", .15, 1.2) }),
+      tx("p-q", "s-photos", 262, 66, 152, 120, "Sương tan,<br>em ở ngay<br>trước mắt.", { font: LY, size: 34, color: LILAC, lineHeight: 1.15 }, { z: 5, ...A("write", .3, 1.8) }), im("p-3", "s-photos", "album.2", 34, 430, 300, 300, { mask: "oval", crop: { fx: 50, fy: 6 } }, { z: 3, ...A("zoom-in", .1, 1.3) }),
       dc("p-c", "s-photos", S("corner"), -46, 590, 230, 230, { name: "Cẩm tú", z: 5, ...A("zoom-in", .3, 1.2) }), tx("p-r", "s-photos", 236, 690, 180, 90, "Từ hôm ấy,<br>mùa nào<br>cũng là mùa hoa.", Object.assign({}, body, { italic: true, size: 17 }), { z: 6, ...A("fade-up", .2) }),
 
       /* ===== địa điểm ===== */
