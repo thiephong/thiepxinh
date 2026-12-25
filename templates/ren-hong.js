@@ -42,7 +42,7 @@
       /* ===== hai gia đình ===== */
       lace("f-l", "s-family", -8), ...H2("s-family", 104, "Hai gia đình", "Trân trọng báo tin"), dc("f-c", "s-family", S("corner"), -10, 60, 130, 130, { name: "Ren góc", z: 2, ...A("fade", .2) }), dc("f-c2", "s-family", S("corner"), 310, 60, 130, 130, { name: "Ren góc", z: 2, flipX: true, ...A("fade", .2) }),
       ...[["groom", "Nhà trai", 18], ["bride", "Nhà gái", 224]].flatMap(([k, t, x]) => [tx("f-t" + k, "s-family", x, 214, 188, 26, t, { size: 19, italic: true, color: ROSE }, { z: 4, ...A("fade-up") }), bd("f-f" + k, "s-family", k + ".father", x, 250, 188, 44, { size: 17, lineHeight: 1.3 }, { z: 4, ...A("fade-up", .08) }), bd("f-m" + k, "s-family", k + ".mother", x, 296, 188, 44, { size: 17, lineHeight: 1.3 }, { z: 4, ...A("fade-up", .14) }), bd("f-a" + k, "s-family", k + ".addr", x + 6, 346, 176, 46, Object.assign({}, body, { size: 16.5, italic: true, lineHeight: 1.2 }), { z: 4, ...A("fade-up", .2) })]),
-      dc("f-b", "s-family", S("bow"), 175, 236, 80, 80, { name: "Nơ nhỏ", z: 4, ...A("zoom-in", .3) }), bd("f-n", "s-family", "coverNote", 46, 410, 338, 120, Object.assign({}, body, { italic: true, size: 18, lineHeight: 1.38 }), { z: 4, ...A("fade-up", .1) }),
+      dc("f-b", "s-family", S("bow"), 184, 196, 62, 64, { name: "Nơ nhỏ", z: 4, ...A("zoom-in", .3) }), bd("f-n", "s-family", "coverNote", 46, 410, 338, 120, Object.assign({}, body, { italic: true, size: 18, lineHeight: 1.38 }), { z: 4, ...A("fade-up", .1) }),
 
       /* ===== thời gian ===== */
       lace("t-l", "s-time", -8), ...H2("s-time", 108, "Ngày mình về chung", "Thời gian tổ chức"), bd("t-h", "s-time", "date.time", 100, 198, 230, 58, { size: 44, color: ROSE }, { z: 4, ...A("converge", .1, 1.4) }), bd("t-f", "s-time", "date.full", 40, 258, 350, 28, { size: 17.5 }, { z: 4, ...A("fade-up", .1) }), bd("t-u", "s-time", "date.lunar", 40, 288, 350, 26, Object.assign({}, body, { size: 17, italic: true }), { z: 4, ...A("fade-up", .15) }),
@@ -65,9 +65,9 @@
       lace("g-l", "s-gift", -8), ...H2("s-gift", 106, "Phong bì mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 60, 190, 310, 330, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 536, 310, 56, "Bạn tới là vui rồi.<br>Phần còn lại, tuỳ tấm lòng.", Object.assign({}, body, { size: 17.5, lineHeight: 1.35 }), { z: 4 }),
 
       /* ===== cảm ơn ===== */
-      im("e-p", "s-end", "photo.foot", 0, 30, 430, 580, { crop: { fx: 50, fy: 30 } }, { z: 2, ...A("settle", 0, 1.8) }), lace("e-l", "s-end", -8), lace("e-l2", "s-end", 572), dc("e-b", "s-end", S("bow"), 130, 590, 170, 170, { name: "Nơ voan", z: 7, ...A("zoom-in", .3, 1.2) }),
+      im("e-p", "s-end", "photo.foot", 0, 64, 430, 546, { crop: { fx: 50, fy: 30 } }, { z: 2, ...A("settle", 0, 1.8) }), lace("e-l", "s-end", -8), lace("e-l2", "s-end", 572), dc("e-b", "s-end", S("bow"), 130, 590, 170, 170, { name: "Nơ voan", z: 7, ...A("zoom-in", .3, 1.2) }),
       tx("e-t", "s-end", 30, 752, 370, 74, "Cảm ơn bạn", { font: AB, size: 58, color: ROSE }, { z: 6, ...A("write", .1, 1.7) }), bd("e-n", "s-end", "thanks", 55, 828, 320, 72, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["ren-1", "ren-2", "ren-3", "ren-4", "ren-1", "ren-2", "ren-3", "ren-4", "ren-2", "ren-3", "ren-4", "ren-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["hong-1", "hong-2", "hong-3", "hong-4", "03", "hong-2", "02", "11", "hong-4", "10", "11", "hong-4"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

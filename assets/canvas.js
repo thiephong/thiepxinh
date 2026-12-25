@@ -390,7 +390,14 @@
       dc: (id, sec, src, x, y, w, h, ex, p) => L("deco", id, sec, x, y, w, h, Object.assign({ src }, p), Object.assign({ name: "Trang trí" }, ex)),
       sh: (id, sec, x, y, w, h, p, ex) => L("shape", id, sec, x, y, w, h, Object.assign({ kind: "rect" }, p), Object.assign({ name: "Mảng màu" }, ex)),
       wd: (id, sec, x, y, w, h, p, ex) => L("widget", id, sec, x, y, w, h, p, Object.assign({ name: p.label || p.kind }, ex)),
-      A: (type, delay, dur) => ({ anim: { in: { type, delay: delay || 0, dur: dur || 1 } } })
+      A: (type, delay, dur) => ({ anim: { in: { type, delay: delay || 0, dur: dur || 1 } } }),
+      /* khối hai nhà: at = { groom: [x, y, rộng], bride: [x, y, rộng] }, st = { cap, name, addr, step, in, z } */
+      fam: (sec, at, st) => Object.keys(at).flatMap((k, i) => {
+        const [x, y, w] = at[k], g = st.step || 28, z = st.z || 4, an = d => ({ z, anim: { in: { type: st.in || "fade-up", delay: d + i * .08, dur: 1 } } }), t = (o, ex) => L("text", o, sec, 0, 0, 0, 0, T(ex));
+        const put = (o, dy, h, props, ex, d) => Object.assign(t(o, props), { x, y: y + dy, w, h }, ex, an(d));
+        return [put("fa-t" + k, 0, 26, Object.assign({ html: k === "groom" ? "Nhà trai" : "Nhà gái" }, st.cap), { name: "Nhãn nhà " + (k === "groom" ? "trai" : "gái") }, 0),
+          put("fa-f" + k, 32, g, st.name, { bind: k + ".father", name: "Bố" }, .08), put("fa-m" + k, 32 + g, g, st.name, { bind: k + ".mother", name: "Mẹ" }, .14), put("fa-a" + k, 38 + 2 * g, 44, st.addr || st.name, { bind: k + ".addr", name: "Địa chỉ" }, .2)];
+      })
     };
   };
 

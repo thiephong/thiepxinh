@@ -1,0 +1,61 @@
+/* Mẫu CANVAS "Đôi Thiên Nga" — tranh màu nước nhiều lớp: hồ, núi, liễu, sương; hai thiên nga bơi lại thành hình trái tim. Hình: vẽ bằng code. */
+(function () {
+  const INK = "#2c4a66", BL = "#3f6f98", GO = "#94672c", SO = "#6d879c", KU = '"Fuggles","Dancing Script",cursive', EB = '"EB Garamond",Georgia,serif', SA = '"Be Vietnam Pro",system-ui,sans-serif';
+  const { tx, bd, im, dc, sh, wd, A, fam } = TXC.kit(INK, EB), S = n => `assets/lib/img/nga/${n}.webp`;
+  const cap = { font: SA, size: 12, weight: 500, letterSpacing: .16, transform: "uppercase", color: GO }, body = { size: 18, lineHeight: 1.5, color: "#46647d" }, sc = { font: KU, color: BL, lineHeight: 1 }, btn = { font: SA, size: 14.5, weight: 600, radius: 26 };
+  const mix = (a, b) => ({ anim: Object.assign({}, a.anim, b) }), bob = d => ({ loop: { type: "float", amp: 4, dur: d } });
+  const nga = (id, sec, x, y, w, flip, ex) => dc(id, sec, S("nga"), x, y, w, w * .88, Object.assign({ name: "Thiên nga", z: 5, flipX: !!flip, ...mix(A(flip ? "slide-left" : "slide-right", .1, 2), bob(flip ? 6 : 5)) }, ex)), doi = (id, sec, x, y, w) => [nga(id + "1", sec, x, y, w, 0), nga(id + "2", sec, x + w * .86, y, w, 1)];
+  const lieu = (id, sec, x, y, w, flip, op) => dc(id, sec, S("lieu"), x, y, w, w * 1.24, { name: "Liễu rủ", z: 6, flipX: !!flip, opacity: op || 1, anim: { in: { type: "fade", dur: 1.4 }, loop: { type: "sway", amp: 1.8, dur: 8, origin: "50% 0%" } } }), suong = (id, sec, x, y, w, d) => dc(id, sec, S("suong"), x, y, w, w * .46, { name: "Sương", z: 4, anim: { loop: { type: "float", amp: 9, dur: d || 11 } } });
+  const H2 = (sec, y, k, t) => [tx("k" + sec, sec, 40, y, 350, 20, k, cap, { z: 6, ...A("fade") }), tx("t" + sec, sec, 20, y + 20, 390, 74, t, Object.assign({}, sc, { size: 62, fitText: true }), { z: 6, ...A("write", .1, 1.7) })];
+  const kinh = (id, sec, x, y, w, h, p) => sh(id, sec, x, y, w, h, Object.assign({ kind: "glass", radius: 22, fill: "rgba(255,255,255,.72)", stroke: "#c7d9e6", blur: 3 }, p), { name: "Thẻ mờ", z: 3, ...A("fade-up", 0, 1.1) });
+  const HO = { image: S("ho"), size: "100% auto", position: "top center", color: "#eaf1f6" }, NHAT = { color: "#f4f8fb" };
+  const WASH = "M3 12C16 3 34 9 50 5S84 2 96 9C101 28 96 44 98 60S99 88 92 95C74 100 56 93 40 97S8 98 4 90C-1 70 5 54 2 38S0 20 3 12Z";
+  const design = {
+    schema: 1, width: 430,
+    page: {
+      fonts: "family=Fuggles&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@400;500;600", bg: NHAT,
+      theme: { outer: "#c9dbe7", bg: "#f4f8fb", bg2: "#ffffff", ink: INK, soft: SO, accent: BL, "accent-ink": "#fff", hl: "#dcebf4", gold: GO, petals: "#ffffff,#cfe2ee,#f3dcd6", confetti: "#a9c9de,#ffffff,#d9b98a", line: "#cfe0ea", block: "#fff", "block-ink": INK, serif: EB, sans: SA },
+      opening: { type: "stage", hold: 1100 }, ambient: { type: "snow" }, gallery: "coverflow",
+      css: TXC.baseCss({ font: EB, sans: SA, body: EB, ink: INK, soft: SO, acc: BL, line: "#cfe0ea", mark: "heart" }) + `.cv-map{border-radius:18px;box-shadow:0 0 0 6px #fff}.cv-count .count b{font-size:33px;color:${BL}}`
+    },
+    cover: { bg: { image: S("ho"), size: "cover", position: "center top", color: "#eaf1f6" }, h: 932 },
+    sections: [
+      { id: "s-hero", name: "Mặt hồ", type: "free", h: 1240, bg: HO }, { id: "s-two", name: "Hai nhà", type: "free", h: 700 }, { id: "s-time", name: "Ngày hẹn", type: "free", h: 900, bg: { color: "#e6f0f6" } }, { id: "s-pics", name: "Ảnh", type: "free", h: 840 },
+      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] }, { id: "s-venue", name: "Địa điểm", type: "free", h: 1120, bg: { color: "#e6f0f6" } }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 760, bg: Object.assign({}, HO, { position: "center 0" }) }, { id: "s-gift", name: "Quà", type: "free", h: 470 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 960 }
+    ],
+    layers: [
+      /* màn mở: sương tan, đôi thiên nga bơi lại thành tim */
+      dc("c-l1", "cover", S("lieu"), -90, -30, 330, 410, { name: "Liễu trái", z: 6, eager: true, anim: { loop: { type: "sway", amp: 1.6, dur: 8, origin: "50% 0%" }, open: { x: -70, t: 2.2, o: 1 } } }), dc("c-l2", "cover", S("lieu"), 230, -60, 330, 410, { name: "Liễu phải", z: 6, flipX: true, eager: true, anim: { loop: { type: "sway", amp: 1.6, dur: 9, origin: "50% 0%" }, open: { x: 70, t: 2.2, o: 1 } } }),
+      dc("c-n1", "cover", S("nga"), 24, 470, 206, 181, { name: "Thiên nga trái", z: 7, eager: true, anim: { pre: { x: -190, s: .82 }, open: { x: 0, s: 1, t: 2.4, d: .5, o: 1, e: "out" } } }), dc("c-n2", "cover", S("nga"), 201, 470, 206, 181, { name: "Thiên nga phải", z: 7, flipX: true, eager: true, anim: { pre: { x: 190, s: .82 }, open: { x: 0, s: 1, t: 2.4, d: .5, o: 1, e: "out" } } }),
+      ...[["c-s1", -190, 380, 620, -260, 0], ["c-s2", 60, 300, 620, 280, .1], ["c-s3", -160, 560, 640, -300, .15], ["c-s4", 40, 660, 620, 300, .05]].map(([id, x, y, w, dx, d]) => dc(id, "cover", S("suong"), x, y, w, w * .46, { name: "Sương", z: 8, eager: true, anim: { open: { x: dx, o: 0, t: 2, to: 1.6, d, od: d } } })),
+      sh("c-g", "cover", 65, 356, 300, 220, { kind: "glass", path: "oval", fill: "radial-gradient(ellipse,rgba(255,255,255,.9) 40%,rgba(255,255,255,0) 72%)", stroke: "none", blur: 0 }, { name: "Quầng sáng", z: 9, anim: { open: { o: 0, t: .8, to: .6 } } }), tx("c-k", "cover", 65, 380, 300, 22, "Thiệp mời", cap, { z: 10, anim: { open: { o: 0, t: .5 } } }), bd("c-t1", "cover", "first.short", 45, 402, 340, 62, Object.assign({}, sc, { size: 56 }), { z: 10, anim: { open: { o: 0, y: -10, t: .6 } } }), bd("c-t2", "cover", "second.short", 45, 460, 340, 62, Object.assign({}, sc, { size: 56, prefix: "& " }), { z: 10, anim: { open: { o: 0, y: -10, t: .6 } } }),
+      Object.assign(wd("c-open", "cover", 135, 742, 160, 50, Object.assign({ kind: "open", label: "Rẽ sương", color: "#fff", bg: BL }, btn), { name: "Nút Rẽ sương" }), { z: 12, anim: { open: { o: 0, s: .85, t: .4 } } }), dc("c-c", "cover", S("coc"), -35, 740, 500, 233, { name: "Lau sậy", z: 9, eager: true }),
+
+      /* mặt hồ */
+      lieu("h-l1", "s-hero", -136, -20, 250, 0, .85), lieu("h-l2", "s-hero", 312, -50, 250, 1, .85), tx("h-k", "s-hero", 90, 70, 250, 22, "Lễ thành hôn", cap, { z: 7, ...A("fade") }), bd("h-n1", "s-hero", "first.short", 20, 98, 390, 96, Object.assign({}, sc, { size: 86 }), { z: 7, ...A("write", .1, 1.8) }), bd("h-n2", "s-hero", "second.short", 20, 184, 390, 96, Object.assign({}, sc, { size: 86, prefix: "& " }), { z: 7, ...A("write", .5, 1.8) }), ...doi("h-d", "s-hero", 60, 346, 166), suong("h-s1", "s-hero", -120, 420, 420), suong("h-s2", "s-hero", 180, 470, 420, 13),
+      im("h-p", "s-hero", "photo.cover", 65, 540, 300, 400, { mask: WASH, crop: { fx: 50, fy: 14 } }, { z: 3, eager: true, ...A("settle", 0, 1.8) }), bd("h-g", "s-hero", "guestName", 40, 968, 350, 54, Object.assign({}, sc, { size: 46, color: GO }), { z: 6, ...A("write", .1, 1.4) }), bd("h-i", "s-hero", "intro", 60, 1026, 310, 56, Object.assign({}, body, { weight: 500, color: INK }), { z: 6, ...A("fade-up", .1) }), bd("h-c", "s-hero", "coverNote", 50, 1086, 330, 110, body, { z: 6, ...A("fade-up", .2) }),
+
+      /* hai nhà */
+      ...H2("s-two", 40, "Trân trọng báo tin", "Hai gia đình"), im("w-1", "s-two", "photo.groom", 40, 160, 160, 200, { mask: WASH, crop: { fx: 50, fy: 8 } }, { z: 3, ...A("settle", 0, 1.5) }), im("w-2", "s-two", "photo.bride", 230, 160, 160, 200, { mask: WASH, crop: { fx: 50, fy: 8 } }, { z: 3, ...A("settle", .15, 1.5) }), ...fam("s-two", { groom: [22, 380, 190], bride: [218, 380, 190] }, { cap: Object.assign({}, cap, { size: 13 }), name: { size: 18.5, weight: 500 }, addr: Object.assign({}, body, { size: 17, italic: true, lineHeight: 1.25 }) }), dc("w-c", "s-two", S("coc"), -20, 536, 470, 180, { name: "Lau sậy", z: 2, ...A("fade-up") }), nga("w-n", "s-two", 160, 588, 110, 0),
+
+      /* ngày hẹn */
+      ...H2("s-time", 50, "Hẹn nhau bên hồ", "Ngày chung đôi"), kinh("t-b", "s-time", 30, 160, 370, 500), bd("t-h", "s-time", "date.time", 40, 184, 350, 62, { size: 50, color: BL }, { z: 5, ...A("fade-up", .1) }), bd("t-f", "s-time", "date.full", 40, 246, 350, 28, { size: 19, weight: 600 }, { z: 5, ...A("fade-up", .15) }), bd("t-l", "s-time", "date.lunar", 40, 274, 350, 26, Object.assign({}, body, { size: 17, italic: true }), { z: 5, ...A("fade-up", .2) }), wd("t-c", "s-time", 62, 322, 306, 310, { kind: "calendar" }, { name: "Lịch tháng", z: 5, ...A("fade", .2) }), wd("t-cd", "s-time", 50, 698, 330, 90, { kind: "countdown" }, { name: "Đếm ngược", z: 5, ...A("fade-up", .1) }), suong("t-s", "s-time", -60, 790, 560), lieu("t-w", "s-time", 290, -10, 200, 1, .8),
+
+      /* ảnh */
+      ...H2("s-pics", 40, "Những ngày yên", "Soi bóng nhau"), im("p-1", "s-pics", "album.0", 30, 156, 250, 330, { mask: WASH, crop: { fx: 50, fy: 15 } }, { z: 3, ...A("settle", 0, 1.7) }), im("p-2", "s-pics", "album.1", 226, 360, 180, 236, { mask: WASH, crop: { fx: 50, fy: 15 } }, { z: 4, ...A("settle", .2, 1.7) }), tx("p-q", "s-pics", 296, 200, 124, 130, "Nước lặng thì thấy nhau rõ hơn.", Object.assign({}, body, { italic: true, align: "left" }), { z: 5, ...A("fade", .3) }), im("p-3", "s-pics", "album.2", 40, 590, 230, 170, { mask: WASH, crop: { fx: 50, fy: 26 } }, { z: 3, ...A("settle", .1, 1.7) }), nga("p-n", "s-pics", 288, 650, 110, 1),
+
+      /* địa điểm */
+      ...H2("s-venue", 50, "Địa điểm", "Bên này hồ"), bd("v-v", "s-venue", "venue", 40, 152, 350, 34, { size: 22, weight: 600 }, { z: 5, ...A("fade-up") }), bd("v-a", "s-venue", "address", 50, 188, 330, 46, body, { z: 5, ...A("fade-up", .1) }), wd("v-m", "s-venue", 40, 252, 350, 210, { kind: "map" }, { name: "Bản đồ", z: 5 }), wd("v-b", "s-venue", 115, 492, 200, 50, Object.assign({ kind: "mapbtn", label: "Xem đường đi", color: "#fff", bg: BL }, btn), { z: 5 }), kinh("v-k", "s-venue", 30, 584, 370, 476), tx("v-t", "s-venue", 40, 602, 350, 56, "Trình tự buổi lễ", Object.assign({}, sc, { size: 44, color: GO }), { z: 5, ...A("write", .1, 1.4) }), wd("v-s", "s-venue", 60, 664, 310, 330, { kind: "schedule" }, { name: "Trình tự", z: 5, ...A("fade", .2) }),
+
+      /* xác nhận */
+      lieu("r-l", "s-rsvp", -140, -30, 230, 0, .85), ...doi("r-d", "s-rsvp", 96, 366, 130), tx("r-t", "s-rsvp", 20, 90, 390, 90, "Bạn sang chơi nhé", Object.assign({}, sc, { size: 72, fitText: true }), { z: 6, ...A("write", .1, 1.8) }), tx("r-b", "s-rsvp", 60, 184, 310, 60, "Một lời nhắn thôi, để chúng mình đón bạn cho chu đáo.", Object.assign({}, body, { color: INK }), { z: 6, ...A("fade", .3) }), wd("r-1", "s-rsvp", 85, 540, 260, 54, Object.assign({ kind: "button", action: "rsvp", label: "Xác nhận tham dự", color: "#fff", bg: BL }, btn), { z: 7 }), wd("r-2", "s-rsvp", 85, 608, 260, 50, Object.assign({ kind: "button", action: "wishM", label: "Gửi lời chúc", color: BL, bg: "rgba(255,255,255,.75)", border: "1px solid #a9c9de" }, btn), { z: 7 }), suong("r-s", "s-rsvp", -60, 690, 560),
+
+      /* quà */
+      ...H2("s-gift", 40, "Quà mừng", "Gửi theo làn nước"), dc("g-b", "s-gift", "lib:decorations/ivory-gift", 130, 142, 170, 186, { name: "Hộp quà", z: 4, ...mix(A("fade-up"), bob(6)) }), wd("g-w", "s-gift", 105, 352, 220, 52, Object.assign({ kind: "button", action: "giftM", label: "Mở mã mừng cưới", color: "#fff", bg: GO }, btn), { z: 5 }),
+
+      /* cảm ơn */
+      im("z-p", "s-end", "photo.foot", 0, 0, 430, 600, { mask: "fade-bottom", crop: { fx: 50, fy: 20 } }, { z: 1, ...A("settle", 0, 1.8) }), suong("z-s", "s-end", -90, 480, 620), tx("z-t", "s-end", 20, 610, 390, 96, "Cảm ơn bạn", Object.assign({}, sc, { size: 84 }), { z: 6, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 55, 710, 320, 76, body, { z: 6, ...A("fade", .3) }), dc("z-c", "s-end", S("coc"), -20, 780, 470, 190, { name: "Lau sậy", z: 3, ...A("fade-up") }), ...doi("z-d", "s-end", 122, 836, 100)
+    ]
+  };
+  TX.addCanvas({ id: "thien-nga", name: "Đôi Thiên Nga", desc: "Sương tan trên mặt hồ màu nước, hai thiên nga bơi lại thành hình trái tim dưới rặng liễu.", tags: ["Màu nước", "Thiên nga", "Xanh lam", "Nhẹ nhàng"], color: "Xanh", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["01", "03", "02", "11", "08", "01", "03", "12", "02", "10", "11", "03"].map(n => `assets/demo/${n}.webp`) }, design);
+})();

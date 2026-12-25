@@ -70,5 +70,5 @@
       im("e-p", "s-end", "photo.foot", 0, 0, 430, 600, { mask: "fade-edges", crop: { fx: 50, fy: 25 } }, { z: 2, ...A("fade", 0, 1.6) }), dc("e-s", "s-end", S("swag"), -60, 500, 560, 190, { name: "Dải lụa", z: 3, flipX: true, ...A("fade-up", .1, 1.3) }, { fit: "fill" }), tx("e-t", "s-end", 30, 686, 370, 80, "Cảm ơn bạn", { font: LX, size: 68, color: ROSE }, { z: 5, ...A("write", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 768, 320, 70, body, { z: 5, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "lua-ngoc", name: "Lụa Ngọc", desc: "Màn lụa vén ra, vòng ngọc nở rộng, chuỗi ngọc nối từng trang và hộp vỏ sò mừng cưới.", tags: ["Sang trọng", "Ngọc trai", "Lụa", "Tinh khôi"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["lua-1", "lua-3", "lua-2", "lua-3", "lua-4", "lua-1", "lua-2", "lua-3", "lua-4", "lua-2", "lua-1", "lua-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "lua-ngoc", name: "Lụa Ngọc", desc: "Màn lụa vén ra, vòng ngọc nở rộng, chuỗi ngọc nối từng trang và hộp vỏ sò mừng cưới.", tags: ["Sang trọng", "Ngọc trai", "Lụa", "Tinh khôi"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["01", "02", "11", "03", "10", "01", "02", "03", "12", "10", "11", "02"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
