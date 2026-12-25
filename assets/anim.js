@@ -128,7 +128,7 @@
 .tk-fly .tk-plane{animation:txa-plane 1.5s cubic-bezier(.5,0,.4,1) forwards}
 @keyframes txa-plane{0%{opacity:1;transform:translate(-120px,0) rotate(-8deg)}100%{opacity:1;transform:translate(calc(100vw + 40px),-38vh) rotate(-22deg)}}
 /* ---- màn mở: đĩa than (vinyl) ---- */
-.vn{position:relative;width:min(70vw,290px);aspect-ratio:1;transition:transform 1s cubic-bezier(.6,0,.3,1)}
+.vn:not(p){position:relative;width:min(70vw,290px);aspect-ratio:1;transition:transform 1s cubic-bezier(.6,0,.3,1)}
 .vn-disc{position:absolute;inset:3%;border-radius:50%;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
 .vn-disc>*{animation:txa-spin 1.8s linear infinite;animation-play-state:paused}
 .vn-sleeve{position:absolute;inset:0;z-index:2;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s}

@@ -223,7 +223,7 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Sổ lưu bút"),
       gift: W("gift", "Hộp mừng cưới"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">— THƯ HẾT —</p><div class="still">${img("flowers", "ivory-dried-bundle", "tt-bundle")}${img("decorations", "fountain-pen", "tt-pen")}</div></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p><p class="end">— THƯ HẾT —</p><div class="still">${img("flowers", "ivory-dried-bundle", "tt-bundle")}${img("decorations", "fountain-pen", "tt-pen")}</div></footer>`; }
     }
   });
 })();

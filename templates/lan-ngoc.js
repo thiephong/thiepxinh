@@ -72,7 +72,7 @@
       dc("c-wire", "cover", "lib:decorations/pearl-gold-wire", 150, 20, 250, 110, { name: "Dây vàng xâu ngọc (trên)", z: 2, rot: 24, eager: true }),
       dc("c-or2", "cover", "lib:flowers/white-orchid-spray", 245, 440, 200, 150, { name: "Lan trắng (giữa phải)", z: 6, rot: -60, eager: true }),
       dc("c-or3", "cover", "lib:flowers/pink-orchid-spray", -90, 600, 250, 260, { name: "Lan hồng (dưới trái)", z: 6, flipY: true, eager: true }, { blur: 1.5 }),
-      dc("c-or4", "cover", "lib:flowers/pink-orchid-spray", 255, 640, 190, 200, { name: "Lan hồng (dưới phải)", z: 6, flipX: true, flipY: true, eager: true }, { blur: 1 }),
+      dc("c-or4", "cover", "lib:flowers/pink-orchid-spray", 250, 622, 215, 226, { name: "Lan hồng (dưới phải)", z: 6, flipX: true, flipY: true, eager: true }, { blur: 1 }),
       dc("c-wire2", "cover", "lib:decorations/pearl-gold-wire", 10, 690, 260, 100, { name: "Dây vàng xâu ngọc (dưới)", z: 5, rot: 18, eager: true }),
       Object.assign({ id: "c-env", sec: "cover", type: "widget", name: "Phong bì + thiệp mời" }, box(0, 265, 375, 285), { z: 4, props: { kind: "envelope", paper: "lib:backgrounds/ivory-pearl-paper", paperSize: "300px", clasp: "lib:decorations/big-pearl", color: "#523b36", accent: "#8f4f55", gold: GOLD } }),
       Object.assign({ id: "c-open", sec: "cover", type: "widget", name: "Nút Mở thiệp" }, box(71, 654, 233, 42), { z: 8, props: { kind: "open", label: "MỞ THIỆP", breathe: true, font: PF, size: Z(18), weight: 500, color: "#fff", letterSpacing: .08, bg: "linear-gradient(135deg,#c89598,#9f666c)", radius: 999 } }),

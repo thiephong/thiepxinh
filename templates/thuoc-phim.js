@@ -57,7 +57,7 @@ body{font-weight:300}
 .film-count b{color:var(--ink)}
 /* hero */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;color:#fff}
-.hero .bgw{position:absolute;inset:-8% 0}
+.hero .bgw{position:absolute;inset:0 0 -16%}
 .hero .bgw .ph{height:100%;animation:fp-kb 9s ease-out both}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 30%,transparent 55%,rgba(0,0,0,.75))}
 @keyframes fp-kb{from{transform:scale(1.14)}to{transform:scale(1)}}
@@ -205,7 +205,7 @@ body{font-weight:300}
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "REVIEWS", "Lời chúc"),
       gift: W("gift", "SUPPORT", "Mừng cưới"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="end" data-a="mask-up">THE END</p><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="end" data-a="mask-up">THE END</p><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p></footer>`; }
     }
   });
 })();

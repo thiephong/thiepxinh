@@ -228,7 +228,7 @@ body{background:${DARK};font-weight:300}
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời nhắn gửi", "Fan mail"),
       gift: W("gift", "Mừng cưới", "Support the artists"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : A.vinyl("")}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">CẢM ƠN ĐÃ LẮNG NGHE</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : A.vinyl("")}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p><p class="end">CẢM ƠN ĐÃ LẮNG NGHE</p></footer>`; }
     }
   });
   };

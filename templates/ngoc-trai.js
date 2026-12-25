@@ -34,8 +34,8 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
 .cover{position:fixed;inset:0;z-index:60;overflow:hidden;background:#fff}
 .cover .ph{position:absolute;inset:0;animation:kb 16s ease-out both}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 52%,rgba(251,248,246,.92) 80%,#fbf8f6 100%)}
-.cover .in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:44px 22px calc(34px + env(safe-area-inset-bottom))}
-.cover .top{font:500 11px var(--sans);letter-spacing:.42em;text-transform:uppercase;color:#6d5f62}
+.cover .in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:44px 22px calc(34px + env(safe-area-inset-bottom))}
+.cover .top{margin-bottom:8px;font:500 11.5px var(--sans);letter-spacing:.42em;text-transform:uppercase;color:#6d5f62}
 .cover .nm{font:400 clamp(50px,15vw,68px)/1 var(--script);color:var(--accent)}
 .cover .amp{font:italic 400 26px var(--serif);color:var(--gold);margin:2px 0}
 .cover .dt{margin-top:12px;font:500 14px var(--sans);letter-spacing:.38em;color:#6d5f62}
@@ -95,8 +95,7 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">${H.ph(d.photos.cover, "Ảnh bìa")}<div class="in">
-        <p class="top">Wedding Invitation</p>
-        <div><p class="nm">${e(a.short)}</p><p class="amp">&amp;</p><p class="nm">${e(b.short)}</p>
+        <div><p class="top">Wedding Invitation</p><p class="nm">${e(a.short)}</p><p class="amp">&amp;</p><p class="nm">${e(b.short)}</p>
         <p class="dt">${p.d} · ${p.m} · ${p.y}</p>${guestLine}
         <button class="open" id="open" type="button">Chạm để mở thiệp</button></div></div><span class="veil"></span></div>`;
     },

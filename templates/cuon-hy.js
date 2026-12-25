@@ -128,7 +128,7 @@ body{background:${RED};font-family:var(--body)}
 .ch-fan{position:relative;width:100%;aspect-ratio:1.732}
 .ch-fan .ph{position:absolute;inset:0;border-radius:0;-webkit-mask:conic-gradient(from -60deg at 50% 100%,#000 120deg,transparent 0);mask:conic-gradient(from -60deg at 50% 100%,#000 120deg,transparent 0)}
 .ch-fan .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,var(--bg) 28%,transparent 28.3%)}
-.ch-fan .ph img{object-position:50% 22%}
+.ch-fan .ph img{object-position:50% 17%}
 .ch-fan .ch-fanline{position:absolute;inset:0;width:100%;height:100%}
 .ch-fan figcaption{position:absolute;left:0;right:0;bottom:-2px}
 .ch-fan figcaption small{display:block;font:400 10.5px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
@@ -265,7 +265,7 @@ body{background:${RED};font-family:var(--body)}
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời chúc phúc", "Sổ lưu bút"),
       gift: W("gift", "Mừng cưới", "Gửi quà"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="lt l" data-sway style="--so:50% 0">${LT()}</div><div class="lt r" data-sway style="--so:50% 0">${LT()}</div>${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div data-a="draw" data-t="1600">${A.xi({ c: "currentColor", sw: 4.5 })}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="lt l" data-sway style="--so:50% 0">${LT()}</div><div class="lt r" data-sway style="--so:50% 0">${LT()}</div>${d.photos.foot ? `<div class="foot" data-a="zoom-out">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div data-a="draw" data-t="1600">${A.xi({ c: "currentColor", sw: 4.5 })}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p></footer>`; }
     }
   });
   };

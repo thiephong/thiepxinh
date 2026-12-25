@@ -188,7 +188,7 @@
   sec.gift = (d, o) => o && o.giftEnv ? giftEnv(d, o, o.giftEnv) : `<section class="sec s-gift"><h2 class="rv">Hộp quà mừng</h2>
     <button class="box rv" type="button" id="giftBtn" aria-label="Mở hộp quà mừng"><span class="shadow"></span><span class="base"></span><span class="rib"></span><span class="lidgrp"><span class="lid"></span><svg class="bow" viewBox="0 0 70 34"><path d="M35 26C24 8 6 4 4 14s16 14 31 12zM35 26C46 8 64 4 66 14S50 28 35 26z"/><circle cx="35" cy="26" r="6"/></svg></span><i class="spark" style="left:-6px;top:40px"></i><i class="spark" style="right:-4px;top:70px;animation-delay:1s"></i></button>
     <p class="hint">Nhấn để mở</p></section>`;
-  sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot rv">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short)} &amp; ${e(b.short)}</p></footer>`; };
+  sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot rv">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p></footer>`; };
 
   const modals = d => `
   ${d.show.rsvp && d.rsvp.mode !== "inline" ? `<div class="modal" id="rsvp" role="dialog" aria-modal="true" aria-label="Xác nhận tham dự"><div class="sheet">${rsvpForm(d)}</div></div>` : ""}
@@ -220,7 +220,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .ph{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.55),transparent 55%),linear-gradient(165deg,var(--ph1),var(--ph2));display:grid;place-items:end center}
 .ph[data-ph]::before{content:"";position:absolute;inset:8% 12% 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 260'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='82' cy='62' r='15'/%3E%3Cpath d='M70 92c-14 8-18 40-20 80M96 92c10 10 12 40 10 80M58 172h52M68 98l14 26 14-26M82 124v48'/%3E%3Ccircle cx='124' cy='70' r='14'/%3E%3Cpath d='M112 56c-6 10-4 30 6 36M136 56c6 12 4 30-4 36M114 96c-6 30-30 90-40 150h120c-10-60-34-120-40-150M110 100c-10 6-16 18-20 30M138 100c8 8 10 20 10 30'/%3E%3Cpath d='M94 132c8-4 14-6 20-4'/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat}
 .ph[data-ph]::after{content:attr(data-ph);position:relative;margin-bottom:8%;font:italic 500 13px var(--serif);letter-spacing:.06em;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.25);opacity:.9}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
 .block{position:relative;margin:0 14px;padding:40px 22px 36px;background:var(--block);color:var(--block-ink);border-radius:var(--radius,14px);text-align:center}
 .block::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:calc(var(--radius,14px) - 5px);pointer-events:none}
 .block h2{font:600 22px var(--serif);letter-spacing:.12em;color:var(--hl);text-transform:uppercase}
