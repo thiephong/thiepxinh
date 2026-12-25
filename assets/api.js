@@ -37,6 +37,7 @@
         id += "-" + Math.random().toString(36).slice(2, 6);
         d.cards[id] = { id, created: now, trialEnd: now + A.TRIAL_DAYS * 864e5, status: "trial" };
       }
+      if (d.cards[id].status === "paid" && d.cards[id].paidTier === "standard" && (A.PREMIUM || []).includes(template)) { const er = new Error("Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi"); er.code = "UPGRADE"; throw er; }
       Object.assign(d.cards[id], { template, data, updated: now });
       save(d);
       return { ...d.cards[id], active: isActive(d.cards[id]) };
@@ -47,7 +48,7 @@
     async guests(id) { const d = db(); return { rsvp: d.rsvp[id] || [], wishes: (d.wishes[id] || []).filter(w => !w.hidden) }; },
     async hideWish(id, at) { const d = db(); (d.wishes[id] || []).forEach(w => { if (String(w.at) === String(at)) w.hidden = 1; }); save(d); return true; },
     async deleteCard(id) { const d = db(); delete d.cards[id]; delete d.rsvp[id]; delete d.wishes[id]; save(d); return true; },
-    async activate(id) { const d = db(); if (d.cards[id]) { d.cards[id].status = "paid"; save(d); } return true; }
+    async activate(id, up) { const d = db(), c = d.cards[id]; if (c) { c.status = "paid"; c.paidTier = up || c.paidTier === "premium" || (A.PREMIUM || []).includes(c.template) ? "premium" : "standard"; save(d); } return true; }
   };
 
   /* ---------- mẫu canvas (chế độ demo: lưu trong trình duyệt, coi như admin) ---------- */
@@ -112,7 +113,7 @@
     tplDuplicate: (id, newId, name) => tpl("tplDuplicate", { id, newId, name }),
     /* tải ảnh dạng dataURL (trình thiết kế) */
     uploadDataURL: (b64, name) => DEMO ? Promise.resolve(b64) : call("upload", { name: name || "anh.webp", b64 }),
-    demoActivate: id => demo.activate(id),
+    demoActivate: (id, up) => demo.activate(id, up),
     /* đọc toạ độ từ link Google Maps; link rút gọn cần máy chủ mở hộ */
     async mapCoords(url) {
       const m = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);

@@ -1,0 +1,46 @@
+"""Kiểm thử hạng mẫu trên trang (chế độ demo, không gọi máy chủ thật). Chạy: python3 -m http.server 8801 rồi python3 tests/tier_test.py [thư mục ảnh]"""
+import re,sys,json
+from playwright.sync_api import sync_playwright
+OUT=sys.argv[1] if len(sys.argv)>1 else None
+ok=bad=0
+def ck(n,c,i=''):
+    global ok,bad
+    if c: ok+=1; print('✔',n)
+    else: bad+=1; print('✘',n,i)
+with sync_playwright() as p:
+    b=p.chromium.launch(); cx=b.new_context(viewport={'width':430,'height':800}); er=[]
+    cfg=re.sub(r'API_URL: "[^"]*"','API_URL: ""',open('assets/config.js',encoding='utf8').read())
+    cx.route('**/assets/config.js*',lambda r:r.fulfill(body=cfg,content_type='application/javascript'))
+    cx.route(re.compile(r'vietqr|fonts\.g|accounts\.google'),lambda r:r.abort())
+    pg=cx.new_page(); pg.on('pageerror',lambda e:er.append(str(e)))
+    shot=lambda n:OUT and pg.screenshot(path=f'{OUT}/{n}.png')
+    B='http://localhost:8801/'
+    pg.goto(B+'index.html'); pg.wait_for_timeout(2500)
+    n=pg.evaluate("[TX.list.length,TX.list.filter(t=>App.premium(t.id)).length]")
+    ck('Bảng giá có hai hạng',pg.locator('#price .plan').count()==2 and '99.000' in pg.inner_text('#price') and '149.000' in pg.inner_text('#price'))
+    pg.locator('#gia').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); shot('gia')
+    ck('Trang chủ không tràn ngang',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    pg.locator('#price .pr').click(); pg.wait_for_timeout(2500); shot('loc')
+    ck('Bấm bảng giá thì lọc đúng mẫu Cao cấp',pg.locator('#grid .tile').count()==n[1] and pg.locator('#grid .tier.cc').count()==n[1],n)
+    ck('Thẻ mẫu không ghi giá','000đ' not in pg.inner_text('#grid')+pg.inner_text('#rail'))
+    pg.locator('#tiers button',has_text='Tiêu chuẩn').click(); pg.wait_for_timeout(500)
+    ck('Lọc Tiêu chuẩn đúng số mẫu',pg.locator('#grid .tile').count()==n[0]-n[1] and pg.locator('#grid .tier.tc').count()==n[0]-n[1])
+    a=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400); c1=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400)
+    ck('Lọc thêm phong cách rồi bỏ chọn',0<c1<a and pg.locator('#grid .tile').count()==a,[a,c1])
+    # tạo thiệp Tiêu chuẩn đã trả tiền
+    pg.evaluate("API.loginDemo()"); cid=pg.evaluate("API.saveCard({template:'ngoc-trai',data:{groom:{short:'An'},bride:{short:'Bình'}}}).then(c=>c.id)")
+    pg.goto(B+'my.html'); pg.wait_for_timeout(1500); ck('Thiệp của tôi: nút kích hoạt 99.000đ','99.000' in pg.inner_text('[data-pay]'))
+    pg.click('[data-pay]'); pg.wait_for_timeout(500); src=pg.get_attribute('.pay img','src'); ck('Mã chuyển khoản 99.000',f'amount=99000' in src and 'TX%20'+cid in src,src)
+    pg.click('#fake'); pg.wait_for_timeout(600)
+    pg.goto(B+'editor.html?id='+cid); pg.wait_for_timeout(2500)
+    pg.select_option('#tpl','nhung-do'); pg.wait_for_timeout(2300); ck('Đã trả Tiêu chuẩn: đổi trong hạng',pg.evaluate(f"API.getCard('{cid}').then(c=>c.template)")=='nhung-do')
+    pg.select_option('#tpl','sen-som'); pg.wait_for_timeout(700); shot('nang')
+    ck('Chọn mẫu Cao cấp: hiện nâng hạng 50.000đ, giữ mẫu cũ','50.000' in pg.inner_text('.dlg .pay') and 'amount=50000' in pg.get_attribute('.pay img','src') and pg.input_value('#tpl')=='nhung-do')
+    pg.click('#fake'); pg.wait_for_timeout(700); pg.select_option('#tpl','sen-som'); pg.wait_for_timeout(2300)
+    ck('Nâng hạng xong đổi được',pg.evaluate(f"API.getCard('{cid}').then(c=>c.template+c.paidTier)")=='sen-sompremium')
+    # thiệp dùng thử với mẫu cao cấp
+    c2=pg.evaluate("API.saveCard({template:'lavender',data:{groom:{short:'Ba'},bride:{short:'Chi'}}}).then(c=>c.id)")
+    pg.goto(B+'my.html'); pg.wait_for_timeout(1500); pg.click('[data-pay]'); pg.wait_for_timeout(500); shot('tra')
+    ck('Mẫu Cao cấp: mã chuyển khoản 149.000','amount=149000' in pg.get_attribute('.pay img','src'))
+    ck('Không có lỗi JavaScript',not er,er[:3]); b.close()
+print(f'\nKẾT QUẢ HẠNG MẪU: {ok} đạt, {bad} lỗi'); sys.exit(bad>0)

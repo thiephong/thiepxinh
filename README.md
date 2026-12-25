@@ -53,6 +53,13 @@ Mở Google Sheet, menu **Thiệp > Kích hoạt theo mã thiệp…**, rồi nh
 
 Muốn ẩn một lời chúc không phù hợp: trong trang Wishes, gõ `x` vào cột `hidden`.
 
+### Hạng mẫu và giá
+- Tiêu chuẩn 99.000đ, Cao cấp 149.000đ. Sửa giá và danh sách mẫu Cao cấp ở `assets/config.js` (`PRICE`, `PRICE_PREMIUM`, `PREMIUM`) **và** ở đầu `backend/Code.gs` (cùng tên). Hai nơi phải khớp, `node tests/backend_test.js` sẽ báo nếu lệch.
+- Khi kích hoạt, Google Sheet hỏi lại đúng số tiền cần nhận theo mẫu đang dùng.
+- Khách đã trả hạng Tiêu chuẩn muốn dùng mẫu Cao cấp: chuyển thêm 50.000đ với nội dung `NANG <mã thiệp>`, admin vào menu **Thiệp > Nâng hạng Cao cấp theo mã thiệp…**.
+- Nếu Apps Script tạo riêng, không gắn với Sheet (không thấy menu Thiệp): mở dự án Apps Script, điền mã thiệp vào `MA_KICH_HOAT`, chọn hàm `kichHoat` hoặc `nangHang` rồi bấm **Chạy**. Nhật ký thực thi ghi số tiền phải nhận.
+- Thiệp kích hoạt trước khi có hạng (cột `paidTier` trống) được đổi mẫu tự do.
+
 ## Thêm mẫu thiệp mới
 
 1. Copy một file trong `templates/`, đổi `id`, `name`, `tags`, `color`, rồi sửa biến màu và font trong `css`, phần `cover` (màn mở thiệp) và `hero` (phần đầu thiệp).

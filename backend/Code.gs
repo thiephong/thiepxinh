@@ -8,12 +8,15 @@ const CLIENT_ID = '1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleuse
 const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
 const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
+const PRICE = 99000, PRICE_PREMIUM = 149000;      // giống APP.PRICE, APP.PRICE_PREMIUM
+/* mã các mẫu hạng Cao cấp — giống APP.PREMIUM trong assets/config.js */
+const PREMIUM = ['lan-ngoc', 'lavender', 'da-kim', 'so-dac-biet', 'thu-phong', 'song-hy', 'hop-thu-hong', 'sen-som', 'suong-cam-tu', 'lua-ngoc', 'phong-tranh', 'phung-kim', 'ren-hong'];
 const MAX_UPLOAD_MB = 10;
 const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (không gắn với Sheet)
 
 const COLS = {
   Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
-  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated'],
+  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier'],
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
@@ -81,6 +84,8 @@ const ACTIONS = {
         const c = find('Cards', 'id', b.id);
         if (!c) throw new Error('Không tìm thấy thiệp');
         if (c.owner !== u.email && !isAdmin(u)) throw new Error('Bạn không có quyền sửa thiệp này');
+        /* thiệp trả tiền hạng Tiêu chuẩn không được chuyển sang mẫu Cao cấp khi chưa nâng hạng */
+        if (c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
         update('Cards', c.row, { template: b.template, data: json, updated: now });
         return pub(find('Cards', 'id', b.id));
       }
@@ -313,6 +318,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Thiệp')
     .addItem('Kích hoạt thiệp ở dòng đang chọn', 'activateSelected')
     .addItem('Kích hoạt theo mã thiệp…', 'activatePrompt')
+    .addItem('Nâng hạng Cao cấp theo mã thiệp…', 'upgradePrompt')
     .addItem('Tạo / kiểm tra các trang dữ liệu', 'setup')
     .addToUi();
 }
@@ -321,18 +327,43 @@ function activateSelected() {
   if (sh.getName() !== 'Cards') return SpreadsheetApp.getUi().alert('Hãy chọn một dòng trong trang Cards');
   const r = sh.getActiveRange().getRow();
   if (r < 2) return;
+  const c = rows('Cards').find(x => x.row === r);
+  if (!c || !askPaid(c)) return;
   activateRow(r);
-  SpreadsheetApp.getUi().alert('Đã kích hoạt thiệp ' + sh.getRange(r, 1).getValue());
+  SpreadsheetApp.getUi().alert('Đã kích hoạt thiệp ' + c.id);
 }
 function activatePrompt() {
   const ui = SpreadsheetApp.getUi(), res = ui.prompt('Nhập mã thiệp (ví dụ minhquan-thutrang-a1b2)');
   if (res.getSelectedButton() !== ui.Button.OK) return;
   const c = find('Cards', 'id', res.getResponseText().trim());
   if (!c) return ui.alert('Không tìm thấy mã này');
+  if (!askPaid(c)) return;
   activateRow(c.row);
   ui.alert('Đã kích hoạt thiệp ' + c.id);
 }
-function activateRow(r) { update('Cards', r, { status: 'paid', paidUntil: Date.now() + PAID_DAYS * 864e5 }); }
+/* mẫu thuộc hạng nào, giá bao nhiêu */
+function tierOf(tid) { return PREMIUM.indexOf(String(tid)) >= 0 ? 'premium' : 'standard'; }
+function priceOf(tid) { return tierOf(tid) === 'premium' ? PRICE_PREMIUM : PRICE; }
+/* nhắc đúng số tiền phải nhận trước khi kích hoạt (khách có thể đổi mẫu sau khi quét mã) */
+function askPaid(c) {
+  const ui = SpreadsheetApp.getUi();
+  return ui.alert('Kích hoạt thiệp ' + c.id, 'Mẫu ' + c.template + ' · hạng ' + (tierOf(c.template) === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn') + '\nCần nhận: ' + priceOf(c.template) + ' đồng. Bạn đã nhận đủ chưa?', ui.ButtonSet.YES_NO) === ui.Button.YES;
+}
+function activateRow(r) {
+  const c = rows('Cards').find(x => x.row === r) || {};
+  update('Cards', r, { status: 'paid', paidUntil: Date.now() + PAID_DAYS * 864e5, paidTier: c.paidTier === 'premium' ? 'premium' : tierOf(c.template) });
+}
+/* khách trả thêm phần chênh lệch: chỉ đổi hạng, giữ nguyên ngày hết hạn */
+function upgradePrompt() {
+  const ui = SpreadsheetApp.getUi(), res = ui.prompt('Nhập mã thiệp cần nâng lên Cao cấp (khách trả thêm ' + (PRICE_PREMIUM - PRICE) + ' đồng)');
+  if (res.getSelectedButton() !== ui.Button.OK) return;
+  const c = find('Cards', 'id', res.getResponseText().trim());
+  if (!c) return ui.alert('Không tìm thấy mã này');
+  if (c.status !== 'paid') return ui.alert('Thiệp này chưa kích hoạt, hãy dùng mục Kích hoạt');
+  upgradeRow(c.row);
+  ui.alert('Đã nâng thiệp ' + c.id + ' lên Cao cấp');
+}
+function upgradeRow(r) { update('Cards', r, { paidTier: 'premium' }); }
 
 function parseCoords(t) {
   t = decodeURIComponent(String(t));
@@ -342,7 +373,9 @@ function parseCoords(t) {
 
 /* ---------------- VIỆC CỦA ADMIN: sửa mã rồi chọn hàm, bấm Chạy ----------------
    themThiep : thêm thiệp làm tay (thiệp riêng đặt trên GitHub), trạng thái đã kích hoạt
-   kichHoat  : kích hoạt thiệp khi khách đã chuyển khoản (mã thiệp khách gửi qua Zalo) */
+   kichHoat  : kích hoạt thiệp khi khách đã chuyển khoản (mã thiệp khách gửi qua Zalo)
+   nangHang  : khách đã kích hoạt Tiêu chuẩn trả thêm phần chênh lệch để dùng mẫu Cao cấp
+   Cả hai dùng mã ở MA_KICH_HOAT. Xem số tiền cần nhận trong Nhật ký thực thi. */
 const MA_THIEP = 'thu-nghiem';
 const MAU_THIEP = 'ngoc-trai';
 const MA_KICH_HOAT = 'dien-ma-thiep-vao-day';
@@ -356,7 +389,15 @@ function kichHoat() {
   const c = find('Cards', 'id', MA_KICH_HOAT);
   if (!c) { Logger.log('Không tìm thấy mã ' + MA_KICH_HOAT); return; }
   activateRow(c.row);
+  Logger.log('Mẫu ' + c.template + ', hạng ' + (tierOf(c.template) === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn') + ', số tiền phải nhận: ' + priceOf(c.template) + ' đồng');
   Logger.log('Đã kích hoạt ' + MA_KICH_HOAT + ' đến ' + new Date(Date.now() + PAID_DAYS * 864e5).toLocaleDateString('vi-VN'));
+}
+function nangHang() {
+  const c = find('Cards', 'id', MA_KICH_HOAT);
+  if (!c) { Logger.log('Không tìm thấy mã ' + MA_KICH_HOAT); return; }
+  if (c.status !== 'paid') { Logger.log('Thiệp này chưa kích hoạt, hãy chạy kichHoat'); return; }
+  upgradeRow(c.row);
+  Logger.log('Đã nâng ' + MA_KICH_HOAT + ' lên Cao cấp, số tiền phải nhận thêm: ' + (PRICE_PREMIUM - PRICE) + ' đồng');
 }
 
 function setup() { Object.keys(COLS).forEach(sheet); folder(); designFolder(); }
@@ -369,7 +410,7 @@ function active(c) {
 function pub(c, extra) {
   let data = {};
   try { data = JSON.parse(c.data || '{}'); } catch (e) {}
-  return Object.assign({ id: c.id, template: c.template, data, status: c.status, trialEnd: Number(c.trialEnd), paidUntil: Number(c.paidUntil) || 0, updated: Number(c.updated), active: active(c) }, extra || {});
+  return Object.assign({ id: c.id, template: c.template, data, status: c.status, trialEnd: Number(c.trialEnd), paidUntil: Number(c.paidUntil) || 0, paidTier: c.paidTier || '', updated: Number(c.updated), active: active(c) }, extra || {});
 }
 function auth(b) {
   if (!b.token) throw authErr();

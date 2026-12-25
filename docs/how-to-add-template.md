@@ -123,3 +123,6 @@ Ví dụ đầy đủ: `templates/ky-niem.js`, `templates/nga-kim.js`, `template
 ## Biến thể màu (VARIANTS)
 
 Một thiết kế có thể sinh nhiều mẫu chỉ khác bảng màu. Trong file mẫu: khai báo `BASE` (bảng màu gốc), `VARIANTS = [{ id, name, color, pal: {...ghi đè màu}, x: {...màu phụ không phải biến CSS} }]`, bọc `TX.add` trong `build(v)` rồi `VARIANTS.forEach(build)`. Xem `templates/ky-niem.js`.
+
+## Hạng mẫu
+Mẫu mới mặc định là Tiêu chuẩn. Muốn xếp Cao cấp, thêm mã mẫu vào `PREMIUM` ở cả `assets/config.js` và `backend/Code.gs`, rồi triển khai lại Apps Script.

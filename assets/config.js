@@ -11,7 +11,10 @@ window.APP = {
   CLIENT_ID: "1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleusercontent.com",
 
   TRIAL_DAYS: 3,                        // số ngày dùng thử (phải khớp với Code.gs)
-  PRICE: 99000,                         // giá kích hoạt 1 thiệp (VNĐ)
+  PRICE: 99000,                         // giá kích hoạt 1 thiệp hạng Tiêu chuẩn (VNĐ)
+  PRICE_PREMIUM: 149000,                // giá kích hoạt 1 thiệp hạng Cao cấp (VNĐ)
+  // Mã các mẫu hạng Cao cấp. Mẫu không có trong danh sách là Tiêu chuẩn. PHẢI khớp với PREMIUM trong backend/Code.gs.
+  PREMIUM: ["lan-ngoc", "lavender", "da-kim", "so-dac-biet", "thu-phong", "song-hy", "hop-thu-hong", "sen-som", "suong-cam-tu", "lua-ngoc", "phong-tranh", "phung-kim", "ren-hong"],
   PRICE_NOTE: "Thiệp hoạt động 12 tháng, sửa không giới hạn",
 
   // Thông tin nhận tiền: dùng để tạo mã VietQR tự điền số tiền + nội dung

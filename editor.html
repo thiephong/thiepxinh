@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chỉnh sửa thiệp - {BRAND}</title>
+<title>Chỉnh sửa thiệp - Thiệp Xinh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/app.css">
@@ -123,9 +123,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 </div>
 <div class="mtabs"><button type="button" data-v="form" aria-pressed="true">Chỉnh sửa</button><button type="button" data-v="view" aria-pressed="false">Xem trước</button></div>
 
-<script src="assets/config.js"></script>
+<script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=h1"></script>
 <script src="assets/engine.js?v=d4"></script>
 <script src="assets/anim.js?v=d4"></script>
 <script src="assets/lib.js"></script>
@@ -158,11 +158,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <script src="templates/phong-tranh.js?v=1"></script>
 <script src="templates/phung-kim.js?v=1"></script>
 <script src="templates/ren-hong.js?v=1"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=h1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  document.title = document.title.replace("{BRAND}", APP.BRAND);
+  document.title = document.title.replace("Thiệp Xinh", APP.BRAND);
   const q = new URLSearchParams(location.search || location.hash.slice(1));
   let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null, data = TX.norm(null), wishCount = null;
   const DRAFT = "tx-draft-" + (id || "new");
@@ -470,8 +470,14 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
   /* ---------- đổi mẫu ---------- */
   const sel = $("#tpl");
-  sel.innerHTML = TX.list.map(t => `<option value="${e(t.id)}">${e(t.name)}</option>`).join("");
-  sel.onchange = () => { tpl = sel.value; changed(); refresh(true); };
+  const optg = (label, list) => `<optgroup label="${e(label)}">${list.map(t => `<option value="${e(t.id)}">${e(t.name)}</option>`).join("")}</optgroup>`;
+  sel.innerHTML = optg("Cao cấp · " + U.money(APP.PRICE_PREMIUM), TX.list.filter(t => App.premium(t.id))) + optg("Tiêu chuẩn · " + U.money(APP.PRICE), TX.list.filter(t => !App.premium(t.id)));
+  sel.onchange = () => {
+    const to = sel.value;
+    if (App.needUpgrade(card, to)) { sel.value = tpl; return App.pay(card, async () => { card = await API.getCard(id); }, to); }
+    if (App.premium(to) && !App.premium(tpl) && !(card && card.status === "paid")) U.toast("Mẫu Cao cấp, giá kích hoạt " + U.money(APP.PRICE_PREMIUM));
+    tpl = to; changed(); refresh(true);
+  };
 
   /* ---------- xuất bản ---------- */
   $("#pub").onclick = async () => {
@@ -486,10 +492,10 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       <p style="margin-top:6px">${App.status(card)}</p>
       <div class="field"><span>Link thiệp chung</span><div class="copyrow"><input readonly value="${e(link)}" aria-label="Link thiệp"><button class="btn sm primary" type="button" data-cp="${e(link)}">Sao chép</button></div></div>
       <div class="field"><span>Tạo link có tên khách mời</span><div class="copyrow"><input id="gname" placeholder="Ví dụ: Anh Nam và gia đình"><button class="btn sm" type="button" id="gmake">Tạo link</button></div><div id="glink"></div></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="${e(link)}">Mở thiệp</a>${card.status !== "paid" ? `<button class="btn primary" type="button" id="act">Kích hoạt thiệp</button>` : ""}<a class="btn ghost" href="my.html">Thiệp của tôi</a></div>`);
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="${e(link)}">Mở thiệp</a>${card.status !== "paid" ? `<button class="btn primary" type="button" id="act">Kích hoạt ${U.money(App.price(tpl))}</button>` : ""}<a class="btn ghost" href="my.html">Thiệp của tôi</a></div>`);
     d.addEventListener("click", ev => { const c = ev.target.closest("[data-cp]"); if (c) App.copy(c.dataset.cp); });
     d.querySelector("#gmake").onclick = () => { const n = d.querySelector("#gname").value.trim(); if (!n) return; const l = App.link(id, n); d.querySelector("#glink").innerHTML = `<div class="copyrow"><input readonly value="${e(l)}" aria-label="Link cho ${e(n)}"><button class="btn sm primary" type="button" data-cp="${e(l)}">Sao chép</button></div>`; };
-    const a = d.querySelector("#act"); if (a) a.onclick = () => { App.close(d); App.pay(id, async () => { card = await API.getCard(id); }); };
+    const a = d.querySelector("#act"); if (a) a.onclick = () => { App.close(d); App.pay(card, async () => { card = await API.getCard(id); }); };
   };
 
   /* ---------- xem trên điện thoại: hai tab ---------- */

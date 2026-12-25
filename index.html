@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{BRAND} - Làm thiệp cưới online</title>
+<title>Thiệp Xinh - Làm thiệp cưới online</title>
 <meta name="claude:search" content="Bản chạy thử web dịch vụ tạo thiệp cưới online phong cách dễ thương: nền chấm bi, thẻ thiệp như hình dán nghiêng, nhãn vàng, chữ hồng nổi viền trắng, thẻ tính năng màu pastel và form xác nhận tham dự bấm thử được. Người dùng chọn mẫu, điền thông tin, xuất bản link và theo dõi khách.">
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,12 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit}
 .tile .card3{padding:10px 10px 18px;transition:transform .3s}
 .tile button:hover .card3{transform:translateY(-6px) rotate(-1deg)}
-.tile .sticker{position:absolute;top:22px;left:22px;font-size:15px;padding:5px 16px;transform:rotate(-6deg)}
+.tile .sticker{position:absolute;top:20px;left:20px;padding:4px 10px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
+/* nhãn hạng: viên nhỏ chữ hoa ở góc phải ảnh */
+.tier{display:inline-block;padding:4px 10px;border-radius:999px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.tier.cc{background:linear-gradient(90deg,#ee9a00,#e4570c)}.tier.tc{background:linear-gradient(90deg,#7a35e0,#a94be6)}
+@media(max-width:480px){.tile .tier,.tile .sticker{top:17px!important;padding:3px 8px!important;font-size:10px!important;letter-spacing:.02em!important}.tile .tier{right:17px!important}.tile .sticker{left:17px!important}}
+.tile .tier{position:absolute;z-index:4;top:20px;right:20px;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
 .tile b{display:block;font:800 21px var(--round);margin:14px 8px 0}
 .tile small{display:block;color:var(--muted);font-weight:700;margin:0 8px}
 
@@ -128,6 +133,10 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .price3 .k{font:800 13px var(--nun);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 .price3 h2{font:800 clamp(30px,6vw,48px)/1.1 var(--round);color:#fff;margin-top:10px;max-width:14ch;text-shadow:0 3px 0 rgba(201,61,104,.35)}
 .price3 p{max-width:40ch;margin-top:12px;font-weight:700;font-size:17px}
+.price3 .plans{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;max-width:560px}
+.price3 .plan{flex:1 1 220px;background:#fff;color:var(--ink2);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 rgba(201,61,104,.35);text-decoration:none;display:block}
+.price3 .plan h3{font:800 19px var(--round);margin:0}.price3 .plan strong{display:block;margin:4px 0 6px;font:800 32px/1.1 var(--round);color:var(--pink)}.price3 .plan span{font-size:15px;font-weight:700;color:var(--muted)}
+.price3 .plan.pr{background:linear-gradient(150deg,#fffdf6,#f8e8bf)}.price3 .plan.pr strong{color:#8a6118}.price3 .plan.pr span{color:#6d5630}
 .price3 .n{display:inline-block;margin-top:14px;background:#fff;color:var(--pink);border-radius:18px;padding:6px 18px;font:800 34px var(--round);transform:rotate(-2deg);box-shadow:0 6px 0 rgba(201,61,104,.35)}
 .price3 ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;font-weight:700}
 .price3 li::before{content:"♥";margin-right:10px}
@@ -139,7 +148,11 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 @media(max-width:620px){.stamp{position:relative;right:auto;bottom:auto;margin:30px auto 0}}
 
 /* TẤT CẢ MẪU */
-.chips3{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.seg3{display:flex;width:max-content;max-width:100%;margin:22px auto 0;padding:5px;gap:4px;border-radius:999px;background:#fff;box-shadow:0 8px 24px -14px rgba(120,50,70,.45),0 0 0 1px #f3e4e2}
+.seg3 button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font:800 15px var(--nun);color:var(--ink2);cursor:pointer}
+.seg3 button[aria-pressed=true]{background:var(--pink);color:#fff}
+.cnt3{margin-top:16px;text-align:center;font-weight:700;font-size:15px;color:var(--muted)}.cnt3 b{color:var(--ink2)}
+.chips3{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .chips3 button{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid #f0e2e0;background:#fff;font:800 15px var(--nun);color:var(--muted)}
 .chips3 button[aria-pressed=true]{background:var(--ink2);border-color:var(--ink2);color:#fff}
 .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,230px),1fr));gap:18px;margin-top:28px}
@@ -174,8 +187,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .prev .mini{width:min(300px,78vw);margin:16px auto 0;aspect-ratio:390/700;border-radius:22px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
 .prev .mini iframe{pointer-events:auto}
 .prev .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.prev .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.prev .tg span{font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pinkl);color:var(--pink2)}
+.prev .tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.prev .tg span:not(.tier){font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pinkl);color:var(--pink2)}
 </style>
 </head>
 <body>
@@ -263,7 +276,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
         <p class="k">Một lần cho một tấm thiệp</p>
         <h2>Ngày cưới qua đi. Kỷ niệm còn ở lại.</h2>
         <p id="pp"></p>
-        <span class="n" id="price"></span>
+        <div class="plans" id="price"></div>
         <ul id="plist"></ul>
         <a class="b3d wt" href="#tatca">Bắt đầu miễn phí ↗</a>
         <div class="stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cir" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text font-family="Nunito" font-weight="800" font-size="15" letter-spacing="4" fill="#ea5b86"><textPath href="#cir">MỘT LỜI MỜI · MỘT ĐỜI THƯƠNG · MỘT LỜI MỜI · </textPath></text></svg><b>mãi mãi</b></div>
@@ -276,7 +289,9 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     <div class="wrap">
       <p class="eyebrow2">Kho mẫu</p>
       <h2 class="pop">Mẫu thiệp cưới online đẹp</h2>
-      <div class="chips3" id="chips" role="group" aria-label="Lọc mẫu"></div>
+      <div class="seg3" id="tiers" role="group" aria-label="Lọc theo hạng"></div>
+      <div class="chips3" id="chips" role="group" aria-label="Lọc theo phong cách"></div>
+      <p class="cnt3" id="cntT" aria-live="polite"></p>
       <div class="grid3" id="grid"></div>
     </div>
   </section>
@@ -310,9 +325,9 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 </footer>
 <a class="zalo" id="zalo" target="_blank" rel="noopener" aria-label="Nhắn Zalo hỗ trợ">Zalo</a>
 
-<script src="assets/config.js"></script>
+<script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js"></script>
+<script src="assets/api.js?v=h1"></script>
 <script src="assets/engine.js?v=d4"></script>
 <script src="assets/anim.js?v=d4"></script>
 <script src="assets/lib.js"></script>
@@ -345,7 +360,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="templates/phong-tranh.js?v=1"></script>
 <script src="templates/phung-kim.js?v=1"></script>
 <script src="templates/ren-hong.js?v=1"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=h1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -359,8 +374,10 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("fine").textContent = `Tạo miễn phí · Thử ${APP.TRIAL_DAYS} ngày · Chia sẻ bằng link`;
   $("endh").innerHTML = `Thiệp cưới online của hai bạn.<br>Bắt đầu cùng ${e(APP.BRAND)}.`;
   $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần, ${APP.PRICE_NOTE.toLowerCase()}.`;
-  $("price").textContent = U.money(APP.PRICE);
-  $("plist").innerHTML = ["Đổi mẫu, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và sổ lưu bút", "Hộp quà mừng với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
+  const nPre = TX.list.filter(t => App.premium(t.id)).length;
+  $("price").innerHTML = [["", "Tiêu chuẩn", APP.PRICE, `${TX.list.length - nPre} mẫu, mở thiệp nhẹ nhàng, đủ mọi chức năng.`], ["pr", "Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
+    .map(([c, n, p, d]) => `<a class="plan ${c}" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span></a>`).join("");
+  $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và sổ lưu bút", "Hộp quà mừng với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
@@ -376,7 +393,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   card("side r float", pick(1), { cover: true });
 
   /* đường ray mẫu */
-  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${t.badge ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
+  const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
+  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${tierTag(t)}${t.badge && (t.badge !== "Mới" || t.added) ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
   const fill = (host, list) => { host.innerHTML = list.map(tile).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
   fill($("rail"), L.length < 5 ? [...L, ...L].slice(0, 5) : L);
 
@@ -392,17 +410,29 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   $("tagw").innerHTML = `${e(P.dow)}, ${P.d}.${P.m}.${P.y}<span>${e(S.party.venue)}</span>`;
 
   /* tất cả mẫu + lọc */
-  const tags = ["Tất cả", ...new Set(L.flatMap(t => t.tags))];
-  let tag = "Tất cả";
-  const drawChips = () => { $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join(""); };
-  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; tag = b.textContent; drawChips(); fill($("grid"), L.filter(t => tag === "Tất cả" || t.tags.includes(tag))); };
-  drawChips(); fill($("grid"), L);
+  const TIERS = ["Tất cả", "Cao cấp", "Tiêu chuẩn"];
+  let tier = "Tất cả", tag = "";
+  /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
+  const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
+  const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
+  const drawGrid = () => {
+    $("tiers").innerHTML = TIERS.map(x => `<button type="button" aria-pressed="${x === tier}">${x}</button>`).join("");
+    $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join("");
+    const list = L.filter(t => (tier === "Tất cả" || App.tierName(t.id) === tier) && (!tag || t.tags.includes(tag)));
+    $("cntT").innerHTML = list.length ? `Hiển thị <b>${list.length}</b> mẫu thiệp` : "Chưa có mẫu nào hợp cả hai lựa chọn. Hãy bỏ bớt một lựa chọn.";
+    fill($("grid"), list);
+  };
+  $("tiers").onclick = ev => { const b = ev.target.closest("button"); if (b) { tier = b.textContent; drawGrid(); } };
+  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { tag = tag === b.textContent ? "" : b.textContent; drawGrid(); } };
+  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tag = ""; drawGrid(); } };
+  drawGrid();
 
   /* hỏi đáp */
   const FAQ = [
     ["Thiệp cưới online là gì?", "Là một trang web nhỏ thay cho thiệp giấy: có ảnh cưới, nhạc, giờ giấc, bản đồ đường đi, và khách xác nhận tham dự ngay trên thiệp."],
     ["Làm thế nào để tạo thiệp?", "Chọn một mẫu, điền tên, ngày giờ, địa điểm và thêm ảnh. Bấm Xuất bản là có link gửi cho mọi người."],
-    ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt với giá ${U.money(APP.PRICE)} mỗi thiệp.`],
+    ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt một lần cho mỗi thiệp: mẫu Tiêu chuẩn ${U.money(APP.PRICE)}, mẫu Cao cấp ${U.money(APP.PRICE_PREMIUM)}. Hai hạng đủ chức năng như nhau, chỉ khác thiết kế.`],
+    ["Đã kích hoạt rồi có đổi mẫu được không?", `Được. Thiệp Cao cấp đổi sang mẫu nào cũng được. Thiệp Tiêu chuẩn đổi thoải mái trong hạng, muốn dùng mẫu Cao cấp thì trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`],
     ["Xuất bản rồi có sửa được không?", "Được, sửa bao nhiêu lần cũng được. Khách mở lại link là thấy bản mới, link không đổi."],
     ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện \"Thân mời\" đúng tên và tự điền tên khi khách gửi lời chúc."],
     ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, bấm Khách mời để xem số người đến, khách nhà trai hay nhà gái, và sao chép danh sách sang Excel."]
@@ -412,7 +442,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
   /* xem trước một mẫu */
   function preview(t) {
     const d = App.dialog(`<div class="prev"><h3>${e(t.name)}</h3><p style="color:var(--soft);margin-top:6px">${e(t.desc)}</p>
-      <div class="tg">${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
+      <div class="tg">${tierTag(t)}${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
       <div class="mini" id="pv"></div>
       <div class="acts"><a class="btn primary" href="editor.html?tpl=${e(t.id)}">+ Dùng mẫu này</a><a class="btn" href="t.html?demo=${e(t.id)}">Xem thiệp mẫu</a></div></div>`);
     const m = d.querySelector("#pv"), f = document.createElement("iframe");
