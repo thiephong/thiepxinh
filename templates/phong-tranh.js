@@ -28,7 +28,7 @@
     cover: { bg: { image: S("wall"), size: "cover", position: "center", color: NAVY }, h: 932 },
     sections: [
       { id: "s-hero", name: "Chân dung chính", type: "free", h: 1130, bg: navyBg }, { id: "s-note", name: "Lời ngỏ + hai nhà", type: "free", h: 700 }, { id: "s-time", name: "Phòng 1: ngày giờ", type: "free", h: 780 }, { id: "s-count", name: "Tranh hồ + đếm ngược", type: "free", h: 440, cls: "s-count", bg: { image: S("lake"), size: "cover", position: "center 62%", color: NAVY } },
-      { id: "s-gal", name: "Phòng 2: album treo", type: "free", h: 1330 }, { id: "s-album", name: "Album lướt", type: "flow", widgets: ["album"], pad: [0, 50] }, { id: "s-venue", name: "Phòng 3: địa điểm", type: "free", h: 1020, bg: navyBg }, { id: "s-rsvp", name: "Vé vào cửa", type: "free", h: 470, cls: "s-rsvp" }, { id: "s-gift", name: "Thùng màu", type: "free", h: 580 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 880, bg: navyBg }
+      { id: "s-gal", name: "Phòng 2: album treo", type: "free", h: 1330 }, { id: "s-album", name: "Album lướt", type: "flow", widgets: ["album"], pad: [0, 50] }, { id: "s-venue", name: "Phòng 3: địa điểm", type: "free", h: 1020, bg: navyBg }, { id: "s-rsvp", name: "Vé vào cửa", type: "free", h: 470, cls: "s-rsvp" }, { id: "s-gift", name: "Thùng màu", type: "free", h: 580 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 940, bg: navyBg }
     ],
     layers: [
       /* ===== màn mở: tấm nhung phủ tranh → rơi xuống → đèn rọi ===== */
