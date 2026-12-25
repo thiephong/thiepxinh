@@ -373,7 +373,9 @@ function parseCoords(t) {
 
 /* ---------------- VIỆC CỦA ADMIN: sửa mã rồi chọn hàm, bấm Chạy ----------------
    themThiep : thêm thiệp làm tay (thiệp riêng đặt trên GitHub), trạng thái đã kích hoạt
-   kichHoat  : kích hoạt thiệp khi khách đã chuyển khoản (mã thiệp khách gửi qua Zalo) */
+   kichHoat  : kích hoạt thiệp khi khách đã chuyển khoản (mã thiệp khách gửi qua Zalo)
+   nangHang  : khách đã kích hoạt Tiêu chuẩn trả thêm phần chênh lệch để dùng mẫu Cao cấp
+   Cả hai dùng mã ở MA_KICH_HOAT. Xem số tiền cần nhận trong Nhật ký thực thi. */
 const MA_THIEP = 'thu-nghiem';
 const MAU_THIEP = 'ngoc-trai';
 const MA_KICH_HOAT = 'dien-ma-thiep-vao-day';
@@ -387,7 +389,15 @@ function kichHoat() {
   const c = find('Cards', 'id', MA_KICH_HOAT);
   if (!c) { Logger.log('Không tìm thấy mã ' + MA_KICH_HOAT); return; }
   activateRow(c.row);
+  Logger.log('Mẫu ' + c.template + ', hạng ' + (tierOf(c.template) === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn') + ', số tiền phải nhận: ' + priceOf(c.template) + ' đồng');
   Logger.log('Đã kích hoạt ' + MA_KICH_HOAT + ' đến ' + new Date(Date.now() + PAID_DAYS * 864e5).toLocaleDateString('vi-VN'));
+}
+function nangHang() {
+  const c = find('Cards', 'id', MA_KICH_HOAT);
+  if (!c) { Logger.log('Không tìm thấy mã ' + MA_KICH_HOAT); return; }
+  if (c.status !== 'paid') { Logger.log('Thiệp này chưa kích hoạt, hãy chạy kichHoat'); return; }
+  upgradeRow(c.row);
+  Logger.log('Đã nâng ' + MA_KICH_HOAT + ' lên Cao cấp, số tiền phải nhận thêm: ' + (PRICE_PREMIUM - PRICE) + ' đồng');
 }
 
 function setup() { Object.keys(COLS).forEach(sheet); folder(); designFolder(); }
