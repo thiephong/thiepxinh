@@ -378,6 +378,9 @@
       pxEls = $$("[data-px]"); scenes = $$("[data-scene]"); bars = $$("[data-progress]"); strips = $$("[data-strip]");
       strips.forEach(s => { s.addEventListener("scroll", () => raf(() => stripTick(s)), { passive: true }); stripTick(s); });
       addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick); onScroll();
+      /* cuộn tới đáy: phần tử nằm sát đáy không bao giờ qua ngưỡng 8% nên cho hiện luôn */
+      const day = () => { if (io && innerHeight + scrollY >= document.documentElement.scrollHeight - 24) $$(".a-pre").forEach(el => { if (el.getBoundingClientRect().top < innerHeight) { show(el); io.unobserve(el); } }); };
+      addEventListener("scroll", day, { passive: true });
       ambientRun(cfg.ambient);
     };
     /* phần tử data-a đã nằm sẵn trên màn bìa (cover) thì cho chạy ngay */

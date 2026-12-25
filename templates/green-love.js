@@ -15,6 +15,8 @@
   };
   const r1 = n => Math.round(n * 10) / 10;
   /* phần tử đặt tuyệt đối trên khổ 430 */
+  /* chữ dài hơn n ký tự thì thu nhỏ cho vừa một dòng */
+  const co = (px, n, ...t) => +(px * Math.max(.6, Math.min(1, n / Math.max(1, ...t.map(v => String(v || "").length))))).toFixed(2);
   const box = (y, x, w, h, inner, cls = "", an = "", style = "") => `<div class="gb ${cls}" style="top:${r1(y)}px;left:${r1(x)}px;width:${r1(w)}px;${h ? `height:${r1(h)}px;` : ""}${style}"${an}>${inner}</div>`;
   /* hiệu ứng hiện khi cuộn tới (số đo từ mẫu): kiểu, thời lượng ms, trễ ms */
   const an = (k, t = 1500, d = 500) => ` data-a="gl-${k}" data-t="${t}" data-d="${d}"`;
@@ -132,7 +134,7 @@ body{background:#eeeeee;font-family:var(--serif)}
       E.push(box(680, 0, 430, 66.2, `<p style="font:400 22.36px/1.5 'Pinyon Script',cursive;color:${OL};text-align:center">"Hôn nhân là chuyện cả đời,<br>Yêu người vừa ý, cưới người mình thương..."</p>`, "", an("up")));
       [[a, 0, "right"], [b, 215, "left"]].forEach(([p, x, dir]) => {
         E.push(box(776.3, x, 215, 23.2, `<p class="t b up dk" style="font-size:14.62px">${lab(p)}</p>`, "", an(dir)));
-        E.push(box(800.2, x, 215, 0, `<p class="t up dk" style="font-size:13.76px">${e(p.father)}<br>${e(p.mother)}</p>`, "", an(dir)));
+        E.push(box(800.2, x, 215, 0, `<p class="t up dk" style="font-size:${co(13.76, 21, p.father, p.mother)}px">${e(p.father)}<br>${e(p.mother)}</p>`, "", an(dir)));
         E.push(box(845, x, 215, 0, `<p class="t dk" style="font-size:13.76px;padding:0 10px">${e(p.addr)}</p>`, "", an(dir)));
         E.push(box(962.5, x, 215, 23.2, `<p class="t b up dk" style="font-size:14.62px">${role(p)}</p>`, "", an(dir)));
         E.push(box(986, x, 215, 37.8, `<p style="font:400 31.82px/1.2 'Great Vibes',cursive;color:${INK};text-align:center">${e(p.short)}</p>`, "", an("up")));
@@ -159,8 +161,8 @@ body{background:#eeeeee;font-family:var(--serif)}
         E.push(box(y + 103.1, 30, 120.4, 31.8, `<p class="t up" style="font-size:19.78px">Tháng ${q.m}</p>`, "", an("right")));
         E.push(box(y + 103.1, 280, 120.4, 31.8, `<p class="t up" style="font-size:19.78px">Năm ${q.y}</p>`, "", an("left")));
         E.push(box(y + 165, 0, 430, 24.1, `<p class="t" style="font-size:16.34px">(${e(U.lunarText(x.date).replace(/^Tức /, "Tức "))})</p>`, "", an("up")));
-        E.push(box(y + 203, 0, 430, 26.7, `<p class="t b up" style="font-size:18.06px">Tại ${e(x.venue || "")}</p>`, "", an("up")));
-        E.push(box(y + 240, 20, 390, 0, `<p class="t" style="font-size:16.34px">${e(x.address || "")}</p>`, "", an("up")));
+        E.push(box(y + 203, 0, 430, 26.7, `<p class="t b up" style="font-size:${co(18.06, 32, x.venue)}px">Tại ${e(x.venue || "")}</p>`, "", an("up")));
+        E.push(box(y + 240, 20, 390, 0, `<p class="t" style="font-size:${co(16.34, 44, x.address)}px">${e(x.address || "")}</p>`, "", an("up")));
         if (x.map || x.address || x.lat) E.push(box(y + 282, 117.5, 195.2, 29.2, `<a class="btn-map" href="${e(H.mapHref(x))}" target="_blank" rel="noopener">Xem chỉ đường</a>`, "pulse", an("fade", 1000, 500), "--pd:1s"));
         if (i < ev.length - 1) E.push(box(y + 349, 188.5, 53.3, 47.3, A.pimg(PK, "rings")));
       });

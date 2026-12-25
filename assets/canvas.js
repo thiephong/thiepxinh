@@ -111,7 +111,7 @@
         html = (p.prefix ? e(p.prefix) : "") + e(v).replace(/\n/g, "<br>") + (p.suffix ? e(p.suffix) : "");
         if (L.bind === "guest") html = `${e(TXC.val("invite", ctx))} <b>${e(v)}</b>`;
       } else html = p.html || "";
-      return `<div class="cv-text"${p.fitText ? " data-fit" : ""} style="${e(fontCss(p))}"><span>${html}</span></div>`;
+      return `<div class="cv-text"${p.fitText ? " data-fit" : L.bind && !ctx.o.edit ? " data-vua" : ""} style="${e(fontCss(p))}"><span>${html}</span></div>`;
     }
     if (L.type === "image" || L.type === "deco") {
       const src = L.bind ? TXC.val(L.bind, ctx) : TXC.src(p.src);
@@ -358,7 +358,20 @@
   fit(); addEventListener('resize',fit);
   /* tên dài: tự co chữ cho vừa một dòng */
   function shrink(){[].slice.call(document.querySelectorAll('[data-fit]')).forEach(function(b){var s=b.firstElementChild;if(!s)return;if(!b._fs)b._fs=parseFloat(getComputedStyle(b).fontSize);s.style.whiteSpace='nowrap';s.style.width='auto';b.style.fontSize=b._fs+'px';var r=document.createRange();r.selectNodeContents(s);var k=b.offsetWidth?b.getBoundingClientRect().width/b.offsetWidth:1,w=Math.max(s.scrollWidth,s.offsetWidth),W0=b.clientWidth;s.style.width='';if(w>W0+1)b.style.fontSize=Math.max(10,b._fs*W0/w*.98)+'px'})}
-  shrink(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(shrink);
+  /* tên, địa chỉ khách điền dài hơn khung nhiều dòng: thu chữ dần cho vừa khung, không đè lên dòng dưới (nhỏ nhất còn 62%) */
+  function vua(){[].slice.call(document.querySelectorAll('[data-vua]')).forEach(function(b){var s=b.firstElementChild,H=b.clientHeight;if(!s||!H)return;if(!b._fs)b._fs=parseFloat(getComputedStyle(b).fontSize);b.style.fontSize=b._fs+'px';var one=parseFloat(getComputedStyle(b).lineHeight)||b._fs*1.2;if(s.offsetHeight<one*1.6)return;for(var k=1;k>.62&&s.offsetHeight>H*1.06+2;k-=.04)b.style.fontSize=(b._fs*(k-.04)).toFixed(2)+'px'})}
+  /* lịch trình nhiều dòng hơn chỗ chừa sẵn: nới khung nền, đẩy phần bên dưới và kéo dài mục */
+  function noi(){[].slice.call(document.querySelectorAll('.cv-free .cv-sched')).forEach(function(w){
+    var L=w.closest('.cv-l'),S=w.closest('.cv-free');if(!L||!S||S._noi)return;
+    var T=L.offsetTop,B=T+Math.max(w.scrollHeight,w.offsetHeight),X=L.offsetLeft,R=X+L.offsetWidth,lim=S.offsetHeight-(w.children.length>5?60:16),nen=[],duoi=[];
+    [].slice.call(S.querySelectorAll('.cv-l')).forEach(function(q){if(q===L)return;var t=q.offsetTop,b=t+q.offsetHeight,x=q.offsetLeft,r=x+q.offsetWidth;
+      if(t<=T+4&&b>T+80&&x<=X+6&&r>=R-6){nen.push(q);if(q.classList.contains('cv-shape')&&b<S.offsetHeight-2)lim=Math.min(lim,b-22)}
+      else if(t>T+60&&(t>=T+L.offsetHeight-90)){duoi.push(q);if(!q.classList.contains('cv-deco')&&!q.classList.contains('cv-shape')&&x<R&&r>X)lim=Math.min(lim,t-12)}});
+    var d=Math.ceil(B-lim);if(d<=0)return;S._noi=1;
+    nen.forEach(function(q){q.style.height=q.offsetHeight+d+'px'});duoi.forEach(function(q){if(!q.style.bottom)q.style.top=q.offsetTop+d+'px'});S.style.height=S.offsetHeight+d+'px'})}
+  /* tháng có 6 hàng ngày: thu tờ lịch vừa chỗ của 5 hàng, không đè phần bên dưới */
+  function lich(){[].slice.call(document.querySelectorAll('.cv-free .cv-cal')).forEach(function(c){var g=c.querySelector('.grid'),L=c.closest('.cv-l');if(!g||!L||g.children.length<=42||c._l)return;var h=c.scrollHeight,r=g.lastElementChild.offsetHeight||30,k=Math.min(1,Math.max(L.clientHeight,h-r)/h);if(k<.99){c._l=1;c.style.transformOrigin='50% 0';c.style.transform='scale('+Math.max(.8,k).toFixed(3)+')'}})}
+  function canh(){shrink();vua();lich()} canh(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){canh();noi()});else noi();
   [].slice.call(document.querySelectorAll('[data-go]')).forEach(function(b){b.addEventListener('click',function(){var t=document.querySelector('[data-sid="'+b.dataset.go+'"]');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})})});
   /* bù cỡ chữ hệ thống (Android / trình duyệt trong app) để chữ không phình ra làm vỡ bố cục */
   try{

@@ -598,6 +598,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 
     /* hiện dần */
     const io = "IntersectionObserver" in window && !reduce ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.remove("pre"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+    if (io) addEventListener("scroll", () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 24) $$(".pre").forEach(el => { if (el.getBoundingClientRect().top < innerHeight) { el.classList.remove("pre"); io.unobserve(el); } }); }, { passive: true });
     const reveal = () => { if (!io) return; $$(".sec,.thanks,.hero").forEach(s => [...s.querySelectorAll(".rv")].forEach((el, i) => { el.style.setProperty("--d", Math.min(i * 120, 600) + "ms"); if (el.getBoundingClientRect().top > innerHeight * .9) { el.classList.add("pre"); io.observe(el); } })); };
 
     /* hoa rơi */

@@ -7,9 +7,9 @@
     tags: ["Hiện đại", "Có ảnh", "Than chì"],
     color: "Đen",
     badge: "Hot",
-    fonts: "family=Allura&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Be+Vietnam+Pro:wght@300;400;500;600",
+    fonts: "family=Allura&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600",
     css: `
-body{--outer:#121212;--bg:#f6f3ee;--bg2:#ece7df;--ink:#1f1d1b;--soft:#6e6860;--accent:#1f1d1b;--accent-ink:#f6f3ee;--hl:#d8b878;--gold:#b08d57;--gold2:#e7cf9d;--block:#1f1d1b;--block-ink:#f6f3ee;--line:rgba(216,184,120,.35);--line2:#d6cfc3;--ph1:#d9d2c6;--ph2:#9d958a;--radius:4px;--map0:#ece7df;--script:"Allura",cursive;--serif:"Bodoni Moda",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif;--petals:rgba(255,255,255,.85),rgba(216,184,120,.8);--confetti:#1f1d1b,#b08d57,#e7cf9d,#ffffff}
+body{--outer:#121212;--bg:#f6f3ee;--bg2:#ece7df;--ink:#1f1d1b;--soft:#6e6860;--accent:#1f1d1b;--accent-ink:#f6f3ee;--hl:#d8b878;--gold:#b08d57;--gold2:#e7cf9d;--block:#1f1d1b;--block-ink:#f6f3ee;--line:rgba(216,184,120,.35);--line2:#d6cfc3;--ph1:#d9d2c6;--ph2:#9d958a;--radius:4px;--map0:#ece7df;--script:"Allura",cursive;--serif:"Playfair Display",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif;--petals:rgba(255,255,255,.85),rgba(216,184,120,.8);--confetti:#1f1d1b,#b08d57,#e7cf9d,#ffffff}
 .cover{position:fixed;inset:0;z-index:60;overflow:hidden;transition:transform 1.4s cubic-bezier(.7,0,.25,1),filter 1.4s}
 .cover.go{transform:translateY(-100%);filter:blur(4px)}.cover.gone{display:none}
 .cover .ph{position:absolute;inset:0;animation:kb 14s ease-out both}
