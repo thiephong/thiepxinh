@@ -7,7 +7,9 @@
 (function () {
   const e = s => U.esc(s);
   const TX = { list: [], map: {} };
-  TX.add = t => { if (!t.hidden) { TX.list.push(t); TX.list.sort((a, b) => (b.added || "").localeCompare(a.added || "")); } TX.map[t.id] = t; };   /* added "YYYY-MM-DD": mẫu mới nhất đứng đầu */   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
+  /* biến thể chỉ khác màu/hoa: ẩn khỏi danh sách chọn, thiệp khách đang dùng vẫn mở và sửa bình thường. Muốn hiện lại thì xoá id ở đây */
+  TX.AN = ["ky-niem-hoa", "ky-niem-lam", "ky-niem-hong", "nga-kim-den", "nga-kim-navy", "cuon-hy-xanh", "cuon-hy-lam", "chuyen-bay-hoang-hon", "dia-nhac-xanh", "rem-nhung-luc"];
+  TX.add = t => { if (!t.hidden && !TX.AN.includes(t.id)) { TX.list.push(t); TX.list.sort((a, b) => (b.added || "").localeCompare(a.added || "")); } TX.map[t.id] = t; };   /* added "YYYY-MM-DD": mẫu mới nhất đứng đầu */   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
 
   TX.sample = () => ({
     title: "Save the date",

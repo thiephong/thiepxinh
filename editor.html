@@ -126,7 +126,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=h1"></script>
-<script src="assets/engine.js?v=d6"></script>
+<script src="assets/engine.js?v=d7"></script>
 <script src="assets/anim.js?v=d6"></script>
 <script src="assets/lib.js"></script>
 <script src="templates/ngoc-trai.js?v=s1"></script>
@@ -537,6 +537,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     }
     prep();
     if (!TX.map[tpl]) tpl = TX.list[0].id;
+    /* thiệp cũ đang dùng mẫu đã ẩn khỏi danh sách: vẫn cho thấy đúng tên và chọn lại được */
+    if (!TX.list.some(t => t.id === tpl)) sel.insertAdjacentHTML("afterbegin", optg("Mẫu đang dùng", [TX.map[tpl]]));
     sel.value = tpl;
     renderForm(); refresh(true);
   })();
