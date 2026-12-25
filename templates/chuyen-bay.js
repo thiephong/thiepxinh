@@ -249,7 +249,7 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Gửi lời chúc", "Sổ lưu bút"),
       gift: W("gift", "Hành lý yêu thương", "Mừng cưới"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div class="pw" data-a="fly" style="--fx:-120px;--fy:40px">${A.plane()}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">HẠ CÁNH AN TOÀN · CẢM ƠN</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<div class="pw" data-a="fly" style="--fx:-120px;--fy:40px">${A.plane()}</div><p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p><p class="end">HẠ CÁNH AN TOÀN · CẢM ƠN</p></footer>`; }
     }
   });
   };

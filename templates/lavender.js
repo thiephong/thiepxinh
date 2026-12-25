@@ -60,8 +60,8 @@
     layers: [
       /* ===== MÀN CHẠM ĐỂ MỞ (đơn giản, mờ dần — mẫu gốc không có màn mở) ===== */
       dc("c-w1", "cover", "lib:flowers/wisteria-hanging", -60, -40, 230, 360, { name: "Tử đằng rủ", z: 3, eager: true }),
-      dc("c-w2", "cover", "lib:flowers/wisteria-branch", 190, -40, 230, 150, { name: "Cành tử đằng", z: 3, flipX: true, eager: true }),
-      dc("c-pf", "cover", "lib:flowers/purple-flower-cluster", 222, 662, 160, 160, { name: "Cụm hoa tím", z: 3, flipX: true, flipY: true, eager: true }),
+      dc("c-w2", "cover", "lib:flowers/wisteria-branch", 190, -40, 250, 163, { name: "Cành tử đằng", z: 3, flipX: true, eager: true }),
+      dc("c-pf", "cover", "lib:flowers/purple-flower-cluster", 218, 596, 226, 226, { name: "Cụm hoa tím", z: 3, flipX: true, flipY: true, eager: true }),
       Object.assign({ id: "c-card", sec: "cover", type: "shape", name: "Thẻ kính" }, box(40, 250, 295, 300), { z: 4, props: Object.assign({ kind: "glass" }, GLASS(.3)) }),
       tx("c-k", "cover", 60, 290, 255, 30, "TRÂN TRỌNG KÍNH MỜI", { font: PF, size: 18 }, { z: 5 }),
       bd("c-n1", "cover", "first.short", 50, 340, 275, 56, { font: PF, size: 34, transform: "uppercase" }, { z: 5 }),

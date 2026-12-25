@@ -165,7 +165,7 @@ body{background:${A.grain(.08, "0,0,0")},radial-gradient(ellipse at 50% 30%,${P.
       return `<div class="cover" id="cover">
         <div class="ct-l">${A.velvet()}</div><div class="ct-r">${A.velvet()}</div><div class="ct-top"></div>
         <div class="ct-mid">
-          <div class="rn-sign rn-bulbs"><p class="k">ĐÊM HẠNH PHÚC</p><p class="nm">${e(a.short)} &amp; ${e(b.short)}</p><p class="dt">${p.d} · ${p.m} · ${p.y}</p></div>
+          <div class="rn-sign rn-bulbs"><p class="k">ĐÊM HẠNH PHÚC</p><p class="nm"><span style="white-space:nowrap">${e(a.short)} &amp;</span> <span style="white-space:nowrap">${e(b.short)}</span></p><p class="dt">${p.d} · ${p.m} · ${p.y}</p></div>
           ${guestLine}
           <button class="rn-open" id="open" type="button">Kéo rèm</button>
         </div>
@@ -230,7 +230,7 @@ body{background:${A.grain(.08, "0,0,0")},radial-gradient(ellipse at 50% 30%,${P.
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời chúc từ khán giả", "Sổ lưu bút"),
       gift: W("gift", "Mừng cưới", "Gửi quà"),
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="val"></div>${img("flowers", "champagne-cluster", "rn-cl")}${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end">— HẠ MÀN · CẢM ƠN —</p></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks"><div class="val"></div>${img("flowers", "champagne-cluster", "rn-cl")}${d.photos.foot ? `<div class="foot" data-a="zoom-in">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p><p class="end">— HẠ MÀN · CẢM ƠN —</p></footer>`; }
     }
   });
   };

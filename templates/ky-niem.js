@@ -300,7 +300,7 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lưu bút", "để lại vài dòng cho tụi mình"),
       gift: c => { const h = W("gift", "Hộp mừng cưới")(c); return K && h ? h.replace(/<\/header>/, `</header><div class="kn-gift" data-a="drop" style="--r:-4deg">${A.pimg(K, "hop-qua")}</div>`) : h; },
-      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="drop" style="--r:2deg">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short)} &amp; ${e(b.short)}</p><p class="end" data-a="pin" style="--r:-4deg">HẾT · CẢM ƠN</p><div data-sway>${deco("canh-doc", 44, ["pampas", "leaf", "baby", "rose"], "tk-end")}</div></footer>`; }
+      thanks: ({ e, H, d }) => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot" data-a="drop" style="--r:2deg">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p data-a="words">${e(d.thanks)}</p><p class="sig" data-a="fade-up">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p><p class="end" data-a="pin" style="--r:-4deg">HẾT · CẢM ƠN</p><div data-sway>${deco("canh-doc", 44, ["pampas", "leaf", "baby", "rose"], "tk-end")}</div></footer>`; }
     }
   });
   };
