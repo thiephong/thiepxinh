@@ -34,13 +34,16 @@
     ],
     layers: [
       /* ===== đầm sen: hoa nở ===== */
-      dc("c-lf", "cover", S("leaf"), -80, 590, 270, 270, { name: "Lá sen", z: 3, eager: true, anim: sway(1.2, 6) }),
-      ...bloom("c1", -86, 128, 427, 640, 0), ...bloom("c2", 150, 400, 330, 495, .45),
-      dc("c-cn", "cover", S("corner"), -40, 700, 270, 270, { name: "Cụm sen góc", z: 8, eager: true, anim: { open: { y: 10, t: 2, o: 1 } } }),
-      tx("c-x", "cover", 286, 112, 130, 60, "囍", { font: "serif", size: 46, color: GOLD }, { z: 9, anim: { pre: { o: 0, s: .6 }, open: { t: 1, d: 1.5 } } }),
-      tx("c-t", "cover", 266, 176, 164, 96, "Thiệp<br>mời", { font: SC, size: 40, color: INK, lineHeight: 1.05, weight: 600 }, { z: 9, anim: { pre: { o: 0, y: 20 }, open: { t: 1.1, d: 1.7 } } }),
-      bd("c-d", "cover", "date.dots", 262, 280, 166, 26, { font: PF, size: 17, letterSpacing: .1, color: OLIVE }, { z: 9, anim: { pre: { o: 0 }, open: { t: .9, d: 2.1 } } }),
-      Object.assign(wd("c-open", "cover", 165, 846, 100, 56, { kind: "open", label: "Mở thiệp", font: PF, size: 16, color: INK, bg: "rgba(250,246,234,.92)", border: "", radius: 999 }, { name: "Nút Mở thiệp" }), { z: 12, anim: { open: { o: 0, s: .8, t: .5 } } }),
+      /* Sân khấu bìa luôn cao đủ 932, bề ngang thấy được từ -60 đến 490 (Safari có thanh địa chỉ): cuống hoa phải chạy quá mép dưới, cụm lá phủ chân cuống. */
+      tx("c-t", "cover", 60, 66, 310, 24, "Thiệp mời", cap, { z: 9 }),
+      bd("c-n1", "cover", "first.short", 6, 92, 190, 66, { font: '"Great Vibes",cursive', size: 45, align: "right" }, { z: 9 }), tx("c-na", "cover", 198, 104, 34, 44, "&amp;", { font: '"Great Vibes",cursive', size: 30, color: PINK }, { z: 9 }), bd("c-n2", "cover", "second.short", 234, 92, 190, 66, { font: '"Great Vibes",cursive', size: 45, align: "left", color: PINK }, { z: 9 }),
+      bd("c-d", "cover", "date.dots", 60, 166, 310, 26, { font: PF, size: 17, letterSpacing: .1, color: OLIVE }, { z: 9 }),
+      ...bloom("c1", -100, 236, 460, 690, 0), ...bloom("c2", 150, 452, 330, 495, .45),
+      tx("c-x", "cover", 318, 276, 96, 96, "囍", { font: "serif", size: 62, color: GOLD }, { z: 9, anim: { pre: { o: 0, s: .6 }, open: { t: 1, d: 1.5 } } }),
+      dc("c-lf", "cover", S("leaf"), -120, 690, 320, 320, { name: "Lá sen trái", z: 8, eager: true, anim: sway(1.2, 6) }),
+      dc("c-lr", "cover", S("leaf"), 268, 770, 260, 260, { name: "Lá sen phải", z: 8, flipX: true, eager: true, anim: sway(1, 7) }),
+      dc("c-cn", "cover", S("corner"), -112, 706, 290, 290, { name: "Cụm sen góc", z: 9, eager: true }),
+      Object.assign(wd("c-open", "cover", 140, 848, 150, 50, { kind: "open", label: "Mở thiệp", font: SA, size: 16, weight: 600, color: "#fff", bg: "#5f7a52", border: "", radius: 999 }, { name: "Nút Mở thiệp" }), { z: 12, anim: { open: { o: 0, s: .8, t: .5 } } }),
 
       /* ===== bìa ===== */
       im("h-p", "s-hero", "photo.cover", -10, 0, 450, 640, { mask: "fade-bottom", crop: { fx: 50, fy: 10 } }, { z: 2, eager: true, ...A("fade", 0, 1.6) }),
