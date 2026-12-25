@@ -37,6 +37,7 @@ img{max-width:100%}
 }
 /* thiệp thu nhỏ trong iframe */
 .mini{position:relative;overflow:hidden;background:#eee}
+.mini>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;pointer-events:none}
 .mini iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0;pointer-events:none}
 /* khung iPhone viền titan: .phone > .mini (thiệp) hoặc .phone > .scr (màn hình mô phỏng) */
 .phone{position:relative;aspect-ratio:390/844;border-radius:15%/7%;padding:3.4%;
