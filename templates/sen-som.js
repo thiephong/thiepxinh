@@ -91,5 +91,5 @@
       dc("e-l", "s-end", S("corner"), -50, 640, 270, 270, { name: "Cụm sen trái", z: 4, anim: sway(1, 7) }), dc("e-r", "s-end", S("corner"), 230, 680, 240, 240, { name: "Cụm sen phải", z: 3, flipX: true, anim: sway(1.2, 6) })
     ]
   };
-  TX.addCanvas({ id: "sen-som", name: "Sen Sớm", desc: "Sen thuỷ mặc nở dần khi mở thiệp, giấy dó, ảnh cắt theo vệt cọ, hộp lụa xanh ngọc.", tags: ["Á Đông", "Màu nước", "Hoa sen", "Nhẹ nhàng"], color: "Xanh", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["sen-1", "sen-3", "sen-2", "sen-4", "sen-5", "sen-1", "sen-3", "sen-2", "sen-1", "sen-1", "sen-2", "sen-5"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "sen-som", name: "Sen Sớm", desc: "Sen thuỷ mặc nở dần khi mở thiệp, giấy dó, ảnh cắt theo vệt cọ, hộp lụa xanh ngọc.", tags: ["Á Đông", "Màu nước", "Hoa sen", "Nhẹ nhàng"], color: "Xanh", badge: "Mới", added: "2026-12-25", demo: ["sen-1", "sen-3", "sen-2", "sen-4", "sen-5", "sen-1", "sen-3", "sen-2", "sen-1", "sen-1", "sen-2", "sen-5"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

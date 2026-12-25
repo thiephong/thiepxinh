@@ -119,5 +119,5 @@
     ]
   };
   design.page.css += `\n.sb-dropw .cv-text>span::first-letter{float:left;font:900 70px/.76 ${PF};color:${RED};padding:8px 10px 0 0}`;
-  TX.addCanvas({ id: "so-dac-biet", name: "Số Đặc Biệt", desc: "Thiệp như một cuốn tạp chí: bìa lật mở, mục lục bấm được, phóng sự ảnh, phiếu giữ chỗ cắt rời.", tags: ["Hiện đại", "Tạp chí", "Nhiều ảnh", "Tối giản"], color: "Trắng", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["so-1", "so-3", "so-2", "so-5", "so-4", "so-1", "so-3", "so-2", "so-1", "so-4", "so-5", "so-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "so-dac-biet", name: "Số Đặc Biệt", desc: "Thiệp như một cuốn tạp chí: bìa lật mở, mục lục bấm được, phóng sự ảnh, phiếu giữ chỗ cắt rời.", tags: ["Hiện đại", "Tạp chí", "Nhiều ảnh", "Tối giản"], color: "Trắng", badge: "Mới", added: "2026-12-25", demo: ["so-1", "so-3", "so-2", "so-5", "so-4", "so-1", "so-3", "so-2", "so-1", "so-4", "so-5", "so-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

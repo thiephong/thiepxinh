@@ -80,5 +80,5 @@
       dc("e-c1", "s-end", S("corner"), -50, 660, 240, 240, { name: "Cụm lá trái", z: 5, ...A("zoom-in", .2) }), dc("e-c2", "s-end", S("corner"), 240, 660, 240, 240, { name: "Cụm lá phải", z: 5, flipX: true, ...A("zoom-in", .3) })
     ]
   };
-  TX.addCanvas({ id: "thu-phong", name: "Thu Phong", desc: "Gió thổi lá phong bay khỏi phong bì nâu, giấy xé, ảnh nhiều dáng, lá rơi suốt thiệp.", tags: ["Mùa thu", "Ấm áp", "Lá phong", "Nhiều ảnh"], color: "Cam", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["thu-1", "thu-5", "thu-2", "thu-3", "thu-1", "thu-4", "thu-5", "thu-2", "thu-1", "thu-1", "thu-2", "thu-5"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "thu-phong", name: "Thu Phong", desc: "Gió thổi lá phong bay khỏi phong bì nâu, giấy xé, ảnh nhiều dáng, lá rơi suốt thiệp.", tags: ["Mùa thu", "Ấm áp", "Lá phong", "Nhiều ảnh"], color: "Cam", badge: "Mới", added: "2026-12-25", demo: ["thu-1", "thu-5", "thu-2", "thu-3", "thu-1", "thu-4", "thu-5", "thu-2", "thu-1", "thu-1", "thu-2", "thu-5"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

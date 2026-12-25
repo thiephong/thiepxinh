@@ -85,5 +85,5 @@
     ]
   };
   design.layers.find(L => L.id === "c-dr").flipX = true;
-  TX.addCanvas({ id: "song-hy", name: "Song Hỷ", desc: "Cổng tròn sơn mài mở ra ảnh cưới, đèn lồng đung đưa, mẫu đơn đỏ, dải mây vàng.", tags: ["Á Đông", "Đỏ đô", "Truyền thống", "Sang trọng"], color: "Đỏ", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["hy-1", "hy-3", "hy-2", "hy-5", "hy-4", "hy-1", "hy-3", "hy-5", "hy-1", "hy-1", "hy-2", "hy-5"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "song-hy", name: "Song Hỷ", desc: "Cổng tròn sơn mài mở ra ảnh cưới, đèn lồng đung đưa, mẫu đơn đỏ, dải mây vàng.", tags: ["Á Đông", "Đỏ đô", "Truyền thống", "Sang trọng"], color: "Đỏ", badge: "Mới", added: "2026-12-25", demo: ["hy-1", "hy-3", "hy-2", "hy-5", "hy-4", "hy-1", "hy-3", "hy-5", "hy-1", "hy-1", "hy-2", "hy-5"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

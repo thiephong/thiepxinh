@@ -103,5 +103,5 @@
       bd("e-n1", "s-end", "first.short", 20, 734, 170, 30, { size: 18, align: "right" }, { z: 4 }), tx("e-a", "s-end", 190, 730, 50, 36, "&amp;", { font: GV, size: 26 }, { z: 4 }), bd("e-n2", "s-end", "second.short", 240, 734, 170, 30, { size: 18, align: "left" }, { z: 4 })
     ]
   };
-  TX.addCanvas({ id: "da-kim", name: "Dạ Kim", desc: "Art Deco xanh đêm và vàng kim: cửa dạ tiệc mở ra, cổng vàng ôm ảnh cưới, thẻ góc khuyết.", tags: ["Sang trọng", "Vàng kim", "Xanh đêm", "Art Deco"], color: "Xanh đêm", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["da-1", "da-2", "da-4", "da-3", "da-2", "da-1", "da-4", "da-3", "da-1", "da-1", "da-2", "da-4"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "da-kim", name: "Dạ Kim", desc: "Art Deco xanh đêm và vàng kim: cửa dạ tiệc mở ra, cổng vàng ôm ảnh cưới, thẻ góc khuyết.", tags: ["Sang trọng", "Vàng kim", "Xanh đêm", "Art Deco"], color: "Xanh đêm", badge: "Mới", added: "2026-12-25", demo: ["da-1", "da-2", "da-4", "da-3", "da-2", "da-1", "da-4", "da-3", "da-1", "da-1", "da-2", "da-4"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

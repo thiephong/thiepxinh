@@ -85,5 +85,5 @@
       tx("e-t", "s-end", 40, 560, 350, 74, "Cảm ơn bạn", { font: GV, size: 56, color: WINE }, { z: 5, ...A("write", .1, 1.7) }), bd("e-b", "s-end", "thanks", 60, 640, 310, 70, body, { z: 5, ...A("fade", .3) }), bd("e-d", "s-end", "date.dmy", 90, 722, 250, 28, { size: 18, letterSpacing: .1 }, { z: 5 })
     ]
   };
-  TX.addCanvas({ id: "hop-thu-hong", name: "Hộp Thư Hồng", desc: "Phong bì nhung mở ra cả bàn vật dụng: đĩa nhạc, thẻ ngày, phong bì hoa. Chạm từng món để xem.", tags: ["Lãng mạn", "Hồng", "Tương tác", "Hoa hồng"], color: "Hồng", badge: "Mới", added: "2026-12-25", hidden: true, demo: ["hong-1", "hong-2", "hong-4", "hong-3", "hong-1", "hong-2", "hong-4", "hong-1", "hong-2", "hong-1", "hong-2", "hong-4"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "hop-thu-hong", name: "Hộp Thư Hồng", desc: "Phong bì nhung mở ra cả bàn vật dụng: đĩa nhạc, thẻ ngày, phong bì hoa. Chạm từng món để xem.", tags: ["Lãng mạn", "Hồng", "Tương tác", "Hoa hồng"], color: "Hồng", badge: "Mới", added: "2026-12-25", demo: ["hong-1", "hong-2", "hong-4", "hong-3", "hong-1", "hong-2", "hong-4", "hong-1", "hong-2", "hong-1", "hong-2", "hong-4"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
