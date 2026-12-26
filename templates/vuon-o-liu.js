@@ -48,5 +48,5 @@
       ...dia("z-d", "s-end", "photo.foot", 20, 40, 390, 0, { fy: 8 }), dn("z-n", "s-end", "nia", 150, 420, 230, .1, { rot: 12 }), dn("z-k", "s-end", "dao", 222, 420, 230, .1, { rot: -12 }), tx("z-t", "s-end", 24, 660, 382, 100, "Cảm ơn bạn", Object.assign({}, h, { size: 86 }), { z: 6, ...A("drop", .1, 1.1) }), bd("z-b", "s-end", "thanks", 55, 764, 320, 80, body, { z: 6, ...A("fade", .3) }), canh("z-c", "s-end", 60, 830, 310, 0)
     ]
   };
-  TX.addCanvas({ id: "vuon-o-liu", name: "Vườn Ô Liu", desc: "Bàn tiệc ngoài vườn nhìn từ trên xuống: mở khăn ăn là thấy ảnh trên đĩa, mỗi mục là một món.", tags: ["Thiên nhiên", "Tiệc vườn", "Ô liu", "Trẻ trung"], color: "Xanh lá", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["vo-1", "vo-2", "vo-3", "vo-4", "vo-1", "vo-2", "vo-3", "vo-4", "vo-1", "vo-2", "vo-4", "vo-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "vuon-o-liu", name: "Vườn Ô Liu", desc: "Bàn tiệc ngoài vườn nhìn từ trên xuống: mở khăn ăn là thấy ảnh trên đĩa, mỗi mục là một món.", tags: ["Thiên nhiên", "Tiệc vườn", "Ô liu", "Trẻ trung"], color: "Xanh lá", badge: "Mới", added: "2026-12-26-2", demo: ["vo-1", "vo-2", "vo-3", "vo-4", "vo-1", "vo-2", "vo-3", "vo-4", "vo-1", "vo-2", "vo-4", "vo-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

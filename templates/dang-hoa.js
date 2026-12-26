@@ -47,5 +47,5 @@
       sao("s-end", 1000, "#33122a", "#8a2f28"), ...pic("z-p", "s-end", "photo.foot", 65, 60, 300, 420, 0, QUAT, { fy: 16 }), dt("z-d1", "s-end", 10, 420, 86, 6, { z: 6 }), dt("z-d2", "s-end", 338, 390, 74, 8, { z: 6 }), dt("z-d3", "s-end", 180, 500, 60, 7), tx("z-t", "s-end", 24, 590, 382, 70, "Cảm ơn bạn", Object.assign({}, h, { size: 52 }), { z: 7, ...A("converge", .1, 1.7) }), bd("z-b", "s-end", "thanks", 50, 666, 330, 80, body, { z: 7, ...A("fade", .3) }), pho("z-ph", "s-end", 843)
     ]
   };
-  TX.addCanvas({ id: "dang-hoa", name: "Đăng Hoa", desc: "Đêm hội phố cổ: thả đèn trời bay lên, ảnh cưới sáng giữa đèn lồng và mái ngói.", tags: ["Á Đông", "Đèn lồng", "Đêm hội", "Truyền thống"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["dh-1", "dh-2", "dh-3", "dh-4", "dh-1", "dh-2", "dh-3", "dh-4", "dh-1", "dh-2", "dh-4", "dh-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "dang-hoa", name: "Đăng Hoa", desc: "Đêm hội phố cổ: thả đèn trời bay lên, ảnh cưới sáng giữa đèn lồng và mái ngói.", tags: ["Á Đông", "Đèn lồng", "Đêm hội", "Truyền thống"], color: "Đỏ", badge: "Mới", added: "2026-12-26-2", demo: ["dh-1", "dh-2", "dh-3", "dh-4", "dh-1", "dh-2", "dh-3", "dh-4", "dh-1", "dh-2", "dh-4", "dh-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

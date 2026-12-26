@@ -45,5 +45,5 @@
       mai("z-l", "s-end", -3), pic("z-p", "s-end", "photo.foot", 55, 130, 320, 450, 0, { fy: 18 }, "arch"), tra("z-t1", "s-end", 12, 490, 150, 10), tra("z-t2", "s-end", 300, 520, 110, 30, .2), tx("z-t", "s-end", 30, 650, 370, 70, "Cảm ơn bạn", L(Object.assign({}, h, { size: 52 })), { z: 7, ...A("converge", .1, 1.7) }), bd("z-b", "s-end", "thanks", 55, 726, 320, 80, L(body), { z: 7, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "khu-vuon", name: "Khu Vườn", desc: "Hai cánh cổng sắt mở vào khu vườn xanh thẫm, hoa trà trắng và bóng lá đung đưa trên giấy.", tags: ["Thiên nhiên", "Xanh lá", "Hoa trà", "Nhiều ảnh"], color: "Xanh lá", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["kv-1", "kv-2", "kv-3", "kv-4", "kv-1", "kv-2", "kv-3", "kv-4", "kv-1", "kv-2", "kv-4", "kv-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "khu-vuon", name: "Khu Vườn", desc: "Hai cánh cổng sắt mở vào khu vườn xanh thẫm, hoa trà trắng và bóng lá đung đưa trên giấy.", tags: ["Thiên nhiên", "Xanh lá", "Hoa trà", "Nhiều ảnh"], color: "Xanh lá", badge: "Mới", added: "2026-12-26-2", demo: ["kv-1", "kv-2", "kv-3", "kv-4", "kv-1", "kv-2", "kv-3", "kv-4", "kv-1", "kv-2", "kv-4", "kv-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
