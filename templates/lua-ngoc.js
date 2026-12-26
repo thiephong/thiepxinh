@@ -17,7 +17,7 @@
       theme: { outer: "#e5d8cb", bg: "#f6eee6", bg2: "#efe2d6", ink: INK, soft: "#9c877b", accent: ROSE, "accent-ink": "#fff", hl: "#f3e1d8", gold: GOLD, petals: "#f3e4d8,#fff6ee,#e6cfc0", confetti: "#f7ebe0,#e8d3c0,#d9b9a4", line: "#e2d2c4", block: "#fcf7f2", "block-ink": INK, serif: PF, sans: SA },
       opening: { type: "stage", hold: 1100 }, ambient: { type: "sparkle" }, gallery: "stack",
       css: TXC.baseCss({ font: PF, sans: SA, body: CO, ink: INK, soft: "#9c877b", acc: ROSE, line: "#e0cfc1", mark: "circle" }) + `
-.cv-calh{margin-bottom:8px;font-size:17px}.cv-cal .grid{gap:4px 0;font-size:13px}.cv-map{border-radius:26px}.cv-gift .gq{bottom:38%}`
+.cv-calh{margin-bottom:8px;font-size:17px}.cv-cal .grid{gap:4px 0;font-size:13px}.cv-map{border-radius:26px}.cv-gift .gq{bottom:27%}`
     },
     cover: { bg: { image: S("bg"), size: "cover", position: "center", color: "#efe4d8" }, h: 932 },
     sections: [
@@ -70,5 +70,5 @@
       im("e-p", "s-end", "photo.foot", 0, 0, 430, 600, { mask: "fade-edges", crop: { fx: 50, fy: 25 } }, { z: 2, ...A("fade", 0, 1.6) }), dc("e-s", "s-end", S("swag"), -60, 500, 560, 190, { name: "Dải lụa", z: 3, flipX: true, ...A("fade-up", .1, 1.3) }, { fit: "fill" }), tx("e-t", "s-end", 30, 686, 370, 80, "Cảm ơn bạn", { font: LX, size: 68, color: ROSE }, { z: 5, ...A("write", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 768, 320, 70, body, { z: 5, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "lua-ngoc", name: "Lụa Ngọc", desc: "Màn lụa vén ra, vòng ngọc nở rộng, chuỗi ngọc nối từng trang và hộp vỏ sò mừng cưới.", tags: ["Sang trọng", "Ngọc trai", "Lụa", "Tinh khôi"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["01", "02", "11", "03", "10", "01", "02", "03", "12", "10", "11", "02"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "lua-ngoc", name: "Lụa Ngọc", desc: "Màn lụa vén ra, vòng ngọc nở rộng, chuỗi ngọc nối từng trang và hộp vỏ sò mừng cưới.", tags: ["Sang trọng", "Ngọc trai", "Lụa", "Tinh khôi"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["lua-1", "lua-2", "lua-3", "lua-4", "lua-1", "lua-3", "lua-2", "lua-4", "lua-1", "lua-2", "lua-4", "lua-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

@@ -1,6 +1,6 @@
 /* Mẫu CANVAS "Ren Hồng" — thiệp hai cánh viền ren buộc nơ voan: nơ tuột, hai cánh mở; ren chạy ngang nối các mục. Ảnh: AI tạo riêng. */
 (function () {
-  const INK = "#6d3f42", ROSE = "#a55f63", GOLD = "#a9814f", IVORY = "#fffaf3", PF = '"Playfair Display",Georgia,serif', CO = '"Cormorant Garamond",Georgia,serif', AB = '"Alex Brush",cursive', SA = '"Be Vietnam Pro",system-ui,sans-serif';
+  const INK = "#6d3f42", ROSE = "#92434e", GOLD = "#a9814f", IVORY = "#fffaf3", PF = '"Playfair Display",Georgia,serif', CO = '"Cormorant Garamond",Georgia,serif', AB = '"Alex Brush",cursive', SA = '"Be Vietnam Pro",system-ui,sans-serif';
   const { tx, bd, im, dc, sh, wd, A } = TXC.kit(INK, PF), S = n => `assets/lib/img/ren/${n}.webp`;
   const cap = { font: SA, size: 12, weight: 500, letterSpacing: .16, transform: "uppercase", color: ROSE }, body = { font: CO, size: 19, weight: 500, color: "#6f4a4a", lineHeight: 1.45 }, btn = { font: SA, size: 14.5, weight: 600, color: "#fff", bg: ROSE, radius: 8 };
   const mix = (a, b) => ({ anim: Object.assign({}, a.anim, b) }), IV = { color: IVORY };
@@ -9,17 +9,18 @@
   const H2 = (sec, y, t, k) => [tx("k" + sec, sec, 40, y, 350, 20, k, cap, { z: 5, ...A("fade") }), tx("t" + sec, sec, 20, y + 20, 390, 62, t, { fitText: true, font: AB, size: 46, color: ROSE }, { z: 5, ...A("write", .1, 1.6) })];
   const pola = (id, sec, bind, x, y, w, h, rot, d, crop) => im(id, sec, bind, x, y, w, h, { border: "9px solid #fffaf3", boxShadow: "0 14px 28px -12px rgba(110,60,60,.45)", crop: Object.assign({ fx: 50, fy: 15 }, crop) }, { rot, z: 3, ...A("drop", d, 1.1) });
   const flap = (o, r) => ({ pre: { org: o }, open: { ry: r, t: 1.7, d: .75, o: 1, org: o } });
-  const wing = { fill: "linear-gradient(90deg,#f4d6d3,#efc9c6)", boxShadow: "" };
+  const wing = { fill: "linear-gradient(90deg,#d79aa0,#cb868e)", boxShadow: "0 14px 30px -12px rgba(110,50,58,.45)" };
 
   const design = {
     schema: 1, width: 430,
     page: {
       fonts: "family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Alex+Brush&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#f3d3d0" },
-      theme: { outer: "#e3bdba", bg: "#f7dfdc", bg2: "#fbeeea", ink: INK, soft: "#a77f7d", accent: ROSE, "accent-ink": "#fff", hl: "#fbe6e2", gold: GOLD, petals: "#fff1ec,#eab8b6,#f8d9d3", confetti: "#eab8b6,#fff3ea,#c99a6a", line: "#e9c8c3", block: "#fffaf6", "block-ink": INK, serif: PF, sans: SA },
+      theme: { outer: "#e3bdba", bg: "#f7dfdc", bg2: "#fbeeea", ink: INK, soft: "#875a5c", accent: ROSE, "accent-ink": "#fff", hl: "#fbe6e2", gold: GOLD, petals: "#fff1ec,#eab8b6,#f8d9d3", confetti: "#eab8b6,#fff3ea,#c99a6a", line: "#e9c8c3", block: "#fffaf6", "block-ink": INK, serif: PF, sans: SA },
       opening: { type: "stage", hold: 900 }, ambient: { type: "petals" }, gallery: "coverflow",
-      css: TXC.baseCss({ font: PF, sans: SA, body: CO, ink: INK, soft: "#a77f7d", acc: ROSE, line: "#e8cbc6", mark: "heart" }) + `
-.cv-map{border-radius:10px;box-shadow:0 0 0 7px #fffaf3}.cv-gift .gq{bottom:46%}`
+      css: TXC.baseCss({ font: PF, sans: SA, body: CO, ink: INK, soft: "#875a5c", acc: ROSE, line: "#e8cbc6", mark: "heart" }) + `
+.cv-map{border-radius:10px;box-shadow:0 0 0 7px #fffaf3}.cv-gift .gq{bottom:46%}
+img[src*="/ren/band"],img[src*="/ren/bow"],img[src*="/ren/corner"],img[src*="/ren/card"]{filter:drop-shadow(0 1px 1px rgba(120,58,66,.42)) drop-shadow(0 5px 8px rgba(120,58,66,.2))}`
     },
     cover: { bg: { image: S("bg"), size: "cover", position: "center", color: "#f0cdca" }, h: 932 },
     sections: [
@@ -29,7 +30,7 @@
     layers: [
       /* ===== màn mở: thiệp cổng hai cánh ===== */
       dc("c-ca", "cover", S("card"), 40, 186, 350, 560, { name: "Thẻ ren", z: 2, eager: true, anim: { pre: { s: .97 }, open: { s: 1.03, t: 1.6, d: 1.2 } } }, { fit: "fill" }), tx("c-k", "cover", 95, 308, 240, 22, "Save the date", cap, { z: 3 }), bd("c-n1", "cover", "first.short", 90, 356, 250, 70, { font: AB, size: 52, color: ROSE }, { z: 3 }), tx("c-a", "cover", 185, 424, 60, 40, "&amp;", { font: AB, size: 34, color: GOLD }, { z: 3 }), bd("c-n2", "cover", "second.short", 90, 462, 250, 70, { font: AB, size: 52, color: ROSE }, { z: 3 }), bd("c-d", "cover", "date.dots", 95, 560, 240, 28, { size: 18, letterSpacing: .1 }, { z: 3 }),
-      sh("c-w1", "cover", 34, 180, 181, 572, wing, { name: "Cánh trái", z: 5, anim: flap("0% 50%", -128) }), sh("c-w2", "cover", 215, 180, 181, 572, Object.assign({}, wing, { fill: "linear-gradient(270deg,#f4d6d3,#efc9c6)" }), { name: "Cánh phải", z: 5, anim: flap("100% 50%", 128) }),
+      sh("c-w1", "cover", 34, 180, 181, 572, wing, { name: "Cánh trái", z: 5, anim: flap("0% 50%", -128) }), sh("c-w2", "cover", 215, 180, 181, 572, Object.assign({}, wing, { fill: "linear-gradient(270deg,#d79aa0,#cb868e)" }), { name: "Cánh phải", z: 5, anim: flap("100% 50%", 128) }),
       Object.assign(dc("c-v1", "cover", S("vert"), 119, 180, 96, 572, { name: "Ren cánh trái", z: 6, eager: true, anim: flap("-88.5% 50%", -128) }, { fit: "fill" })), Object.assign(dc("c-v2", "cover", S("vert"), 215, 180, 96, 572, { name: "Ren cánh phải", z: 6, eager: true, flipX: true, anim: flap("188.5% 50%", 128) }, { fit: "fill" })),
       dc("c-b", "cover", S("bow"), 65, 300, 300, 300, { name: "Nơ voan", z: 8, eager: true, anim: { open: { y: 190, s: .7, o: 0, t: 1.1, to: .8, od: .25 } } }), tx("c-t", "cover", 40, 92, 350, 64, "Thiệp cưới", { fitText: true, font: AB, size: 50, color: ROSE }, { z: 8, anim: { open: { o: 0, y: -14, t: .5 } } }),
       Object.assign(wd("c-open", "cover", 135, 792, 160, 50, Object.assign({ kind: "open", label: "Tháo nơ" }, btn), { name: "Nút Tháo nơ" }), { z: 12, anim: { open: { o: 0, s: .85, t: .4 } } }),
@@ -69,5 +70,5 @@
       tx("e-t", "s-end", 30, 752, 370, 74, "Cảm ơn bạn", { font: AB, size: 58, color: ROSE }, { z: 6, ...A("write", .1, 1.7) }), bd("e-n", "s-end", "thanks", 55, 828, 320, 72, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["hong-1", "hong-2", "hong-3", "hong-4", "03", "hong-2", "02", "11", "hong-4", "10", "11", "hong-4"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "ren-hong", name: "Ren Hồng", desc: "Thiệp hai cánh viền ren buộc nơ voan: tháo nơ là mở, diềm ren nối từng trang hồng và ngà.", tags: ["Lãng mạn", "Ren", "Hồng phấn", "Cổ điển"], color: "Hồng", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["ren-1", "ren-2", "ren-3", "ren-4", "ren-1", "ren-3", "ren-2", "ren-4", "ren-1", "ren-2", "ren-4", "ren-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

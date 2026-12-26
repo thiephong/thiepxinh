@@ -9,7 +9,7 @@
   /* nhãn tranh kiểu bảo tàng */
   const label = (id, sec, x, y, w, t, sub, d) => [sh(id + "b", sec, x, y, w, 58, { fill: "#fffaf0", boxShadow: "" }, { name: "Nhãn tranh", z: 5, ...A("fade-up", d || .3) }), tx(id, sec, x + 8, y + 5, w - 16, 48, `<i>${t}</i><br><span style="font:400 11.5px 'Be Vietnam Pro',sans-serif;color:#7b6a4e">${sub}</span>`, { size: 14.5, lineHeight: 1.4, align: "left" }, { z: 6, ...A("fade", (d || .3) + .15) })];
   /* tranh treo: ảnh + khung; W = cửa sổ khung (%) đo từ ảnh khung */
-  const WIN = { "frame-p": [11.8, 7.3, 76.4, 85.4], "frame-w": [7.4, 10.3, 85.2, 79.4], "frame-o": [14.2, 15.5, 70.7, 66.4] };
+  const WIN = { "frame-p": [16.2, 14.9, 67.5, 70.9], "frame-w": [7.4, 11.5, 85.1, 77.1], "frame-o": [10.9, 16.1, 76.5, 70.6] };
   const art = (id, sec, bind, fr, x, y, w, h, d, crop, cv) => { const [a, b, c, e] = WIN[fr]; return [im(id + "p", sec, bind, x + w * a / 100, y + h * b / 100, w * c / 100, h * e / 100, Object.assign({ crop: Object.assign({ fx: 50, fy: 18 }, crop) }, fr === "frame-o" ? { mask: "oval" } : {}), Object.assign({ z: 2 }, cv ? { eager: true } : A("settle", d, 1.8))), dc(id + "f", sec, S(fr), x, y, w, h, Object.assign({ name: "Khung vàng", z: 3 }, cv ? { eager: true } : A("fade", d, 1.1)), { fit: "fill" })]; };
   const stroke = (id, sec, y, flip) => dc(id, sec, S("stroke"), -70, y, 570, 150, { name: "Vệt sơn", z: 4, flipX: !!flip, ...A(flip ? "slide-right" : "slide-left", 0, 1.3) }, { fit: "fill" });
   const navyBg = { image: S("wall"), size: "cover", position: "center", color: NAVY }, canvasBg = { image: S("page"), size: "430px auto", repeat: "repeat-y", color: CREAM };
@@ -22,7 +22,7 @@
       theme: { outer: "#0d1a2a", bg: CREAM, bg2: "#eedfc0", ink: INK, soft: "#8d7a5b", accent: "#a67a35", "accent-ink": "#fff", hl: "#f1e0b8", gold: "#b98b45", petals: "#e9d3a0,#f6ecd4,#cda75e", confetti: "#d8b06a,#f3e2b6,#223a57", line: "#dcc9a2", block: "#fffaf0", "block-ink": INK, serif: PF, sans: SA },
       opening: { type: "stage", hold: 1300 }, ambient: { type: "dust" }, gallery: "strip",
       css: TXC.baseCss({ font: PF, sans: SA, body: CO, ink: INK, soft: "#8d7a5b", acc: "#a67a35", line: "#d8c59c", mark: "circle" }) + `
-.s-count .cv-count .count b{color:#f7e6bf}.s-count .cv-count .count span{color:#d7c08f}.cv-map{border-radius:2px;box-shadow:0 0 0 6px #fffaf0,0 0 0 7px #cda75e}.cv-gift .gq{bottom:40%}
+.s-count .cv-count .count b{color:#f7e6bf}.s-count .cv-count .count span{color:#d7c08f}.cv-map{border-radius:2px;box-shadow:0 0 0 6px #fffaf0,0 0 0 7px #cda75e}.cv-gift .gq{bottom:37%;left:29%}
 .s-rsvp .cv-shape{box-sizing:border-box}`
     },
     cover: { bg: { image: S("wall"), size: "cover", position: "center", color: NAVY }, h: 932 },
@@ -78,5 +78,5 @@
       tx("e-t", "s-end", 30, 650, 370, 70, "Cảm ơn bạn", { size: 46, color: "#f7e6bf" }, { z: 6, ...A("converge", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 728, 320, 74, bodyL, { z: 6, ...A("fade", .3) }), tx("e-s", "s-end", 60, 816, 310, 20, "Hẹn gặp ở phòng tranh", capL, { z: 6, ...A("fade", .4) })
     ]
   };
-  TX.addCanvas({ id: "phong-tranh", name: "Phòng Tranh", desc: "Vén tấm nhung là hiện chân dung trong khung vàng. Đi qua từng phòng tranh sơn dầu xanh đêm.", tags: ["Nghệ thuật", "Sơn dầu", "Khung vàng", "Xanh đêm"], color: "Xanh đêm", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["da-1", "da-2", "da-4", "da-3", "09", "05", "da-4", "da-2", "da-3", "10", "11", "da-4"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "phong-tranh", name: "Phòng Tranh", desc: "Vén tấm nhung là hiện chân dung trong khung vàng. Đi qua từng phòng tranh sơn dầu xanh đêm.", tags: ["Nghệ thuật", "Sơn dầu", "Khung vàng", "Xanh đêm"], color: "Xanh đêm", hidden: true, badge: "Mới", added: "2026-12-25-2", demo: ["tranh-1", "tranh-2", "tranh-3", "tranh-4", "tranh-1", "tranh-3", "tranh-2", "tranh-4", "tranh-1", "tranh-2", "tranh-3", "tranh-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

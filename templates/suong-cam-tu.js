@@ -72,5 +72,5 @@
       tx("e-t", "s-end", 30, 664, 370, 78, "Cảm ơn bạn", { font: LY, size: 60, color: LILAC }, { z: 6, ...A("write", .1, 1.7) }), bd("e-b", "s-end", "thanks", 55, 744, 320, 76, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "suong-cam-tu", name: "Sương Cẩm Tú", desc: "Hai mảng cẩm tú cầu dạt ra lộ tờ giấy xé, sương màu nước xanh tím và cánh bướm.", tags: ["Màu nước", "Cẩm tú cầu", "Xanh tím", "Mộng mơ"], color: "Xanh", badge: "Mới", added: "2026-12-25-2", demo: ["01", "02", "03", "04", "01", "03", "02", "04", "01", "02", "04", "02"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "suong-cam-tu", name: "Sương Cẩm Tú", desc: "Hai mảng cẩm tú cầu dạt ra lộ tờ giấy xé, sương màu nước xanh tím và cánh bướm.", tags: ["Màu nước", "Cẩm tú cầu", "Xanh tím", "Mộng mơ"], color: "Xanh", badge: "Mới", added: "2026-12-25-2", demo: ["cam-1", "cam-2", "cam-3", "cam-4", "cam-1", "cam-3", "cam-2", "cam-4", "cam-1", "cam-2", "cam-4", "cam-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
