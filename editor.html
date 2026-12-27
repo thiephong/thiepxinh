@@ -129,12 +129,12 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=h2"></script>
+<script src="assets/api.js?v=m1"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/danh-muc.js?v=0dac2a68"></script>
 <script src="assets/tai-mau.js?v=k1"></script>
 <script src="assets/app.js?v=k2"></script>
 <script>
@@ -310,7 +310,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   };
   const take = (d, t) => { data = TX.norm(d); prep(); if (TX.info(t)) tpl = t; redrawAll(); };
   async function conflict(send) {
-    const c = await API.getCard(id), hit = { n: 0 }, theirs = strip(TX.norm(c.data)), b = base || { data: theirs, tpl: c.template };
+    const c = await API.getCard(id, { fresh: 1 }), hit = { n: 0 }, theirs = strip(TX.norm(c.data)), b = base || { data: theirs, tpl: c.template };
     card = c;
     /* lần lưu trước thật ra đã tới máy chủ, chỉ mất câu trả lời */
     if (same(theirs, send.data) && c.template === send.tpl) { setBase(c); return true; }
@@ -514,7 +514,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   sel.innerHTML = optg("Cao cấp · " + U.money(APP.PRICE_PREMIUM), TX.list.filter(t => App.premium(t.id))) + optg("Tiêu chuẩn · " + U.money(APP.PRICE), TX.list.filter(t => !App.premium(t.id)));
   sel.onchange = () => {
     const to = sel.value;
-    if (App.needUpgrade(card, to)) { sel.value = tpl; return App.pay(card, async () => { card = await API.getCard(id); }, to); }
+    if (App.needUpgrade(card, to)) { sel.value = tpl; return App.pay(card, async () => { card = await API.getCard(id, { fresh: 1 }); }, to); }
     if (App.premium(to) && !App.premium(tpl) && !(card && card.status === "paid")) U.toast("Mẫu Cao cấp, giá kích hoạt " + U.money(APP.PRICE_PREMIUM));
     tpl = to; changed(); refresh(true);
   };
@@ -536,7 +536,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn" href="${e(link)}">Mở thiệp</a>${card.status !== "paid" ? `<button class="btn primary" type="button" id="act">Kích hoạt ${U.money(App.price(tpl))}</button>` : ""}<a class="btn ghost" href="my.html">Thiệp của tôi</a></div>`);
     d.addEventListener("click", ev => { const c = ev.target.closest("[data-cp]"); if (c) App.copy(c.dataset.cp); });
     d.querySelector("#gmake").onclick = () => { const n = d.querySelector("#gname").value.trim(); if (!n) return; const l = App.link(id, n); d.querySelector("#glink").innerHTML = `<div class="copyrow"><input readonly value="${e(l)}" aria-label="Link cho ${e(n)}"><button class="btn sm primary" type="button" data-cp="${e(l)}">Sao chép</button></div>`; };
-    const a = d.querySelector("#act"); if (a) a.onclick = () => { App.close(d); App.pay(card, async () => { card = await API.getCard(id); }); };
+    const a = d.querySelector("#act"); if (a) a.onclick = () => { App.close(d); App.pay(card, async () => { card = await API.getCard(id, { fresh: 1 }); }); };
   };
 
   /* ---------- xem trên điện thoại: hai tab ---------- */
@@ -557,7 +557,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   (async () => {
     if (id) {
       st("Đang tải…");
-      try { const c = await API.getCard(id); card = c; tpl = c.template; data = TX.norm(c.data); setBase(c); wishCount = (c.wishes || []).length; st(""); }
+      try { const c = await API.getCard(id, { fresh: 1 }); card = c; tpl = c.template; data = TX.norm(c.data); setBase(c); wishCount = (c.wishes || []).length; st(""); }
       catch (er) { return failOpen(er); }
       /* phần gõ dở lần trước chưa kịp lưu lên máy chủ */
       try {

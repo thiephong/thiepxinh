@@ -8,7 +8,7 @@ Mỗi tệp mẫu có mã phiên bản tính từ nội dung nên trình duyệt
 import glob, hashlib, html, json, os, re, sys, urllib.parse as U
 from playwright.sync_api import sync_playwright
 SITE = 'https://thiephong.github.io/thiepxinh/'
-VER = 'k3'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
+VER = 'm1'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
@@ -49,6 +49,10 @@ with sync_playwright() as p:
     ds.sort(key=lambda t: cu.index(t['id']) if t['id'] in cu else -1); ds.sort(key=lambda t: t.get('added', ''), reverse=True); ds.sort(key=lambda t: bool(t.get('an')))
     open('assets/danh-muc.js', 'w').write('/* TỆP TỰ TẠO bằng tools/tao-danh-muc.py, đừng sửa tay */\nwindow.TX_DM = [\n' + ',\n'.join(json.dumps(t, ensure_ascii=False, separators=(',', ':')) for t in ds) + '\n];\n')
     ban = [t for t in ds if not t.get('an')]
+    dv = hashlib.sha1(open('assets/danh-muc.js', 'rb').read()).hexdigest()[:8]
+    for x in glob.glob('*.html'):
+        h = open(x).read(); h2 = re.sub(r'danh-muc\.js\?v=\w+', 'danh-muc.js?v=' + dv, h)
+        if h2 != h: open(x, 'w').write(h2)
     pre = re.search(r'PREMIUM: \[([^\]]+)\]', open('assets/config.js').read()).group(1)
     FONT = 'https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap'
     for x in glob.glob('mau/*.html'): os.remove(x)
@@ -93,7 +97,7 @@ with sync_playwright() as p:
   </div>
   <section class="gan" id="gan"><h2>Mẫu gần giống</h2><div class="luoi" id="luoi"></div></section>
 </main>
-''' + ''.join(f'<script src="assets/{x}.js?v={VER}"></script>\n' for x in ('config', 'util', 'api', 'engine', 'anim', 'lib', 'canvas', 'danh-muc', 'tai-mau', 'app', 'trang-mau')) + '</body>\n</html>\n')
+''' + ''.join(f'<script src="assets/{x}.js?v={dv if x == "danh-muc" else VER}"></script>\n' for x in ('config', 'util', 'api', 'engine', 'anim', 'lib', 'canvas', 'danh-muc', 'tai-mau', 'app', 'trang-mau')) + '</body>\n</html>\n')
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in ['', 'terms.html', 'privacy.html'] + [f'mau/{t["id"]}.html' for t in ban]) + '</urlset>\n')
     open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
     if '--anh' in sys.argv:

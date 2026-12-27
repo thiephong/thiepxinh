@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <title>Thiệp cưới</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Thiệp mời cưới">
 <meta property="og:description" content="Trân trọng kính mời bạn đến chung vui cùng gia đình chúng tôi.">
@@ -20,20 +21,33 @@ iframe{display:block;width:100%;height:100%;border:0}
 <body>
 <div class="msg" id="msg"><div><div class="spin"></div>Đang mở thiệp…</div></div>
 <script src="assets/config.js?v=k1"></script>
+<script>
+/* gọi máy chủ ngay, song song với lúc tải phần còn lại của trang */
+{
+  const q = new URLSearchParams(location.search || location.hash.slice(1)), id = q.get("id");
+  if (id && !q.get("demo") && window.APP && APP.API_URL) { window.__card = fetch(APP.API_URL, { method: "POST", body: JSON.stringify({ a: "card", id, g: q.get("g") || undefined }) }).then(r => r.json()); window.__card.catch(() => {}); }
+}
+</script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=h2"></script>
+<script src="assets/api.js?v=m1"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/danh-muc.js?v=0dac2a68"></script>
 <script src="assets/tai-mau.js?v=k1"></script>
 <script>
 {
   const q = new URLSearchParams(location.search || location.hash.slice(1));
   const id = q.get("id"), demo = q.get("demo"), guest = (q.get("k") || "").slice(0, 60);
   const msg = document.getElementById("msg");
-  let frame = null, wishes = [];
+  let frame = null, wishes = [], code = /^[a-z0-9]{10}$/.test(q.get("g") || "") ? q.get("g") : "";
+  if (guest && !demo) msg.firstChild.lastChild.textContent = "Đang mở thiệp mời " + guest + "…";
+  /* dùng câu trả lời đã gọi sớm; lỗi mạng thì gọi lại một lần */
+  const layThiep = async () => {
+    try { const j = await window.__card; if (j && j.ok) return j.data; if (j) { const er = new Error(j.error || "Không mở được thiệp."); er.code = j.code || ""; throw er; } } catch (er) { if (er.code !== undefined) throw er; }
+    return API.getCard(id, { g: code || undefined });
+  };
 
   const mount = (tpl, data, opts) => {
     const n = data ? (data.brideFirst ? [data.bride.short, data.groom.short] : [data.groom.short, data.bride.short]) : null;
@@ -62,7 +76,7 @@ iframe{display:block;width:100%;height:100%;border:0}
     if (!m.tx || !id || (m.type !== "rsvp" && m.type !== "wish")) return;
     const say = o => frame.contentWindow.postMessage(Object.assign({ tx: 1 }, o), "*");
     try {
-      const p = Object.assign({}, m.payload, { gid: gid() });
+      const p = Object.assign({}, m.payload, { gid: gid(), g: code || undefined });
       if (m.type === "rsvp") await API.rsvp(id, p);
       else say({ type: "wishes", payload: await API.wish(id, p) });
       say({ type: "ack", n: m.n, ok: true });
@@ -77,12 +91,17 @@ iframe{display:block;width:100%;height:100%;border:0}
     if (demo) { try { await TX.load(demo); } catch (err) { msg.textContent = err.message; return; } return mount(demo, null, { mode: "preview", guest }); }
     if (!id) { msg.textContent = "Đường link thiệp không đúng."; return; }
     try {
-      const c = await API.getCard(id);
+      const c = await layThiep();
       wishes = c.wishes || [];
       if (!c.data || !c.data.groom || !c.data.bride) { msg.textContent = "Thiệp này chưa có nội dung. Cô dâu chú rể hãy mở trình chỉnh sửa để điền thông tin."; return; }
       await TX.load(c.template);
-      mount(c.template, c.data, { wishes, expired: !c.active });
-    } catch (err) { msg.textContent = err.message || "Không mở được thiệp."; }
+      const ten = c.guest ? [c.guest.title, c.guest.name].filter(Boolean).join(" ") : guest;
+      mount(c.template, c.data, { wishes, expired: !c.active, guest: ten });
+      /* đếm lượt mở: mỗi lần khách mở tab tính một lượt, không tính chủ thiệp đang đăng nhập */
+      let xem = false; try { xem = !!API.session() || sessionStorage.getItem("tx-xem-" + id); sessionStorage.setItem("tx-xem-" + id, 1); } catch (e) {}
+      if (!xem && c.active) setTimeout(() => API.seen(id, code || undefined).catch(() => {}), 1500);
+    } catch (err) { msg.innerHTML = `<div><p></p><button type="button" style="margin-top:14px;min-height:46px;padding:0 22px;border:0;border-radius:3px;background:#f3e9e4;color:#1a1416;font:600 16px system-ui">Mở lại</button></div>`;
+      msg.querySelector("p").textContent = err.code === undefined ? "Mạng yếu, chưa mở được thiệp." : err.message; msg.querySelector("button").onclick = () => location.reload(); }
   })();
 }
 </script>

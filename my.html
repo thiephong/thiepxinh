@@ -38,12 +38,12 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=h2"></script>
+<script src="assets/api.js?v=m1"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/danh-muc.js?v=0dac2a68"></script>
 <script src="assets/tai-mau.js?v=k1"></script>
 <script src="assets/app.js?v=k2"></script>
 <script>
@@ -64,7 +64,7 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
       el.innerHTML = `<div class="mini"></div><div>
         <h2>${e(names(d).join(" & "))}</h2>
         <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e((TX.info(c.template) || { name: c.template }).name)} (${App.tierName(c.template)}) · mã ${e(c.id)}</p>
-        <p style="margin-top:6px">${App.status(c)}</p>
+        <p style="margin-top:6px">${App.status(c)}${c.views ? ` <span class="pill">${c.views.toLocaleString("vi-VN")} lượt mở thiệp</span>` : ""}</p>
         <div class="acts">
           <a class="btn sm primary" href="editor.html?id=${encodeURIComponent(c.id)}">Sửa</a>
           <a class="btn sm" href="t.html?id=${encodeURIComponent(c.id)}">Xem</a>

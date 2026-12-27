@@ -67,6 +67,13 @@ Muốn ẩn một lời chúc không phù hợp: trong trang Wishes, gõ `x` và
 
 Các khối giữa thiệp (thông tin, album, lịch, bản đồ, lịch trình, lưu bút, hộp quà) dùng chung cho mọi mẫu. Mẫu mới chỉ cần đổi màu và font là đã khác hẳn.
 
+## Tốc độ, sao lưu và sổ khách (máy chủ)
+
+- **Nội dung thiệp được giữ tạm 10 phút** (`CARD_CACHE`). Chủ thiệp lưu, khách gửi lời chúc, ẩn lời chúc hay kích hoạt qua menu thì khách thấy ngay. **Sửa tay thẳng trong Google Sheet** thì chậm nhất 10 phút khách mới thấy.
+- **Sao lưu hằng ngày:** đặt lịch một lần trong Apps Script: biểu tượng đồng hồ (Trình kích hoạt) > Thêm trình kích hoạt > hàm `viecHangNgay` > Theo thời gian > Hằng ngày > 2–3 giờ sáng. Bản sao nằm trong thư mục Drive "Thiệp Xinh - Sao lưu dữ liệu", giữ 14 bản. Khôi phục: mở bản sao, chép dữ liệu cần lấy về Sheet chính.
+- **Trang `Guests`:** khách mời, mỗi khách một mã link riêng (`&g=`). **Trang `Views`:** lượt mở thiệp, mỗi đêm gộp theo ngày.
+- Mã phiên đăng nhập lưu dạng băm. Không thêm lệnh nào cần quyền Google mới (ví dụ `ScriptApp`, `MailApp`) mà không báo trước: chủ script phải cấp quyền lại, trong lúc chờ máy chủ sẽ ngừng.
+
 ## Giới hạn cần biết
 
 - **Nhạc từ Google Drive** đôi khi không phát được, nhất là với file lớn hoặc khi nhiều người nghe cùng lúc. Nên khuyên khách dán link mp3 từ nơi khác, hoặc sau này chuyển nhạc sang Cloudflare R2.

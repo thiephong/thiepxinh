@@ -83,7 +83,9 @@
     logout() { localStorage.removeItem(SKEY); location.href = "index.html"; },
     async loginGoogle(credential) { const s = await call("login", { idToken: credential }); ls.set(SKEY, s); return s; },
     loginDemo() { const s = { token: "demo", name: "Khách demo", email: "demo@local" }; ls.set(SKEY, s); return s; },
-    getCard: id => DEMO ? demo.getCard(id) : call("card", { id }),
+    /* trình sửa: fresh để luôn đọc bản mới nhất. Khách mở thiệp: g là mã trên link riêng */
+    getCard: (id, o) => DEMO ? demo.getCard(id) : call("card", Object.assign({ id }, o)),
+    seen: (id, g) => DEMO ? Promise.resolve() : call("seen", { id, g }),
     myCards: () => DEMO ? demo.myCards() : call("myCards"),
     saveCard: c => DEMO ? demo.saveCard(c) : call("save", c),
     async upload(file, kind) {

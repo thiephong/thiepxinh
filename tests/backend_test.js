@@ -8,9 +8,9 @@ const check = (name, cond, info) => { if (cond) { ok++; console.log("✔ " + nam
 
 const E = makeEnv(), call = E.call;
 const far = Date.now() + 864e5;
-E.g.append("Users", { email: "Vhdvip@gmail.com", name: "Admin", token: "TA", tokenExp: far });     // viết hoa: kiểm tra không phân biệt hoa thường
-E.g.append("Users", { email: "khach@gmail.com", name: "Khách", token: "TK", tokenExp: far });
-E.g.append("Users", { email: "het@gmail.com", name: "Hết hạn", token: "TX", tokenExp: Date.now() - 1000 });
+E.g.append("Users", { email: "Vhdvip@gmail.com", name: "Admin", token: E.g.hash("TA"), tokenExp: far });     // viết hoa: kiểm tra không phân biệt hoa thường
+E.g.append("Users", { email: "khach@gmail.com", name: "Khách", token: E.g.hash("TK"), tokenExp: far });
+E.g.append("Users", { email: "het@gmail.com", name: "Hết hạn", token: E.g.hash("TX"), tokenExp: Date.now() - 1000 });
 
 const design = { schema: 1, width: 430, page: { bg: { color: "#fff" }, css: ".a{color:red}</style><script>alert(1)</script>@import url(x.css); .b{background:url(javascript:alert(1))} .c{background:url('assets/lib/img/x.webp')} .d{background:url(\"https://lh3.googleusercontent.com/d/1\")} .e{background:url('//evil.com/x')} .f{background:url( 'http://evil.com/x')}", script: "alert(1)" },
   cover: { h: 760 }, sections: [{ id: "s1", name: "S1", type: "free", h: 600 }],
@@ -149,6 +149,57 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   const c1 = sv(c.updated, "A"); check("Lưu với mốc đúng", c1.ok && c1.data.updated > c.updated, c1);
   check("Lưu với mốc cũ bị từ chối, không ghi đè", sv(c.updated, "B").code === "CONFLICT" && call("card", { id: c.id }).data.data.groom.short === "A");
   check("Trang cũ không gửi mốc vẫn lưu được", sv(undefined, "C").ok);
+}
+
+/* ---------- tốc độ, bộ nhớ tạm, sổ khách mời, lượt xem, sao lưu ---------- */
+{
+  const E = makeEnv(), call = E.call, far = Date.now() + 864e5, L = "x".repeat(24) + "y".repeat(24);
+  [["a@x.vn", "TA1"], ["b@x.vn", "TB1"]].forEach(([email, t]) => E.g.append("Users", { email, name: email, token: E.g.hash(t), tokenExp: far }));
+  E.g.append("Users", { email: "cu@x.vn", name: "Cũ", token: L, tokenExp: far });
+  check("Phiên đăng nhập cũ vẫn dùng được, rồi được đổi sang dạng băm", call("whoami", { token: L }).ok && !E.sheets.Users.data.some(r => r.includes(L)) && call("whoami", { token: L }).ok);
+  check("Lấy bản băm trong Sheet làm mã phiên: bị từ chối", call("whoami", { token: E.g.hash("TA1") }).code === "AUTH");
+  const mk = (t, a) => call("save", { token: t, template: "ngoc-trai", data: { groom: { short: a }, bride: { short: "Bình" } } }).data;
+  const c = mk("TA1", "An"), c2 = mk("TB1", "Bảo"), get = o => call("card", Object.assign({ id: c.id }, o)).data;
+  check("Mã thiệp mới có đuôi 8 ký tự", /-[a-z0-9]{8}$/.test(c.id), c.id);
+  /* nhiều dữ liệu của thiệp khác */
+  for (let i = 0; i < 400; i++) { E.g.append("Wishes", { cardId: "khac-" + (i % 40), name: "N" + i, msg: "M", at: i, hidden: "" }); E.g.append("RSVP", { cardId: "khac-" + (i % 40), name: "N" + i, attend: "Có", count: "2", at: i }); }
+  call("wish", { id: c.id, name: "Hoa", msg: "Chúc mừng" });
+  const dem = f => { E.doc.o = E.doc.lan = E.doc.mo = 0; const x = f(); return [E.doc.lan, E.doc.o, E.doc.mo, x]; };
+  const quen = () => Object.keys(E.cache).forEach(k => delete E.cache[k]); quen();
+  const l1 = dem(() => get()), l2 = dem(() => get());
+  check("Mở thiệp lần đầu không kéo cả trang lời chúc", l1[1] < 900 && l1[2] === 1, l1.slice(0, 3));
+  check("Mở thiệp lần sau không đọc Sheet", l2[0] === 0 && l2[2] === 0 && l2[3].wishes.length === 1 && l2[3].active === true, l2.slice(0, 3));
+  call("wish", { id: c.id, name: "Lan", msg: "Hạnh phúc" }); check("Có lời chúc mới: thấy ngay", get().wishes.length === 2);
+  const at = get().wishes[0].at; call("hideWish", { token: "TA1", id: c.id, at }); check("Ẩn lời chúc: mất ngay", get().wishes.length === 1);
+  const c3 = call("save", { token: "TA1", id: c.id, template: "ngoc-trai", data: { groom: { short: "Đổi" }, bride: {} }, base: c.updated }); check("Lưu thiệp: khách thấy bản mới ngay", c3.ok && get().data.groom.short === "Đổi", c3);
+  E.moi(); const row = () => E.sheets.Cards.data.findIndex(r => r[0] === c.id) + 1; E.g.activateRow(row()); check("Kích hoạt: có hiệu lực ngay", get().status === "paid");
+  E.sheets.Cards.data[row() - 1][6] = Date.now() - 1000; check("Sửa tay trong Sheet: trình sửa (fresh) thấy ngay", get({ fresh: 1 }).active === false); E.sheets.Cards.data[row() - 1][6] = Date.now() + 1e9; quen();
+  /* hết hạn tính theo giờ hiện tại dù lấy từ bộ nhớ tạm */
+  const tr = c2; call("card", { id: tr.id }); const D = Date.now; E.g.Date = class extends Date { static now() { return D() + 10 * 864e5; } }; check("Hết hạn dùng thử vẫn khoá dù nội dung lấy từ bộ nhớ tạm", call("card", { id: tr.id }).data.active === false); E.g.Date = Date;
+  const dai = "ế".repeat(43000); call("save", { token: "TB1", id: c2.id, template: "ngoc-trai", data: { intro: dai } }); call("card", { id: c2.id }); check("Thiệp dài tiếng Việt: khúc nhớ tạm dưới 100 KB", Object.keys(E.cache).filter(k => k.startsWith("cd:")).every(k => Buffer.byteLength(String(E.cache[k])) < 1e5) && call("card", { id: c2.id }).data.data.intro === dai);
+  /* sổ khách */
+  const gs = o => call("guestSave", Object.assign({ token: "TA1", id: c.id }, o)), gl = () => call("guestList", { token: "TA1", id: c.id }).data;
+  let r = gs({ guests: [{ group: "Nhà trai", title: "Cô", name: "Lan", phone: "0912345678", max: 2 }, { group: "Bạn bè", name: "=Nam", phone: "+84 90" }] });
+  check("Thêm nhiều khách một lần, mỗi khách một mã riêng", r.ok && r.data.length === 2 && r.data.every(x => /^[a-z0-9]{10}$/.test(x)) && r.data[0] !== r.data[1], r);
+  const [A, B] = r.data; check("Số điện thoại giữ số 0, tên lạ giữ nguyên chữ", gl().guests[0].phone === "0912345678" && gl().guests[1].name === "=Nam" && gl().guests[1].phone === "+84 90", gl().guests);
+  check("Người khác không xem, thêm, sửa, xoá được sổ khách", ["guestList", "guestSave", "guestSent", "guestDelete"].every(a => call(a, { token: "TB1", id: c.id, guests: [{ name: "x" }], ids: [A] }).code === "FORBIDDEN") && ["guestList", "guestSave"].every(a => call(a, { id: c.id, guests: [{ name: "x" }] }).code === "AUTH"));
+  check("Có dòng thiếu tên: báo đúng dòng, không ghi gì", /Dòng 2/.test(gs({ guests: [{ name: "A" }, { name: " " }] }).error) && gl().guests.length === 2);
+  gs({ guests: [{ id: A, title: "Cô", name: "Lan Hương", group: "Nhà gái" }] }); check("Sửa khách giữ nguyên mã link, tên trên thiệp đổi ngay", gl().guests[0].id === A && get({ g: A }).guest.name === "Lan Hương" && get({ g: A }).guest.title === "Cô");
+  check("Mã khách của thiệp khác hoặc mã bịa: mở thiệp bình thường, không lộ tên", !call("card", { id: c2.id, g: A }).data.guest && !get({ g: "zzzzzzzzzz" }).guest);
+  check("Thiệp công khai không kèm sổ khách, số điện thoại, email chủ", !/0912345678|a@x\.vn|Nhà gái/.test(JSON.stringify(get({ g: A }))));
+  call("rsvp", { id: c.id, g: A, name: "Lan Hương", attend: "Có", count: "2" }); call("rsvp", { id: c.id, g: A, name: "Tên khác", attend: "Không", count: "1", gid: "maykhac00001" });
+  const x = gl().guests[0]; check("Xác nhận qua link riêng: gắn đúng khách, đổi ý thì sửa dòng cũ", x.rsvp && x.rsvp.attend === "Không" && call("guests", { token: "TA1", id: c.id }).data.rsvp.length === 1, x);
+  const s1 = dem(() => call("seen", { id: c.id, g: A })); call("seen", { id: c.id, g: A }); call("seen", { id: c.id }); check("Đếm lượt xem theo khách và tổng", gl().views === 3 && gl().guests[0].views === 2 && gl().guests[0].firstView > 0 && gl().guests[1].views === 0, gl()); check("Đếm lượt xem không đọc cả trang", s1[1] < 60, s1.slice(0, 3));
+  check("Thiệp của tôi có số lượt xem và số xác nhận", (m => m.length === 1 && m[0].views === 3 && m[0].rsvpCount === 1)(call("myCards", { token: "TA1" }).data), call("myCards", { token: "TA1" }));
+  call("guestSent", { token: "TA1", id: c.id, ids: [A, B] }); call("guestSent", { token: "TA1", id: c.id, ids: [B], sent: false }); check("Đánh dấu đã gửi, bỏ dấu", gl().guests[0].sentAt > 0 && gl().guests[1].sentAt === 0);
+  /* gộp lượt cũ */
+  const homQua = Date.now() - 2 * 864e5; for (let i = 0; i < 30; i++) E.g.append("Views", { cardId: c.id, gid: i % 2 ? A : "", at: homQua + i, n: 1 }); const t0 = gl();
+  E.moi(); E.g.gomLuot(); const t1 = gl(); check("Gộp lượt xem ngày cũ: ít dòng hơn, số không đổi", t1.views === t0.views && t1.guests[0].views === t0.guests[0].views && t1.guests[0].lastView === t0.guests[0].lastView && E.sheets.Views.data.length === 6, [t0.views, t1.views, E.sheets.Views.data.length]);
+  E.moi(); E.g.gomLuot(); check("Gộp lần nữa không sai số", gl().views === t0.views);
+  for (let i = 0; i < 17; i++) { E.moi(); E.g.saoLuu(); } check("Sao lưu chỉ giữ 14 bản gần nhất", E.folder.ds.filter(f => !f.trash).length === 14);
+  check("Xoá khách khỏi sổ", call("guestDelete", { token: "TA1", id: c.id, ids: [B] }).data === 1 && gl().guests.length === 1 && gl().guests[0].id === A);
+  gs({ guests: Array.from({ length: 999 }, (_, i) => ({ name: "K" + i })) }); check("Đủ 1.000 khách, thêm nữa bị chặn", gl().guests.length === 1000 && gs({ guests: [{ name: "dư" }] }).code === "FULL");
+  call("card", { id: c.id }); call("delete", { token: "TA1", id: c.id }); check("Xoá thiệp: link đóng ngay, dọn sạch sổ khách và lượt xem, không đụng thiệp khác", !call("card", { id: c.id }).ok && ["RSVP", "Wishes", "Guests", "Views"].every(n => !E.sheets[n].data.some(r => r.includes(c.id))) && E.sheets.Wishes.data.length === 401 && call("card", { id: c2.id }).ok);
 }
 
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);

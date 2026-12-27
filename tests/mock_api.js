@@ -2,8 +2,8 @@
    node tests/mock_api.js 8899   → tài khoản: token TA = admin (vhdvip@gmail.com), TK = khách */
 const http = require("http"), { makeEnv } = require("./gas_mock");
 const E = makeEnv(), far = Date.now() + 864e5;
-E.g.append("Users", { email: "vhdvip@gmail.com", name: "Admin", token: "TA", tokenExp: far });
-E.g.append("Users", { email: "khach@gmail.com", name: "Khách", token: "TK", tokenExp: far });
+E.g.append("Users", { email: "vhdvip@gmail.com", name: "Admin", token: E.g.hash("TA"), tokenExp: far });
+E.g.append("Users", { email: "khach@gmail.com", name: "Khách", token: E.g.hash("TK"), tokenExp: far });
 let fail = 0;   // POST /__fail?n=2 → n lần gọi tiếp theo trả lỗi mạng (mô phỏng mất kết nối)
 http.createServer((req, res) => {
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Content-Type": "application/json" };

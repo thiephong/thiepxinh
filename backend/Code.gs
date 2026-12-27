@@ -20,12 +20,17 @@ const COLS = {
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
+  Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created'],   // id = mã trên link riêng của khách (&g=)
+  Views: ['cardId', 'gid', 'at', 'n'],                                                              // lượt mở thiệp; mỗi đêm gộp lại theo ngày
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
   TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
 };
 const MAX_DESIGN_KB = 600;      // giới hạn 1 thiết kế
 const MAX_LAYERS = 600;
 const MAX_GUEST_ROWS = 3000;    // số dòng xác nhận (và số lời chúc) tối đa mỗi thiệp
+const MAX_GUESTS = 1000;        // số khách mời tối đa mỗi thiệp
+const CARD_CACHE = 600;         // giữ tạm nội dung thiệp (giây). Sửa tay trong Sheet thì chậm nhất từng này giây khách mới thấy
+const KEEP_BACKUPS = 14;        // số bản sao lưu giữ lại
 const RATE_CARD = 200, RATE_GUEST = 10;   // số lần gửi tối đa trong 10 phút: mỗi thiệp / mỗi khách
 
 /* ---------------- cổng vào ---------------- */
@@ -53,25 +58,77 @@ const ACTIONS = {
     const exp = Date.now() + 30 * 864e5;
     withLock(() => {
       const u = find('Users', 'email', t.email);
-      if (u) update('Users', u.row, { name: t.name || '', picture: t.picture || '', token, tokenExp: exp });
-      else append('Users', { email: t.email, name: t.name || '', picture: t.picture || '', token, tokenExp: exp, created: Date.now() });
+      if (u) update('Users', u.row, { name: t.name || '', picture: t.picture || '', token: hash(token), tokenExp: exp });
+      else append('Users', { email: t.email, name: t.name || '', picture: t.picture || '', token: hash(token), tokenExp: exp, created: Date.now() });
     });
     return { token, email: t.email, name: t.name || '', picture: t.picture || '' };
   },
 
+  /* khách mở thiệp. Nội dung lấy từ bộ nhớ tạm nên phần lớn lượt mở không phải đụng tới Sheet. b.fresh: trình sửa luôn đọc bản mới nhất */
   card(b) {
-    const c = find('Cards', 'id', b.id);
-    if (!c) throw new Error('Không tìm thấy thiệp');
-    const wishes = rows('Wishes').filter(w => w.cardId === b.id && !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at })).reverse().slice(0, 300);
-    return pub(c, { wishes });
+    const h = hotCard(b.id, b.fresh);
+    if (!h) throw new Error('Không tìm thấy thiệp');
+    const g = b.g ? guestOf(h.c.id, b.g) : null;
+    return pub(h.c, Object.assign({ wishes: h.wishes }, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
+  },
+
+  /* đếm một lượt mở thiệp. Chỉ ghi thêm một dòng, không khoá, để lúc đông khách không chặn việc xác nhận tham dự */
+  seen(b) {
+    const h = hotCard(b.id);
+    if (!h || !active(h.c)) return false;
+    const c = CacheService.getScriptCache(), k = 'sv:' + h.c.id + ':' + Math.floor(Date.now() / 6e5), n = Number(c.get(k) || 0);
+    if (n >= 1000) return false;
+    c.put(k, String(n + 1), 900);
+    append('Views', { cardId: h.c.id, gid: b.g && guestOf(h.c.id, b.g) ? String(b.g) : '', at: Date.now(), n: 1 });
+    return true;
   },
 
   myCards(b) {
-    const u = auth(b);
-    const rs = rows('RSVP');
-    return rows('Cards').filter(c => c.owner === u.email || isAdmin(u))
-      .sort((x, y) => y.updated - x.updated)
-      .map(c => pub(c, { rsvpCount: rs.filter(r => r.cardId === c.id).length }));
+    const u = auth(b), cs = isAdmin(u) ? rows('Cards') : pick('Cards', 'owner', u.email);
+    if (!cs.length) return [];
+    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n');
+    return cs.sort((x, y) => y.updated - x.updated).map(c => pub(c, { rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0 }));
+  },
+
+  /* ---------- sổ khách mời (chủ thiệp) ---------- */
+  guestList(b) {
+    const c = mine(b), rs = {}, vs = {}; let tong = 0;
+    pick('RSVP', 'cardId', c.id).forEach(r => { if (r.gid) rs[r.gid] = { name: r.name, attend: r.attend, count: r.count, side: r.side, answers: r.answers || '', at: Number(r.at) }; });
+    pick('Views', 'cardId', c.id).forEach(v => {
+      const n = Number(v.n) || 1, at = Number(v.at); tong += n; if (!v.gid) return;
+      const o = vs[v.gid] = vs[v.gid] || { n: 0, first: at, last: at }; o.n += n; o.first = Math.min(o.first, at); o.last = Math.max(o.last, at);
+    });
+    return { views: tong, guests: pick('Guests', 'cardId', c.id).map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
+  },
+  /* thêm hoặc sửa nhiều khách một lần: khách có id thì sửa, chưa có thì thêm. Có một dòng sai thì không ghi dòng nào */
+  guestSave(b) {
+    const c = mine(b), list = Array.isArray(b.guests) ? b.guests : [];
+    if (!list.length || list.length > 1000) throw new Error('Danh sách khách không hợp lệ');
+    const clean = list.map((g, i) => {
+      const o = { group: clip(g.group, 40), title: clip(g.title, 30), name: clip(g.name, 60), phone: clip(g.phone, 20), max: Math.max(0, Math.min(20, parseInt(g.max, 10) || 0)) || '', note: clip(g.note, 200) };
+      if (!o.name) throw codeErr('Dòng ' + (i + 1) + ' chưa có tên khách', 'ROW');
+      return Object.assign(o, { id: g.id ? String(g.id) : '' });
+    });
+    return withLock(() => {
+      const co = pick('Guests', 'cardId', c.id), by = {}; co.forEach(g => by[g.id] = g);
+      const moi = clean.filter(g => !g.id), sua = clean.filter(g => g.id);
+      sua.forEach(g => { if (!by[g.id]) throw codeErr('Khách "' + g.name + '" không còn trong sổ, hãy tải lại trang', 'NOTFOUND'); });
+      if (co.length + moi.length > MAX_GUESTS) throw codeErr('Mỗi thiệp tối đa ' + MAX_GUESTS + ' khách mời', 'FULL');
+      const now = Date.now();
+      moi.forEach(g => Object.assign(g, { id: newCode(), cardId: c.id, created: now }));
+      if (moi.length) appendMany('Guests', moi);
+      sua.forEach(g => { putRow('Guests', by[g.id].row, Object.assign({}, by[g.id], g)); CacheService.getScriptCache().remove('gu:' + g.id); });
+      return clean.map(g => g.id);
+    });
+  },
+  guestSent(b) {
+    const c = mine(b), ids = idSet(b.ids);
+    return withLock(() => { const at = b.sent === false ? '' : Date.now(); pick('Guests', 'cardId', c.id).forEach(g => { if (ids[g.id]) update('Guests', g.row, { sentAt: at }); }); return at; });
+  },
+  /* xoá khách khỏi sổ. Câu trả lời khách đã gửi vẫn giữ trong RSVP */
+  guestDelete(b) {
+    const c = mine(b), ids = idSet(b.ids);
+    return withLock(() => { const rs = pick('Guests', 'cardId', c.id).filter(g => ids[g.id]); dropRows('Guests', rs.map(g => g.row)); rs.forEach(g => CacheService.getScriptCache().remove('gu:' + g.id)); return rs.length; });
   },
 
   save(b) {
@@ -91,12 +148,13 @@ const ACTIONS = {
         /* base: mốc "updated" của bản mà trình sửa đang dựa vào. Lệch nghĩa là có nơi khác vừa lưu → không ghi đè */
         if (b.base && Number(b.base) !== Number(c.updated)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
         update('Cards', c.row, { template: b.template, data: json, updated: Math.max(now, Number(c.updated) + 1) });
+        touch(c.id);
         return pub(find('Cards', 'id', b.id));
       }
-      const mine = rows('Cards').filter(c => c.owner === u.email && c.status !== 'paid' && now < Number(c.trialEnd));
-      if (mine.length >= 3) throw new Error('Bạn đang có 3 thiệp dùng thử. Hãy kích hoạt hoặc xoá bớt.');
+      const thu = pick('Cards', 'owner', u.email).filter(c => c.status !== 'paid' && now < Number(c.trialEnd));
+      if (thu.length >= 3) throw new Error('Bạn đang có 3 thiệp dùng thử. Hãy kích hoạt hoặc xoá bớt.');
       let id = (slug(b.data.groom && b.data.groom.short) + '-' + slug(b.data.bride && b.data.bride.short)).replace(/^-|-$/g, '') || 'thiep';
-      id += '-' + Math.random().toString(36).slice(2, 6);
+      id += '-' + newCode().slice(0, 8);
       append('Cards', { id, owner: u.email, template: b.template, data: json, status: 'trial', trialEnd: now + TRIAL_DAYS * 864e5, paidUntil: '', created: now, updated: now });
       return pub(find('Cards', 'id', id));
     });
@@ -133,16 +191,16 @@ const ACTIONS = {
   rsvp(b) {
     const c = find('Cards', 'id', b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
-    const name = clip(b.name, 60), gid = guestId(b.gid);
+    const g = b.g ? guestOf(c.id, b.g) : null, name = clip(b.name, 60) || (g ? g.name : ''), gid = g ? String(b.g) : guestId(b.gid);
     if (!name) throw new Error('Thiếu tên khách');
     const o = { cardId: c.id, name, attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now(), answers: clip(b.answers, 1000), gid };
     return withLock(() => {
       rateLimit(c.id, gid);
-      const mine = rows('RSVP').filter(r => r.cardId === c.id);
-      /* cùng một khách trên cùng một máy gửi lại: sửa dòng cũ, không cộng đôi số người */
-      const old = gid && mine.find(r => r.gid === gid && sameName(r.name, name));
+      const all = pick('RSVP', 'cardId', c.id);
+      /* cùng một khách gửi lại (cùng link riêng, hoặc cùng máy và cùng tên): sửa dòng cũ, không cộng đôi số người */
+      const old = gid && all.find(r => r.gid === gid && (g || sameName(r.name, name)));
       if (old) { update('RSVP', old.row, o); return true; }
-      if (mine.length >= MAX_GUEST_ROWS) throw codeErr('Sổ xác nhận của thiệp đã đầy, bạn báo giúp cô dâu chú rể nhé', 'FULL');
+      if (all.length >= MAX_GUEST_ROWS) throw codeErr('Sổ xác nhận của thiệp đã đầy, bạn báo giúp cô dâu chú rể nhé', 'FULL');
       append('RSVP', o);
       return true;
     });
@@ -155,10 +213,11 @@ const ACTIONS = {
     const name = clip(b.name, 40), msg = clip(b.msg, 300);
     withLock(() => {
       rateLimit(c.id, guestId(b.gid));
-      const mine = rows('Wishes').filter(w => w.cardId === c.id);
-      if (mine.some(w => String(w.name) === name && String(w.msg) === msg)) return;   // gửi lại do mạng chậm: không ghi trùng
-      if (mine.length >= MAX_GUEST_ROWS) throw codeErr('Sổ lưu bút của thiệp đã đầy', 'FULL');
+      const all = pick('Wishes', 'cardId', c.id);
+      if (all.some(w => String(w.name) === name && String(w.msg) === msg)) return;   // gửi lại do mạng chậm: không ghi trùng
+      if (all.length >= MAX_GUEST_ROWS) throw codeErr('Sổ lưu bút của thiệp đã đầy', 'FULL');
       append('Wishes', { cardId: c.id, name, msg, at: Date.now(), hidden: '' });
+      touch(c.id);
     });
     return ACTIONS.card({ id: b.id }).wishes;
   },
@@ -167,8 +226,8 @@ const ACTIONS = {
     const u = auth(b), c = find('Cards', 'id', b.id);
     if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền xem');
     return {
-      rsvp: rows('RSVP').filter(r => r.cardId === b.id).map(r => ({ name: r.name, attend: r.attend, count: r.count, side: r.side, at: r.at, answers: r.answers || '' })),
-      wishes: rows('Wishes').filter(w => w.cardId === b.id && !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at }))
+      rsvp: pick('RSVP', 'cardId', b.id).map(r => ({ name: r.name, attend: r.attend, count: r.count, side: r.side, at: r.at, answers: r.answers || '' })),
+      wishes: pick('Wishes', 'cardId', b.id).filter(w => !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at }))
     };
   },
 
@@ -176,9 +235,10 @@ const ACTIONS = {
   hideWish(b) {
     const u = auth(b), c = find('Cards', 'id', b.id);
     if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền');
-    const w = rows('Wishes').find(x => x.cardId === b.id && String(x.at) === String(b.at));
+    const w = pick('Wishes', 'cardId', b.id).find(x => String(x.at) === String(b.at));
     if (!w) throw new Error('Không tìm thấy lời chúc');
     update('Wishes', w.row, { hidden: 1 });
+    touch(c.id);
     return true;
   },
   /* thư viện nhạc: admin tự thêm bài (có quyền sử dụng) vào trang Music: title, artist, url */
@@ -191,10 +251,8 @@ const ACTIONS = {
       const c = find('Cards', 'id', b.id);
       if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền xoá');
       sheet('Cards').deleteRow(c.row);
-      ['RSVP', 'Wishes'].forEach(n => {
-        const sh = sheet(n), v = sh.getDataRange().getValues();
-        for (let i = v.length - 1; i >= 1; i--) if (v[i][0] === b.id) sh.deleteRow(i + 1);
-      });
+      ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row)));
+      touch(c.id);
       return true;
     });
   },
@@ -374,6 +432,7 @@ function askPaid(c) {
 function activateRow(r) {
   const c = rows('Cards').find(x => x.row === r) || {};
   update('Cards', r, { status: 'paid', paidUntil: Date.now() + PAID_DAYS * 864e5, paidTier: c.paidTier === 'premium' ? 'premium' : tierOf(c.template) });
+  touch(c.id);
 }
 /* khách trả thêm phần chênh lệch: chỉ đổi hạng, giữ nguyên ngày hết hạn */
 function upgradePrompt() {
@@ -385,7 +444,7 @@ function upgradePrompt() {
   upgradeRow(c.row);
   ui.alert('Đã nâng thiệp ' + c.id + ' lên Cao cấp');
 }
-function upgradeRow(r) { update('Cards', r, { paidTier: 'premium' }); }
+function upgradeRow(r) { update('Cards', r, { paidTier: 'premium' }); touch((rows('Cards').find(x => x.row === r) || {}).id); }
 
 function parseCoords(t) {
   t = decodeURIComponent(String(t));
@@ -422,6 +481,34 @@ function nangHang() {
   Logger.log('Đã nâng ' + MA_KICH_HOAT + ' lên Cao cấp, số tiền phải nhận thêm: ' + (PRICE_PREMIUM - PRICE) + ' đồng');
 }
 
+/* ---------------- VIỆC HẰNG NGÀY ----------------
+   Đặt lịch một lần: Trình kích hoạt (biểu tượng đồng hồ) > Thêm > chọn hàm viecHangNgay > Theo thời gian > Hằng ngày > 2–3 giờ sáng.
+   Không tự tạo lịch bằng mã, vì như vậy phải xin thêm quyền Google. */
+function viecHangNgay() { saoLuu(); gomLuot(); }
+/* chép cả Google Sheet vào thư mục sao lưu, giữ KEEP_BACKUPS bản gần nhất (bản cũ vào Thùng rác của Drive) */
+function saoLuu() {
+  const p = PropertiesService.getScriptProperties(), DAU = 'Thiep Xinh sao luu ';
+  let d = null; const id = p.getProperty('BACKUP_FOLDER_ID');
+  if (id) { try { d = DriveApp.getFolderById(id); } catch (e) {} }
+  if (!d) { d = DriveApp.createFolder('Thiệp Xinh - Sao lưu dữ liệu'); p.setProperty('BACKUP_FOLDER_ID', d.getId()); }
+  DriveApp.getFileById(ss().getId()).makeCopy(DAU + Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH.mm'), d);
+  const fs = [], it = d.getFiles();
+  while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(DAU) === 0) fs.push(f); }
+  fs.sort((a, b) => a.getName() < b.getName() ? 1 : -1).slice(KEEP_BACKUPS).forEach(f => f.setTrashed(true));
+  Logger.log('Đã sao lưu, đang giữ ' + Math.min(fs.length, KEEP_BACKUPS) + ' bản');
+}
+/* gộp lượt xem của những ngày đã qua: mỗi thiệp, mỗi khách, mỗi ngày còn một dòng */
+function gomLuot() {
+  withLock(() => {
+    const sh = sheet('Views'), n = sh.getLastRow() - 1; if (n < 2) return;
+    const v = sh.getRange(2, 1, n, 4).getValues(), nay = ngay(Date.now()), by = {}, ra = [];
+    v.forEach(x => { const d = ngay(x[2]), k = d === nay ? null : x[0] + '|' + x[1] + '|' + d; if (k && by[k]) { by[k][3] += Number(x[3]) || 1; by[k][2] = Math.max(by[k][2], x[2]); } else { const y = [x[0], x[1], x[2], Number(x[3]) || 1]; ra.push(y); if (k) by[k] = y; } });
+    if (ra.length === n) return;
+    sh.getRange(2, 1, ra.length, 4).setValues(ra); sh.deleteRows(2 + ra.length, n - ra.length);   // lượt mới ghi trong lúc này nằm cuối trang nên không mất
+  });
+}
+function ngay(t) { return Math.floor((Number(t) + 7 * 36e5) / 864e5); }
+
 function setup() { Object.keys(COLS).forEach(sheet); folder(); designFolder(); }
 
 /* ---------------- tiện ích ---------------- */
@@ -436,7 +523,15 @@ function pub(c, extra) {
 }
 function auth(b) {
   if (!b.token) throw authErr();
-  const u = find('Users', 'token', b.token);
+  const tk = String(b.token), h = hash(tk), c = CacheService.getScriptCache(), k = 'us:' + h;
+  if (/^h:/.test(tk)) throw authErr();
+  let u = null; try { u = JSON.parse(c.get(k)); } catch (e) {}
+  if (!u) {
+    u = find('Users', 'token', h);
+    /* phiên đăng nhập có từ trước khi băm mã: nhận một lần rồi đổi sang dạng băm */
+    if (!u && tk.length >= 40) { u = find('Users', 'token', tk); if (u) update('Users', u.row, { token: h }); }
+    if (u) { u = { email: u.email, name: u.name, tokenExp: Number(u.tokenExp) }; c.put(k, JSON.stringify(u), 300); }
+  }
   if (!u || Date.now() > Number(u.tokenExp)) throw authErr();
   return u;
 }
@@ -497,18 +592,49 @@ function cacheGet(key) {
   let s = ''; for (let i = 0; i < n; i++) { if (parts[key + ':' + i] == null) return null; s += parts[key + ':' + i]; }
   return s;
 }
-function cachePut(key, s) {
+function cachePut(key, s, ttl) {
   try {
-    const c = CacheService.getScriptCache(), size = 90000, o = {}; let n = 0;
+    const c = CacheService.getScriptCache(), size = 30000, o = {}; let n = 0;   // 30.000 chữ tiếng Việt vẫn dưới 100 KB
     for (let i = 0; i < s.length; i += size) o[key + ':' + (n++)] = s.slice(i, i + size);
-    o[key + ':n'] = String(n); c.putAll(o, 21600);
+    o[key + ':n'] = String(n); c.putAll(o, ttl || 21600);
   } catch (e) {}
 }
 function clip(s, n) { return String(s == null ? '' : s).trim().slice(0, n); }
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16); }
-function withLock(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
+function withLock(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } }   // ghi xong hẳn rồi mới nhường lượt
 
-function ss() {
+/* mã khách trên link: 10 ký tự, bỏ các ký tự dễ nhầm */
+function newCode() { const A = 'abcdefghjkmnpqrstuvwxyz23456789', h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid()); let s = ''; for (let i = 0; i < 10; i++) s += A[((h[i] + 256) % 256) % A.length]; return s; }
+/* chỉ lưu bản băm của mã phiên: xem được Sheet cũng không đăng nhập thay được */
+function hash(t) { return 'h:' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t)).map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join(''); }
+function mine(b) { const u = auth(b), c = find('Cards', 'id', b.id); if (!c || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không có quyền', 'FORBIDDEN'); return c; }
+function idSet(a) { const o = {}; (Array.isArray(a) ? a : []).slice(0, 1000).forEach(x => o[String(x)] = 1); return o; }
+function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created) }; }
+function guestOf(cardId, code) {
+  code = String(code || ''); if (!/^[a-z0-9]{10}$/.test(code)) return null;
+  const c = CacheService.getScriptCache(), k = 'gu:' + code; let g = null;
+  try { g = JSON.parse(c.get(k)); } catch (e) {}
+  if (!g) { const x = find('Guests', 'id', code); if (!x) return null; g = { cardId: x.cardId, title: x.title, name: String(x.name), max: Number(x.max) || 0 }; c.put(k, JSON.stringify(g), CARD_CACHE); }
+  return g.cardId === cardId ? g : null;
+}
+/* ---- bộ nhớ tạm cho thiệp ----
+   Mỗi lần thiệp hoặc lời chúc đổi, touch() đổi dấu phiên bản; bản tạm mang dấu cũ coi như bỏ. Dấu được đọc TRƯỚC khi đọc Sheet
+   nên bản đọc dở lúc chủ thiệp đang lưu không bao giờ được dùng lại. */
+function touch(id) { if (!id) return; SpreadsheetApp.flush(); CacheService.getScriptCache().put('cv:' + id, Date.now() + ':' + Math.random(), 21600); }
+function hotCard(id, fresh) {
+  id = String(id || ''); if (!id || id.length > 80) return null;
+  const c = CacheService.getScriptCache(), dau = c.get('cv:' + id) || '0', k = 'cd:' + id;
+  if (!fresh) { const s = cacheGet(k); if (s) try { const o = JSON.parse(s); if (o.dau === dau) return o; } catch (e) {} }
+  const x = find('Cards', 'id', id); if (!x) return null;
+  const wishes = pick('Wishes', 'cardId', x.id).filter(w => !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at })).reverse().slice(0, 300);
+  const o = { dau, c: { id: x.id, template: x.template, data: x.data, status: x.status, trialEnd: x.trialEnd, paidUntil: x.paidUntil, paidTier: x.paidTier, updated: x.updated }, wishes };
+  if (x.id === id) cachePut(k, JSON.stringify(o), CARD_CACHE);
+  return o;
+}
+
+const MEMO = {};   // mỗi lượt chạy chỉ mở Sheet một lần
+function ss() { return MEMO.ss = MEMO.ss || openSs(); }
+function openSs() {
   const p = PropertiesService.getScriptProperties();
   let id = p.getProperty('SHEET_ID') || DEFAULT_SHEET_ID;
   if (!id) {
@@ -518,10 +644,12 @@ function ss() {
   }
   return SpreadsheetApp.openById(id);
 }
-function sheet(name) {
+function sheet(name) { return MEMO[name] = MEMO[name] || openSheet(name); }
+function openSheet(name) {
   const s = ss();
   let sh = s.getSheetByName(name);
-  if (!sh) { sh = s.insertSheet(name); sh.appendRow(COLS[name]); sh.setFrozenRows(1); }
+  if (!sh) { try { sh = s.insertSheet(name); } catch (e) { SpreadsheetApp.flush(); return s.getSheetByName(name); }   // lượt chạy khác vừa tạo xong
+    sh.appendRow(COLS[name]); sh.setFrozenRows(1); }
   else if (sh.getLastColumn() < COLS[name].length) sh.getRange(1, 1, 1, COLS[name].length).setValues([COLS[name]]);  // thêm cột mới vào trang cũ
   return sh;
 }
@@ -537,6 +665,29 @@ function rows(name) {
   const v = sheet(name).getDataRange().getValues(), h = v[0];
   return v.slice(1).map((r, i) => { const o = { row: i + 2 }; h.forEach((k, j) => o[k] = r[j]); return o; });
 }
+/* các dòng có cột key = val: dò một cột rồi chỉ đọc những dòng cần, không kéo cả trang */
+function pick(name, key, val) {
+  const sh = sheet(name), h = COLS[name], last = sh.getLastRow(); if (last < 2) return [];
+  const col = sh.getRange(2, h.indexOf(key) + 1, last - 1, 1).getValues(), khoi = [];
+  col.forEach((v, i) => { if (String(v[0]) !== String(val)) return; const k = khoi[khoi.length - 1]; if (k && i - k[1] <= 20) k[1] = i; else khoi.push([i, i]); });   // gộp các dòng gần nhau thành một lần đọc
+  if (khoi.length > 8) { khoi.length = 1; khoi[0] = [0, last - 2]; }
+  const out = [];
+  khoi.forEach(([a, z]) => sh.getRange(a + 2, 1, z - a + 1, h.length).getValues().forEach((r, i) => { const o = { row: a + 2 + i }; h.forEach((k, j) => o[k] = r[j]); if (String(o[key]) === String(val)) out.push(o); }));
+  return out;
+}
+/* đếm số dòng (hoặc cộng cột cong) theo mã thiệp */
+function sumBy(name, cong) {
+  const sh = sheet(name), h = COLS[name], n = sh.getLastRow() - 1, o = {}; if (n < 1) return o;
+  const a = sh.getRange(2, 1, n, 1).getValues(), b = cong ? sh.getRange(2, h.indexOf(cong) + 1, n, 1).getValues() : null;
+  a.forEach((v, i) => o[v[0]] = (o[v[0]] || 0) + (b ? Number(b[i][0]) || 1 : 1)); return o;
+}
+/* xoá nhiều dòng, dòng liền nhau xoá một lần, từ dưới lên */
+function dropRows(name, rs) {
+  const sh = sheet(name); rs = rs.slice().sort((a, b) => b - a);
+  for (let i = 0; i < rs.length;) { let n = 1; while (rs[i + n] === rs[i] - n) n++; sh.deleteRows(rs[i] - n + 1, n); i += n; }
+}
+function putRow(name, row, o) { sheet(name).getRange(row, 1, 1, COLS[name].length).setValues([COLS[name].map(k => o[k] === undefined ? '' : cell(o[k]))]); }
+function appendMany(name, list) { const sh = sheet(name), thieu = sh.getLastRow() + list.length - sh.getMaxRows(); if (thieu > 0) sh.insertRowsAfter(sh.getMaxRows(), thieu); sh.getRange(sh.getLastRow() + 1, 1, list.length, COLS[name].length).setValues(list.map(o => COLS[name].map(k => o[k] === undefined ? '' : cell(o[k])))); }
 function find(name, key, val) {
   if (val === undefined || val === null || val === '') return null;
   const sh = sheet(name), h = COLS[name], col = h.indexOf(key) + 1;
@@ -547,7 +698,7 @@ function find(name, key, val) {
   const o = { row: r }; h.forEach((k, j) => o[k] = v[j]); return o;
 }
 /* chữ người dùng gõ luôn được ghi là chữ thường, kể cả khi bắt đầu bằng ký hiệu */
-function cell(v) { return typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v; }
+function cell(v) { return typeof v === 'string' && /^[=+\-@']|^[\d\s.,:\/%-]+$|^(true|false)$/i.test(v) ? "'" + v : v; }   // số điện thoại, ngày giờ cũng giữ nguyên chữ
 function guestId(s) { return /^[a-z0-9]{8,40}$/.test(String(s || '')) ? String(s) : ''; }
 function sameName(a, b) { const f = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); return f(a) === f(b); }
 /* chặn gửi dồn dập, gọi bên trong withLock */
