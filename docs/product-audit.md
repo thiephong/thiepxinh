@@ -28,7 +28,7 @@ Chưa kiểm tra: iPhone và Android thật, đăng nhập Google thật từ đ
 | L4 | Chọn mẫu, gõ nội dung, chưa xuất bản, rồi mở lại cũng từ nút "Dùng mẫu này": nội dung trống, gõ tiếp là đè mất bản nháp cũ. | Khách mới bỏ cuộc | Vừa |
 | L5 | Một khách gửi xác nhận 2 lần thành 2 dòng, tổng số người bị cộng đôi. | Đặt thừa mâm | Vừa |
 
-**Đã sửa ngày 27/12/2026 trên nhánh `va-loi`**, chờ đưa lên trang thật: L1 đến L5. Kiểm thử: `tests/luong_khach_test.py`, `tests/backend_test.js`.
+**Đã sửa và đưa lên trang thật ngày 27/12/2026**: L1 đến L5. Các bảng bên dưới ghi hiện trạng lúc kiểm tra, trước khi sửa. Kiểm thử: `tests/luong_khach_test.py`, `tests/backend_test.js`.
 
 Phát hiện thêm khi sửa: 29/42 mẫu chỉ có nút gửi lời chúc, không có chỗ hiện lời chúc, trong khi trang chủ viết "lời chúc hiện ngay trên thiệp". Đã thêm lời báo đã gửi cho khách; việc thêm khối hiện lời chúc hoặc sửa câu quảng cáo để ở đợt 1.
 
@@ -38,7 +38,7 @@ Phát hiện thêm khi sửa: 29/42 mẫu chỉ có nút gửi lời chúc, khô
 | Tính năng | Tình trạng | Ghi chú |
 |---|---|---|
 | Hero, dải mẫu, tính năng, ba bước, giá, hỏi đáp, kêu gọi cuối trang | Cần cải tiến | Chạy tốt nhưng phong cách "dễ thương" (chấm bi, hình dán, nút 3D hồng) trái với hướng cao cấp mới |
-| Rê chuột thì thiệp tự phát | Đã hoàn thiện | Bản cho điện thoại nằm ở nhánh riêng, chưa lên trang thật |
+| Rê chuột thì thiệp tự phát | Đã hoàn thiện | Điện thoại: ngừng cuộn thì thiệp giữa màn hình tự phát |
 | Trình diễn màn mở thiệp ở hero | Chưa có | |
 | Form xác nhận dùng thử | Đã hoàn thiện | Có ghi rõ là bản xem thử, không gửi đi đâu |
 

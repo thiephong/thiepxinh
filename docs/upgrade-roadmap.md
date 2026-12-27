@@ -52,7 +52,7 @@ Thiệp đã trả tiền giữ nguyên quyền lợi đang có. Mọi con số 
 
 | Đợt | Nội dung | Điều kiện xong |
 |---|---|---|
-| **0. Vá lỗi** | L1–L5, chặn lập chỉ mục thiệp khách, nút bật/tắt có tên, giới hạn gửi dồn dập | Xong trên nhánh `va-loi`, chờ lên trang thật |
+| **0. Vá lỗi** | L1–L5, chặn lập chỉ mục thiệp khách, nút bật/tắt có tên, giới hạn gửi dồn dập | Xong, lên trang thật 27/12/2026 |
 | **1. Design System và trang chủ** | Bảng màu ivory, champagne, beige, olive; chữ; nút, thẻ, ô nhập, hộp thoại, trạng thái tải/trống/lỗi; trang chủ mới | Đạt tương phản AA, duyệt bản xem trước rồi mới lên trang thật |
 | **2. Kho mẫu** | Tìm tên, lọc màu/phong cách/hạng, trang chi tiết có đường dẫn riêng, xem điện thoại và máy tính, chỉ tải mã mẫu đang xem | `t.html?demo=` cũ còn chạy |
 | **3. Tốc độ và nền dữ liệu** | Lưu tạm thiệp, các trang dữ liệu mới, sao lưu hằng ngày | Đo trước và sau; bộ kiểm thử cũ vẫn đạt |

@@ -33,7 +33,7 @@ Rồi vào `http://localhost:8000`. Ở chế độ demo, đăng nhập là gi�
 3. Chọn hàm `setup`, bấm **Chạy** và cấp quyền. Sheet sẽ có 4 trang Users, Cards, RSVP, Wishes, và Drive có thư mục chứa ảnh khách tải lên.
 4. Lấy Client ID: vào Google Cloud Console > APIs & Services > Credentials > Create OAuth client ID > Web application. Thêm tên miền web vào **Authorized JavaScript origins**, ví dụ `https://thiepxinh.vn` và `http://localhost:8000`.
 5. Vào **Triển khai > Tùy chọn triển khai mới > Ứng dụng web**, chọn *Thực thi với tư cách: Tôi* và *Người có quyền truy cập: Bất kỳ ai*. Copy URL kết thúc bằng `/exec`.
-6. Mỗi lần sửa `Code.gs`, vào **Quản lý tùy chọn triển khai > Sửa > Phiên bản mới** để URL cũ nhận code mới.
+6. Mỗi lần sửa `Code.gs`: giữ lại dòng `DEFAULT_SHEET_ID` đang có trong Apps Script (kho mã công khai để trống), rồi vào **Quản lý tùy chọn triển khai > Sửa > Phiên bản mới** để URL cũ nhận code mới.
 
 ## Cấu hình web (`assets/config.js`)
 
