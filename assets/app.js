@@ -62,6 +62,8 @@
       if (left > 0) { const h = Math.ceil(left / 3600e3); return `<span class="pill warn">Dùng thử còn ${h > 24 ? Math.ceil(h / 24) + " ngày" : h + " giờ"}</span>`; }
       return `<span class="pill bad">Hết hạn dùng thử</span>`;
     },
+    /* link riêng theo mã khách trong sổ */
+    linkMa(id, ma) { return new URL("t.html?id=" + encodeURIComponent(id) + "&g=" + ma, location.href).href; },
     link(id, guest) { return new URL("t.html?id=" + encodeURIComponent(id) + (guest ? "&k=" + encodeURIComponent(guest) : ""), location.href).href; },
     /* hạng mẫu và giá: danh sách mẫu Cao cấp nằm trong config.js */
     premium: tid => (A.PREMIUM || []).includes(tid),

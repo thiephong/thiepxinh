@@ -9,7 +9,8 @@ Web tĩnh (HTML/JS, không cần build) + backend Google Apps Script lưu dữ l
 | `index.html` | Trang chủ, thư viện mẫu (lọc theo màu, xem trước, xem demo), bảng giá, hỏi đáp |
 | `editor.html` | Trình chỉnh sửa: form bên trái, xem trước trực tiếp bên phải (điện thoại thì có 2 tab), tự lưu, đổi mẫu, xuất bản |
 | `my.html` | Thiệp của tôi: trạng thái dùng thử, lấy link theo tên khách, danh sách khách tham dự, lời chúc, kích hoạt, xoá |
-| `t.html` | Trang khách xem thiệp: `t.html?id=MÃ_THIỆP&k=Tên khách` |
+| `khach.html` | Sổ khách mời: nhập/xuất Excel, nhóm, link và QR riêng, đã gửi/đã xem/đã trả lời, lời chúc. Mã ở `assets/khach.js`, đọc ghi Excel ở `assets/excel.js` |
+| `t.html` | Trang khách xem thiệp: `t.html?id=MÃ_THIỆP&g=MÃ_KHÁCH` (link riêng trong sổ khách) hoặc `&k=Tên khách` (link kiểu cũ, vẫn dùng được) |
 | `assets/config.js` | **Cấu hình duy nhất cần sửa** |
 | `assets/engine.js` | Bộ máy dựng thiệp, các khối dùng chung và hiệu ứng |
 | `templates/*.js` | Mỗi file là một mẫu thiệp |

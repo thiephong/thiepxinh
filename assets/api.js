@@ -100,6 +100,8 @@
     rsvp: (id, r) => DEMO ? demo.rsvp(id, r) : call("rsvp", { id, ...r }),
     wish: (id, w) => DEMO ? demo.wish(id, w) : call("wish", { id, ...w }),
     guests: id => DEMO ? demo.guests(id) : call("guests", { id }),
+    /* sổ khách mời: cần máy chủ thật */
+    so: (a, id, o) => DEMO ? Promise.reject(Object.assign(new Error("Chế độ demo chưa có sổ khách mời"), { code: "DEMO" })) : call(a, Object.assign({ id }, o)),
     hideWish: (id, at) => DEMO ? demo.hideWish(id, at) : call("hideWish", { id, at }),
     music: () => DEMO ? Promise.resolve([]) : call("music"),
     deleteCard: id => DEMO ? demo.deleteCard(id) : call("delete", { id }),

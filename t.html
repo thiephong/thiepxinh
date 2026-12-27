@@ -29,7 +29,7 @@ iframe{display:block;width:100%;height:100%;border:0}
 }
 </script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m1"></script>
+<script src="assets/api.js?v=m2"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
@@ -95,10 +95,12 @@ iframe{display:block;width:100%;height:100%;border:0}
       wishes = c.wishes || [];
       if (!c.data || !c.data.groom || !c.data.bride) { msg.textContent = "Thiệp này chưa có nội dung. Cô dâu chú rể hãy mở trình chỉnh sửa để điền thông tin."; return; }
       await TX.load(c.template);
+      /* khách có giới hạn số người thì form chỉ cho chọn tới đó */
+      if (c.guest && c.guest.max) c.data.rsvp = Object.assign({}, c.data.rsvp, { limit: true, max: c.guest.max });
       const ten = c.guest ? [c.guest.title, c.guest.name].filter(Boolean).join(" ") : guest;
       mount(c.template, c.data, { wishes, expired: !c.active, guest: ten });
       /* đếm lượt mở: mỗi lần khách mở tab tính một lượt, không tính chủ thiệp đang đăng nhập */
-      let xem = false; try { xem = !!API.session() || sessionStorage.getItem("tx-xem-" + id); sessionStorage.setItem("tx-xem-" + id, 1); } catch (e) {}
+      let xem = false; try { xem = !!API.session() || sessionStorage.getItem("tx-xem-" + id + code); sessionStorage.setItem("tx-xem-" + id + code, 1); } catch (e) {}
       if (!xem && c.active) setTimeout(() => API.seen(id, code || undefined).catch(() => {}), 1500);
     } catch (err) { msg.innerHTML = `<div><p></p><button type="button" style="margin-top:14px;min-height:46px;padding:0 22px;border:0;border-radius:3px;background:#f3e9e4;color:#1a1416;font:600 16px system-ui">Mở lại</button></div>`;
       msg.querySelector("p").textContent = err.code === undefined ? "Mạng yếu, chưa mở được thiệp." : err.message; msg.querySelector("button").onclick = () => location.reload(); }

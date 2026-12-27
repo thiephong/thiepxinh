@@ -192,6 +192,12 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   const s1 = dem(() => call("seen", { id: c.id, g: A })); call("seen", { id: c.id, g: A }); call("seen", { id: c.id }); check("Đếm lượt xem theo khách và tổng", gl().views === 3 && gl().guests[0].views === 2 && gl().guests[0].firstView > 0 && gl().guests[1].views === 0, gl()); check("Đếm lượt xem không đọc cả trang", s1[1] < 60, s1.slice(0, 3));
   check("Thiệp của tôi có số lượt xem và số xác nhận", (m => m.length === 1 && m[0].views === 3 && m[0].rsvpCount === 1)(call("myCards", { token: "TA1" }).data), call("myCards", { token: "TA1" }));
   call("guestSent", { token: "TA1", id: c.id, ids: [A, B] }); call("guestSent", { token: "TA1", id: c.id, ids: [B], sent: false }); check("Đánh dấu đã gửi, bỏ dấu", gl().guests[0].sentAt > 0 && gl().guests[1].sentAt === 0);
+  call("rsvp", { id: c.id, name: "Chú Tám", attend: "Có", count: "3", gid: "maychutam0001" }); const kh = gl().khac;
+  check("Trả lời qua link chung nằm ở mục riêng", kh.length === 1 && kh[0].name === "Chú Tám" && !gl().guests[1].rsvp, kh);
+  const lk = (o, t) => call("rsvpLink", Object.assign({ token: t || "TA1", id: c.id, at: kh[0].at, name: "Chú Tám", guest: B }, o));
+  check("Gắn trả lời: người khác không làm được, khách đã trả lời rồi thì báo", lk({}, "TB1").code === "FORBIDDEN" && lk({ guest: A }).code === "EXISTS" && lk({ guest: "zzzzzzzzzz" }).code === "NOTFOUND");
+  check("Gắn trả lời vào đúng khách, không cộng đôi", lk({}).ok && gl().khac.length === 0 && gl().guests[1].rsvp.count === "3" && call("guests", { token: "TA1", id: c.id }).data.rsvp.length === 2);
+  check("Xoá một câu trả lời", call("rsvpDelete", { token: "TB1", id: c.id, at: kh[0].at, name: "Chú Tám" }).code === "FORBIDDEN" && call("rsvpDelete", { token: "TA1", id: c.id, at: kh[0].at, name: "Chú Tám" }).ok && !gl().guests[1].rsvp);
   /* gộp lượt cũ */
   const homQua = Date.now() - 2 * 864e5; for (let i = 0; i < 30; i++) E.g.append("Views", { cardId: c.id, gid: i % 2 ? A : "", at: homQua + i, n: 1 }); const t0 = gl();
   E.moi(); E.g.gomLuot(); const t1 = gl(); check("Gộp lượt xem ngày cũ: ít dòng hơn, số không đổi", t1.views === t0.views && t1.guests[0].views === t0.guests[0].views && t1.guests[0].lastView === t0.guests[0].lastView && E.sheets.Views.data.length === 6, [t0.views, t1.views, E.sheets.Views.data.length]);

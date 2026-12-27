@@ -92,13 +92,15 @@ const ACTIONS = {
 
   /* ---------- sổ khách mời (chủ thiệp) ---------- */
   guestList(b) {
-    const c = mine(b), rs = {}, vs = {}; let tong = 0;
-    pick('RSVP', 'cardId', c.id).forEach(r => { if (r.gid) rs[r.gid] = { name: r.name, attend: r.attend, count: r.count, side: r.side, answers: r.answers || '', at: Number(r.at) }; });
+    const c = mine(b), rs = {}, vs = {}, khac = []; let tong = 0;
+    const gs = pick('Guests', 'cardId', c.id), co = {}; gs.forEach(g => co[g.id] = 1);
+    /* câu trả lời qua link riêng thì gắn vào khách; qua link chung thì để ở mục riêng (khac) */
+    pick('RSVP', 'cardId', c.id).forEach(r => { const o = { name: String(r.name), attend: r.attend, count: String(r.count), side: r.side, answers: String(r.answers || ''), at: Number(r.at) }; if (co[r.gid]) rs[r.gid] = o; else khac.push(o); });
     pick('Views', 'cardId', c.id).forEach(v => {
       const n = Number(v.n) || 1, at = Number(v.at); tong += n; if (!v.gid) return;
       const o = vs[v.gid] = vs[v.gid] || { n: 0, first: at, last: at }; o.n += n; o.first = Math.min(o.first, at); o.last = Math.max(o.last, at);
     });
-    return { views: tong, guests: pick('Guests', 'cardId', c.id).map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
+    return { views: tong, khac, wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
   },
   /* thêm hoặc sửa nhiều khách một lần: khách có id thì sửa, chưa có thì thêm. Có một dòng sai thì không ghi dòng nào */
   guestSave(b) {
@@ -124,6 +126,20 @@ const ACTIONS = {
   guestSent(b) {
     const c = mine(b), ids = idSet(b.ids);
     return withLock(() => { const at = b.sent === false ? '' : Date.now(); pick('Guests', 'cardId', c.id).forEach(g => { if (ids[g.id]) update('Guests', g.row, { sentAt: at }); }); return at; });
+  },
+  /* gắn một câu trả lời gửi qua link chung vào khách trong sổ */
+  rsvpLink(b) {
+    const c = mine(b);
+    return withLock(() => {
+      const g = pick('Guests', 'cardId', c.id).find(x => x.id === String(b.guest)); if (!g) throw codeErr('Khách này không còn trong sổ', 'NOTFOUND');
+      const rs = pick('RSVP', 'cardId', c.id), r = rs.find(x => String(x.at) === String(b.at) && String(x.name) === String(b.name)); if (!r) throw codeErr('Không tìm thấy câu trả lời', 'NOTFOUND');
+      if (rs.some(x => x.gid === g.id)) throw codeErr('Khách này đã có câu trả lời', 'EXISTS');
+      update('RSVP', r.row, { gid: g.id }); return true;
+    });
+  },
+  rsvpDelete(b) {
+    const c = mine(b);
+    return withLock(() => { const r = pick('RSVP', 'cardId', c.id).find(x => String(x.at) === String(b.at) && String(x.name) === String(b.name)); if (!r) throw codeErr('Không tìm thấy câu trả lời', 'NOTFOUND'); dropRows('RSVP', [r.row]); return true; });
   },
   /* xoá khách khỏi sổ. Câu trả lời khách đã gửi vẫn giữ trong RSVP */
   guestDelete(b) {

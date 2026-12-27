@@ -129,14 +129,14 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m1"></script>
+<script src="assets/api.js?v=m2"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
 <script src="assets/danh-muc.js?v=0dac2a68"></script>
 <script src="assets/tai-mau.js?v=k1"></script>
-<script src="assets/app.js?v=k2"></script>
+<script src="assets/app.js?v=m2"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -201,7 +201,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       <span class="lbl">Biểu tượng</span><div class="icp">${Object.keys(TX.H.icons).map(k => `<button type="button" data-icon="${i},${k}" aria-pressed="${r[2] === k}" aria-label="${k}">${TX.H.icons[k]}</button>`).join("")}</div></div>`).join("") + `<button class="addrow" type="button" data-add="timeline">+ Thêm hoạt động</button>`;
   const dressHTML = () => `<p class="note2">Gợi ý trang phục cho khách mời theo màu sắc chủ đạo của tiệc cưới.</p><div class="field"><span>Màu gợi ý</span><div class="colors">${(data.dress || []).map((c, i) => `<span class="cx"><input type="color" value="${e(c)}" data-p="dress.${i}" aria-label="Màu ${i + 1}"><button type="button" data-rm="dress.${i}" aria-label="Bỏ màu">×</button></span>`).join("")}${(data.dress || []).length < 6 ? `<button class="cadd" type="button" data-add="dress" aria-label="Thêm màu">+</button>` : ""}</div></div>` + fArea("dressNote", "Ghi chú", { rows: 2 });
   const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["", "Theo mẫu"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"], ["strip", "Dải phim"], ["polaroid", "Polaroid"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
-  const rsvpHTML = () => `<p class="note2 info">Khách mời xác nhận tham dự ngay trên thiệp. Danh sách xem ở mục Thiệp của tôi → Khách mời.</p>`
+  const rsvpHTML = () => `<p class="note2 info">Khách mời xác nhận tham dự ngay trên thiệp. Xem câu trả lời ở Thiệp của tôi, mục Sổ khách mời.</p>`
     + fSeg("rsvp.mode", "Kiểu hiển thị", [["button", "Nút bấm"], ["inline", "Hiện trực tiếp"]], { hint: data.rsvp.mode === "inline" ? "Form xác nhận hiện sẵn trên thiệp." : "Khách bấm nút để mở form xác nhận." })
     + fSeg("rsvp.limit", "Số người mỗi thiệp", [[false, "Khách tự chọn"], [true, "Giới hạn"]], { hint: data.rsvp.limit ? "" : "Khách tự chọn 1 đến 5+ người." })
     + (data.rsvp.limit ? fText("rsvp.max", "Tối đa mấy người", { type: "number", num: true }) : "")
