@@ -8,8 +8,8 @@ Các module khách mời, bảng điều khiển và quản trị đều làm đ
 
 | Trang mới trong Sheet | Cột chính |
 |---|---|
-| `Guests` | cardId, gid (mã link ngẫu nhiên), group, title, name, phone, sentAt, firstView, lastView |
-| `Views` | cardId, ngày, số lượt |
+| `Guests` (đã có) | id (mã link ngẫu nhiên), cardId, group, title, name, phone, max, note, sentAt, created |
+| `Views` (đã có) | cardId, gid, at, n: mỗi lượt mở một dòng, mỗi đêm gộp theo ngày |
 | `Plans` | mã, tên, giá, giới hạn (JSON), đang bán |
 | `Orders` | mã, cardId, plan, số tiền, trạng thái, người xác nhận |
 | `Site` | nội dung trang chủ sửa từ Admin |
@@ -21,7 +21,7 @@ Cột thêm vào cuối `Cards`: `published` (bản khách đang xem, tách kh�
 - Lưu tạm nội dung thiệp bằng CacheService: khách mở thiệp không phải đọc Sheet, xoá bản tạm mỗi khi chủ thiệp lưu. Đo lại bằng số thật sau khi làm.
 - Nhập Excel đọc ngay trong trình duyệt, gửi lên một lần cả danh sách.
 - Mã QR vẽ ngay trong trình duyệt.
-- Lượt xem cộng dồn trong bộ nhớ tạm rồi ghi theo đợt, chấp nhận lệch nhẹ.
+- Lượt xem ghi thêm dòng, không khoá, nên không chặn khách xác nhận tham dự.
 - Sao chép Sheet hằng ngày sang Drive bằng lịch chạy của Apps Script, giữ 14 bản.
 
 ### Giới hạn phải chấp nhận
@@ -55,7 +55,7 @@ Thiệp đã trả tiền giữ nguyên quyền lợi đang có. Mọi con số 
 | **0. Vá lỗi** | L1–L5, chặn lập chỉ mục thiệp khách, nút bật/tắt có tên, giới hạn gửi dồn dập | Xong, lên trang thật 27/12/2026 |
 | **1. Design System và trang chủ** | Bảng màu ivory, champagne, beige, olive; chữ; nút, thẻ, ô nhập, hộp thoại, trạng thái tải/trống/lỗi; trang chủ mới | Xong, lên trang thật 27/12/2026 |
 | **2. Kho mẫu** | Tìm tên, lọc màu/phong cách/hạng, trang chi tiết có đường dẫn riêng, xem điện thoại và máy tính, chỉ tải mã mẫu đang xem | Xong, lên trang thật 27/12/2026. "Phổ biến" để sau, khi có số lượt xem thật |
-| **3. Tốc độ và nền dữ liệu** | Lưu tạm thiệp, các trang dữ liệu mới, sao lưu hằng ngày | Đo trước và sau; bộ kiểm thử cũ vẫn đạt |
+| **3. Tốc độ và nền dữ liệu** | Lưu tạm thiệp, các trang dữ liệu mới, sao lưu hằng ngày | Xong 27/12/2026 (máy chủ phiên bản 9). Mở thiệp: khoảng 3,2 giây còn 1,2 giây ở các lượt sau lượt đầu |
 | **4. Khách mời** | Nhập Excel có xem trước và báo dòng lỗi, nhóm, link và QR riêng, đã gửi/đã xem/đã xác nhận, lọc, xuất Excel | Thử với 1.000 khách, dùng được bằng một tay trên điện thoại |
 | **5. Bảng điều khiển và trình sửa** | Nháp tách khỏi bản xuất bản, nhân bản, thùng rác, lượt xem | |
 | **6. Admin** | Người dùng, thiệp, đơn hàng, gói, nhạc, danh mục, nội dung trang chủ | Người thường không vào được cả giao diện lẫn API |
