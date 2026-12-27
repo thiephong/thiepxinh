@@ -56,7 +56,7 @@ Thiệp đã trả tiền giữ nguyên quyền lợi đang có. Mọi con số 
 | **1. Design System và trang chủ** | Bảng màu ivory, champagne, beige, olive; chữ; nút, thẻ, ô nhập, hộp thoại, trạng thái tải/trống/lỗi; trang chủ mới | Xong, lên trang thật 27/12/2026 |
 | **2. Kho mẫu** | Tìm tên, lọc màu/phong cách/hạng, trang chi tiết có đường dẫn riêng, xem điện thoại và máy tính, chỉ tải mã mẫu đang xem | Xong, lên trang thật 27/12/2026. "Phổ biến" để sau, khi có số lượt xem thật |
 | **3. Tốc độ và nền dữ liệu** | Lưu tạm thiệp, các trang dữ liệu mới, sao lưu hằng ngày | Xong 27/12/2026 (máy chủ phiên bản 9). Mở thiệp: khoảng 3,2 giây còn 1,2 giây ở các lượt sau lượt đầu |
-| **4. Khách mời** | Nhập Excel có xem trước và báo dòng lỗi, nhóm, link và QR riêng, đã gửi/đã xem/đã xác nhận, lọc, xuất Excel | Xong trên nhánh `so-khach`, chờ duyệt. Đã thử với 1.000 khách |
+| **4. Khách mời** | Nhập Excel có xem trước và báo dòng lỗi, nhóm, link và QR riêng, đã gửi/đã xem/đã xác nhận, lọc, xuất Excel | Xong, lên trang thật 27/12/2026 (máy chủ phiên bản 10). Đã thử với 1.000 khách |
 | **5. Bảng điều khiển và trình sửa** | Nháp tách khỏi bản xuất bản, nhân bản, thùng rác, lượt xem | |
 | **6. Admin** | Người dùng, thiệp, đơn hàng, gói, nhạc, danh mục, nội dung trang chủ | Người thường không vào được cả giao diện lẫn API |
 | **7. Kinh doanh** | Tên miền, nơi đặt web mới, đơn hàng xác nhận tay | Thanh toán tự động chỉ làm khi đã chọn nhà cung cấp |
