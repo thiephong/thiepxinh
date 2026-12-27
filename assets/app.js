@@ -99,7 +99,7 @@
       im.src = `assets/thumb/${encodeURIComponent(tid)}-${opts && opts.cover ? "c" : "p"}.webp?v=${THUMB_V}`;
     },
     /* Máy tính: để chuột lên thiệp thì thiệp tự mở rồi tự cuộn ngay trong khung, rời chuột thì về ảnh bìa.
-       Điện thoại, máy tính bảng: ngừng cuộn thì các thiệp nằm trọn giữa màn hình lần lượt tự chạy, mỗi thiệp vài giây.
+       Điện thoại, máy tính bảng: ngừng cuộn thì các thiệp đang hiện rõ lần lượt tự chạy, mỗi thiệp vài giây.
        Mỗi lúc chỉ chạy MỘT thiệp, không tiếng. Máy nào từng sập khi đang chạy thì lần sau tự tắt (khoá tx_phat). */
     hoverPlay(root, itemSel) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -150,13 +150,14 @@
         const thoi = () => { clearTimeout(hen); hang = []; stop(); };
         const tiep = () => { const it = hang.shift(); if (it && it.isConnected && !document.hidden && !document.querySelector(".dlg")) play(it, () => { hen = setTimeout(tiep, 700); }); };
         const chon = () => {
-          const W = innerWidth, giua = innerHeight / 2;
-          hang = [...root.querySelectorAll(itemSel)].map(it => { const m = it.querySelector(".mini[data-tid]"); return m && [it, m.getBoundingClientRect()]; })
-            .filter(x => x && x[1].width && x[1].left > -W * .08 && x[1].right < W * 1.08 && x[1].top < giua && x[1].bottom > giua)
-            .sort((a, b) => a[1].left - b[1].left).map(x => x[0]).slice(0, 3);
+          /* vùng nhìn thấy thật: trừ thanh trên và thanh dưới. Lấy mọi thiệp hiện rõ từ 60% trở lên, hàng gần giữa chạy trước */
+          const W = innerWidth, tren = 76, duoi = innerHeight - 64, giua = (tren + duoi) / 2;
+          hang = [...root.querySelectorAll(itemSel)].map(it => { const m = it.querySelector(".mini[data-tid]"); if (!m) return null; const r = m.getBoundingClientRect(); return { it, r, xa: Math.round(Math.abs((r.top + r.bottom) / 2 - giua) / 60) }; })
+            .filter(x => x && x.r.width && x.r.left > -W * .08 && x.r.right < W * 1.08 && Math.min(x.r.bottom, duoi) - Math.max(x.r.top, tren) >= x.r.height * .6)
+            .sort((p, q) => p.xa - q.xa || p.r.left - q.r.left).map(x => x.it).slice(0, 4);
           tiep();
         };
-        const doi = () => { thoi(); hen = setTimeout(chon, 550); };
+        const doi = () => { thoi(); hen = setTimeout(chon, 400); };
         addEventListener("scroll", doi, { passive: true, capture: true });
         addEventListener("touchstart", thoi, { passive: true }); addEventListener("touchend", doi, { passive: true });
         addEventListener("pagehide", thoi); document.addEventListener("visibilitychange", () => document.hidden ? thoi() : doi());
