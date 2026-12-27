@@ -8,7 +8,7 @@
   const btn = { size: 13, weight: 700, letterSpacing: .06, transform: "uppercase", radius: 0 }, D = { color: INK };
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Big+Shoulders+Display:wght@700;900&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500", bg: { color: W },
       theme: { outer: "#d9d6cf", bg: W, bg2: "#eceae4", ink: INK, soft: G, accent: RED, "accent-ink": "#fff", hl: "#f3dcdc", gold: RED, petals: "#cfcbc2", confetti: "#d3222a,#141414,#ffffff", line: "#cfcbc2", block: "#fff", "block-ink": INK, serif: PF, sans: SA },
       opening: { type: "stage", hold: 100 }, gallery: "strip",

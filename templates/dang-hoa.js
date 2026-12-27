@@ -11,7 +11,7 @@
   const pic = (id, sec, b, x, y, w, hh, d, m, c) => [sh(id + "v", sec, x - 6, y - 6, w + 12, hh + 12, { kind: "glass", path: m, fill: "linear-gradient(160deg,#ffe0a0,#d98a2b 55%,#ffd27a)", stroke: "none", blur: 0 }, { name: "Viền đèn", z: 2, ...A("zoom-in", d, 1.1) }), im(id, sec, b, x, y, w, hh, { mask: m, crop: Object.assign({ fx: 50, fy: 14 }, c) }, { z: 3, ...A("settle", d, 1.6) })];
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay", mep: "song",
       fonts: "family=Phudu:wght@500;600;700&family=Charmonman:wght@400;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400", bg: TROI,
       theme: { outer: "#0e050c", bg: DEM, bg2: "#2a1022", ink: KEM, soft: "#c79c86", accent: "#d8452c", "accent-ink": "#fff", hl: "#4a1a2c", gold: VA, petals: "#ffcf7a,#ff8a4a,#d8452c", confetti: "#ffcf7a,#d8452c,#fff0cc", line: "#5a2a3a", block: KEM, "block-ink": INK, serif: PH, sans: AL },
       opening: { type: "stage", hold: 700 }, ambient: { type: "rise" }, gallery: "coverflow",
@@ -19,8 +19,8 @@
     },
     cover: { bg: TROI, h: 932 },
     sections: [
-      { id: "s-hero", name: "Đêm hội", type: "free", h: 1160 }, { id: "s-note", name: "Lời mời", type: "free", h: 600, bg: { color: KEM } }, { id: "s-two", name: "Hai nhà", type: "free", h: 720 }, { id: "s-time", name: "Ngày hội", type: "free", h: 1030, bg: { color: KEM } }, { id: "s-pics", name: "Ảnh", type: "free", h: 980 }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] },
-      { id: "s-venue", name: "Đường đi", type: "free", h: 1160 }, { id: "s-rsvp", name: "Trả lời", type: "free", h: 640, bg: { color: DO } }, { id: "s-gift", name: "Lộc", type: "free", h: 500 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 1000 }
+      { id: "s-hero", name: "Đêm hội", type: "free", h: 1160 }, { id: "s-note", name: "Lời mời", type: "free", h: 600, bg: { color: KEM } }, { id: "s-two", name: "Hai nhà", type: "free", h: 720, mepBg: "#33122a" }, { id: "s-time", name: "Ngày hội", type: "free", h: 1030, bg: { color: KEM } }, { id: "s-pics", name: "Ảnh", type: "free", h: 980, mepBg: DEM }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [1, 60], mep: "", bg: { grad: "linear-gradient(180deg,#33122a,#1a0a16 45%,#33122a)" } },
+      { id: "s-venue", name: "Đường đi", type: "free", h: 1160, mep: "" }, { id: "s-rsvp", name: "Trả lời", type: "free", h: 640, mep: "", bg: { color: DO } }, { id: "s-gift", name: "Lộc", type: "free", h: 500 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 1000 }
     ],
     layers: [
       sh("c-t", "cover", -60, 0, 550, 932, { fill: "radial-gradient(circle at 20% 12%,#fff8 0 1px,transparent 2px) 0 0/97px 113px,radial-gradient(circle at 70% 60%,#ffd98a99 0 1.2px,transparent 2.4px) 0 0/151px 137px,linear-gradient(180deg,#12060f,#3a1230 62%,#8a2f28)" }, { name: "Trời đêm", z: 0 }),

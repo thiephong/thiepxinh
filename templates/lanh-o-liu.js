@@ -12,7 +12,7 @@
   const LANH = { image: S("lanh2"), size: "430px auto", repeat: "repeat", color: XA }, vien = (x, y, r) => sh("c-vk", "cover", x, y, r, r, { fill: "transparent", stroke: CHI, strokeWidth: 3, strokeStyle: "dashed", radius: r }, { name: "Vòng khâu", z: 6, cls: "lo-quay", anim: { open: { s: 1.12, o: 0, t: .9, d: .1 } } });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-vai", mep: "xe",
       fonts: "family=Arima:wght@400;500;600;700&family=Playpen+Sans:wght@400;500&family=Cormorant+Infant:ital,wght@0,500;0,600;0,700;1,500", bg: { image: S("page2"), size: "430px auto", repeat: "repeat-y", color: KEM },
       theme: { outer: "#d6cbb0", bg: KEM, bg2: "#fbf6e8", ink: XA, soft: "#8f8f70", accent: OL, "accent-ink": "#fff", hl: "#e3dfbe", gold: GO, petals: "#9aa86a,#c9cf9f,#6b7743", confetti: "#9aa86a,#54476a,#e9d9a8", line: "#d9cfae", block: "#fbf6e8", "block-ink": XA, serif: AR, sans: CI },
       opening: { type: "stage", hold: 1000 }, ambient: { type: "fall" }, gallery: "polaroid",

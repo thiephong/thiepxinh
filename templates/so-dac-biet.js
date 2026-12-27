@@ -11,7 +11,7 @@
 
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@400;500;600;700",
       bg: { color: PAPER },
       theme: { outer: "#dcd7cc", bg: PAPER, bg2: "#ece7db", ink: INK, soft: MUTE, accent: RED, "accent-ink": "#fff", hl: "#f1e3dc", gold: "#a98a5b", petals: "#d9d2c4", confetti: "#b3311d,#1c1a18,#d9c8a8", line: "#cfc8ba", block: "#fff", "block-ink": INK, serif: PF, sans: SA },

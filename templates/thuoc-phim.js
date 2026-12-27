@@ -145,7 +145,15 @@ body{font-weight:300}
 .thanks p{font:italic 400 20px/1.5 var(--serif);color:var(--soft);margin-top:24px}
 .thanks .sig{font:500 12px var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-top:24px}
 .thanks .foot{max-width:none;margin:0 -26px 40px;aspect-ratio:1.2;border-radius:0}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.fh .sc{position:static;width:auto;height:auto;display:block}
+.page{background:${TXL.paper({ tone: "#141213", grain: .1, tint: "150,135,120", vignette: 0 })}}.sec{padding-block:62px}
+.ph img{filter:sepia(.14) saturate(.88) contrast(1.03)}
+.hero::after{background:linear-gradient(180deg,rgba(12,10,9,.4),transparent 30%,transparent 50%,rgba(18,16,16,.9) 96%)}
+.cast{height:620px}.cast figure:nth-child(1) figcaption{right:auto;left:0;top:calc(100% + 14px);bottom:auto;width:56%;font-size:28px;line-height:1.12;text-align:left}.cast figure:nth-child(2) figcaption{left:auto;right:0;bottom:-52px;text-align:right}.cast .ph{box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.s-book{${TXL.nen("#211d1d","van-giay",.07)}}.cal{${TXL.nen("#1f1c1c","van-giay",.07)}}
+${TXL.quaCss("black-gold-gift")}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover"><div class="shut t"></div><div class="shut b"></div>

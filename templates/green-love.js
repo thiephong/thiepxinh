@@ -50,16 +50,16 @@ body{background:#eeeeee;font-family:var(--serif)}
 .olive{background:${OL}}
 .grad{background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(0,0,0,.6) 100%)}
 .btn-map{display:flex;align-items:center;justify-content:center;border-radius:100px;background:${OL};color:#fff;font:400 16.34px/1.8 Lora,serif;text-transform:uppercase;text-decoration:none}
-.gb.pulse>*{animation:gl-pulse var(--pd,1.5s) ease-in-out .5s infinite}
-@keyframes gl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.gb.pulse>*{animation:gl-pulse 4.2s ease-in-out .5s infinite}
+@keyframes gl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 /* hiện khi cuộn tới — số đo mẫu: dịch 50px, ease */
-[data-a^=gl-]{transition-timing-function:ease}
-.a-pre[data-a=gl-up]{opacity:0;transform:translateY(50px)}
-.a-pre[data-a=gl-down]{opacity:0;transform:translateY(-50px)}
-.a-pre[data-a=gl-left]{opacity:0;transform:translateX(50px)}
-.a-pre[data-a=gl-right]{opacity:0;transform:translateX(-50px)}
-.a-pre[data-a=gl-zoom]{opacity:0;transform:scale(.5)}
-.a-pre[data-a=gl-flip]{opacity:0;transform:perspective(400px) rotateY(90deg)}
+[data-a^=gl-]{transition-timing-function:cubic-bezier(.22,.61,.24,1)}
+.a-pre[data-a=gl-up]{opacity:0;transform:translateY(20px)}
+.a-pre[data-a=gl-down]{opacity:0;transform:translateY(-20px)}
+.a-pre[data-a=gl-left]{opacity:0;transform:translateX(22px)}
+.a-pre[data-a=gl-right]{opacity:0;transform:translateX(-22px)}
+.a-pre[data-a=gl-zoom]{opacity:0;transform:scale(.95)}
+.a-pre[data-a=gl-flip]{opacity:0;transform:translateY(16px) scale(.98)}
 .a-pre[data-a=gl-fade]{opacity:0}
 /* bìa: cửa trượt */
 .cover.gl-door{position:fixed;inset:0;z-index:70;overflow:hidden;--seal:min(26vw,120px);background:transparent}
@@ -103,7 +103,11 @@ body{background:#eeeeee;font-family:var(--serif)}
 @media (min-width:700px){.gl-play{right:auto;left:calc(50% + 215px + 24px);bottom:92px}}
 .gl-toast{position:fixed;left:50%;bottom:90px;z-index:80;transform:translate(-50%,20px);padding:10px 16px;border-radius:99px;background:rgba(30,40,20,.9);color:#fff;font:500 13px "Be Vietnam Pro",system-ui,sans-serif;opacity:0;pointer-events:none;transition:.3s}
 .gl-toast.on{opacity:1;transform:translate(-50%,0)}
-.sheet h3{font:600 22px Lora,serif;color:${INK}}`,
+.sheet h3{font:600 22px Lora,serif;color:${INK}}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.page{background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.42)),url('${TXL.lib("backgrounds","ivory-pearl-paper")}') center top/100% auto repeat-y}
+.gb.olive{${TXL.nen("#5f7540","van-giay",.12)};margin-top:-16px;padding-bottom:32px;box-sizing:content-box;-webkit-mask:${TXL.mep("xe",3)} 0 0/100% 30px no-repeat,linear-gradient(#000,#000) 0 29px/100% calc(100% - 58px) no-repeat,${TXL.mepDuoi("xe",8)} 0 100%/100% 30px no-repeat;mask:${TXL.mep("xe",3)} 0 0/100% 30px no-repeat,linear-gradient(#000,#000) 0 29px/100% calc(100% - 58px) no-repeat,${TXL.mepDuoi("xe",8)} 0 100%/100% 30px no-repeat}
+.count>*{${TXL.nen("#5f7540","van-giay",.14)};border-radius:4px!important}`,
     cover: ({ e, H, d, o }) => `<div class="cover gl-door" id="cover">
       <div class="dr-l"><span class="tx"></span></div>
       <div class="dr-r"><span class="tx"></span><img class="dr-seal" src="${A.pk(PK, "seal")}" alt=""></div>

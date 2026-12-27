@@ -13,31 +13,30 @@
    ============================================================ */
 (function () {
   const css = `
-[data-a]{--t:900ms;--d:0ms;transition:opacity var(--t) cubic-bezier(.2,.7,.2,1) var(--d),transform var(--t) cubic-bezier(.2,.7,.2,1) var(--d),filter var(--t) ease var(--d),clip-path calc(var(--t) * 1.2) cubic-bezier(.7,0,.2,1) var(--d)}
+[data-a]{--t:1150ms;--d:0ms;transition:opacity var(--t) cubic-bezier(.33,.2,.3,1) var(--d),transform calc(var(--t) * 1.15) cubic-bezier(.22,.61,.24,1) var(--d),filter var(--t) ease var(--d),clip-path calc(var(--t) * 1.2) cubic-bezier(.7,0,.2,1) var(--d)}
 .a-pre[data-a=fade]{opacity:0}
-.a-pre[data-a=fade-up]{opacity:0;transform:translateY(28px)}
-.a-pre[data-a=fade-down]{opacity:0;transform:translateY(-28px)}
-.a-pre[data-a=slide-l]{opacity:0;transform:translateX(-40px)}
-.a-pre[data-a=slide-r]{opacity:0;transform:translateX(40px)}
-.a-pre[data-a=zoom-in]{opacity:0;transform:scale(.9)}
-.a-pre[data-a=zoom-out]{opacity:0;transform:scale(1.08)}
-.a-pre[data-a=blur]{opacity:0;filter:blur(12px)}
+.a-pre[data-a=fade-up]{opacity:0;transform:translateY(18px)}
+.a-pre[data-a=fade-down]{opacity:0;transform:translateY(-18px)}
+.a-pre[data-a=slide-l]{opacity:0;transform:translateX(-24px)}
+.a-pre[data-a=slide-r]{opacity:0;transform:translateX(24px)}
+.a-pre[data-a=zoom-in]{opacity:0;transform:scale(.965)}
+.a-pre[data-a=zoom-out]{opacity:0;transform:scale(1.04)}
+.a-pre[data-a=blur]{opacity:0;filter:blur(8px)}
 .a-pre[data-a=write]{clip-path:inset(-60% 99% -60% -8%)}
 [data-a=write]{clip-path:inset(-60% -8% -60% -8%)}
-.a-pre[data-a=settle]{opacity:0;transform:scale(1.28)}
+.a-pre[data-a=settle]{opacity:0;transform:scale(1.07)}
 [data-a=settle]{--t:1500ms}
 .a-pre[data-a=mask-up]{clip-path:inset(100% -20% -20% -20%)}
 [data-a=mask-up]{clip-path:inset(-60% -20% -20% -20%)}
-.a-pre[data-a=fall]{opacity:0;transform:translateY(-60px) rotate(calc(var(--r,0deg) * -3))}
-[data-a=fall]{transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
+.a-pre[data-a=fall]{opacity:0;transform:translateY(-22px) rotate(calc(var(--r,0deg) * -.4))}
 [data-a=draw] path,[data-a=draw] line,[data-a=draw] circle,[data-a=draw] ellipse,[data-a=draw] polyline{transition:stroke-dashoffset calc(var(--t) * 1.6) cubic-bezier(.6,0,.2,1) var(--d)}
-[data-a=chars] .ch,[data-a=words] .wd{display:inline-block;transition:opacity .7s ease calc(var(--d) + var(--i) * var(--step,35ms)),transform .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) + var(--i) * var(--step,35ms))}
+[data-a=chars] .ch,[data-a=words] .wd{display:inline-block;transition:opacity .95s ease calc(var(--d) + var(--i) * var(--step,35ms)),transform 1.1s cubic-bezier(.22,.61,.24,1) calc(var(--d) + var(--i) * var(--step,35ms))}
 [data-a=words] .wd{--step:80ms}
 [data-a=converge] .cg{display:inline-block;transform-origin:center;padding:.5em .75em;margin:-.5em -.75em}
 .a-pre[data-a=converge] .cg{opacity:0}
 [data-a=converge]:not(.a-pre) .cg{animation:txa-converge calc(var(--t) * .72) cubic-bezier(.25,.46,.45,.94) calc(var(--d) + var(--i) * var(--t) * .04) both}
 @keyframes txa-converge{0%{opacity:0;transform:translate(var(--cx,0),var(--cy,0)) rotate(var(--cr,0deg)) scale(.82)}42%{opacity:.58}82%,100%{opacity:1;transform:none}}
-.a-pre[data-a=chars] .ch,.a-pre[data-a=words] .wd{opacity:0;transform:translateY(.55em)}
+.a-pre[data-a=chars] .ch,.a-pre[data-a=words] .wd{opacity:0;transform:translateY(.28em)}
 [data-a=type] .caret{display:inline-block;width:1px;height:1em;margin-left:2px;background:currentColor;vertical-align:-.12em;animation:txa-blink .9s steps(1) infinite}
 .txa-amb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 [data-progress]{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--sp,0));z-index:60;pointer-events:none}
@@ -72,13 +71,11 @@
 .shut.t{top:0}.shut.b{bottom:0}
 .film-open .shut.t{transform:translateY(-101%)}.film-open .shut.b{transform:translateY(101%)}
 /* ---- kiểu hiện mới (đợt thieponline-redesign) ---- */
-.a-pre[data-a=drop]{opacity:0;transform:translateY(-90px) rotate(calc(var(--r,0deg) + 14deg)) scale(1.06)}
-[data-a=drop]{transition-timing-function:cubic-bezier(.3,1.32,.5,1)}
-.a-pre[data-a=pin]{opacity:0;transform:scale(1.35) rotate(calc(var(--r,0deg) * 2))}
-[data-a=pin]{transition-timing-function:cubic-bezier(.2,1.25,.4,1)}
-.a-pre[data-a=flip]{opacity:0;transform:perspective(700px) rotateX(-75deg)}
-.a-pre[data-a=roll]{opacity:0;transform:translateX(-130%) rotate(-240deg)}
-.a-pre[data-a=fly]{opacity:0;transform:translate(var(--fx,0px),var(--fy,-50px)) scale(.75) rotate(var(--fr,0deg))}
+.a-pre[data-a=drop]{opacity:0;transform:translateY(-26px) rotate(calc(var(--r,0deg) + 2.5deg)) scale(1.012)}
+.a-pre[data-a=pin]{opacity:0;transform:scale(1.06) rotate(calc(var(--r,0deg) * 1.2))}
+.a-pre[data-a=flip]{opacity:0;transform:perspective(700px) rotateX(-24deg)}
+.a-pre[data-a=roll]{opacity:0;transform:translateX(-34px) rotate(-14deg)}
+.a-pre[data-a=fly]{opacity:0;transform:translate(var(--fx,0px),var(--fy,-50px)) scale(.94) rotate(var(--fr,0deg))}
 [data-a=fly]{transition-timing-function:cubic-bezier(.2,.9,.25,1)}
 [data-sway]{animation:txa-sway var(--sw,5s) ease-in-out var(--sd,0s) infinite alternate;transform-origin:var(--so,50% 100%)}
 @keyframes txa-sway{from{transform:rotate(calc(var(--sa,2deg) * -1))}to{transform:rotate(var(--sa,2deg))}}
@@ -189,7 +186,7 @@
     let io = null;
     const prep = () => {
       $$("[data-stagger]").forEach(box => { if (box._stg) return; box._stg = 1; const st = +box.dataset.stagger || 120; $$("[data-a]", box).forEach((el, i) => { if (!el.dataset.d) el.dataset.d = i * st; }); });
-      $$("[data-sway],[data-bob]").forEach(el => { if (el._sw) return; el._sw = 1; const R = Math.random(); if (!el.style.getPropertyValue("--sw")) el.style.setProperty("--sw", (4 + R * 3).toFixed(2) + "s"); el.style.setProperty("--sd", (-R * 6).toFixed(2) + "s"); });
+      $$("[data-sway],[data-bob]").forEach(el => { if (el._sw) return; el._sw = 1; const R = Math.random(); if (!el.style.getPropertyValue("--sw")) el.style.setProperty("--sw", (5.5 + R * 3).toFixed(2) + "s"); el.style.setProperty("--sd", (-R * 6).toFixed(2) + "s"); });
       $$("[data-a]").forEach(el => {
         if (el._prep) return; el._prep = 1;
         if (el.dataset.d) el.style.setProperty("--d", el.dataset.d + "ms");

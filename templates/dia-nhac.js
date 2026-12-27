@@ -6,7 +6,7 @@
 (function () {
   const A = window.TXL;
   const BASE = {
-    outer: "#241c18", bg: "#f3ead9", bg2: "#eadcc3", ink: "#2b211c", soft: "#76665a", accent: "#c8553d", "accent-ink": "#fff6ea",
+    outer: "#241c18", bg: "#f3ead9", bg2: "#eadcc3", ink: "#2b211c", soft: "#76665a", accent: "#a9583f", "accent-ink": "#fff6ea",
     gold: "#d8a44a", gold2: "#f0d9a6", hl: "#fff6ea", block: "#2b211c", "block-ink": "#f3ead9", line: "rgba(43,33,28,.18)", line2: "#dccbb0",
     ph1: "#e6d7bd", ph2: "#c9b08c", radius: "4px", map0: "#eadcc3", sun: "#e7b25a",
     serif: '"Playfair Display",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Playfair Display",Georgia,serif', mono: '"IBM Plex Mono",ui-monospace,monospace',
@@ -155,7 +155,22 @@ body{background:${DARK};font-weight:300}
 .thanks .sig{margin-top:10px;font:italic 800 40px/1.15 var(--serif);color:var(--gold2)}
 .thanks .end{margin-top:18px;font:500 11px var(--mono);letter-spacing:.24em;color:var(--accent)}
 .foot{max-width:250px;aspect-ratio:1;margin:0 auto 26px;border-radius:4px;overflow:hidden}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dn-sd::before{background:radial-gradient(90% 60% at 50% 40%,rgba(255,240,210,.3),transparent 70%),url('${TXL.lib("textures","van-giay")}') 0 0/430px auto;mix-blend-mode:soft-light}
+${TXL.catMep(".dn-sd","song",4,50)}
+.s-book{${TXL.nen("var(--bg2)","van-giay",.3)}}${TXL.catMep(".s-book","song",12,46)}
+${TXL.catMep(".thanks","song",21,50,"t")}.thanks{padding-bottom:120px;margin-bottom:0}
+${TXL.quaCss("kraft-gift")}${TXL.icoCss}
+.dn-h h2{font-weight:500;font-size:36px}.dn-names,.hero h1{font-weight:500!important}
+.dn-sd{background:linear-gradient(180deg,#8a5a41,#6d4431)}.dn-sd .dn-h h2,.dn-sd .tag{color:#f3e4cb}.dn-sd .dn-h h2{color:#f7ead6}
+.hero::before{content:"";position:absolute;right:-70px;top:205px;width:270px;height:270px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(-34deg);z-index:2;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+.hero::after{content:"";position:absolute;left:-62px;top:220px;width:220px;height:220px;background:url('${TXL.lib("flowers","champagne-spray")}') center/contain no-repeat;transform:rotate(-24deg);z-index:2;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+.thanks::after{content:"";display:block;width:260px;height:120px;margin:22px auto 0;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;opacity:.95}
+.dn-who,.dn-singles b,.dn-tracks b{font-weight:500}.dn-post .dd{font-weight:500}.thanks .sig{font-weight:500!important}
+.dn-post,.cal{${TXL.nen("var(--bg)","van-giay",.3)}}
+.vn-sleeve{background:radial-gradient(90% 70% at 50% 20%,rgba(255,236,205,.35),transparent 70%),linear-gradient(170deg,#c39a72,#a5744f)}.vn-sleeve .ttl{font-weight:500}.vn-sleeve::before{content:"";position:absolute;right:-34px;top:-26px;width:210px;height:210px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(38deg);pointer-events:none}`,
     cover: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
@@ -223,7 +238,7 @@ body{background:${DARK};font-weight:300}
             <div class="stub"><span>ADMIT ONE · Nº ${String(i + 1).padStart(2, "0")}</span></div></article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Bộ ảnh", "Photo book"),
-      timeline: W("timeline", "Mặt B · Lịch trình", "Side B"),
+      timeline: c => TXL.icoLich(W("timeline", "Mặt B · Lịch trình", "Side B")(c), c, "gold"),
       dress: W("dress", "Trang phục", "Dress code"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Lời nhắn gửi", "Fan mail"),

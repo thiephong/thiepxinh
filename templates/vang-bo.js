@@ -14,7 +14,7 @@
   const slab = (id, y, h, col, d, x) => sh(id, "cover", -80, y, 590, h, { fill: col }, { name: "Giấy màu", z: 6, anim: { open: { x, r: x > 0 ? 5 : -5, t: 1.25, d, o: 1, e: "in" } } });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Bricolage+Grotesque:wght@400;500;700;800&family=Patrick+Hand", bg: B(CREAM),
       theme: { outer: "#ecdfb8", bg: CREAM, bg2: "#fff9ea", ink: NAVY, soft: "#6c8796", accent: CORAL, "accent-ink": "#fff", hl: "#fde9b0", gold: "#d99c1c", petals: "#ef6b52,#f6cf57,#a9d3dc,#3f7d5a", confetti: "#ef6b52,#f6cf57,#173b55,#3f7d5a,#a9d3dc", line: "#e6d9b4", block: "#fffaf0", "block-ink": NAVY, serif: BR, sans: BR },
       opening: { type: "stage", hold: 700 }, gallery: "polaroid",
@@ -25,7 +25,7 @@
     cover: { bg: B(SKY), h: 932 },
     sections: [
       { id: "s-hero", name: "Bìa", type: "free", h: 1010, bg: B(BUT) }, { id: "s-note", name: "Lời mời", type: "free", h: 620, bg: B(NAVY) }, { id: "s-two", name: "Hai nhà", type: "free", h: 640 }, { id: "s-time", name: "Ngày hẹn", type: "free", h: 860, bg: B(CORAL) }, { id: "s-pics", name: "Ảnh dán", type: "free", h: 900 },
-      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 70] }, { id: "s-venue", name: "Địa điểm", type: "free", h: 1070, bg: B(SKY) }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 520, bg: B(LEAF) }, { id: "s-gift", name: "Quà", type: "free", h: 420 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 860, bg: B(CORAL) }
+      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 70] }, { id: "s-venue", name: "Địa điểm", type: "free", h: 1070, mep: "song", bg: B(SKY) }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 520, bg: B(LEAF) }, { id: "s-gift", name: "Quà", type: "free", h: 420 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 860, bg: B(CORAL) }
     ],
     layers: [
       /* màn mở: bốn lớp giấy màu trượt ra, mặt trời mọc */

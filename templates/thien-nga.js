@@ -12,7 +12,7 @@
   const WASH = "M3 12C16 3 34 9 50 5S84 2 96 9C101 28 96 44 98 60S99 88 92 95C74 100 56 93 40 97S8 98 4 90C-1 70 5 54 2 38S0 20 3 12Z";
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay", mep: "mo",
       fonts: "family=Fuggles&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@400;500;600", bg: NHAT,
       theme: { outer: "#c9dbe7", bg: "#f4f8fb", bg2: "#ffffff", ink: INK, soft: SO, accent: BL, "accent-ink": "#fff", hl: "#dcebf4", gold: GO, petals: "#ffffff,#cfe2ee,#f3dcd6", confetti: "#a9c9de,#ffffff,#d9b98a", line: "#cfe0ea", block: "#fff", "block-ink": INK, serif: EB, sans: SA },
       opening: { type: "stage", hold: 1100 }, ambient: { type: "snow" }, gallery: "coverflow",
@@ -21,7 +21,7 @@
     cover: { bg: { image: S("ho"), size: "cover", position: "center top", color: "#eaf1f6" }, h: 932 },
     sections: [
       { id: "s-hero", name: "Mặt hồ", type: "free", h: 1240, bg: HO }, { id: "s-two", name: "Hai nhà", type: "free", h: 700 }, { id: "s-time", name: "Ngày hẹn", type: "free", h: 900, bg: { color: "#e6f0f6" } }, { id: "s-pics", name: "Ảnh", type: "free", h: 840 },
-      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] }, { id: "s-venue", name: "Địa điểm", type: "free", h: 1120, bg: { color: "#e6f0f6" } }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 760, bg: Object.assign({}, HO, { position: "center 0" }) }, { id: "s-gift", name: "Quà", type: "free", h: 470 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 960 }
+      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] }, { id: "s-venue", name: "Địa điểm", type: "free", h: 1120, bg: { color: "#e6f0f6" } }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 760, bg: Object.assign({}, HO, { position: "center 0" }), mep: "tan" }, { id: "s-gift", name: "Quà", type: "free", h: 470 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 960 }
     ],
     layers: [
       /* màn mở: sương tan, đôi thiên nga bơi lại thành tim */
@@ -54,7 +54,7 @@
       ...H2("s-gift", 40, "Quà mừng", "Gửi theo làn nước"), dc("g-b", "s-gift", S("qua"), 125, 138, 180, 188, { name: "Hộp quà", z: 4, ...mix(A("fade-up"), bob(6)) }), wd("g-w", "s-gift", 105, 352, 220, 52, Object.assign({ kind: "button", action: "giftM", label: "Mở mã mừng cưới", color: "#fff", bg: GO }, btn), { z: 5 }),
 
       /* cảm ơn */
-      im("z-p", "s-end", "photo.foot", 0, 0, 430, 600, { mask: "fade-bottom", crop: { fx: 50, fy: 20 } }, { z: 1, ...A("settle", 0, 1.8) }), suong("z-s", "s-end", -90, 480, 620), tx("z-t", "s-end", 20, 610, 390, 96, "Cảm ơn bạn", Object.assign({}, sc, { size: 84 }), { z: 6, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 55, 710, 320, 76, body, { z: 6, ...A("fade", .3) }), dc("z-c", "s-end", S("coc"), -20, 780, 470, 190, { name: "Lau sậy", z: 3, ...A("fade-up") }), ...doi("z-d", "s-end", 117, 836, 100)
+      im("z-p", "s-end", "photo.foot", 0, 0, 430, 600, { mask: "fade-tb", crop: { fx: 50, fy: 20 } }, { z: 1, ...A("settle", 0, 1.8) }), suong("z-s", "s-end", -90, 480, 620), tx("z-t", "s-end", 20, 610, 390, 96, "Cảm ơn bạn", Object.assign({}, sc, { size: 84 }), { z: 6, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 55, 710, 320, 76, body, { z: 6, ...A("fade", .3) }), dc("z-c", "s-end", S("coc"), -20, 780, 470, 190, { name: "Lau sậy", z: 3, ...A("fade-up") }), ...doi("z-d", "s-end", 117, 836, 100)
     ]
   };
   TX.addCanvas({ id: "thien-nga", name: "Đôi Thiên Nga", desc: "Sương tan trên mặt hồ màu nước, hai thiên nga bơi lại thành hình trái tim dưới rặng liễu.", tags: ["Màu nước", "Thiên nga", "Xanh lam", "Nhẹ nhàng"], color: "Xanh", badge: "Mới", added: "2026-12-26-2", demo: ["nga-1", "nga-2", "nga-3", "nga-4", "nga-1", "nga-2", "nga-3", "nga-4", "nga-1", "nga-2", "nga-4", "nga-3"].map(n => `assets/demo/${n}.webp`) }, design);

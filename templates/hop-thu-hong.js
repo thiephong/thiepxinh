@@ -11,7 +11,7 @@
 
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Great+Vibes&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: "#fdf6f1" },
       theme: { outer: "#f0dedb", bg: "#fdf6f1", bg2: "#f8e6e3", ink: INK, soft: "#a07f85", accent: ROSE, "accent-ink": "#fff", hl: "#f9e4e2", gold: GOLD, petals: "#e9b9bf,#d9929d,#f6dcd9", confetti: "#d9929d,#b08a4e,#f3d6c4,#6d2638", line: "#ecd3d1", block: "#fffaf6", "block-ink": INK, serif: PF, sans: SA },
@@ -22,7 +22,7 @@
 .cv-count .count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:auto}.cv-count .count>*{background:none;border:0;padding:0;box-shadow:none;text-align:center}.cv-count .count b{display:block;font:500 28px/1.1 ${PF};color:${WINE}}.cv-count .count span{font:400 11.5px ${SA};color:#b07f86}
 .cv-sched .row{padding:14px 4px;border-bottom:1px solid #ecd3d1;font:500 18px ${CO}}.cv-sched .row b{width:96px;font:italic 400 21px ${PF};color:${ROSE}}.cv-sched .row i{display:none}.cv-sched .row:last-child{border:0}
 .s-album h2{display:none}.s-album{padding:0}.g-stack{height:330px}.g-stack .gk{left:22%;width:56%}.cv-map{border-radius:12px}
-.hh-ring{display:block;width:100%;height:100%;overflow:visible}.hh-hint{animation:hintP 2s ease-in-out infinite}`
+.hh-ring{display:block;width:100%;height:100%;overflow:visible}.hh-hint{animation:hintP 2s ease-in-out infinite}.cv-cal .grid .h{color:#8a4a56!important}`
     },
     cover: { bg: { color: "#fdf6f1" }, h: 932 },
     sections: [

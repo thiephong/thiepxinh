@@ -146,7 +146,9 @@ body{--outer:url('${SILK}') center/cover fixed #e6dbcd;--bg:#f4ecdf;--bg2:#efe6d
 .thanks .sig{font:400 48px var(--script);color:var(--accent)}
 .thanks .tt-end{position:absolute;left:-8%;width:116%;bottom:-6%;pointer-events:none}
 .music{background:var(--accent)}
-@media (prefers-reduced-motion:reduce){.tc-card{animation:none}}`,
+@media (prefers-reduced-motion:reduce){.tc-card{animation:none}}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+${TXL.quaCss("ivory-gift")}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

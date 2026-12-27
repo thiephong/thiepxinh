@@ -148,7 +148,13 @@ body{font-family:var(--sans)}
 .thanks{padding:40px 40px 120px}.thanks p{font:italic 400 19px/1.55 var(--serif)}
 .thanks .sig{font:400 56px/1.1 var(--script);color:var(--accent)}
 .thanks .vx-end{margin:18px auto 0}
-.foot{border-radius:50%;aspect-ratio:1;max-width:240px;border:6px solid #fff;box-shadow:0 20px 40px -26px rgba(80,30,40,.5)}`,
+.foot{border-radius:50%;aspect-ratio:1;max-width:240px;border:6px solid #fff;box-shadow:0 20px 40px -26px rgba(80,30,40,.5)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.s-book{${TXL.nen("#f7dcd8","van-giay",.34)}}${TXL.catMep(".s-book","song",6,48)}
+.vh .sub{margin-bottom:12px}.vh h2{line-height:1.25}
+.card2,.cal,.vx-tl .card2{background:linear-gradient(rgba(255,253,251,.62),rgba(255,253,251,.62)),url('${TXL.lib("backgrounds","ivory-pearl-paper")}') center/cover;box-shadow:0 26px 48px -36px rgba(130,60,75,.5),0 1px 6px rgba(130,60,75,.05)}
+.cps figcaption,.vx-duo figcaption,figure figcaption{position:relative;z-index:2}figure figcaption small{display:block;margin-bottom:2px}.hero .sub{color:#8f3548;font-weight:700}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       const panel = `${img("flowers", "romantic-pink-spray", "g-sp1")}${img("flowers", "romantic-pink-spray", "g-sp2")}`;

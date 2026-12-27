@@ -51,7 +51,7 @@
 .box.was+.hint::after{content:"Xem lại thông tin mừng cưới"}
 .box .base,.box .lid,.box .rib,.box .bow,.box .shadow,.box .lidgrp{display:none}
 .thanks{display:none}
-.music{background:#1b1717;color:#e1c285}`
+.music{background:#1b1717;color:#e1c285}.cv-calh,.cal p{color:#8a5f55!important}`
     },
     cover: { bg: { image: "lib:backgrounds/ivory-satin", size: "cover", position: "center", color: "#f5f0ea" }, h: 931 },
     sections: [

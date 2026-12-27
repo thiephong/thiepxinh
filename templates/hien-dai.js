@@ -7,6 +7,8 @@
     tags: ["Hiện đại", "Có ảnh", "Than chì"],
     color: "Đen",
     badge: "Hot",
+    order: ["hero", "note", "info", "couple", "story", "album", "party", "venue", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
+    sections: { timeline: c => TXL.icoLich(c.sec.timeline(c.d), c, "gold") },
     fonts: "family=Allura&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600",
     css: `
 body{--outer:#121212;--bg:#f6f3ee;--bg2:#ece7df;--ink:#1f1d1b;--soft:#6e6860;--accent:#1f1d1b;--accent-ink:#f6f3ee;--hl:#d8b878;--gold:#b08d57;--gold2:#e7cf9d;--block:#1f1d1b;--block-ink:#f6f3ee;--line:rgba(216,184,120,.35);--line2:#d6cfc3;--ph1:#d9d2c6;--ph2:#9d958a;--radius:4px;--map0:#ece7df;--script:"Allura",cursive;--serif:"Playfair Display",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif;--petals:rgba(255,255,255,.85),rgba(216,184,120,.8);--confetti:#1f1d1b,#b08d57,#e7cf9d,#ffffff}
@@ -42,7 +44,18 @@ body{--outer:#121212;--bg:#f6f3ee;--bg2:#ece7df;--ink:#1f1d1b;--soft:#6e6860;--a
 .datebox .d{font-weight:500}
 .slide .ph{border-radius:2px}
 .music{background:#1f1d1b}
-.thanks .sig{font-size:54px}`,
+.thanks .sig{font-size:54px}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.page{background:linear-gradient(rgba(248,245,240,.35),rgba(248,245,240,.35)),url('${TXL.lib("backgrounds","ivory-pearl-paper")}') center top/100% auto repeat-y}
+.hero{-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent);margin-bottom:-14px}.hero .in{padding-bottom:92px}
+.hero::after{background:linear-gradient(180deg,rgba(20,18,16,.28),transparent 32%,transparent 46%,rgba(20,18,16,.62) 82%)}
+.block{background:linear-gradient(rgba(24,22,20,.2),rgba(24,22,20,.2)),url('${TXL.lib("backgrounds","charcoal-gold-paper")}') center/cover;margin:0;padding-block:78px 84px}.block::before{inset:46px 16px;border-color:rgba(216,184,120,.28)}
+${TXL.catMep(".block","xe",2,40).replace(/margin-block[^}]*/,"")}
+.block .cal{border-radius:3px;background:#f8f4ec}.split div{border-radius:3px}
+.s-book{background:url('${TXL.lib("backgrounds","charcoal-gold-paper")}') center/cover}${TXL.catMep(".s-book","xe",9,40)}
+.cp .ph{border-radius:3px!important;filter:saturate(.92)}.cph{opacity:.65}
+.sec{padding-block:50px}.gmap{border-radius:3px;border:0;box-shadow:0 0 0 7px #fffdf8,0 24px 44px -28px rgba(0,0,0,.45)}
+${TXL.quaCss("black-gold-gift")}${TXL.icoCss}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">${H.ph(d.photos.cover, "Ảnh bìa")}<div class="in">

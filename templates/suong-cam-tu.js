@@ -15,7 +15,7 @@
       theme: { outer: "#dfe3ee", bg: "#f5f3f5", bg2: "#e8ebf5", ink: INK, soft: "#8d95ae", accent: "#6b7db0", "accent-ink": "#fff", hl: "#e6e4f4", gold: LILAC, petals: "#b9c6e8,#cdbfe2,#e6e9f6", confetti: "#a9b9e2,#c4b2dc,#f1ecf7", line: "#d5daea", block: "#fbfafc", "block-ink": INK, serif: PF, sans: SA },
       opening: { type: "stage", hold: 900 }, ambient: { type: "petals" }, gallery: "stack",
       css: TXC.baseCss({ font: PF, sans: SA, body: LO, ink: INK, soft: "#8d95ae", acc: LILAC, line: "#d3d9ea", mark: "heart" }) + `
-.cv-map{border-radius:16px}.cv-gift .gq{left:13%;width:36%;bottom:47%}`
+.cv-map{border-radius:16px}.cv-gift .gq{left:13%;width:36%;bottom:47%}.cv-cal .grid .h{color:#5f6d92!important}`
     },
     cover: { bg: { image: S("bg"), size: "cover", position: "center", color: "#eef0f6" }, h: 932 },
     sections: [

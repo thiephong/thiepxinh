@@ -215,8 +215,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 .page{max-width:460px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;overflow:hidden;box-shadow:0 0 80px rgba(0,0,0,.35)}
 .sec{position:relative;padding:56px 24px;text-align:center}
 .sec>h2{font:600 22px var(--serif);letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
-.rv{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
-.rv.pre{opacity:0;transform:translateY(28px)}
+.rv{transition:opacity 1.15s cubic-bezier(.33,.2,.3,1),transform 1.3s cubic-bezier(.22,.61,.24,1);transition-delay:var(--d,0ms)}
+.rv.pre{opacity:0;transform:translateY(18px)}
+[class*=fam] b,[class*=fam] em,.sec>h2,.sec h2,.block h2,.note,.ann,.fam b,.fam em,.addr,.venue,.lunar,.thanks p,.hint{text-wrap:balance}
 .guest{font:italic 500 18px var(--serif);color:var(--soft);margin-top:10px}
 .guest b{font-style:normal;color:var(--accent)}
 .ph{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.55),transparent 55%),linear-gradient(165deg,var(--ph1),var(--ph2));display:grid;place-items:end center}
@@ -262,7 +263,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .grid span{height:34px;display:grid;place-items:center;font-size:14px}
 .grid .h{font-size:11px;font-weight:600;color:var(--gold);height:24px}
 .grid .wd{position:relative;color:var(--accent-ink);font-weight:700}
-.grid .wd svg{position:absolute;width:39px;height:36px;color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.grid .wd svg{position:absolute;width:39px;height:36px;color:var(--accent);animation:pulse 3.4s ease-in-out infinite}
 .grid .wd i{position:relative;font-style:normal}
 .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;font:600 14.5px var(--sans);text-decoration:none;border:1px solid var(--accent);color:var(--accent);background:transparent}
@@ -273,7 +274,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .map{position:relative;margin:22px auto 0;max-width:360px;aspect-ratio:1.5;border-radius:14px;overflow:hidden;border:1px solid var(--line2)}
 .map svg{width:100%;height:100%;display:block}
 .map .m0{fill:var(--map0,#efe6d8)}.map .m1{fill:#d9e2d4}.map .m2{fill:#cfdde3}.map .m3{stroke:#fff}.map .m4{fill:rgba(0,0,0,.07)}
-.map svg.pin{position:absolute;left:58%;top:42%;width:34px;height:44px;margin:-44px 0 0 -17px;color:var(--accent);animation:drop 1.8s ease-in-out infinite}
+.map svg.pin{position:absolute;left:58%;top:42%;width:34px;height:44px;margin:-44px 0 0 -17px;color:var(--accent);animation:drop 3.8s ease-in-out infinite}
 .place+.place{margin-top:30px;padding-top:26px;border-top:1px solid var(--line2)}
 .gmap{margin:16px auto 0;max-width:380px;aspect-ratio:1.35;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 18px 30px -22px rgba(0,0,0,.35);background:var(--bg2)}
 .gmap iframe{width:100%;height:100%;border:0;display:block}
@@ -296,21 +297,22 @@ button{font:inherit;cursor:pointer;color:inherit}
 .s-book>h2{color:var(--hl)}
 .s-book .btn.solid{background:var(--block-ink);color:var(--block);border-color:var(--block-ink)}
 .wish-list{height:300px;overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.wish-list.it{height:auto;-webkit-mask-image:none;mask-image:none}
 .wish-roll{display:flex;flex-direction:column;gap:10px;animation:roll var(--rollT,40s) linear infinite}
 .wish-list:hover .wish-roll{animation-play-state:paused}
 .wish{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:left}
 .wish b{color:var(--hl);font:700 16px var(--serif)}
 .wish p{font-size:14.5px;opacity:.92;margin-top:2px}
 .s-gift{padding-bottom:40px}
-.box{position:relative;display:block;width:150px;height:170px;margin:30px auto 0;border:0;background:none;padding:0;animation:bob 2.6s ease-in-out infinite}
+.box{position:relative;display:block;width:150px;height:170px;margin:30px auto 0;border:0;background:none;padding:0;animation:bob 5.6s ease-in-out infinite}
 .box .base{position:absolute;left:12px;right:12px;bottom:14px;height:96px;background:var(--box,var(--accent));border-radius:4px;box-shadow:inset 0 -18px 30px rgba(0,0,0,.18)}
 .box .lid{position:absolute;left:4px;right:4px;top:46px;height:30px;background:var(--box,var(--accent));filter:brightness(1.12);border-radius:4px}
 .box .rib{position:absolute;left:50%;width:20px;margin-left:-10px;top:46px;bottom:14px;background:linear-gradient(90deg,#b8894a,#f1d9a4,#b8894a)}
 .box .bow{position:absolute;left:50%;top:18px;width:70px;height:34px;margin-left:-35px;fill:#d9b06c;stroke:#9c7434}
-.box .shadow{position:absolute;left:30px;right:30px;bottom:0;height:10px;border-radius:50%;background:rgba(0,0,0,.18);animation:shad 2.6s ease-in-out infinite}
-.box .lidgrp{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.box .shadow{position:absolute;left:30px;right:30px;bottom:0;height:10px;border-radius:50%;background:rgba(0,0,0,.18);animation:shad 5.6s ease-in-out infinite}
+.box .lidgrp{position:absolute;inset:0;transition:transform .9s cubic-bezier(.22,.61,.24,1)}
 .box.opened .lidgrp{transform:translateY(-36px) rotate(-14deg)}
-.hint{margin-top:10px;font:italic 500 17px var(--serif);color:var(--soft);animation:hintP 2s ease-in-out infinite}
+.hint{margin-top:10px;font:italic 500 17px var(--serif);color:var(--soft);animation:hintP 3.6s ease-in-out infinite}
 .spark{position:absolute;width:10px;height:10px;background:var(--gold2);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.6s ease-in-out infinite;pointer-events:none}
 .thanks{padding:30px 24px 100px;text-align:center}
 .thanks p{font:italic 500 19px/1.5 var(--serif);color:var(--soft);max-width:30ch;margin:0 auto}
@@ -370,7 +372,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .cp{margin:0}.cp .ph{aspect-ratio:.75;border-radius:999px 999px 14px 14px;box-shadow:0 18px 30px -18px rgba(0,0,0,.45)}
 .cp figcaption{margin-top:10px}.cp small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
 .cp b{display:block;font:400 26px/1.2 var(--script);color:var(--accent)}
-.cph svg{width:26px;height:24px;color:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+.cph svg{width:26px;height:24px;color:var(--accent);animation:pulse 3.4s ease-in-out infinite}
 .st{list-style:none;margin:26px auto 0;padding:0;max-width:360px;position:relative;text-align:left}
 .st::before{content:"";position:absolute;left:64px;top:8px;bottom:8px;width:1px;background:var(--line2)}
 .st li{display:grid;grid-template-columns:52px 26px minmax(0,1fr);gap:0 0;padding:12px 0}
@@ -426,10 +428,10 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .gp{margin:0;padding:8px 8px 30px;background:#fff;box-shadow:0 14px 26px -16px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}
 .gp .ph{aspect-ratio:.85}
 .gp:nth-child(3n+1){grid-column:span 2;width:78%;justify-self:center}.gp:nth-child(3n+1) .ph{aspect-ratio:1.25}
-@keyframes pulse{50%{transform:scale(1.08)}}
-@keyframes drop{50%{transform:translateY(-8px)}}
+@keyframes pulse{50%{transform:scale(1.045)}}
+@keyframes drop{50%{transform:translateY(-4px)}}
 @keyframes roll{to{transform:translateY(-50%)}}
-@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes shad{50%{transform:scaleX(.8);opacity:.6}}
 @keyframes hintP{50%{opacity:.45}}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
@@ -540,6 +542,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     let wishes = (o.wishes && o.wishes.length ? o.wishes.map(w => [w.name, w.msg]) : (LIVE ? [] : d.sampleWishes || []));
     const drawW = () => {
       const roll = $("#roll"); if (!roll) return;
+      roll.parentElement.classList.toggle("it", wishes.length < 3);
       if (!wishes.length) { roll.style.animation = "none"; roll.innerHTML = `<div class="wish"><p>Hãy là người đầu tiên gửi lời chúc!</p></div>`; return; }
       const h = wishes.map(([n, m]) => `<div class="wish"><b>${esc(n)}</b><p>${esc(m)}</p></div>`).join("");
       roll.style.animation = wishes.length < 3 ? "none" : ""; roll.innerHTML = wishes.length < 3 ? h : h + h;

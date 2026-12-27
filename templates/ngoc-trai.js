@@ -28,7 +28,7 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
 .block>.np.pk{width:84px;right:-30px;top:-42px}
 .block>.np.sw{width:78%;left:11%;top:-14px;opacity:.95}
 .tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
-.box{width:170px;height:186px;background:url('${L("decorations", "pearl-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
+.box{width:170px;height:186px;background:url('${L("decorations", "pink-gift-closed")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
 .thanks::after{content:"";display:block;width:min(80%,320px);aspect-ratio:860/276;margin:20px auto 0;background:url('${L("decorations", "pearl-swag")}') center/contain no-repeat}
 /* màn mở */
 .cover{position:fixed;inset:0;z-index:60;overflow:hidden;background:#fff}
@@ -90,7 +90,17 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
 .who{font-size:clamp(34px,10vw,44px)}
 .and{color:#fff;opacity:.8}
 .slide .ph{border-radius:999px 999px 10px 10px}
-.thanks .sig{color:var(--accent)}`,
+.thanks .sig{color:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.page{background:linear-gradient(rgba(252,248,245,.5),rgba(252,248,245,.5)),url('${TXL.lib("backgrounds","ivory-pearl-paper")}') center top/100% auto repeat-y}.hero{background:none}
+.block{--hl:#a24c69;--gold:#b08d5c;--line:rgba(176,141,92,.32);color:#6b4853;background:radial-gradient(90% 60% at 50% 42%,rgba(255,252,249,.94),rgba(255,250,246,.72) 70%,rgba(255,250,246,.5)),url('${TXL.lib("backgrounds","ivory-satin")}') center/cover;box-shadow:0 26px 60px -34px rgba(150,100,110,.55),0 2px 10px rgba(150,100,110,.08);border-radius:150px 150px 22px 22px;padding-top:74px}
+.block::before{border-radius:142px 142px 16px 16px;border-color:rgba(176,141,92,.38)}
+.block .btn{border-color:var(--accent);color:var(--accent)}.block .btn.solid{background:var(--accent);color:#fff}.block .cal{background:rgba(255,255,255,.72)}.block .split div{border-color:rgba(176,141,92,.4);background:rgba(255,255,255,.4)}
+.s-book{--hl:#a24c69;color:#6b4853;background:linear-gradient(rgba(255,248,246,.66),rgba(255,248,246,.66)),url('${TXL.lib("backgrounds","romantic-pink-silk")}') center/cover}${TXL.catMep(".s-book","song",3,46)}
+.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}.wish{background:rgba(255,255,255,.62);border-color:rgba(180,99,122,.2)}
+.s-couple>h2::after,.s-album>h2::after,.s-venue>h2::after,.s-tl>h2::after{display:none}
+.sec{padding-block:48px}.duo .ph{border-radius:90px 90px 6px 6px}
+.block h2,.s-book>h2{color:#a24c69!important}.block .ann{color:#6b4853!important}.block .and{color:#b08d5c!important;opacity:1}.block small,.block .role,.block .fam small{color:#9a7647!important;opacity:1}.block .lunar{color:#7d5a63!important}.block .yr,.block .datebox .s{color:#6b4853}.cp small,.plabel{color:#94713f!important}`,
     script: `document.addEventListener("DOMContentLoaded",function(){var I=function(n,c){return '<img class="np '+c+'" src="assets/lib/img/'+n+'.webp" alt="" aria-hidden="true" loading="lazy">'};document.querySelectorAll(".block").forEach(function(b,i){if(i%2==0)b.insertAdjacentHTML("afterbegin",I("flowers/blush-peony-pearl","pk"))})});`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);

@@ -6,10 +6,10 @@
 (function () {
   const A = window.TXL;
   const BASE = {
-    outer: "#cfe2ec", bg: "#f8f5ee", bg2: "#edf3f6", ink: "#1c2b40", soft: "#5e6b7c", accent: "#e2574c", "accent-ink": "#ffffff",
-    gold: "#d9a441", gold2: "#f3dfae", hl: "#ffffff", block: "#1c2b40", "block-ink": "#f8f5ee", line: "rgba(28,43,64,.14)", line2: "#d8dee3",
-    ph1: "#dfe8ee", ph2: "#b5c6d2", radius: "14px", map0: "#edf3f6", sky1: "#b9dcf0", sky2: "#eef7fc", paper: "#ffffff",
-    serif: '"Be Vietnam Pro",system-ui,sans-serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Dancing Script",cursive', mono: '"IBM Plex Mono",ui-monospace,monospace',
+    outer: "#cfe2ec", bg: "#f8f5ee", bg2: "#edf3f6", ink: "#33404f", soft: "#737c86", accent: "#b0654f", "accent-ink": "#ffffff",
+    gold: "#b08d57", gold2: "#f3dfae", hl: "#ffffff", block: "#33404f", "block-ink": "#f8f5ee", line: "rgba(28,43,64,.14)", line2: "#d8dee3",
+    ph1: "#dfe8ee", ph2: "#b5c6d2", radius: "14px", map0: "#edf3f6", sky1: "#c3d8e4", sky2: "#f4f3ec", paper: "#ffffff",
+    serif: '"Cormorant Garamond",Georgia,serif', sans: '"Be Vietnam Pro",system-ui,sans-serif', script: '"Dancing Script",cursive', mono: '"IBM Plex Mono",ui-monospace,monospace',
     petals: "rgba(255,255,255,.95),rgba(226,87,76,.55),rgba(217,164,65,.6)", confetti: "#e2574c,#1c2b40,#d9a441,#ffffff"
   };
   const VARIANTS = [
@@ -36,7 +36,7 @@
     style: "hien-dai",
     color: v.color,
     badge: v.badge || "Mới",
-    fonts: "family=Be+Vietnam+Pro:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Dancing+Script:wght@600",
+    fonts: "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Dancing+Script:wght@600",
     palette: P,
     anim: { open: "ticket", ambient: "", gallery: "strip", burst: true },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
@@ -168,7 +168,28 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
 .thanks .sig{margin-top:10px;font:600 42px/1.2 var(--script);color:var(--accent)}
 .thanks .end{margin-top:18px;font:500 11px var(--mono);letter-spacing:.22em;color:var(--ink)}
 .foot{max-width:240px;aspect-ratio:.72;margin:0 auto 26px;border-radius:46%/36%;overflow:hidden;box-shadow:0 0 0 12px #eef2f5,0 20px 40px -18px rgba(28,43,64,.55)}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cb-sd{${TXL.nen("var(--ink)","van-vai",.1)}}${TXL.catMep(".cb-sd","song",3,50)}
+.s-book{${TXL.nen("var(--bg2)","van-giay",.4)}}${TXL.catMep(".s-book","song",6,48)}
+.hero{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent);padding-bottom:90px}
+.cb-win{box-shadow:0 34px 60px -30px rgba(28,43,64,.5),inset 0 2px 3px rgba(255,255,255,.9)}
+.cb-post{background:url('${TXL.lib("backgrounds","ivory-cotton-paper")}') center/cover}
+.cb-post::before{background:url('${TXL.lib("decorations","stamp-2")}') center/contain no-repeat;-webkit-mask:none;mask:none;width:62px;height:80px;opacity:1;filter:drop-shadow(0 3px 5px rgba(28,43,64,.25));transform:rotate(4deg)}
+.cb-post p{padding-right:78px}
+.cb-stamps li{border-style:solid;border-width:1.5px;opacity:.94}
+${TXL.quaCss("kraft-gift")}${TXL.icoCss}
+.cb-h h2{font:500 38px/1.15 var(--serif);letter-spacing:0}.cb-h .tag,.cb-sd .cb-h .tag{background:none;padding:0;color:var(--accent);letter-spacing:.3em}.cb-sd .cb-h .tag{color:#e0b9a4}
+.hero h1,.hero .nm,.cb-names{font:500 clamp(48px,14vw,60px)/1.05 var(--serif)!important;letter-spacing:0!important}
+.hero{background:url('${TXL.lib("nga","suong")}') -70px 40px/150% auto no-repeat,url('${TXL.lib("nga","suong")}') 60px 520px/150% auto no-repeat,linear-gradient(${P.sky1},#eae9e2 70%,${P.bg})}.thanks{background:url('${TXL.lib("nga","suong")}') -60px 20px/150% auto no-repeat,linear-gradient(${P.bg},${P.sky1} 60%,#e7ebe9)}
+.count div{background:rgba(255,255,255,.55)!important;color:var(--ink)!important;box-shadow:0 0 0 1px rgba(51,64,79,.12)!important;border-radius:4px!important}.count b{font:500 30px/1 var(--serif)!important;color:var(--ink)!important}.count div::after,.count div::before{display:none!important}
+.page b{font-weight:600}
+.count span{color:var(--soft)!important}.cb-who{font:500 clamp(34px,10vw,42px)/1.15 var(--serif)}.cb-tix .tt{font:500 27px/1.2 var(--serif)}
+.cb-fam small{background:none;color:var(--accent);padding-top:14px}.cb-fam>div,.cb-pass figure,.cb-tix article{background:linear-gradient(rgba(255,254,251,.7),rgba(255,254,251,.7)),url('${TXL.lib("backgrounds","ivory-pearl-paper")}') center/cover;box-shadow:0 22px 40px -30px rgba(51,64,79,.45)}.cb-fam>div,.cb-pass figure,.cb-tix article{border-radius:6px}.cb-pass .ph{border-radius:3px}
+.cb-stamps li{background:rgba(255,254,250,.4)}.cb-stamps .y{font:500 34px/1 var(--serif)}
+.cb-board{background:rgba(16,24,34,.35);box-shadow:none;border-radius:6px}.cb-board .fl{background:linear-gradient(#f6f1e6 50%,#ece5d6 50%);color:#33404f;font:500 40px/1 var(--serif);border-radius:3px}.cb-board .fl::after{border-top:1px solid rgba(51,64,79,.18)}
+.cb-sd .cal{border-radius:6px}.gsi .ph,.g-strip .gsi{border-radius:4px}`,
     cover: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
@@ -244,7 +265,7 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
             <div class="foot2"><span>TX${String(i + 1).padStart(2, "0")} · THÂN MỜI</span>${bars}</div></article>`; }).join("")}</div></section>`;
       },
       album: W("album", "Khoảnh khắc", "Album"),
-      timeline: W("timeline", "Lịch trình chuyến bay", "Lịch trình"),
+      timeline: c => TXL.icoLich(W("timeline", "Lịch trình chuyến bay", "Lịch trình")(c), c, "ivory"),
       dress: W("dress", "Trang phục", "Dress code"),
       rsvp: c => c.sec.rsvp(c.d),
       wishes: W("wishes", "Gửi lời chúc", "Sổ lưu bút"),

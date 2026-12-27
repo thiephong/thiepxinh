@@ -11,7 +11,7 @@
   const the = (id, sec, x, y, w, hh, f) => sh(id, sec, x, y, w, hh, { fill: f || "rgba(255,255,255,.86)", radius: 26 }, { name: "Thẻ", z: 2, cls: "gt-the", ...A("fade-up", 0, 1.1) });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay", mep: "song",
       fonts: "family=Unbounded:wght@400;600;700&family=Lexend:wght@300;400;500;600;700&family=Pangolin", bg: { color: KEM },
       theme: { outer: "#d9cdf1", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: TI, "accent-ink": "#fff", hl: "#e6dcfa", gold: HO, petals: "#c9b6ee,#ef9ac0,#ffffff", confetti: "#6a4bb0,#ef9ac0,#c9b6ee", line: "#ddd2f3", block: "#fff", "block-ink": INK, serif: UN, sans: LX },
       opening: { type: "stage", hold: 1400 }, ambient: { type: "rise" }, gallery: "stack",

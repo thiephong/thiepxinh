@@ -159,7 +159,19 @@ body{background:${A.grain(.08, "0,0,0")},radial-gradient(ellipse at 50% 30%,${P.
 .thanks .sig{margin-top:10px;font:400 50px/1.1 var(--script);color:#fff2cf;text-shadow:0 0 14px rgba(255,200,90,.4)}
 .thanks .end{margin-top:18px;font:400 11px var(--sans);letter-spacing:.4em;color:var(--gold2)}
 .foot{width:60%;aspect-ratio:.78;margin:0 auto 26px;border-radius:50%;padding:8px;background:linear-gradient(135deg,#8a6526,${P.gold2} 30%,#a57b33 55%,${P.gold2})}.foot .ph{border-radius:50%}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.page{background:linear-gradient(rgba(251,244,231,.4),rgba(251,244,231,.4)),url('${TXL.lib("backgrounds","ivory-cotton-paper")}') center top/100% auto repeat-y}
+.hero .val,.thanks .val,.ct-top{height:112px;background:url('${TXL.lib("mn","man")}') 50% 100%/auto 100%;-webkit-mask:none;mask:none;filter:saturate(.82) brightness(.86) drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.ct-top::after{display:none}
+.hero .side,.ct-l,.ct-r{background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 40%,rgba(0,0,0,.4)),url('${TXL.lib("mn","man")}') 30% 0/auto 128%}.hero .side>*,.ct-l>*,.ct-r>*{display:none}.hero .side{filter:saturate(.8) brightness(.78)}
+.hero .tie{background:linear-gradient(180deg,#e9cd8c,#9c742f);height:6px;opacity:.9}
+.hero,.thanks{background:radial-gradient(70% 50% at 50% 36%,rgba(255,214,150,.2),transparent 75%),#1b080b}.rn-sd{background:radial-gradient(70% 40% at 50% 30%,rgba(255,214,150,.16),transparent 75%),#1f0a0d}
+${TXL.catMep(".rn-sd","vom",2,56)}
+.rn-tk{background:url('${TXL.lib("decorations","gold-ticket")}') center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5));max-width:344px;padding:58px 54px 54px}.rn-tk .k{display:none}.rn-tk::before,.rn-tk::after{display:none}.rn-tk .dd{font-size:70px}.rn-tk .dw{margin-top:2px;font-size:18px}.rn-tk .ln{font-size:12.5px;line-height:1.35;text-wrap:balance}
+.s-book{${TXL.nen("var(--bg2)","van-giay",.3)}}${TXL.catMep(".s-book","song",15,46)}
+.rn-pl article{background:url('${TXL.lib("backgrounds","ivory-cotton-paper")}') center/cover;outline:0;border-color:rgba(176,133,66,.45);box-shadow:0 24px 44px -34px rgba(80,40,10,.55)}.sec:not(.rn-sd) .lbl,.rn-pl .tm{color:#94692b!important}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

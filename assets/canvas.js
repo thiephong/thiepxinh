@@ -39,6 +39,7 @@
   /* mặt nạ tan mép (gradient) — ảnh cưới hoà vào nền */
   TXC.FADES = {
     "fade-bottom": ["linear-gradient(to bottom,#000 68%,transparent 98%)"],
+    "fade-tb": ["linear-gradient(to bottom,transparent 0,#000 20%,#000 68%,transparent 98%)"],
     "fade-edges": ["linear-gradient(to bottom,transparent 0,#000 12%,#000 74%,transparent 98%)", "linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%)"],
     "fade-left-bottom": ["linear-gradient(to bottom,#000 66%,transparent 97%)", "linear-gradient(to right,transparent 0,#000 22%)"],
     "fade-oval": ["radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)"]
@@ -179,13 +180,13 @@
     const a = L.anim || {}, ai = a.in || {}, lp = a.loop || {};
     const flip = (L.flipX || L.flipY) ? `transform:scale(${L.flipX ? -1 : 1},${L.flipY ? -1 : 1})` : "";
     let h = `<div class="cv-c" style="${flip}">${inner}</div>`;
-    if (lp.type === "sway") h = `<div class="cv-fill" data-sway style="--sa:${num(lp.amp, 1.5)}deg;--so:${e(lp.origin || "50% 100%")}${lp.dur ? `;animation-duration:${lp.dur}s` : ""}">${h}</div>`;
+    if (lp.type === "sway") h = `<div class="cv-fill" data-sway style="--sa:${Math.min(num(lp.amp, 1.5), 3)}deg;--so:${e(lp.origin || "50% 100%")}${lp.dur ? `;animation-duration:${lp.dur}s` : ""}">${h}</div>`;
     else if (lp.type === "float") h = `<div class="cv-fill" data-bob${lp.amp || lp.dur ? ` style="${lp.amp ? `--ba:${num(lp.amp)}px;` : ""}${lp.dur ? `--sw:${num(lp.dur) / 2}s` : ""}"` : ""}>${h}</div>`;
     else if (lp.type === "twinkle") h = `<div class="cv-fill cv-twk" style="animation-duration:${num(lp.dur, 3)}s;animation-delay:-${(i * .37 % 3).toFixed(2)}s">${h}</div>`;
     else if (lp.type === "spin") h = `<div class="cv-fill cv-spin" style="animation-duration:${num(lp.dur, 6)}s">${h}</div>`;
     else if (lp.type === "shine") { const u = (L.props || {}).src ? TXC.src(L.props.src) : ""; h = `${h}<div class="cv-shine" style="${u ? `-webkit-mask:url('${e(u)}') center/${(L.props || {}).fit === "fill" ? "100% 100%" : (L.props || {}).fit === "cover" ? "cover" : "contain"} no-repeat;mask:url('${e(u)}') center/${(L.props || {}).fit === "fill" ? "100% 100%" : (L.props || {}).fit === "cover" ? "cover" : "contain"} no-repeat;` : ""}--shd:${num(lp.dur, 5)}s" aria-hidden="true"></div>`; }
     else if (lp.type === "pulse") h = `<div class="cv-fill cv-pulse"${lp.dur ? ` style="animation-duration:${lp.dur}s"` : ""}>${h}</div>`;
-    if (ai.type && ai.type !== "none") h = `<div class="cv-fill" data-a="${e(ANIM[ai.type] || ai.type)}"${ai.delay ? ` data-d="${Math.round(ai.delay * 1000)}"` : ""}${ai.dur ? ` data-t="${Math.round(ai.dur * 1000)}"` : ""}>${h}</div>`;
+    if (ai.type && ai.type !== "none") h = `<div class="cv-fill" data-a="${e(ANIM[ai.type] || ai.type)}"${ai.delay ? ` data-d="${Math.round(ai.delay * 1000)}"` : ""}${ai.dur ? ` data-t="${Math.round(ai.dur * 1150)}"` : ""}>${h}</div>`;
     /* màn mở "stage": lớp ở bìa có trạng thái đầu (pre) và trạng thái khi mở (open); đơn vị px, độ, giây */
     if ((a.open || a.pre) && !ctx.o.edit) h = `<div class="cv-fill cv-op" data-o="${e(JSON.stringify(a.open || {}))}" style="${opCss(a.pre || {}, a.open || {})}">${h}</div>`;
     if (L.link && !ctx.o.edit) h = `<button class="cv-link" type="button" data-go="${e(L.link)}" aria-label="${e(L.linkLabel || "Tới mục này")}">${h}</button>`;
@@ -199,6 +200,30 @@
     if (!b) return "";
     const img = TXC.src(b.image);
     return [b.color && `background-color:${b.color}`, img && `background-image:url('${img}')`, img && `background-size:${b.size || "cover"}`, img && `background-repeat:${b.repeat || "no-repeat"}`, img && `background-position:${b.position || "center"}`].filter(Boolean).join(";");
+  };
+
+  /* ---------- chất liệu nền và mép chuyển mục ----------
+     page.tex: "van-giay" | "van-vai": phủ vân giấy/vải + ánh sáng nhẹ lên MỌI mục chỉ có màu phẳng.
+     page.mep: "song" (lượn mềm) | "xe" (giấy xé) | "vom" (vòm cong) | "mo" (tan dần) | "tan" (ảnh nền hiện dần); mepBg: màu mép khi nền mục vẽ bằng lớp hình: mép tự nhiên ở chỗ hai mục khác nền. Mục nào đã có dải ren, mây, lá… thì đặt mep: "" */
+  const toi = c => { const m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return false; const n = parseInt(m[1], 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 120; };
+  const nenCss = (b, pg) => {
+    if (b && b.grad) return `background:${b.grad}`;
+    if (!b || !b.color || TXC.src(b.image) || !(pg && pg.tex)) return bgCss(b);
+    const u = TXC.src("lib:textures/" + pg.tex), d = toi(b.color);
+    return `background-color:${b.color};background-image:radial-gradient(110% 460px at 50% 0,rgba(255,255,255,${d ? .1 : .34}),transparent 72%),url('${u}');background-size:100% 100%,430px auto;background-blend-mode:normal,soft-light`;
+  };
+  TXC.mep = (k, n) => window.TXL ? TXL.mep(k, n) : "none";
+  const mepHTML = (design, s) => {
+    const pg = design.page, S = design.sections.filter(x => !x.hidden || x === s), i = S.indexOf(s), kind = s.mep != null ? s.mep : pg.mep;
+    if (!kind || i < 1) return "";
+    const key = x => x.bg ? (x.bg.color || "") + (x.bg.image || "") : "", me = key(s), tr = key(S[i - 1]);
+    if (me === tr) return "";
+    /* "tan": mục có ảnh nền thì đầu mục hiện dần từ màu của mục trước */
+    if (kind === "tan") { const c = (S[i - 1].bg || pg.bg || {}).color || "#fff"; return `<i class="cv-mep" aria-hidden="true" style="top:0;height:170px;background:${e(c)};-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.6) 34%,transparent);mask-image:linear-gradient(#000,rgba(0,0,0,.6) 34%,transparent)"></i>`; }
+    const css = nenCss(s.mepBg ? { color: s.mepBg } : s.bg || pg.bg, pg), H = kind === "vom" ? 72 : kind === "mo" ? 96 : kind === "xe" ? 44 : 52;
+    const st = (m, h, top, x) => `${s.mepZ ? `z-index:${num(s.mepZ)};` : ""}top:${top}px;height:${h}px;${css};${x || ""}-webkit-mask:${m} 0 0/100% 100% no-repeat;mask:${m} 0 0/100% 100% no-repeat`;
+    return (kind === "xe" ? `<i class="cv-mep" aria-hidden="true" style="${e(st(TXC.mep("xe", i + 20), H, -H - 3, "background:#fffdf8;opacity:.8;"))}"></i>` : kind === "song" ? `<i class="cv-mep" aria-hidden="true" style="${e(st(TXC.mep("song", i + 20), H, -H - 9, "opacity:.38;"))}"></i>` : "")
+      + `<i class="cv-mep" aria-hidden="true" style="${e(st(TXC.mep(kind, i), H, 1 - H))}"></i>`;
   };
 
   /* ---------- section ---------- */
@@ -226,21 +251,21 @@
     if (s.type === "flow") {
       const body = (s.widgets || []).map(k => TXC.widget(k, ctx)).join("\n");
       if (!body.trim() && !ctx.o.edit) return "";
-      return `<section class="cv-sec cv-flow${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="${e(bgCss(s.bg))};padding:${px(num((s.pad || [])[0], 0))} 0 ${px(num((s.pad || [])[1], 0))}">${lay}<div class="cv-body">${body.trim() ? body : `<p class="cv-nowidget">Tiện ích ${e((s.widgets || []).join(", ") || "(chưa có)")} đang ẩn vì thiệp chưa có dữ liệu cho phần này</p>`}</div></section>`;
+      return `<section class="cv-sec cv-flow${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="${e(nenCss(s.bg, design.page))};padding:${px(num((s.pad || [])[0], 0))} 0 ${px(num((s.pad || [])[1], 0))}">${mepHTML(design, s)}${lay}<div class="cv-body">${body.trim() ? body : `<p class="cv-nowidget">Tiện ích ${e((s.widgets || []).join(", ") || "(chưa có)")} đang ẩn vì thiệp chưa có dữ liệu cho phần này</p>`}</div></section>`;
     }
-    return `<section class="cv-sec cv-free${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="height:${px(s.h || 600)};${e(bgCss(s.bg))}">${lay}</section>`;
+    return `<section class="cv-sec cv-free${ed}${s.cls ? " " + e(s.cls) : ""}" data-sid="${e(s.id)}" style="height:${px(s.h || 600)};${e(nenCss(s.bg, design.page))}">${mepHTML(design, s)}${lay}</section>`;
   };
   TXC.cover = (design, ctx) => {
     const c = design.cover;
     if (!c || ctx.o.edit) return "";
     const ls = design.layers.filter(L => L.sec === "cover");
-    return `<div class="cover cv-cover" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(bgCss(c.bg))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
+    return `<div class="cover cv-cover" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
   };
   TXC.body = (design, ctx) => {
     ctx.design = design;
     /* chế độ chỉnh sửa: bìa hiện như một section đầu tiên (id "cover") để kéo thả được */
     const cov = ctx.o.edit && design.cover ? `<section class="cv-sec cv-free cv-coversec" data-sid="cover" style="height:${px(design.cover.h || 760)};${e(bgCss(design.cover.bg))}">${design.layers.filter(L => L.sec === "cover").map((L, i) => TXC.layer(L, i, ctx)).join("")}</section>` : "";
-    return `<div class="cv${ctx.o.edit ? " cv-edit" : ""}" style="${e(bgCss(design.page.bg))}">${cov}${design.sections.map(s => { try { return TXC.section(design, s, ctx); } catch (er) { console.error("section " + s.id, er); return ""; } }).join("\n")}</div>`;
+    return `<div class="cv${ctx.o.edit ? " cv-edit" : ""}" style="${e(nenCss(design.page.bg, design.page))}">${cov}${design.sections.map(s => { try { return TXC.section(design, s, ctx); } catch (er) { console.error("section " + s.id, er); return ""; } }).join("\n")}</div>`;
   };
 
   /* dựng lại 1 layer / 1 section (trình thiết kế) */
@@ -260,11 +285,12 @@
 .page{max-width:none;background:transparent;box-shadow:none}
 .cv{width:${W}px;zoom:var(--k,1);margin:0 auto;position:relative;z-index:0;overflow:hidden}
 .cv-sec{position:relative;width:${W}px}
+.cv-mep{position:absolute;left:0;right:0;z-index:0;pointer-events:none}
 .cv-flow>.cv-body{position:relative;z-index:5}
 .cv-l{position:absolute;box-sizing:border-box}
 .cv-fill,.cv-c{width:100%;height:100%}
 .cv-text{width:100%;height:100%;display:flex;align-items:center;flex-wrap:wrap;align-content:center;white-space:normal;overflow-wrap:break-word}
-.cv-text>span{display:block;width:100%}
+.cv-text>span{display:block;width:100%;text-wrap:balance}
 .cv-text p{margin:0;width:100%}
 .cv-img,.cv-framed{position:relative;width:100%;height:100%;overflow:hidden}
 .cv-img.deco{overflow:visible}

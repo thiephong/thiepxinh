@@ -188,7 +188,10 @@ body{background:${RED};font-family:var(--body)}
 .ch-pl article .psp{position:absolute;z-index:2;width:96px;right:-14px;top:-14px;pointer-events:none}
 .tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
 .box{width:170px;height:186px;background:url('${L("decorations", "red-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.ch-sd,.s-book{margin-block:-14px}${TXL.catMep(".ch-sd","song",11,50)}${TXL.catMep(".s-book","song",14,50)}${TXL.catMep(".thanks","song",17,50,"t")}.thanks{padding-top:96px;padding-bottom:120px;margin-bottom:0}
+.wish{color:var(--ink)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chRough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>

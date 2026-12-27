@@ -13,7 +13,7 @@
 
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Yeseva+One&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Charm:wght@400;700&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: CREAM },
       theme: { outer: "#4a0a0b", bg: CREAM, bg2: "#f8e6c4", ink: INK, soft: "#a5806a", accent: RED, "accent-ink": "#fff3d6", hl: "#f9e0b6", gold: "#c18a35", petals: "#e9b949,#d33b2c,#f6dc9a", confetti: "#e9c26d,#c5281f,#fff1cc", line: "#ecd3a6", block: "#fffaf0", "block-ink": INK, serif: YE, sans: SA },

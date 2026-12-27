@@ -11,7 +11,7 @@
   const dem = (n, d) => [sh("c-d" + n, "cover", 85, 270, 260, 260, { fill: "radial-gradient(circle,transparent 0 60%,rgba(243,227,198,.9) 60% 61.5%,transparent 61.5% 68%,rgba(243,227,198,.9) 68% 69%,transparent 69%)" }, { name: "Vòng đếm " + n, z: 8, cls: "rc-d rc-d" + n }), tx("c-n" + n, "cover", 85, 270, 260, 260, String(n), Object.assign({}, h, { size: 150, color: KEM }), { z: 9, cls: "rc-d rc-d" + n })];
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay",
       fonts: "family=Cormorant+Infant:ital,wght@0,500;0,600;0,700;1,500&family=Oswald:wght@400;500;600;700&family=Charm:wght@400;700", bg: { color: NEN },
       theme: { outer: "#0f0a07", bg: NEN, bg2: "#2b1f17", ink: KEM, soft: "#a88c6e", accent: DO, "accent-ink": "#fff", hl: "#4a3424", gold: DONG, petals: "#d29a5c,#f3e3c6,#8a5a34", confetti: "#d29a5c,#f3e3c6,#a63a22", line: "#4a3626", block: "#f7ead1", "block-ink": NAU, serif: CI, sans: OS },
       opening: { type: "stage", hold: 2500 }, ambient: { type: "dust" }, gallery: "strip",

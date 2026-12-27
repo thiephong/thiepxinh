@@ -215,7 +215,11 @@ ${K ? "" : `.box{width:170px;height:186px;background:url('${L("decorations", "kr
 .bk-face .tx-pk.bkf{position:absolute;right:-10%;bottom:-8%;width:74%}
 .bk-face img.kn-fl.bkf{position:absolute;left:auto;right:-14%;bottom:4%;width:86%;transform:rotate(-14deg)}
 ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;width:50%;transform:scaleX(-1) rotate(6deg)}.s-inv .tx-pk{position:absolute;width:160px;right:-48px;bottom:-56px;opacity:.95}.s-inv{padding-bottom:90px}.hero{padding-bottom:40px}` : ""}
-.music{background:var(--accent)}`,
+.music{background:var(--accent)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kn-duo .who{color:var(--ink);opacity:1}
+.s-book{${TXL.nen("rgba(255,253,247,.0)","van-giay",0)};background:none}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

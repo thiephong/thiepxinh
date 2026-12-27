@@ -149,7 +149,10 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .thanks .still{position:relative;height:150px;max-width:320px;margin:26px auto 0}
 .thanks .still .tt-bundle{left:8%;bottom:0;width:150px;transform:rotate(-14deg)}.thanks .still .tt-pen{right:2%;bottom:20px;width:200px;transform:rotate(-18deg)}
 .foot{aspect-ratio:.8;max-width:260px;border-radius:999px 999px 2px 2px}
-.music{background:var(--ink)}`,
+.music{background:var(--ink)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.s-book{${TXL.nen("var(--bg2)","van-giay",.3)}}${TXL.catMep(".s-book","xe",4,36)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

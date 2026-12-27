@@ -30,6 +30,39 @@
   A.paper = ({ tone = "#f4ecdd", grain = .06, tint = "60,40,20", fibers = 0, vignette = .08 } = {}) =>
     [A.grain(grain, tint), fibers ? A.fibers(fibers, tint) : "", vignette ? `radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(${tint},${vignette}))` : "", tone].filter(Boolean).join(",");
 
+  /* ---------- mép chuyển mục (mặt nạ): "song" lượn mềm | "xe" giấy xé | "vom" vòm cong | "mo" tan dần ---------- */
+  const MEP = {};
+  A.mep = (kind, seed) => MEP[kind + seed] || (MEP[kind + seed] = (() => {
+    if (kind === "vom") return `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 60' preserveAspectRatio='none'><path d='M0 60C70 18 140 1 215 1S360 18 430 60Z'/></svg>")}")`;
+    if (kind === "mo") return "linear-gradient(transparent,rgba(0,0,0,.18) 22%,rgba(0,0,0,.72) 66%,#000)";
+    let n = seed * 7919 + 13; const r = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+    const xe = kind === "xe", N = xe ? 74 : 5, P = [], a = r() * 6, b = r() * 6;
+    for (let i = 0; i <= N; i++) { const t = i / N; P.push([t * 430, xe ? 20 + Math.sin(t * 7 + a) * 5 + Math.sin(t * 17 + b) * 3.4 + (r() - .5) * 6.5 : 20 + Math.sin(t * 5.2 + a) * 13 + (r() - .5) * 12]); }
+    let d = `M0 60V${P[0][1].toFixed(1)}`;
+    if (xe) d += P.map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+    else for (let i = 1; i <= N; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; d += `C${m.toFixed(1)} ${P[i - 1][1].toFixed(1)} ${m.toFixed(1)} ${P[i][1].toFixed(1)} ${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)}`; }
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 60' preserveAspectRatio='none'><path d='${d}V60Z'/></svg>`)}")`;
+  })());
+  /* cắt mép trên/dưới của một mục nền màu trong mẫu CSS; canh: "tb" cả hai, "t" chỉ trên, "b" chỉ dưới */
+  A.catMep = (sel, kind = "xe", seed = 1, h = 40, canh = "tb") => {
+    const t = canh.includes("t"), b = canh.includes("b"), L = [];
+    const top = A.mep(kind, seed), bot = A.mepDuoi(kind, seed + 7);
+    if (t) L.push(`${top} 0 0/100% ${h}px no-repeat`);
+    L.push(`linear-gradient(#000,#000) 0 ${t ? h - 1 + "px" : 0}/100% calc(100% - ${(t ? h - 1 : 0) + (b ? h - 1 : 0)}px) no-repeat`);
+    if (b) L.push(`${bot} 0 100%/100% ${h}px no-repeat`);
+    return `${sel}{-webkit-mask:${L.join(",")};mask:${L.join(",")};margin-block:-${Math.round(h / 3)}px;padding-block:calc(64px + ${Math.round(h / 2)}px)}`;
+  };
+  A.mepDuoi = (kind, seed) => kind === "mo" ? "linear-gradient(#000,rgba(0,0,0,.72) 34%,rgba(0,0,0,.18) 78%,transparent)" : A.mep(kind, seed).replace(/%3Cpath%20/, "%3Cpath%20transform%3D'matrix(1%200%200%20-1%200%2060)'%20");
+  /* nền có vân cho mẫu CSS: màu + ánh sáng nhẹ + vân giấy/vải */
+  /* sang: độ sáng của quầng sáng phía trên */
+  A.nen = (color, tex = "van-giay", sang = .1) => `background:radial-gradient(120% 420px at 50% 0,rgba(255,255,255,${sang}),transparent 72%) 0 0/100% 100% no-repeat,url('${A.lib("textures", tex)}') 0 0/430px auto,${color};background-blend-mode:normal,soft-light`;
+  /* thay biểu tượng nét của lịch trình bằng hình minh hoạ thật: bo = "gold" | "ivory" | "burgundy" | "romantic-pink" */
+  const ICO = { rings: "rings", camera: "camera", cake: "cake", cheers: "cheers", dinner: "cheers", dance: "cheers", car: "car", music: "cheers" };
+  A.icoLich = (h, c, bo) => { let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h && h.replace(/<em class="ic">[\s\S]*?<\/em>/g, m => { const n = ICO[keys[k++]]; return n ? `<em class="ic"><img src="${A.lib("illustrations", bo + "-" + n)}" alt="" aria-hidden="true" loading="lazy"></em>` : m; }); };
+  A.icoCss = `.tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}`;
+  /* hộp quà ảnh thật thay hộp vẽ bằng khối phẳng */
+  A.quaCss = n => `.box{width:178px;height:190px;background:url('${A.lib("decorations", n)}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}`;
+
   /* ---------- dấu sáp ---------- */
   A.seal = ({ text = "", c1 = "#9b2b2b", c2 = "#5e1414", ink = "rgba(255,235,220,.55)", size = 84, seed = 1, font = "Georgia,serif" } = {}) => {
     const R = A.rng(seed), k = id("sl"), n = 16, pts = [];

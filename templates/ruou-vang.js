@@ -10,7 +10,7 @@
   const song = (id, y, col, z, d, t) => sh(id, "cover", -90, y, 610, 1240, { kind: "glass", path: SONG, fill: col, stroke: "none", blur: 0 }, { name: "Sóng rượu", z, anim: { open: { x: z % 2 ? -46 : 46, y: 1080, t, d, o: 1 } } });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-giay", mep: "xe",
       fonts: "family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Lovers+Quarrel&family=Lora:ital,wght@0,400;0,500;0,600;1,400", bg: { color: KEM },
       theme: { outer: "#dccabb", bg: KEM, bg2: "#fffaf3", ink: INK, soft: SO, accent: WI, "accent-ink": "#fff", hl: "#eed6cc", gold: GO, petals: "#6d1b2c,#a33a4a,#d9b9a0", confetti: "#6d1b2c,#c9a06a,#f1dccb", line: "#e2cbbb", block: "#fffaf3", "block-ink": INK, serif: FR, sans: LA },
       opening: { type: "stage", hold: 800 }, ambient: { type: "fall", sprites: [1, 2, 3, 4, 5].map(i => F("burgundy-petal-" + i)) }, gallery: "strip",

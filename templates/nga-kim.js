@@ -181,7 +181,11 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .ng-st::before{display:none}.ng-st .y,.ng-st b,.ng-st p{background:none}
 ${M.corner ? `.ng-sd .ng-cl{position:absolute;left:-14px;top:-10px;width:150px;margin:0}.thanks img.ng-cl{width:200px}` : ""}
 .thanks .ng-cl{display:block;width:70%;max-width:280px;margin:0 auto 18px}
-.music{background:var(--ink)}.music .disc{border-color:var(--gold2)}`,
+.music{background:var(--ink)}.music .disc{border-color:var(--gold2)}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ng-sd{background:linear-gradient(rgba(24,22,18,.12),rgba(24,22,18,.12)),url('${TXL.lib("backgrounds","charcoal-gold-paper")}') center/cover}${TXL.catMep(".ng-sd","vom",1,54)}
+.s-book{${TXL.nen("var(--bg2)","van-giay",.3)}}${TXL.catMep(".s-book","song",8,44)}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

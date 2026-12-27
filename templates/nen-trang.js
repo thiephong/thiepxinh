@@ -13,7 +13,7 @@
   const on = (i, o) => ({ anim: { pre: { s: .1, o: 0 }, open: Object.assign({ s: 1, o: 1, t: .45, d: i, od: i, to: .3 }, o) } });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { mep: "vom",
       fonts: "family=Mea+Culpa&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@400;500;600", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: KEM },
       theme: { outer: "#e4d8c2", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: GO, "accent-ink": "#fff", hl: "#f3e4c4", gold: GO, petals: "#ffffff,#f6e8cc,#e9d3a4", confetti: "#ffffff,#f3d99a,#d6b577", line: "#e6d9c0", block: "#fffdf8", "block-ink": INK, serif: CO, sans: SA },
       opening: { type: "stage", hold: 1300 }, ambient: { type: "rise" }, gallery: "coverflow",
@@ -24,7 +24,7 @@
     },
     cover: { bg: { color: TOI }, h: 932 },
     sections: [
-      { id: "s-hero", name: "Ánh nến", type: "free", h: 1240 }, { id: "s-two", name: "Quyển sách", type: "free", h: 720 }, { id: "s-time", name: "Ngày", type: "free", h: 990 }, { id: "s-toi", name: "Phòng tối", type: "free", h: 640, bg: { color: TOI } }, { id: "s-pics", name: "Ảnh", type: "free", h: 840 }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] },
+      { id: "s-hero", name: "Ánh nến", type: "free", h: 1240 }, { id: "s-two", name: "Quyển sách", type: "free", h: 720 }, { id: "s-time", name: "Ngày", type: "free", h: 990 }, { id: "s-toi", name: "Phòng tối", type: "free", h: 640, bg: { color: TOI } }, { id: "s-pics", name: "Ảnh", type: "free", h: 840, mep: "" }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] },
       { id: "s-venue", name: "Địa điểm", type: "free", h: 1080 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 660 }, { id: "s-gift", name: "Quà", type: "free", h: 470 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 980, bg: { color: TOI } }
     ],
     layers: [
@@ -34,7 +34,7 @@
 
       quang("h-q", "s-hero", -40, 240, 510, .55), pic("h-p", "s-hero", "photo.cover", 45, 60, 340, 520, 0, "arch", { fy: 10 }), lan("h-l1", "s-hero", -40, 440, 260), lan("h-l2", "s-hero", 212, 460, 260, 1), ...nen("h-n", "s-hero", 125, 520, 180), bd("h-n1", "s-hero", "first.short", 20, 760, 390, 92, Object.assign({}, sc, { size: 80 }), { z: 7, ...A("write", .1, 1.8) }), bd("h-n2", "s-hero", "second.short", 20, 846, 390, 92, Object.assign({}, sc, { size: 80, prefix: "& " }), { z: 7, ...A("write", .5, 1.8) }), bd("h-d", "s-hero", "date.full", 40, 950, 350, 30, Object.assign({}, body, { size: 20 }), { z: 7, ...A("fade-up", .1) }), bd("h-g", "s-hero", "guestName", 40, 1010, 350, 40, Object.assign({}, body, { size: 26, italic: true }), { z: 7, ...A("fade", .1) }), bd("h-i", "s-hero", "intro", 60, 1052, 310, 56, Object.assign({}, body, { weight: 600 }), { z: 7, ...A("fade-up", .1) }), bd("h-c", "s-hero", "coverNote", 50, 1112, 330, 110, body, { z: 7, ...A("fade-up", .15) }),
 
-      ...H2("s-two", 40, "Chương mở đầu", "Hai gia đình"), dc("w-b", "s-two", S("sach"), -14, 150, 458, 352, { name: "Sách mở", z: 2, ...A("zoom-in", 0, 1.3) }, { fit: "fill" }), ...fam("s-two", { groom: [34, 208, 172], bride: [224, 208, 172] }, { cap: Object.assign({}, sc, { size: 32 }), name: { size: 17, weight: 600, lineHeight: 1.2 }, addr: { size: 16.5, italic: true, lineHeight: 1.25 }, step: 40 }), sh("w-r", "s-two", 206, 150, 18, 300, { fill: "linear-gradient(90deg,#a87f42,#e2c78f 50%,#a87f42)" }, { name: "Dải đánh dấu", z: 4, ...A("fade-down", .3) }), pic("w-1", "s-two", "photo.groom", 90, 520, 112, 150, .1, "oval", { fy: 6 }), pic("w-2", "s-two", "photo.bride", 228, 520, 112, 150, .2, "oval", { fy: 6 }),
+      ...H2("s-two", 40, "Chương mở đầu", "Hai gia đình"), dc("w-b", "s-two", S("sach"), -14, 150, 458, 352, { name: "Sách mở", z: 2, ...A("zoom-in", 0, 1.3) }, { fit: "fill" }), ...fam("s-two", { groom: [34, 208, 172], bride: [224, 208, 172] }, { cap: Object.assign({}, sc, { size: 32 }), name: { size: 17, weight: 600, lineHeight: 1.2 }, addr: { size: 16.5, italic: true, lineHeight: 1.25 }, step: 40 }), sh("w-r", "s-two", 210, 152, 9, 330, { fill: "linear-gradient(90deg,#8d6a37,#d9bd86 42%,#b48f52 70%,#8d6a37)", radius: 1 }, { name: "Dải đánh dấu", z: 4, ...A("fade-down", .3) }), pic("w-1", "s-two", "photo.groom", 90, 520, 112, 150, .1, "oval", { fy: 6 }), pic("w-2", "s-two", "photo.bride", 228, 520, 112, 150, .2, "oval", { fy: 6 }),
 
       ...H2("s-time", 40, "Khi nến được thắp", "Giờ hẹn"), ...ngay("s-time", 146, { time: { size: 62, weight: 500, color: GO }, full: Object.assign({}, body, { size: 21, weight: 600 }), lunar: Object.assign({}, body, { size: 18, italic: true }) }), sh("t-b", "s-time", 36, 324, 358, 400, { kind: "glass", path: "arch-wave", fill: "rgba(255,253,248,.9)", stroke: "gold", strokeWidth: 1.4, blur: 2 }, { name: "Khung lịch", z: 2, ...A("fade-up", 0, 1.1) }), wd("t-c", "s-time", 72, 376, 286, 320, { kind: "calendar" }, { name: "Lịch tháng", z: 5, ...A("fade", .2) }), lan("t-l", "s-time", 262, 330, 190, 1, 8), wd("t-cd", "s-time", 50, 776, 330, 90, { kind: "countdown" }, { name: "Đếm ngược", z: 5, ...A("fade-up", .1) }),
 

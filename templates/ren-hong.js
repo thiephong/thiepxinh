@@ -13,7 +13,7 @@
 
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-vai",
       fonts: "family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Alex+Brush&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#f3d3d0" },
       theme: { outer: "#e3bdba", bg: "#f7dfdc", bg2: "#fbeeea", ink: INK, soft: "#875a5c", accent: ROSE, "accent-ink": "#fff", hl: "#fbe6e2", gold: GOLD, petals: "#fff1ec,#eab8b6,#f8d9d3", confetti: "#eab8b6,#fff3ea,#c99a6a", line: "#e9c8c3", block: "#fffaf6", "block-ink": INK, serif: PF, sans: SA },

@@ -10,7 +10,7 @@
   const pic = (id, sec, b, x, y, w, hh, d, m, c) => im(id, sec, b, x, y, w, hh, { mask: m, crop: Object.assign({ fx: 50, fy: 14 }, c) }, { z: 3, ...mix(A("settle", d, 1.7), { loop: { type: "float", amp: 5, dur: 7 + d * 8 } }) });
   const design = {
     schema: 1, width: 430,
-    page: {
+    page: { tex: "van-vai", mep: "song",
       fonts: "family=Bellota:wght@400;700&family=Bellota+Text:ital,wght@0,400;0,700;1,400&family=WindSong:wght@400;500", bg: { color: KEM },
       theme: { outer: "#ecdccb", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: DA, "accent-ink": "#fff", hl: DAO, gold: DA, petals: "#ffffff,#fbeee2,#f3d9c6", confetti: "#ffffff,#f3d9c6,#d9b48f", line: "#eedccb", block: "#fffaf4", "block-ink": INK, serif: BE, sans: BT },
       opening: { type: "stage", hold: 900 }, ambient: { type: "snow" }, gallery: "coverflow",
@@ -18,8 +18,8 @@
     },
     cover: { bg: { color: DAO }, h: 932 },
     sections: [
-      { id: "s-hero", name: "Dưới tấm voan", type: "free", h: 1180, bg: { color: DAO } }, { id: "s-note", name: "Lời mời", type: "free", h: 560 }, { id: "s-two", name: "Hai nhà", type: "free", h: 760, bg: { color: DAO } }, { id: "s-time", name: "Vòng hoa ngày", type: "free", h: 1040 }, { id: "s-pics", name: "Ảnh thả", type: "free", h: 1000, bg: { color: DAO } }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [40, 60] },
-      { id: "s-venue", name: "Địa điểm", type: "free", h: 1130, bg: { color: DAO } }, { id: "s-rsvp", name: "Trả lời", type: "free", h: 640 }, { id: "s-gift", name: "Quà", type: "free", h: 540, bg: { color: DAO } }, { id: "s-end", name: "Cảm ơn", type: "free", h: 990 }
+      { id: "s-hero", name: "Dưới tấm voan", type: "free", h: 1180, bg: { color: DAO } }, { id: "s-note", name: "Lời mời", type: "free", h: 560 }, { id: "s-two", name: "Hai nhà", type: "free", h: 760, mep: "", bg: { color: DAO } }, { id: "s-time", name: "Vòng hoa ngày", type: "free", h: 1040 }, { id: "s-pics", name: "Ảnh thả", type: "free", h: 1000, bg: { color: DAO } }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [40, 60] },
+      { id: "s-venue", name: "Địa điểm", type: "free", h: 1130, mep: "", bg: { color: DAO } }, { id: "s-rsvp", name: "Trả lời", type: "free", h: 640 }, { id: "s-gift", name: "Quà", type: "free", h: 540, bg: { color: DAO } }, { id: "s-end", name: "Cảm ơn", type: "free", h: 990 }
     ],
     layers: [
       sh("c-b", "cover", -60, 0, 550, 932, { fill: "repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 20px,transparent 20px 40px)" }, { name: "Sọc vải", z: 0 }), im("c-p", "cover", "photo.cover", 55, 170, 320, 500, { mask: LECH, crop: { fx: 50, fy: 12 } }, { z: 1, eager: true, anim: { pre: { s: .94 }, open: { s: 1, t: 2, d: .3, o: 1 } } }), dc("c-th", "cover", S("tham"), -90, 788, 610, 147, { name: "Thảm hoa", z: 6, eager: true }), dc("c-d", "cover", S("day"), -90, -6, 610, 138, { name: "Dây hoa", z: 6, eager: true }),

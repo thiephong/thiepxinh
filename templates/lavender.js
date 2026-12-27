@@ -43,7 +43,7 @@
 .s-album h2,.s-gift h2{display:none}
 .s-album{padding:0}.g-stack{height:${Z(402)}px}.g-stack .gk{left:19%;width:62%}
 .s-gift{padding-top:0}.s-gift .hint{margin-top:${Z(8)}px;font:500 ${Z(12)}px ${SANS};color:${INK};letter-spacing:0;text-transform:none}
-.thanks{display:none}`
+.thanks{display:none}.cv-calh,.cal p{color:#5c3666!important;text-shadow:none!important}`
     },
     cover: { bg: { image: "lib:backgrounds/lavender-mist", size: "cover", position: "center", color: "#eadcea" }, h: 931 },
     sections: [

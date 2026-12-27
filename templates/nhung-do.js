@@ -75,7 +75,11 @@ body{--outer:#4a0c15 url('${L("backgrounds", "burgundy-velvet")}') center/cover 
 .count b{display:block;font:700 28px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--gold2)}
 .count span{font-size:11px;letter-spacing:.12em;text-transform:uppercase}
 .block{box-shadow:0 24px 40px -24px rgba(74,12,21,.8)}
-.dB{width:96px;height:96px;right:-22px;top:42%;animation:sway 7s ease-in-out infinite}`,
+.dB{width:96px;height:96px;right:-22px;top:42%;animation:sway 7s ease-in-out infinite}
+/* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
+.s-book{background:linear-gradient(rgba(74,12,21,.28),rgba(74,12,21,.28)),url('${TXL.lib("backgrounds","burgundy-velvet")}') center/cover}${TXL.catMep(".s-book","song",5,46)}
+.s-couple>h2::after,.s-venue>h2::after,.s-tl>h2::after{display:none}.sec{padding-block:48px}
+.block{box-shadow:0 30px 60px -34px rgba(60,8,16,.7)}.gmap{border:0;box-shadow:0 0 0 6px rgba(255,251,244,.8),0 22px 40px -26px rgba(74,12,21,.5)}.cp small,.plabel{color:#94682a!important}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d);
       return `<div class="cover" id="cover"><div class="card">
