@@ -59,5 +59,5 @@
       air("z-a", "s-end", 0), ...pic("z-p", "s-end", "photo.foot", 50, 60, 330, 410, 2, 0, "washi-mustard"), mark("z-m", "s-end", 200, 420, 220, -8), tx("z-t", "s-end", 30, 530, 370, 70, "Cảm ơn bạn", Object.assign({}, ha, { size: 52, color: RED }), { z: 5, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 55, 610, 320, 76, body, { z: 5, ...A("fade", .3) }), dc("z-ph", "s-end", S("pho"), -20, 760, 470, 138, { name: "Phố vẽ nét", z: 2, ...A("write", .1, 2.4) })
     ]
   };
-  TX.addCanvas({ id: "buu-anh", name: "Bưu Ảnh", desc: "Tấm bưu thiếp cưới: đóng dấu bưu điện rồi lật ra ảnh cưới, viền thư máy bay và phố vẽ nét.", tags: ["Vintage", "Bưu thiếp", "Hà Nội", "Nhiều ảnh"], color: "Nâu", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["buu-1", "buu-2", "buu-3", "buu-4", "buu-2", "buu-3", "buu-1", "buu-4", "buu-2", "buu-2", "buu-4", "buu-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "buu-anh", name: "Bưu Ảnh", desc: "Tấm bưu thiếp cưới: đóng dấu bưu điện rồi lật ra ảnh cưới, viền thư máy bay và phố vẽ nét.", tags: ["Vintage", "Bưu thiếp", "Hà Nội", "Nhiều ảnh"], color: "Nâu", badge: "Mới", added: "2026-12-27-91", demo: ["buu-1", "buu-2", "buu-3", "buu-4", "buu-2", "buu-3", "buu-1", "buu-4", "buu-2", "buu-2", "buu-4", "buu-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
