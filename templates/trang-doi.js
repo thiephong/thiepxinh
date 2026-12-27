@@ -65,5 +65,5 @@
   };
   /* mỗi nửa trang chỉ mang nửa tấm ảnh: phóng ảnh ra gấp đôi bề ngang rồi neo về mép gáy */
   design.page.css += ".td-halfl .cv-img img{width:200%}.td-halfr .cv-img img{width:200%;margin-left:-100%}";
-  TX.addCanvas({ id: "trang-doi", name: "Trang Đôi", desc: "Hai trang tạp chí tách đôi, chữ khổng lồ chạy ngang, đen trắng xen một vệt đỏ.", tags: ["Hiện đại", "Tạp chí", "Đen trắng", "Nhiều ảnh"], color: "Đen", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["so-3", "so-2", "so-1", "so-5", "so-4", "so-3", "so-2", "so-1", "01", "so-4", "so-5", "so-2"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "trang-doi", name: "Trang Đôi", desc: "Hai trang tạp chí tách đôi, chữ khổng lồ chạy ngang, đen trắng xen một vệt đỏ.", tags: ["Hiện đại", "Tạp chí", "Đen trắng", "Nhiều ảnh"], color: "Đen", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["td-1", "td-2", "td-3", "td-4", "td-1", "td-3", "td-2", "td-4", "td-1", "td-3", "td-4", "td-2"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
