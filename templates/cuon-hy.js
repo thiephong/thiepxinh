@@ -45,6 +45,7 @@
     id: v.id,
     name: v.name,
     desc: "Cuộn thư lụa đỏ mở ra theo hai trục gỗ, chữ Hỷ tự vẽ nét, đèn lồng đung đưa, cổng trăng ôm ảnh cưới và khung ảnh hình quạt.",
+    demo: ["ch-1", "ch-2", "ch-3", "06", "ch-1", "ch-2", "ch-3", "07", "ch-1", "10", "ch-3", "ch-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Truyền thống", "Đỏ đô"],
     style: "truyen-thong",
     color: v.color,

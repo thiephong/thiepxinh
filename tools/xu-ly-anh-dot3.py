@@ -19,6 +19,8 @@ MAXW.update({'vs/tham':1200,'vs/day':1200,'vs/voan':800,'vs/vong':900,'lo/khung'
 # đợt 5: Vàng Bơ, Bưu Ảnh, Giấy Dó, Rượu Vang, Giai Điệu Tím
 FULL|={'buu/giay','do/giay'}
 SOLID|={'vb/qua','vb/hoa','buu/goi','buu/tem-hoa','buu/tem-chim','buu/tem-pho','do/nhat','do/xe-cham','do/xe-diep','do/xe-son','do/xe-vang'}
+SOLID|={'gt/dia','rv/qua','dn/qua','tp/qua','nt2/qua','rn/man'}
+MAXW.update({'gt/dia':900,'gt/can':420,'gt/tai-nghe':560,'rv/chum':1200,'rv/bo':700,'rv/canh':480,'rv/co':560,'rv/ly':700,'rn/man':1300,'cb/qua':620,'dn/qua':600,'tp/qua':600,'nt2/qua':620,'rv/qua':600})
 MAXW.update({'buu/pho':1300,'buu/tem-hoa':300,'buu/tem-chim':300,'buu/tem-pho':300,'vb/hoa':560,'vb/qua':560,'buu/goi':600,'do/xe-cham':1228,'do/xe-diep':1100,'do/xe-son':1100,'do/xe-vang':1100,'do/uyen':860})
 def cut(im,name):
     h,w=im.shape[:2]; f=im.astype(np.float32); s=max(1,round(w/1000*1)); b=max(4,w//160)

@@ -290,7 +290,9 @@
     });
     /* khối bổ sung. Dữ liệu mẫu còn nguyên thì không tính là khách đã nhập */
     if (ctx.o.mode !== "thumb") {
-      const M = window.TX && TX.sample ? TX.sample() : {}, giong = (x, y) => JSON.stringify(x) === JSON.stringify(y), i = k => ra.findIndex(x => x[0].id === k), them = (sau, k) => { const at = i(sau); ra.splice(at < 0 ? ra.length - 1 : at + 1, 0, [{ id: "x-" + k, type: "flow", widgets: ["x-" + k], bg: { color: ((design.page || {}).theme || {}).bg || "#fff" }, pad: [0, 0] }, []]); };
+      /* chỉ để lộ ảnh nền trang khi ảnh cùng độ sáng với màu nền chữ, nếu không chữ sẽ chìm */
+      const P = design.page || {}, nenAnh = (P.bg || {}).image && tuongPhan(P.bg.color, (P.theme || {}).bg) < 1.4 && tuongPhan(P.bg.color, (P.theme || {}).bg) > 0;
+      const M = window.TX && TX.sample ? TX.sample() : {}, giong = (x, y) => JSON.stringify(x) === JSON.stringify(y), i = k => ra.findIndex(x => x[0].id === k), them = (sau, k) => { const at = i(sau); ra.splice(at < 0 ? ra.length - 1 : at + 1, 0, [{ id: "x-" + k, type: "flow", widgets: ["x-" + k], bg: nenAnh ? undefined : { color: ((design.page || {}).theme || {}).bg || "#fff" }, pad: [0, 0] }, []]); };
       const ev = TXC.tiecKhac(d);
       if (!co.wishes && !tat("wishes")) them(co.rsvpAt && i(co.rsvpAt) >= 0 ? co.rsvpAt : co.gift || co.venue, "wishes");
       if (!co.dress && S.dress && (d.dress || []).length) them(co.venue, "dress");
@@ -301,7 +303,7 @@
   };
   /* các buổi tiệc ngoài buổi chính, bỏ những buổi còn nguyên chữ mẫu */
   TXC.tiecKhac = d => { const m = mainEv(d), M = ((window.TX && TX.sample ? TX.sample() : {}).events || []).map(x => x.venue + "|" + x.address); return (d.events || []).filter(x => x !== m && (x.venue || x.address) && !M.includes((x.venue || "") + "|" + (x.address || ""))); };
-  const LOI = { "trang-doi": "Bạn đọc viết", "vang-bo": "Nhắn hai đứa", "buu-anh": "Thư gửi về", "rap-cu": "Lời khán giả", "bang-tinh": "Lời chúc", "nen-trang": "Thắp một lời chúc", "lanh-o-liu": "Lời chúc thêu tay", "hong-nhung": "Những lá thư gửi về", "man-nhung": "Khán giả nhắn gửi", "khu-vuon": "Gieo một lời chúc", "dang-hoa": "Lời chúc đêm hội", "vuon-o-liu": "Lời chúc bên bàn tiệc", "phong-tranh": "Sổ ghi cảm nghĩ", "phung-kim": "Lời chúc phúc", "so-dac-biet": "Thư bạn đọc", "song-hy": "Lời chúc hỷ", "giai-dieu-tim": "Lời nhắn thính giả" };
+  const LOI = { "trang-doi": "Bạn đọc viết", "vang-bo": "Nhắn hai đứa", "buu-anh": "Thư gửi về", "rap-cu": "Lời khán giả", "bang-tinh": "Lời chúc", "nen-trang": "Thắp một lời chúc", "lanh-o-liu": "Lời chúc thêu tay", "hong-nhung": "Những lá thư gửi về", "man-nhung": "Khán giả nhắn gửi", "khu-vuon": "Gieo một lời chúc", "dang-hoa": "Lời chúc đêm hội", "vuon-o-liu": "Lời chúc bên bàn tiệc", "phong-tranh": "Sổ ghi cảm nghĩ", "phung-kim": "Lời chúc phúc", "so-dac-biet": "Thư bạn đọc", "song-hy": "Lời chúc hỷ", "giay-do": "Lời chúc viết tay", "ruou-vang": "Lời chúc đầu ly", "giai-dieu-tim": "Lời nhắn thính giả" };
   const KHOI = {
     wishes: (d, h, ctx) => `${h(LOI[ctx.o.tid] || "Lời chúc của mọi người")}<div class="wish-list rv"><div class="wish-roll" id="roll"></div></div><div class="btns rv"><button class="btn solid" type="button" data-open="wishM">Gửi lời chúc</button></div>`,
     story: (d, h, ctx) => `${h(ctx.o.tid === "hop-thu-hong" ? "Những cột mốc" : "Chuyện chúng mình")}<ol class="xt">${d.story.filter(x => x.title || x.text).map(x => `<li class="rv"><small>${e(x.when)}</small><b>${e(x.title)}</b>${x.text ? `<p>${e(x.text)}</p>` : ""}</li>`).join("")}</ol>`,

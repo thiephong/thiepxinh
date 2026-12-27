@@ -61,7 +61,7 @@
   A.icoLich = (h, c, bo) => { let k = 0; const keys = c.d.timeline.filter(r => (r[0] || r[1]) && c.H.icons[r[2]]).map(r => r[2]); return h && h.replace(/<em class="ic">[\s\S]*?<\/em>/g, m => { const n = ICO[keys[k++]]; return n ? `<em class="ic"><img src="${A.lib("illustrations", bo + "-" + n)}" alt="" aria-hidden="true" loading="lazy"></em>` : m; }); };
   A.icoCss = `.tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}`;
   /* hộp quà ảnh thật thay hộp vẽ bằng khối phẳng */
-  A.quaCss = n => `.box{width:178px;height:190px;background:url('${A.lib("decorations", n)}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}`;
+  A.quaCss = (n, d) => `.box{width:178px;height:190px;background:url('${A.lib(d || "decorations", n)}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}`;
 
   /* ---------- dấu sáp ---------- */
   A.seal = ({ text = "", c1 = "#9b2b2b", c2 = "#5e1414", ink = "rgba(255,235,220,.55)", size = 84, seed = 1, font = "Georgia,serif" } = {}) => {

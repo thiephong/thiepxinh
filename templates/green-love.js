@@ -26,6 +26,7 @@
     id: "green-love",
     name: "Green Love",
     desc: "Tối giản xanh olive: ảnh cưới tràn viền, khối olive xen ảnh, hai buổi lễ với ngày lớn, mở thiệp bằng cửa trượt có dấu sáp.",
+    demo: ["gl-1", "gl-2", "gl-3", "12", "gl-1", "gl-2", "gl-3", "03", "gl-1", "10", "gl-3", "gl-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Tối giản", "Hiện đại", "Nhiều ảnh"],
     style: "toi-gian",
     color: "Xanh olive",

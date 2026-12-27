@@ -1,4 +1,4 @@
-/* Mẫu CANVAS "Giấy Dó" — nhật ký giấy dó xé mép, tranh khắc gỗ in lệch màu (chàm, son, vàng hoè); mở bằng cách xé dải niêm phong. Hình: vẽ bằng code. */
+/* Mẫu CANVAS "Giấy Dó" — nhật ký giấy dó xé mép, tranh khắc gỗ in lệch màu (chàm, son, vàng hoè); mở bằng cách xé dải niêm phong. */
 (function () {
   const INK = "#263a58", SON = "#b23e26", HOE = "#c98a22", NAU = "#6a5138", LA = "#3f6a4c", PH = '"Philosopher",Georgia,serif', MA = '"Mali",cursive', LO = '"Lora",Georgia,serif';
   const { tx, bd, im, dc, sh, wd, A, fam } = TXC.kit(INK, LO), S = n => `assets/lib/img/do/${n}.webp`;
@@ -10,12 +10,12 @@
   const design = {
     schema: 1, width: 430,
     page: {
-      fonts: "family=Philosopher:wght@400;700&family=Mali:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#eee0c4" },
-      theme: { outer: "#d5c19a", bg: "#eee0c4", bg2: "#faf3e2", ink: INK, soft: "#94805f", accent: SON, "accent-ink": "#fff", hl: "#f3dcb2", gold: HOE, petals: "#b23e26,#e2aa48,#263a58", confetti: "#b23e26,#e2aa48,#263a58,#3f6a4c", line: "#d8c196", block: "#fbf5e6", "block-ink": INK, serif: PH, sans: LO },
+      fonts: "family=Philosopher:wght@400;700&family=Mali:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#f7ead0" },
+      theme: { outer: "#d5c19a", bg: "#f7ead0", bg2: "#faf3e2", ink: INK, soft: "#94805f", accent: SON, "accent-ink": "#fff", hl: "#f3dcb2", gold: HOE, petals: "#b23e26,#e2aa48,#263a58", confetti: "#b23e26,#e2aa48,#263a58,#3f6a4c", line: "#d8c196", block: "#fbf5e6", "block-ink": INK, serif: PH, sans: LO },
       opening: { type: "stage", hold: 900 }, gallery: "polaroid",
       css: TXC.baseCss({ font: PH, sans: LO, body: LO, ink: INK, soft: "#94805f", acc: SON, line: "#d3bb8c", mark: "circle" }) + `.cv-calh{font-weight:700;font-size:23px}.cv-count .count b{font-weight:700;font-size:34px;color:#fbf3e0}.cv-count .count span{color:#e9d3a4}.cv-map{border-radius:3px;box-shadow:0 0 0 6px #fbf5e6}.cv-sched .row b{font-weight:700}`
     },
-    cover: { bg: { image: S("giay"), size: "cover", position: "center", color: "#eee0c4" }, h: 932 },
+    cover: { bg: { image: S("giay"), size: "cover", position: "center", color: "#f7ead0" }, h: 932 },
     sections: [
       { id: "s-hero", name: "Trang đầu", type: "free", h: 1090 }, { id: "s-note", name: "Lời ngỏ", type: "free", h: 520 }, { id: "s-two", name: "Hai nhà", type: "free", h: 640 }, { id: "s-time", name: "Ngày lành", type: "free", h: 1000 }, { id: "s-pics", name: "Trang dán ảnh", type: "free", h: 1010 },
       { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] }, { id: "s-venue", name: "Đường về", type: "free", h: 1130 }, { id: "s-rsvp", name: "Nhắn lại", type: "free", h: 560 }, { id: "s-gift", name: "Mừng", type: "free", h: 520 }, { id: "s-end", name: "Trang cuối", type: "free", h: 930 }
@@ -58,5 +58,5 @@
       dc("z-n", "s-end", S("nhat"), 85, 10, 260, 260, { name: "Mặt trời", z: 1, anim: { in: { type: "zoom-in", dur: 1.2 }, loop: { type: "spin", dur: 90 } } }), ...dan("z-p", "s-end", "photo.foot", 65, 150, 300, 390, 2, 0), xe("z-x", "s-end", "cham", -30, 580, 490, 300, 1.5, { z: 4 }), tx("z-t", "s-end", 40, 640, 350, 64, "Cảm ơn bạn", Object.assign({}, h, { size: 48, color: "#f0c873" }), { z: 6, ...A("converge", .1, 1.7) }), bd("z-b", "s-end", "thanks", 60, 712, 310, 76, Object.assign({}, body, light), { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "giay-do", name: "Giấy Dó", desc: "Xé dải niêm phong, bìa giấy dó tách ra: ảnh dán trên giấy xé, tranh khắc gỗ uyên ương, mặt trời đỏ.", tags: ["Á Đông", "Giấy thủ công", "Tranh khắc gỗ", "Mộc mạc"], color: "Chàm", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["sen-1", "sen-2", "sen-5", "sen-3", "sen-4", "05", "sen-2", "sen-1", "sen-3", "10", "11", "sen-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "giay-do", name: "Giấy Dó", desc: "Xé dải niêm phong, bìa giấy dó tách ra: ảnh dán trên giấy xé, tranh khắc gỗ uyên ương, mặt trời đỏ.", tags: ["Á Đông", "Giấy thủ công", "Tranh khắc gỗ", "Mộc mạc"], color: "Chàm", hidden: true, badge: "Mới", added: "2026-12-25-3", demo: ["do-1", "do-2", "do-3", "do-4", "do-2", "do-3", "do-1", "do-4", "do-2", "do-2", "do-4", "do-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

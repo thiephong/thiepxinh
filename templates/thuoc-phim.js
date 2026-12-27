@@ -13,6 +13,7 @@
     id: "thuoc-phim",
     name: "Thước Phim",
     desc: "Hiện đại như một bộ phim: mở bằng đếm ngược 3-2-1 và cửa chớp, ảnh tràn viền có parallax, chữ khổng lồ, section dính khi cuộn, album dạng dải phim.",
+    demo: ["tp-1", "tp-2", "tp-3", "09", "tp-1", "tp-2", "tp-3", "09", "tp-1", "10", "tp-3", "tp-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Hiện đại", "Điện ảnh", "Nền tối"],
     style: "hien-dai",
     color: "Đen",
@@ -153,7 +154,7 @@ body{font-weight:300}
 .hero::after{background:linear-gradient(180deg,rgba(12,10,9,.4),transparent 30%,transparent 50%,rgba(18,16,16,.9) 96%)}
 .cast{height:620px}.cast figure:nth-child(1) figcaption{right:auto;left:0;top:calc(100% + 14px);bottom:auto;width:56%;font-size:28px;line-height:1.12;text-align:left}.cast figure:nth-child(2) figcaption{left:auto;right:0;bottom:-52px;text-align:right}.cast .ph{box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
 .s-book{${TXL.nen("#211d1d","van-giay",.07)}}.cal{${TXL.nen("#1f1c1c","van-giay",.07)}}
-${TXL.quaCss("black-gold-gift")}`,
+${TXL.quaCss("qua", "tp")}`,
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover"><div class="shut t"></div><div class="shut b"></div>

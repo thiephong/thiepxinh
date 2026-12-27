@@ -9,6 +9,7 @@
     id: "nhung-do",
     name: "Nhung Đỏ",
     desc: "Phong bì nhung đỏ đô đựng ảnh cưới, dấu sáp thật vỡ đôi khi mở thiệp, hoa hồng đỏ rượu, góc hoa văn vàng và cánh hồng rơi.",
+    demo: ["nhung-1", "nhung-2", "nhung-3", "09", "nhung-1", "nhung-2", "nhung-3", "09", "nhung-1", "10", "nhung-3", "nhung-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Tối giản", "Đỏ đô", "Có ảnh"],
     color: "Đỏ",
     badge: "Hot",

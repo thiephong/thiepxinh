@@ -20,6 +20,7 @@
     id: "tulip-trang",
     name: "Tulip Trắng",
     desc: "Tulip trắng thật trên lụa kem và giấy dập nổi, khối xanh rêu mép giấy xé, ảnh polaroid gắn sáp, chuỗi ngọc trai, chữ thư pháp.",
+    demo: ["tulip-1", "tulip-2", "tulip-3", "03", "tulip-1", "tulip-2", "tulip-3", "02", "tulip-1", "10", "tulip-3", "tulip-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Hiện đại", "Xanh rêu", "Hoa tulip"],
     color: "Xanh",
     badge: "Mới",

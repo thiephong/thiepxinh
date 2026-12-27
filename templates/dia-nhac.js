@@ -30,6 +30,7 @@
     id: v.id,
     name: v.name,
     desc: "Thiệp như một album đĩa than: đĩa trượt khỏi bìa và quay, ảnh cưới làm nhãn đĩa, chuyện tình thành danh sách bài hát, vé concert cho từng buổi lễ.",
+    demo: ["dn-1", "dn-2", "dn-3", "05", "dn-1", "dn-2", "dn-3", "04", "dn-1", "10", "dn-3", "dn-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Vintage", "Hiện đại"],
     style: "vintage",
     color: v.color,
@@ -162,7 +163,7 @@ body{background:${DARK};font-weight:300}
 ${TXL.catMep(".dn-sd","song",4,50)}
 .s-book{${TXL.nen("var(--bg2)","van-giay",.3)}}${TXL.catMep(".s-book","song",12,46)}
 ${TXL.catMep(".thanks","song",21,50,"t")}.thanks{padding-bottom:120px;margin-bottom:0}
-${TXL.quaCss("kraft-gift")}${TXL.icoCss}
+${TXL.quaCss("qua", "dn")}${TXL.icoCss}
 .dn-h h2{font-weight:500;font-size:36px}.dn-names,.hero h1{font-weight:500!important}
 .dn-sd{background:linear-gradient(180deg,#8a5a41,#6d4431)}.dn-sd .dn-h h2,.dn-sd .tag{color:#f3e4cb}.dn-sd .dn-h h2{color:#f7ead6}
 .hero::before{content:"";position:absolute;right:-70px;top:205px;width:270px;height:270px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(-34deg);z-index:2;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}

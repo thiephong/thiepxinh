@@ -11,6 +11,7 @@
     id: "ngoc-trai",
     name: "Ngọc Trai",
     desc: "Dựng quanh ảnh cưới thật: ảnh tràn màn hình, mở thiệp bằng lớp voan hồng, khung vòm kết ngọc trai thật, mẫu đơn quấn ngọc, đếm ngược trong hạt ngọc, tông trắng ngà hồng phấn.",
+    demo: ["ngoc-1", "ngoc-2", "ngoc-3", "02", "ngoc-1", "ngoc-2", "ngoc-3", "03", "ngoc-1", "10", "ngoc-3", "ngoc-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Có ảnh", "Hồng phấn", "Sang trọng"],
     color: "Hồng",
     badge: "Mới",
@@ -28,7 +29,7 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
 .block>.np.pk{width:84px;right:-30px;top:-42px}
 .block>.np.sw{width:78%;left:11%;top:-14px;opacity:.95}
 .tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
-.box{width:170px;height:186px;background:url('${L("decorations", "pink-gift-closed")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
+.box{width:170px;height:186px;background:url('${L("nt2", "qua")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
 .thanks::after{content:"";display:block;width:min(80%,320px);aspect-ratio:860/276;margin:20px auto 0;background:url('${L("decorations", "pearl-swag")}') center/contain no-repeat}
 /* màn mở */
 .cover{position:fixed;inset:0;z-index:60;overflow:hidden;background:#fff}

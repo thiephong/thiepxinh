@@ -34,6 +34,7 @@
     id: v.id,
     name: v.name,
     desc: "Một đêm diễn của riêng hai bạn: rèm nhung kéo mở, đèn rọi vào khung ảnh oval mạ vàng, bảng đèn bóng tròn và tờ chương trình cổ điển.",
+    demo: ["rn-1", "rn-2", "rn-3", "09", "rn-1", "rn-2", "rn-3", "09", "rn-1", "10", "rn-3", "rn-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Sang trọng", "Lãng mạn"],
     style: "sang-trong",
     color: v.color,
@@ -163,7 +164,7 @@ body{background:${A.grain(.08, "0,0,0")},radial-gradient(ellipse at 50% 30%,${P.
 /* ===== tinh chỉnh thẩm mỹ (design audit 27/12/2026) ===== */
 .wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
 .page{background:linear-gradient(rgba(251,244,231,.4),rgba(251,244,231,.4)),url('${TXL.lib("backgrounds","ivory-cotton-paper")}') center top/100% auto repeat-y}
-.hero .val,.thanks .val,.ct-top{height:112px;background:url('${TXL.lib("mn","man")}') 50% 100%/auto 100%;-webkit-mask:none;mask:none;filter:saturate(.82) brightness(.86) drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.hero .val,.thanks .val,.ct-top{height:112px;background:url('${TXL.lib("rn","man")}') 50% 100%/auto 100%;-webkit-mask:none;mask:none;filter:saturate(.82) brightness(.86) drop-shadow(0 12px 14px rgba(0,0,0,.5))}
 .ct-top::after{display:none}
 .hero .side,.ct-l,.ct-r{background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 40%,rgba(0,0,0,.4)),url('${TXL.lib("mn","man")}') 30% 0/auto 128%}.hero .side>*,.ct-l>*,.ct-r>*{display:none}.hero .side{filter:saturate(.8) brightness(.78)}
 .hero .tie{background:linear-gradient(180deg,#e9cd8c,#9c742f);height:6px;opacity:.9}

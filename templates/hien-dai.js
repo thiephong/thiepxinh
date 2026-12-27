@@ -4,6 +4,7 @@
     id: "hien-dai",
     name: "Ảnh Tràn Viền",
     desc: "Ảnh cưới phủ kín màn hình, dòng chữ viết tay lớn, mở thiệp bằng hiệu ứng kéo rèm.",
+    demo: ["hd-1", "hd-2", "hd-3", "02", "hd-1", "hd-2", "hd-3", "01", "hd-1", "10", "hd-3", "hd-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Hiện đại", "Có ảnh", "Than chì"],
     color: "Đen",
     badge: "Hot",

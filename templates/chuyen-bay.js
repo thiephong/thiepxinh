@@ -32,6 +32,7 @@
     id: v.id,
     name: v.name,
     desc: "Thiệp như một tấm vé máy bay: xé cuống vé để mở, đường bay vẽ dần, ảnh cưới trong ô cửa sổ máy bay, bảng giờ khởi hành lật số.",
+    demo: ["cb-1", "cb-2", "cb-3", "08", "cb-1", "cb-2", "cb-3", "04", "cb-1", "10", "cb-3", "cb-2"].map(n => `assets/demo/${n}.webp`),
     tags: ["Hiện đại", "Vui tươi"],
     style: "hien-dai",
     color: v.color,
@@ -179,7 +180,7 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
 .cb-post::before{background:url('${TXL.lib("decorations","stamp-2")}') center/contain no-repeat;-webkit-mask:none;mask:none;width:62px;height:80px;opacity:1;filter:drop-shadow(0 3px 5px rgba(28,43,64,.25));transform:rotate(4deg)}
 .cb-post p{padding-right:78px}
 .cb-stamps li{border-style:solid;border-width:1.5px;opacity:.94}
-${TXL.quaCss("kraft-gift")}${TXL.icoCss}
+${TXL.quaCss("qua", "cb")}${TXL.icoCss}
 .cb-h h2{font:500 38px/1.15 var(--serif);letter-spacing:0}.cb-h .tag,.cb-sd .cb-h .tag{background:none;padding:0;color:var(--accent);letter-spacing:.3em}.cb-sd .cb-h .tag{color:#e0b9a4}
 .hero h1,.hero .nm,.cb-names{font:500 clamp(48px,14vw,60px)/1.05 var(--serif)!important;letter-spacing:0!important}
 .hero{background:url('${TXL.lib("nga","suong")}') -70px 40px/150% auto no-repeat,url('${TXL.lib("nga","suong")}') 60px 520px/150% auto no-repeat,linear-gradient(${P.sky1},#eae9e2 70%,${P.bg})}.thanks{background:url('${TXL.lib("nga","suong")}') -60px 20px/150% auto no-repeat,linear-gradient(${P.bg},${P.sky1} 60%,#e7ebe9)}
