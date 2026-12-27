@@ -305,7 +305,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     pvTimer = setTimeout(() => {
       try { keepY = pv.contentWindow ? pv.contentWindow.scrollY : 0; } catch (er) { keepY = 0; }
       const cv = showCover, id0 = tpl; showCover = false;
-      TX.load(id0).then(() => { if (tpl === id0) pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: cv }); }, er => U.toast(er.message));
+      TX.load(id0).then(() => { if (tpl === id0) pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: cv }).replace("</head>", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>");   /* điện thoại thật không có thanh cuộn của Windows */ }, er => U.toast(er.message));
     }, now ? 0 : 450);
   };
   pv.addEventListener("load", () => { try { if (keepY) pv.contentWindow.scrollTo(0, keepY); } catch (er) {} });
