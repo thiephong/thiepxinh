@@ -8,7 +8,7 @@ const CLIENT_ID = '1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleuse
 const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
 const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
-const PRICE = 99000, PRICE_PREMIUM = 149000;      // giống APP.PRICE, APP.PRICE_PREMIUM
+const PRICE = 99000, PRICE_PREMIUM = 149000;      // giá gốc; trang quản trị đổi được, xem conf()
 /* mã các mẫu hạng Cao cấp — giống APP.PREMIUM trong assets/config.js */
 const PREMIUM = ['lan-ngoc', 'lavender', 'da-kim', 'so-dac-biet', 'thu-phong', 'song-hy', 'hop-thu-hong', 'sen-som', 'suong-cam-tu', 'lua-ngoc', 'phong-tranh', 'phung-kim', 'ren-hong'];
 const MAX_UPLOAD_MB = 10;
@@ -22,6 +22,9 @@ const COLS = {
   Music: ['title', 'artist', 'url'],
   Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created'],   // id = mã trên link riêng của khách (&g=)
   Views: ['cardId', 'gid', 'at', 'n'],                                                              // lượt mở thiệp; mỗi đêm gộp lại theo ngày
+  Orders: ['id', 'cardId', 'email', 'kind', 'tier', 'amount', 'status', 'created', 'doneAt', 'by', 'note', 'before'],   // kind: moi | nang | giahan; status: cho | xong | huy
+  Settings: ['key', 'value', 'updated', 'by'],
+  Log: ['at', 'by', 'what', 'target', 'detail'],   // nhật ký thao tác của admin
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
   TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
 };
@@ -62,7 +65,7 @@ const ACTIONS = {
       if (u) update('Users', u.row, { name: t.name || '', picture: t.picture || '', token: hash(token), tokenExp: exp });
       else append('Users', { email: t.email, name: t.name || '', picture: t.picture || '', token: hash(token), tokenExp: exp, created: Date.now() });
     });
-    return { token, email: t.email, name: t.name || '', picture: t.picture || '' };
+    return { token, email: t.email, name: t.name || '', picture: t.picture || '', admin: isAdmin({ email: t.email }) };
   },
 
   /* khách mở thiệp. Nội dung lấy từ bộ nhớ tạm nên phần lớn lượt mở không phải đụng tới Sheet. b.fresh: trình sửa luôn đọc bản mới nhất */
@@ -85,13 +88,14 @@ const ACTIONS = {
     return true;
   },
 
-  /* danh sách cho Thiệp của tôi; b.trash: các thiệp trong thùng rác */
+  /* danh sách cho Thiệp của tôi; b.trash: các thiệp trong thùng rác. Admin cũng chỉ thấy thiệp của mình, thiệp của khách nằm ở trang quản trị */
   myCards(b) {
-    const u = auth(b), ad = isAdmin(u), cs = (ad ? rows('Cards') : pick('Cards', 'owner', u.email)).filter(c => !!Number(c.deletedAt) === !!b.trash);
+    const u = auth(b), cs = pick('Cards', 'owner', u.email).filter(c => !!Number(c.deletedAt) === !!b.trash);
     if (!cs.length) return [];
     if (b.trash) return cs.sort((x, y) => y.deletedAt - x.deletedAt).map(c => pub(c, { deletedAt: Number(c.deletedAt), hetHan: Number(c.deletedAt) + TRASH_DAYS * 864e5 }));
-    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests'), den = comingBy();
-    return cs.sort((x, y) => mark(y) - mark(x)).map(c => pub(c, Object.assign({ rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0, guestCount: gs[c.id] || 0, den: den[c.id] || 0, draftAt: Number(c.draftAt) || 0 }, ad && c.owner !== u.email ? { owner: c.owner } : {})));
+    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests'), den = comingBy(), cho = {};
+    pick('Orders', 'email', u.email).forEach(o => { if (o.status === 'cho') cho[o.cardId] = Number(o.created); });
+    return cs.sort((x, y) => mark(y) - mark(x)).map(c => pub(c, Object.assign({ rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0, guestCount: gs[c.id] || 0, den: den[c.id] || 0, draftAt: Number(c.draftAt) || 0, choDuyet: cho[c.id] || 0 })));
   },
 
   /* ---------- sổ khách mời (chủ thiệp) ---------- */
@@ -287,6 +291,101 @@ const ACTIONS = {
      Phân quyền kiểm tra tại đây (server), không dựa vào giao diện:
      - Khách / chưa đăng nhập: chỉ xem danh sách & nội dung PHIÊN BẢN ĐÃ XUẤT BẢN của mẫu đang published.
      - Admin (ADMINS): xem bản nháp, lưu nháp, xuất bản, xem lịch sử, khôi phục, đổi trạng thái, nhân bản, tạo mẫu. */
+  /* ================= ĐƠN HÀNG, CẤU HÌNH, QUẢN TRỊ ================= */
+  /* giá, hạng mẫu, mẫu tạm ẩn, dòng thông báo: ai cũng đọc được */
+  cauHinh() { return conf(); },
+  /* khách báo đã chuyển khoản: ghi một đơn chờ duyệt, chưa mở thiệp. Mỗi thiệp chỉ có một đơn chờ */
+  payReport(b) {
+    const c = mine(b), u = auth(b);
+    return withLock(() => {
+      const kind = loaiDon(c), can = canThu(c, kind), noi = Math.max(0, Math.min(1e8, parseInt(b.amount, 10) || 0)) || can;
+      const co = pick('Orders', 'cardId', c.id).find(o => o.status === 'cho');
+      const o = { cardId: c.id, email: c.owner, kind, tier: kind === 'nang' ? 'premium' : tierOf(c.template), amount: noi, status: 'cho', created: Date.now(), note: noi !== can ? 'Khách thấy giá ' + noi + ', giá hiện tại ' + can : '' };
+      if (co) update('Orders', co.row, { kind: o.kind, tier: o.tier, amount: o.amount, note: o.note });
+      else { rateLimit('pay:' + u.email, 'pay'); append('Orders', Object.assign({ id: 'DH' + newCode().slice(0, 7).toUpperCase() }, o)); }
+      return { amount: noi, kind };
+    });
+  },
+
+  adHome(b) {
+    needAdmin(b);
+    const now = Date.now(), cs = rows('Cards'), song = cs.filter(c => !Number(c.deletedAt)), os = rows('Orders'), vn = at => new Date(Number(at) + 7 * 36e5).toISOString().slice(0, 10);
+    const ngay = {}, thang = {};
+    for (let i = 13; i >= 0; i--) ngay[vn(now - i * 864e5)] = { thiep: 0, xem: 0 };
+    cs.forEach(c => { const n = ngay[vn(c.created)]; if (n) n.thiep++; });
+    rows('Views').forEach(v => { const n = Number(v.at) > now - 15 * 864e5 && ngay[vn(v.at)]; if (n) n.xem += Number(v.n) || 1; });
+    os.filter(o => o.status === 'xong').forEach(o => { const k = vn(o.doneAt).slice(0, 7), t = thang[k] = thang[k] || { so: 0, tien: 0 }; t.so++; t.tien += Number(o.amount) || 0; });
+    return { tong: song.length, kichHoat: song.filter(c => c.status === 'paid' && active(c)).length, dungThu: song.filter(c => c.status !== 'paid' && active(c)).length, hetHan: song.filter(c => !active(c)).length, rac: cs.length - song.length,
+      khach: Math.max(0, sheet('Users').getLastRow() - 1), cho: os.filter(o => o.status === 'cho').length, ngay, thang };
+  },
+  adCards(b) {
+    needAdmin(b);
+    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests');
+    return rows('Cards').sort((x, y) => Number(y.created) - Number(x.created)).slice(0, 3000).map(c => {
+      let d = {}; try { d = JSON.parse(c.data || '{}'); } catch (e) {}
+      const ev = Array.isArray(d.events) ? d.events[d.sd && d.sd.event || 0] || d.events[0] || {} : d.party || {};
+      return { id: c.id, owner: c.owner, ten: [(d.groom || {}).short, (d.bride || {}).short].filter(Boolean).join(' & '), cuoi: String(ev.date || ''), template: c.template, status: c.status, tier: c.paidTier || '', active: active(c), trialEnd: Number(c.trialEnd) || 0, paidUntil: Number(c.paidUntil) || 0, created: Number(c.created) || 0, updated: mark(c), deletedAt: Number(c.deletedAt) || 0, views: vs[c.id] || 0, rsvp: rs[c.id] || 0, guests: gs[c.id] || 0, loai: loaiDon(c), can: canThu(c, loaiDon(c)) };
+    });
+  },
+  adOrders(b) { needAdmin(b); return rows('Orders').sort((x, y) => (y.status === 'cho') - (x.status === 'cho') || Number(y.doneAt || y.created) - Number(x.doneAt || x.created)).slice(0, 1000).map(orderPub); },
+  /* xác nhận đã nhận tiền: kích hoạt, nâng hạng hoặc gia hạn. Ghi lại trạng thái cũ để hoàn tác được */
+  adActivate(b) {
+    const u = needAdmin(b);
+    return withLock(() => {
+      const c = cardRow(b.id); if (!c) throw codeErr('Không tìm thấy thiệp', 'NOTFOUND');
+      const kind = String(b.kind || ''); if (['moi', 'nang', 'giahan'].indexOf(kind) < 0) throw new Error('Thao tác không hợp lệ');
+      if (kind !== loaiDon(c)) throw codeErr('Thiệp vừa thay đổi trạng thái, hãy tải lại danh sách', 'CONFLICT');
+      const tien = parseInt(b.amount, 10); if (!(tien >= 0 && tien <= 1e8)) throw new Error('Số tiền không hợp lệ');
+      const id = ghiDon(c, kind, tien, u.email, clip(b.note, 200)); kichHoatThiep(c, kind);
+      ghi(u, { moi: 'Kích hoạt', nang: 'Nâng hạng', giahan: 'Gia hạn' }[kind], c.id, tien + ' đồng');
+      return id;
+    });
+  },
+  /* bấm nhầm: trả thiệp về trạng thái trước lần đó, đơn chuyển thành đã huỷ. Chỉ hoàn tác được lần mới nhất của thiệp */
+  adUndo(b) {
+    const u = needAdmin(b);
+    return withLock(() => {
+      const o = find('Orders', 'id', b.order); if (!o || o.status !== 'xong') throw codeErr('Không tìm thấy đơn đã xác nhận', 'NOTFOUND');
+      const moi = pick('Orders', 'cardId', o.cardId).filter(x => x.status === 'xong').sort((x, y) => Number(y.doneAt) - Number(x.doneAt) || y.row - x.row)[0];
+      if (moi.id !== o.id) throw codeErr('Chỉ hoàn tác được lần xác nhận mới nhất của thiệp này', 'OLD');
+      const c = find('Cards', 'id', o.cardId); let t = null; try { t = JSON.parse(o.before); } catch (e) {}
+      if (c && t) { update('Cards', c.row, { status: t.status, paidUntil: t.paidUntil, paidTier: t.paidTier }); touch(c.id); }
+      update('Orders', o.row, { status: 'huy', doneAt: Date.now(), by: u.email }); ghi(u, 'Hoàn tác xác nhận', o.cardId, o.id); return true;
+    });
+  },
+  adReject(b) { const u = needAdmin(b); return withLock(() => { const o = find('Orders', 'id', b.order); if (!o || o.status !== 'cho') throw codeErr('Đơn này không còn chờ duyệt', 'NOTFOUND'); update('Orders', o.row, { status: 'huy', doneAt: Date.now(), by: u.email, note: clip(b.note, 200) }); ghi(u, 'Bỏ đơn chờ', o.cardId, o.id); return true; }); },
+  adTrial(b) {
+    const u = needAdmin(b), n = parseInt(b.days, 10); if (!(n >= 1 && n <= 60)) throw new Error('Số ngày từ 1 đến 60');
+    return withLock(() => { const c = cardRow(b.id); if (!c || c.status === 'paid') throw codeErr('Chỉ thêm ngày cho thiệp dùng thử', 'NOTFOUND'); const t = Math.max(Date.now(), Number(c.trialEnd) || 0) + n * 864e5; update('Cards', c.row, { trialEnd: t }); touch(c.id); ghi(u, 'Thêm ngày dùng thử', c.id, n + ' ngày'); return t; });
+  },
+  adUsers(b) {
+    needAdmin(b); const n = {}, p = {}; rows('Cards').forEach(c => { if (Number(c.deletedAt)) return; n[c.owner] = (n[c.owner] || 0) + 1; if (c.status === 'paid') p[c.owner] = (p[c.owner] || 0) + 1; });
+    return rows('Users').sort((x, y) => Number(y.tokenExp) - Number(x.tokenExp)).slice(0, 3000).map(x => ({ email: x.email, name: String(x.name || ''), created: Number(x.created) || 0, vao: Number(x.tokenExp) ? Number(x.tokenExp) - 30 * 864e5 : 0, thiep: n[x.email] || 0, tra: p[x.email] || 0, admin: isAdmin(x) }));
+  },
+  adConf(b) {
+    const u = needAdmin(b), g = b.conf || {}, gia = x => { const n = parseInt(x, 10); if (!(n >= 1000 && n <= 1e7)) throw new Error('Giá từ 1.000 đến 10.000.000 đồng'); return n; };
+    const ma = (a, ten) => { if (!Array.isArray(a) || a.length > 300) throw new Error(ten + ' không hợp lệ'); return a.map(cleanId).filter((x, i, l) => l.indexOf(x) === i); };
+    const o = { price: gia(g.price), pricePremium: gia(g.pricePremium), premium: ma(g.premium, 'Danh sách mẫu Cao cấp'), an: ma(g.an, 'Danh sách mẫu ẩn'), noiBat: ma(g.noiBat, 'Danh sách nổi bật'), thongBao: clip(g.thongBao, 160) };
+    if (o.pricePremium < o.price) throw new Error('Giá Cao cấp phải bằng hoặc cao hơn giá Tiêu chuẩn');
+    return withLock(() => {
+      const c = find('Settings', 'key', 'cauHinh'), cu = conf(), now = Date.now(), v = Object.assign(o, { ban: now });
+      if (b.ban !== undefined && Number(b.ban) !== Number(cu.ban || 0)) throw codeErr('Cấu hình vừa được sửa ở nơi khác, hãy tải lại trang', 'CONFLICT');
+      if (c) update('Settings', c.row, { value: JSON.stringify(v), updated: now, by: u.email }); else append('Settings', { key: 'cauHinh', value: JSON.stringify(v), updated: now, by: u.email });
+      delete MEMO.conf; CacheService.getScriptCache().remove('cfg');
+      ghi(u, 'Sửa mẫu và giá', '', ['price', 'pricePremium', 'premium', 'an', 'noiBat', 'thongBao'].filter(k => JSON.stringify(cu[k]) !== JSON.stringify(v[k])).join(', ')); return conf();
+    });
+  },
+  adMusic(b) {
+    const u = needAdmin(b), url = clip(b.url, 500); if (!/^https:\/\/[^\s"'<>]+$/.test(url)) throw new Error('Link nhạc phải bắt đầu bằng https://');
+    return withLock(() => {
+      const m = rows('Music').find(x => String(x.url) === url);
+      if (b.xoa) { if (m) dropRows('Music', [m.row]); }
+      else { const o = { title: clip(b.title, 80), artist: clip(b.artist, 80), url }; if (!o.title) throw new Error('Chưa có tên bài'); if (m) putRow('Music', m.row, o); else append('Music', o); }
+      ghi(u, b.xoa ? 'Xoá bài nhạc' : 'Lưu bài nhạc', '', clip(b.title || url, 80)); return ACTIONS.music();
+    });
+  },
+  adLog(b) { needAdmin(b); return rows('Log').slice(-300).reverse().map(x => ({ at: Number(x.at), by: x.by, what: x.what, target: String(x.target), detail: String(x.detail) })); },
+
   whoami(b) { const u = auth(b); return { email: u.email, name: u.name, admin: isAdmin(u) }; },
 
   tplList(b) {
@@ -448,8 +547,32 @@ function activatePrompt() {
   ui.alert('Đã kích hoạt thiệp ' + c.id);
 }
 /* mẫu thuộc hạng nào, giá bao nhiêu */
-function tierOf(tid) { return PREMIUM.indexOf(String(tid)) >= 0 ? 'premium' : 'standard'; }
-function priceOf(tid) { return tierOf(tid) === 'premium' ? PRICE_PREMIUM : PRICE; }
+function tierOf(tid) { return conf().premium.indexOf(String(tid)) >= 0 ? 'premium' : 'standard'; }
+function priceOf(tid) { return tierOf(tid) === 'premium' ? conf().pricePremium : conf().price; }
+/* cấu hình đổi được trong trang quản trị, chưa đổi gì thì dùng các hằng số đầu tệp */
+function conf() {
+  if (MEMO.conf) return MEMO.conf;
+  const k = CacheService.getScriptCache(), goc = { price: PRICE, pricePremium: PRICE_PREMIUM, premium: PREMIUM, an: [], noiBat: null, thongBao: '', ban: 0 };
+  let v = null; try { v = JSON.parse(k.get('cfg')); } catch (e) {}
+  if (!v) { const c = find('Settings', 'key', 'cauHinh'); try { v = c ? JSON.parse(c.value) : {}; } catch (e) { v = {}; } k.put('cfg', JSON.stringify(v), 600); }
+  return MEMO.conf = Object.assign(goc, v);
+}
+/* việc cần thu tiền tiếp theo của một thiệp: kích hoạt, nâng hạng hay gia hạn */
+function loaiDon(c) { return c.status !== 'paid' ? 'moi' : c.paidTier === 'standard' && active(c) ? 'nang' : 'giahan'; }
+function canThu(c, kind) { return kind === 'nang' ? Math.max(0, conf().pricePremium - conf().price) : c.paidTier === 'premium' ? conf().pricePremium : priceOf(c.template); }
+function kichHoatThiep(c, kind) {
+  const now = Date.now(), o = kind === 'nang' ? { paidTier: 'premium' } : { status: 'paid', paidUntil: Math.max(now, kind === 'giahan' ? Number(c.paidUntil) || 0 : 0) + PAID_DAYS * 864e5, paidTier: c.paidTier === 'premium' ? 'premium' : tierOf(c.template) };
+  update('Cards', c.row, o); touch(c.id);
+}
+/* ghi đơn đã nhận tiền; có đơn chờ của thiệp này thì dùng luôn đơn đó */
+function ghiDon(c, kind, tien, by, note) {
+  const now = Date.now(), co = pick('Orders', 'cardId', c.id).find(o => o.status === 'cho');
+  const o = { kind, tier: kind === 'nang' ? 'premium' : c.paidTier === 'premium' ? 'premium' : tierOf(c.template), amount: tien, status: 'xong', doneAt: now, by, note, before: JSON.stringify({ status: c.status, paidUntil: c.paidUntil, paidTier: c.paidTier }) };
+  if (co) { update('Orders', co.row, o); return co.id; }
+  const id = 'DH' + newCode().slice(0, 7).toUpperCase(); append('Orders', Object.assign({ id, cardId: c.id, email: c.owner, created: now }, o)); return id;
+}
+function orderPub(o) { return { id: o.id, cardId: o.cardId, email: o.email, kind: o.kind, tier: o.tier, amount: Number(o.amount) || 0, status: o.status, created: Number(o.created), doneAt: Number(o.doneAt) || 0, by: o.by, note: String(o.note || '') }; }
+function ghi(u, what, target, detail) { append('Log', { at: Date.now(), by: u.email, what, target, detail: detail || '' }); }
 /* nhắc đúng số tiền phải nhận trước khi kích hoạt (khách có thể đổi mẫu sau khi quét mã) */
 function askPaid(c) {
   const ui = SpreadsheetApp.getUi();
@@ -457,12 +580,12 @@ function askPaid(c) {
 }
 function activateRow(r) {
   const c = rows('Cards').find(x => x.row === r) || {};
-  update('Cards', r, { status: 'paid', paidUntil: Date.now() + PAID_DAYS * 864e5, paidTier: c.paidTier === 'premium' ? 'premium' : tierOf(c.template) });
-  touch(c.id);
+  if (!c.id) return;
+  const kind = c.status === 'paid' ? 'giahan' : 'moi'; ghiDon(c, kind, canThu(c, kind), 'Google Sheet', ''); kichHoatThiep(c, kind);
 }
 /* khách trả thêm phần chênh lệch: chỉ đổi hạng, giữ nguyên ngày hết hạn */
 function upgradePrompt() {
-  const ui = SpreadsheetApp.getUi(), res = ui.prompt('Nhập mã thiệp cần nâng lên Cao cấp (khách trả thêm ' + (PRICE_PREMIUM - PRICE) + ' đồng)');
+  const ui = SpreadsheetApp.getUi(), res = ui.prompt('Nhập mã thiệp cần nâng lên Cao cấp (khách trả thêm ' + (conf().pricePremium - conf().price) + ' đồng)');
   if (res.getSelectedButton() !== ui.Button.OK) return;
   const c = find('Cards', 'id', res.getResponseText().trim());
   if (!c) return ui.alert('Không tìm thấy mã này');
@@ -470,7 +593,7 @@ function upgradePrompt() {
   upgradeRow(c.row);
   ui.alert('Đã nâng thiệp ' + c.id + ' lên Cao cấp');
 }
-function upgradeRow(r) { update('Cards', r, { paidTier: 'premium' }); touch((rows('Cards').find(x => x.row === r) || {}).id); }
+function upgradeRow(r) { const c = rows('Cards').find(x => x.row === r); if (!c) return; ghiDon(c, 'nang', canThu(c, 'nang'), 'Google Sheet', ''); kichHoatThiep(c, 'nang'); }
 
 function parseCoords(t) {
   t = decodeURIComponent(String(t));
@@ -504,7 +627,7 @@ function nangHang() {
   if (!c) { Logger.log('Không tìm thấy mã ' + MA_KICH_HOAT); return; }
   if (c.status !== 'paid') { Logger.log('Thiệp này chưa kích hoạt, hãy chạy kichHoat'); return; }
   upgradeRow(c.row);
-  Logger.log('Đã nâng ' + MA_KICH_HOAT + ' lên Cao cấp, số tiền phải nhận thêm: ' + (PRICE_PREMIUM - PRICE) + ' đồng');
+  Logger.log('Đã nâng ' + MA_KICH_HOAT + ' lên Cao cấp, số tiền phải nhận thêm: ' + (conf().pricePremium - conf().price) + ' đồng');
 }
 
 /* ---------------- VIỆC HẰNG NGÀY ----------------
@@ -659,7 +782,8 @@ function canEdit(u, b) {
   if (!c) throw new Error('Không tìm thấy thiệp');
   if (c.owner !== u.email && !isAdmin(u)) throw new Error('Bạn không có quyền sửa thiệp này');
   /* thiệp trả tiền hạng Tiêu chuẩn không được chuyển sang mẫu Cao cấp khi chưa nâng hạng */
-  if (b.template && c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
+  /* mẫu đang dùng mà sau này bị xếp lên Cao cấp thì khách cũ vẫn sửa bình thường */
+  if (b.template && b.template !== c.template && c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
   /* base: mốc của bản mà trình sửa đang dựa vào. Lệch nghĩa là có nơi khác vừa lưu → không ghi đè */
   if (b.base && Number(b.base) !== mark(c)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
   return c;

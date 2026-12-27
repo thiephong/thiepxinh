@@ -229,5 +229,43 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Xoá hẳn bằng tay", del("purgeCard", "TB1", cp.data.id).code === "NOTFOUND" && del("purgeCard", "TA1", cp.data.id).ok && call("myCards", { token: "TA1", trash: 1 }).data.length === 0); check("Không đụng thiệp khác", E.sheets.Wishes.data.length === 401 && call("card", { id: c2.id }).ok);
 }
 
+/* ---------- quản trị: đơn hàng, cấu hình, phân quyền ---------- */
+{
+  const E = makeEnv(), g = E.g, call = E.call, far = Date.now() + 864e5;
+  g.append("Users", { email: "vhdvip@gmail.com", name: "Admin", token: g.hash("AD"), tokenExp: far });
+  g.append("Users", { email: "k1@gmail.com", name: "K1", token: g.hash("K1"), tokenExp: far }); g.append("Users", { email: "k2@gmail.com", name: "K2", token: g.hash("K2"), tokenExp: far });
+  const A = (a, o) => call(a, Object.assign({ token: "AD" }, o)), K = (a, o) => call(a, Object.assign({ token: "K1" }, o)), dt = { groom: { short: "An" }, bride: { short: "Bình" }, events: [{ date: "2027-02-01" }] };
+  const adm = ["adHome", "adCards", "adOrders", "adActivate", "adUndo", "adReject", "adTrial", "adUsers", "adConf", "adMusic", "adLog"];
+  check("Mọi lệnh quản trị từ chối khách và người chưa đăng nhập", adm.every(a => K(a, { id: "x", conf: {}, url: "https://a.b/c" }).code === "FORBIDDEN" && call(a, {}).code === "AUTH") && adm.every(a => g.ACTIONS[a]) && Object.keys(g.ACTIONS).filter(a => /^ad/.test(a)).length === adm.length);
+  const c = K("save", { template: "ngoc-trai", data: dt }).data, the = () => A("adCards").data.find(x => x.id === c.id), don = () => A("adOrders").data;
+  check("Khách báo chuyển khoản: có đơn chờ, thiệp chưa mở", K("payReport", { id: c.id, amount: 99000 }).ok && don().length === 1 && don()[0].status === "cho" && the().status === "trial");
+  K("payReport", { id: c.id, amount: 1000 }); check("Báo lại không đẻ thêm đơn, giá lệch được ghi chú", don().length === 1 && /giá hiện tại 99000/.test(don()[0].note), don());
+  check("Người khác không báo hộ được", call("payReport", { token: "K2", id: c.id }).code === "FORBIDDEN");
+  check("Thiệp của tôi báo đang chờ duyệt", K("myCards").data[0].choDuyet > 0); check("Admin chỉ thấy thiệp của mình trong Thiệp của tôi", A("myCards").data.length === 0);
+  check("Danh sách quản trị có tên, ngày cưới, số phải thu, không kèm nội dung thiệp", the().ten === "An & Bình" && the().cuoi === "2027-02-01" && the().can === 99000 && !("data" in the()), the());
+  const o1 = A("adActivate", { id: c.id, kind: "moi", amount: 99000 }).data;
+  check("Xác nhận: thiệp mở, đơn chờ thành đã thu", the().status === "paid" && the().tier === "standard" && don().length === 1 && don()[0].status === "xong" && don()[0].id === o1 && don()[0].amount === 99000);
+  check("Bấm hai lần không cộng hai lần", A("adActivate", { id: c.id, kind: "moi", amount: 99000 }).code === "CONFLICT" && don().length === 1);
+  const u0 = the().paidUntil, o2 = A("adActivate", { id: c.id, kind: "nang", amount: 50000 }).data; check("Nâng hạng giữ ngày hết hạn", the().tier === "premium" && the().paidUntil === u0 && the().loai === "giahan" && the().can === 149000);
+  check("Hoàn tác phải theo thứ tự mới nhất trước", A("adUndo", { order: o1 }).code === "OLD" && A("adUndo", { order: o2 }).ok && the().tier === "standard" && A("adUndo", { order: o1 }).ok && the().status === "trial" && call("card", { id: c.id }).data.status === "trial");
+  check("Đơn hoàn tác không tính vào tiền đã thu", Object.keys(A("adHome").data.thang).length === 0);
+  A("adActivate", { id: c.id, kind: "moi", amount: 99000 }); const m = Object.values(A("adHome").data.thang); check("Tổng quan cộng đúng", m.length === 1 && m[0].tien === 99000 && m[0].so === 1 && A("adHome").data.kichHoat === 1 && A("adHome").data.khach === 3, A("adHome").data);
+  E.moi(); const row = () => g.find("Cards", "id", c.id).row; g.update("Cards", row(), { paidUntil: Date.now() - 1 }); check("Hết 12 tháng: loại đơn là gia hạn, gia hạn xong mở lại", the().loai === "giahan" && A("adActivate", { id: c.id, kind: "giahan", amount: 99000 }).ok && the().active && the().paidUntil > Date.now() + 360 * 864e5);
+  E.moi(); g.activateRow(row()); check("Gia hạn sớm từ Google Sheet: cộng nối tiếp, có ghi đơn", the().paidUntil > Date.now() + 720 * 864e5 && don().length === 5, [don().length]);
+  const c2 = K("save", { template: "nhung-do", data: dt }).data; const t0 = A("adCards").data.find(x => x.id === c2.id).trialEnd; check("Thêm ngày dùng thử", A("adTrial", { id: c2.id, days: 5 }).ok && A("adCards").data.find(x => x.id === c2.id).trialEnd === t0 + 5 * 864e5 && !A("adTrial", { id: c2.id, days: 500 }).ok && !A("adTrial", { id: c.id, days: 5 }).ok);
+  /* cấu hình */
+  const cf0 = call("cauHinh", {}).data, gui = (o, ban) => A("adConf", { ban, conf: Object.assign({ price: 99000, pricePremium: 149000, premium: cf0.premium, an: [], noiBat: ["sen-som"], thongBao: "" }, o) });
+  check("Chưa sửa gì: dùng giá và hạng gốc", cf0.price === 99000 && cf0.pricePremium === 149000 && cf0.premium.includes("sen-som") && cf0.noiBat === null);
+  const s1 = gui({ price: 120000, pricePremium: 200000, premium: ["ngoc-trai"], an: ["bang-tinh"], thongBao: "Nghỉ Tết" }, 0);
+  check("Đổi giá, hạng, ẩn mẫu: có hiệu lực ngay", s1.ok && call("cauHinh", {}).data.price === 120000 && call("cauHinh", {}).data.an[0] === "bang-tinh" && A("adCards").data.find(x => x.id === c2.id).can === 120000, s1);
+  check("Hai người cùng sửa cấu hình: báo, không ghi đè", gui({}, 0).code === "CONFLICT");
+  check("Cấu hình sai bị từ chối", !gui({ price: 5 }, s1.data.ban).ok && !gui({ price: 200000 }, s1.data.ban).ok && !gui({ premium: ["<script>"] }, s1.data.ban).ok);
+  g.update("Cards", row(), { paidTier: "standard" }); const sv = t => K("save", { v: 2, id: c.id, template: t, data: dt }); check("Mẫu bị xếp lên Cao cấp: khách cũ đang dùng vẫn sửa được, không đổi sang mẫu Cao cấp khác", sv("ngoc-trai").ok);
+  /* nhạc */
+  check("Nhạc: thêm, sửa, xoá, chặn link lạ", A("adMusic", { url: "https://a.vn/1.mp3", title: "Bài 1" }).data.length === 1 && A("adMusic", { url: "https://a.vn/1.mp3", title: "Bài 1b" }).data[0].title === "Bài 1b" && !A("adMusic", { url: "javascript:alert(1)", title: "x" }).ok && A("adMusic", { url: "https://a.vn/1.mp3", xoa: 1 }).data.length === 0);
+  const l = A("adLog").data; check("Nhật ký ghi đủ ai làm gì", l.length > 8 && l.every(x => x.by === "vhdvip@gmail.com") && l.some(x => x.what === "Sửa mẫu và giá" && /price/.test(x.detail)), l.length);
+  check("Danh sách khách hàng không lộ mã phiên", !JSON.stringify(A("adUsers").data).includes("h:") && A("adUsers").data.find(x => x.email === "k1@gmail.com").thiep === 2);
+}
+
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);
 process.exit(bad ? 1 : 0);
