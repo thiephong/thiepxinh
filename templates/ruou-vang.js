@@ -47,5 +47,5 @@
     ]
   };
   function hoaC(id, n, x, y, w, hh, z) { return dc(id, "cover", S(n), x, y, w, hh, { name: "Hoa đỏ rượu", z: 9 - z + 1, eager: true, anim: { open: { y: -330, t: 1.5, d: .1, o: 1 } } }); }
-  TX.addCanvas({ id: "ruou-vang", name: "Rượu Vang", desc: "Sóng rượu vang rút xuống lộ ảnh tràn màn hình; hoa đỏ rượu, cỏ khô và mép giấy xé.", tags: ["Sang trọng", "Đỏ rượu", "Hoa hồng", "Nhiều ảnh"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["rv-1", "rv-2", "rv-3", "rv-4", "rv-2", "rv-3", "rv-1", "rv-4", "rv-3", "rv-2", "rv-4", "rv-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "ruou-vang", name: "Rượu Vang", desc: "Sóng rượu vang rút xuống lộ ảnh tràn màn hình; hoa đỏ rượu, cỏ khô và mép giấy xé.", tags: ["Sang trọng", "Đỏ rượu", "Hoa hồng", "Nhiều ảnh"], color: "Đỏ", badge: "Mới", added: "2026-12-28-92", demo: ["rv-1", "rv-2", "rv-3", "rv-4", "rv-2", "rv-3", "rv-1", "rv-4", "rv-3", "rv-2", "rv-4", "rv-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

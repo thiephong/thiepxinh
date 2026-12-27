@@ -12,7 +12,7 @@ VER = 'm8'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng kh
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
-        'Xanh lá': 'xanhla', 'Xanh olive': 'xanhla', 'Xanh': 'xanhduong', 'Xanh trời': 'xanhduong', 'Xanh đêm': 'xanhduong', 'Tím': 'tim', 'Đen': 'den', 'Vàng': 'nhieu'}
+        'Xanh lá': 'xanhla', 'Xanh olive': 'xanhla', 'Xanh': 'xanhduong', 'Xanh trời': 'xanhduong', 'Chàm': 'xanhduong', 'Xanh đêm': 'xanhduong', 'Tím': 'tim', 'Đen': 'den', 'Vàng': 'nhieu'}
 RIENG = {'sen-som': ['xanhla', 'hong'], 'tulip-trang': ['trang', 'xanhla'], 'suong-cam-tu': ['xanhduong', 'tim'], 'thu-tay': ['trang', 'xanhla'], 'trang-doi': ['den', 'trang'], 'dang-hoa': ['tim', 'do'], 'nen-trang': ['den', 'trang'], 'lan-ngoc': ['hong', 'trang'], 'song-hy': ['do'], 'da-kim': ['xanhduong', 'den']}
 esc = html.escape
 def css(url):
