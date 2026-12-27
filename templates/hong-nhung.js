@@ -1,7 +1,7 @@
 /* Mẫu CANVAS "Hồng Nhung" — ngăn kéo cất thư tình: kéo ngăn ra, xấp thư buộc nơ hiện lên; mỗi mục là một lá thư đề ngày, xếp lệch trên mặt gỗ. Hình: gỗ và ngăn kéo vẽ bằng code. */
 (function () {
   const MAN = "#560f25", INK = "#4c2029", RO = "#a23a52", GO = "#b08542", KEM = "#fbf1e6", PB = '"Playball","Great Vibes",cursive', SR = '"Sriracha","Patrick Hand",cursive', LI = '"Literata",Georgia,serif';
-  const { tx, bd, im, dc, sh, wd, A, fam, ven, ngay, nut } = TXC.kit(INK, LI), S = n => `assets/lib/img/hn/${n}.webp`, F = n => `lib:flowers/${n}`, D = n => `lib:decorations/${n}`;
+  const { tx, bd, im, dc, sh, wd, A, fam, ven, ngay, nut } = TXC.kit(INK, LI), S = n => `assets/lib/img/hn/${n}.webp`, F = n => ({ "burgundy-posy": S("hong"), "burgundy-spray": S("canh") })[n] || `lib:flowers/${n}`, D = n => `lib:decorations/${n}`;
   const h = { font: PB, size: 46, lineHeight: 1.15, color: RO }, tay = { font: SR, size: 18.5, lineHeight: 1.55, color: "#6b3a40" }, body = { size: 15.5, lineHeight: 1.65 }, btn = { font: LI, size: 15.5, weight: 600, radius: 4, color: KEM, bg: MAN }, btn2 = Object.assign({}, btn, { color: MAN, bg: "transparent", border: "1px solid #560f25" });
   const GOM = { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#4e221e" };
   /* một lá thư: tờ giấy + nếp gấp + nhãn số thư */
@@ -51,5 +51,5 @@
     ]
   };
   function hoaC(id, x, y, w, hh, rot) { return dc(id, "cover", F("burgundy-posy"), x, y, w, hh, { name: "Hoa hồng", z: 10, rot: rot || 0, eager: true }); }
-  TX.addCanvas({ id: "hong-nhung", name: "Hồng Nhung", desc: "Kéo ngăn tủ gỗ ra là gặp xấp thư tình: mỗi mục là một lá thư có dấu sáp và hồng nhung.", tags: ["Lãng mạn", "Thư tình", "Đỏ mận", "Vintage"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["hong-2", "hong-1", "hong-3", "hong-4", "09", "hong-2", "hong-1", "da-2", "hong-4", "10", "11", "hong-1"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "hong-nhung", name: "Hồng Nhung", desc: "Kéo ngăn tủ gỗ ra là gặp xấp thư tình: mỗi mục là một lá thư có dấu sáp và hồng nhung.", tags: ["Lãng mạn", "Thư tình", "Đỏ mận", "Vintage"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-4", "hn-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

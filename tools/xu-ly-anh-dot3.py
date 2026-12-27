@@ -11,6 +11,11 @@ MAXW={'cam/mass-l':900,'cam/mass-r':900,'lua/silk-l':900,'lua/silk-r':900,'phung
 FULL|={'nga/ho','kv/vuon','vo/vai','nt/lua'}
 SOLID|={'kv/la','nga/nga','nga/qua','kv/qua','kv/tra','vo/dia','vo/dao','vo/banh','mn/man','mn/hoa','dh/den','dh/pho','dh/qua','nt/nen','nt/sach','nt/qua'}
 MAXW.update({'dh/pho':1200,'kv/la':1200,'mn/man':1000,'nga/coc':1000,'dh/mau-don':900,'dh/dao':900,'vo/canh':1000,'nt/lan':900,'nt/sach':950,'dh/den':420,'dh/long':420,'kv/tra':600,'kv/cong':620})
+# đợt 4b: Băng Tinh, Voan Sương, Lanh Ô Liu, Hồng Nhung, Nắng Kem, Rạp Cũ
+FULL|={'bt/bg','lo/lanh2','lo/page','hn/go','nk/tuong','rap/nen'}
+SOLID|={'bt/qua','lo/qua','hn/ngan','hn/hong','hn/canh','nk/cua','nk/hoa','nk/qua','rap/ve','rap/bap'}
+FRAME|={'bt/khung-o','bt/khung-d','lo/khung','rap/khung'}
+MAXW.update({'vs/tham':1200,'vs/day':1200,'vs/voan':800,'vs/vong':900,'lo/khung':850,'lo/canh':850,'hn/ngan':1000,'rap/khung':900,'rap/ve':1000,'rap/may':640,'bt/hoa':520,'bt/khung-o':850,'bt/khung-d':850,'bt/den':800,'nk/cua':420,'nk/hoa':600})
 def cut(im,name):
     h,w=im.shape[:2]; f=im.astype(np.float32); s=max(1,round(w/1000*1)); b=max(4,w//160)
     border=np.concatenate([f[:b].reshape(-1,3),f[:,:b].reshape(-1,3),f[:,-b:].reshape(-1,3)]); g=border[(border.max(1)-border.min(1))<14]
@@ -21,7 +26,7 @@ def cut(im,name):
     bgm=np.isin(lab,list(edge))
     if name in FRAME:
         c=lab[h//2,w//2]; bgm|=(lab==c)&near if c else bgm
-        if name=='tranh/frame-o': sz=ndi.sum(near,lab,range(1,n+1)); bgm|=np.isin(lab,[i+1 for i,v in enumerate(sz) if v>(w*h)*8e-5])&(sat<14)
+        if name in('tranh/frame-o','bt/khung-o','bt/khung-d','lo/khung','rap/khung'): sz=ndi.sum(near,lab,range(1,n+1)); bgm|=np.isin(lab,[i+1 for i,v in enumerate(sz) if v>(w*h)*8e-5])&(sat<14)
     elif name not in SOLID:
         sz=ndi.sum(near,lab,range(1,n+1)); hole=np.isin(lab,[i+1 for i,v in enumerate(sz) if v>(w*h)*6e-5]); bgm|=hole&(d<14)
     fg=~bgm
@@ -59,6 +64,17 @@ for fp in sorted(glob.glob(SRC+'/*/*.png')):
     if name in LACE: col,a=lace(im,name,col,a)
     if name=='kv/cong':   # sắt đen trên nền xám nhạt: độ trong suốt suy từ độ tối
         f=im.astype(np.float32); b=max(4,f.shape[1]//160); bl=np.median(f[:b].mean(2)); a=np.clip((bl-f.mean(2)-12)/(bl-105),0,1).astype(np.float32); q=np.clip(a,.15,1)[...,None]; col=np.clip((f-(1-q)*bl)/q,0,255)*.8
+    if name=='vs/voan':   # voan mỏng: nếp sáng thì dày, chỗ tối thì trong
+        f=im.astype(np.float32); L=cv2.GaussianBlur(f.mean(2),(0,0),1.2); lo,hi=np.percentile(L,4),np.percentile(L,97); a=(.16+.62*np.clip((L-lo)/(hi-lo),0,1)).astype(np.float32); col=np.full(f.shape,255,np.float32)*np.array([.955,.98,1],np.float32)
+    if name in('vs/qua','vs/tham','vs/day','vs/vong','bt/khung-o','bt/khung-d','bt/hoa'):   # voan, pha lê: chỗ ám xám nền thì chuyển sang trắng trong mờ
+        L=col.mean(2); S=col.max(2)-col.min(2); k=(np.clip(((190 if name=='vs/qua' else 150)-L)/30,0,1)*np.clip((L-70)/25,0,1)*np.clip((26-S)/12,0,1)); k=cv2.GaussianBlur(k.astype(np.float32),(0,0),1); t=np.array([238,240,250] if name[:2]=='vs' else [252,244,236],np.float32); col=col*(1-k[...,None])+t*k[...,None]; a=a*(1-(.9 if name in('vs/tham','vs/day','vs/vong') else .55)*k)
+    if name=='hn/ngan':   # dựng ngăn kéo cao: giữ gờ trên, gờ dưới và tay nắm, lòng ngăn lát gỗ cùng màu
+        ys,xs=np.where(a>.5); c=np.clip(im[ys.min()+2:ys.max()-1,xs.min()+2:xs.max()-1],0,255).astype(np.float32); c=cv2.resize(c,(1000,452),interpolation=cv2.INTER_AREA); H=860; o=np.zeros((H,1000,3),np.float32); u=104
+        mid=c[u:u+1].repeat(H,0)*0+cv2.GaussianBlur(c,(1,31),0)[u+20:u+21].repeat(H,0); g=cv2.resize(cv2.imread(SRC+'/hn/go.png'),(1000,1500)).astype(np.float32)[200:200+H]; r=c[120:330,110:250].reshape(-1,3); g=(g-g.reshape(-1,3).mean(0))*.9+r.mean(0)
+        m=np.zeros((H,1000),np.float32); m[:,92:908]=1; m=cv2.GaussianBlur(m,(0,0),5)[...,None]; o=mid*(1-m)+g*m
+        def dan(o,src,y,mk): mk=mk[...,None]; o[y:y+src.shape[0]]=o[y:y+src.shape[0]]*(1-mk)+src*mk
+        k=np.ones((u,1000),np.float32); k[-24:]=np.linspace(1,0,24)[:,None]; dan(o,c[:u],0,k); dan(o,c[-u:],H-u,k[::-1])
+        yy,xx=np.mgrid[:250,:1000]; e=np.clip(1.25-np.sqrt(((xx-500)/262)**2+((yy-125)/118)**2),0,.25)*4; dan(o,c[104:354],int(H*.62),e.astype(np.float32)); col=o; a=np.ones((H,1000),np.float32)
     if name=='mn/man': ys=np.where(a.max(1)>.5)[0]; a[int(ys.max()-(ys.max()-ys.min())*.017):]=0   # bỏ bóng xám dưới tua rua
     if name=='dh/den':   # quầng sáng ấm quanh đèn trời
         n=im.shape[1]//7; col=cv2.copyMakeBorder(col.astype(np.float32),n,n,n,n,cv2.BORDER_CONSTANT); a=cv2.copyMakeBorder(a.astype(np.float32),n,n,n,n,cv2.BORDER_CONSTANT)
@@ -74,12 +90,12 @@ for fp in sorted(glob.glob(SRC+'/*/*.png')):
     print(name,sz,info)
 b=OUT+'ren/band.webp'
 if os.path.exists(b): Image.open(b).convert('RGBA').rotate(90,expand=True).resize((260,1100)).save(OUT+'ren/vert.webp',quality=84,method=6)   # diềm ren dựng dọc cho mép cánh thiệp (răng cưa quay sang phải)
-for d,f in(('cam','bg'),('lua','bg'),('tranh','canvas'),('ren','bg'),('vo','vai'),('nt','lua')):   # nền trang: ghép ảnh với bản lật dọc để lặp không lộ đường nối
+for d,f in(('cam','bg'),('lua','bg'),('tranh','canvas'),('ren','bg'),('vo','vai'),('nt','lua'),('bt','bg'),('lo','page'),('lo','lanh2'),('hn','go'),('nk','tuong')):   # nền trang: ghép ảnh với bản lật dọc để lặp không lộ đường nối
     q=OUT+f'{d}/{f}.webp'
-    if os.path.exists(q):
+    if os.path.exists(q) and os.path.exists(SRC+f'/{d}/{f}.png'):
         i=Image.open(q).convert('RGB'); i.thumbnail((760,1200)); 
-        if d in('lua','nt','vo'): v=np.asarray(i).astype(np.float32); m=v.mean((0,1)); i=Image.fromarray(np.clip(m+5+(v-m)*(.7 if d=='vo' else .42),0,255).astype(np.uint8))   # nếp lụa dịu lại cho dễ đọc chữ
-        o=Image.new('RGB',(i.width,i.height*2)); o.paste(i,(0,0)); o.paste(i.transpose(Image.FLIP_TOP_BOTTOM),(0,i.height)); o.save(OUT+d+'/page.webp',quality=74,method=6)
+        if d in('lua','nt','vo','bt'): v=np.asarray(i).astype(np.float32); m=v.mean((0,1)); i=Image.fromarray(np.clip(m+5+(v-m)*(.7 if d=='vo' else .42),0,255).astype(np.uint8))   # nếp lụa dịu lại cho dễ đọc chữ
+        o=Image.new('RGB',(i.width,i.height*2)); o.paste(i,(0,0)); o.paste(i.transpose(Image.FLIP_TOP_BOTTOM),(0,i.height)); o.save(OUT+d+({'page':'/page2.webp','lanh2':'/lanh2.webp'}.get(f,'/page.webp')),quality=74,method=6)
 
 if os.path.exists(OUT+'vo/vai.webp') and os.path.exists(OUT+'kv/bong.webp'):   # mặt bàn: vải lanh + bóng lá
     v=Image.open(OUT+'vo/vai.webp').convert('RGBA'); b=Image.open(OUT+'kv/bong.webp').convert('RGBA'); sh=Image.new('RGBA',v.size)
