@@ -8,7 +8,7 @@ Mỗi tệp mẫu có mã phiên bản tính từ nội dung nên trình duyệt
 import glob, hashlib, html, json, os, re, sys, urllib.parse as U
 from playwright.sync_api import sync_playwright
 SITE = 'https://thiephong.github.io/thiepxinh/'
-VER = 'm7'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
+VER = 'm8'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
@@ -98,7 +98,7 @@ with sync_playwright() as p:
   <section class="gan" id="gan"><h2>Mẫu gần giống</h2><div class="luoi" id="luoi"></div></section>
 </main>
 ''' + ''.join(f'<script src="assets/{x}.js?v={dv if x == "danh-muc" else VER}"></script>\n' for x in ('config', 'util', 'api', 'engine', 'anim', 'lib', 'canvas', 'danh-muc', 'tai-mau', 'app', 'trang-mau')) + '</body>\n</html>\n')
-    open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in ['', 'terms.html', 'privacy.html'] + [f'mau/{t["id"]}.html' for t in ban]) + '</urlset>\n')
+    open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in ['', 'bang-gia.html', 'terms.html', 'privacy.html'] + [f'mau/{t["id"]}.html' for t in ban]) + '</urlset>\n')
     open('robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
     if '--anh' in sys.argv:
         box = ['']; g.route('**/_og.html', lambda r: r.fulfill(body=box[0], content_type='text/html; charset=utf-8'))

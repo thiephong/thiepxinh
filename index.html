@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Thiệp cưới online, mời đúng tên từng khách"><meta property="og:description" content="Chọn mẫu, thêm ảnh, gửi mỗi khách một đường link có tên riêng. Dùng thử miễn phí."><meta property="og:url" content="https://thiephong.github.io/thiepxinh/"><meta property="og:image" content="https://thiephong.github.io/thiepxinh/assets/og/trang-chu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=k1">
+<link rel="stylesheet" href="assets/app.css?v=m8">
 <style>
 /* Trang chủ: bộ đồ giấy cưới. Điểm nhấn duy nhất là phong bì ở đầu trang, phần còn lại giữ yên */
 .top .wrap,.wrap{max-width:1200px}
@@ -23,7 +23,6 @@
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,80px);align-items:center}
 .hero h1{font:400 var(--t1)/1.07 var(--display);letter-spacing:-.022em;text-wrap:balance}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s3)}
-.fine{color:var(--soft);font-size:14.5px;margin-top:var(--s2)}
 .envl{--w:min(100%,440px);position:relative;width:var(--w);margin:0 auto;padding:0 calc(var(--w)*.08) calc(var(--w)*.23)}   /* % của padding tính theo khung cha nên phải nhân từ chính bề rộng phong bì */
 .envl .card{position:relative;z-index:2;width:min(300px,76%);margin:0 auto;box-shadow:0 0 0 1px rgba(80,66,34,.14),0 22px 34px -26px rgba(60,48,20,.7);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .envl .mini{aspect-ratio:390/600}
@@ -42,7 +41,7 @@
 @media(max-width:860px){
 .hero .wrap{grid-template-columns:1fr;gap:var(--s4)}
 .hero h1{max-width:13ch}
-.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.envl{order:2;margin-top:var(--s3)}.hero .acts{order:3}.hero .fine{order:4}.ten{margin-top:var(--s3);max-width:none}.hero .acts .btn{width:100%}
+.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.envl{order:2;margin-top:var(--s3)}.hero .acts{order:3}.ten{margin-top:var(--s3);max-width:none}.hero .acts .btn{width:100%}
 .envl{--w:min(100%,370px)}
 }
 
@@ -71,56 +70,16 @@
 .lo figure{margin:0;position:sticky;top:96px}
 .lo figure img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
 .ds{list-style:none;margin:var(--s4) 0 0;padding:0}
-.ds li{padding:20px 0;border-top:1px solid #d6c8a9}
+.ds li{padding:18px 0;border-top:1px solid #d6c8a9}
 .ds h3{font:500 var(--t3)/1.3 var(--display)}
-.ds p{color:#57553f;margin-top:4px;max-width:54ch}
 @media(max-width:860px){.lo .wrap{grid-template-columns:1fr}.lo figure{position:static}.lo figure img{aspect-ratio:5/4;object-position:50% 20%}}
-
-/* THỬ XÁC NHẬN THAM DỰ */
-.thu{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);margin-top:var(--s4);align-items:start}
-.thu h3{font:500 var(--t3)/1.3 var(--display)}
-.phieu{background:var(--paper);border:1px solid var(--line);padding:clamp(20px,3vw,34px)}
-.phieu label,.phieu .lb{display:block;font-weight:600;font-size:14.5px;margin-top:18px}
-.phieu input{width:100%;height:50px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r1);font:16px var(--sans);background:#fff;color:var(--ink)}
-.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.opt button{min-height:50px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--soft);font:500 15px var(--sans)}
-.opt button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2)}
-.dem{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
-.dem button{width:48px;height:48px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--ink);font-size:20px}
-.dem b{min-width:44px;text-align:center;font:500 22px var(--display)}
-.phieu .btn{width:100%;margin-top:22px}
-.so table{width:100%;border-collapse:collapse;margin-top:14px}
-.so th,.so td{padding:13px 8px 13px 0;text-align:left;border-bottom:1px solid var(--line);font-size:15.500px;vertical-align:top}
-.so th{font-weight:500;color:var(--soft);font-size:14px}
-.so td:nth-child(3),.so th:nth-child(3){text-align:right;padding-right:0}
-.so .moi-vao td{background:var(--brand-soft)}
-.so .tong{display:flex;gap:clamp(24px,5vw,56px);margin-top:18px}
-.so .tong b{display:block;font:400 clamp(38px,5vw,56px)/1.1 var(--display);color:var(--brand)}
-.so .tong span{color:var(--soft);font-size:14.5px}
-.vd{color:var(--soft);font-size:14px;margin-top:16px}
-@media(max-width:860px){.thu{grid-template-columns:1fr}}
 
 /* BA BƯỚC */
 .buoc{list-style:none;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin:var(--s4) 0 0;padding:0}
 .buoc li{counter-increment:b;border-top:1px solid var(--champagne);padding-top:18px}
 .buoc li::before{content:counter(b);display:block;font:400 clamp(44px,5vw,66px)/1 var(--display);color:var(--gold)}
 .buoc h3{font:500 var(--t3)/1.3 var(--display);margin-top:14px}
-.buoc p{color:var(--soft);margin-top:6px}
-@media(max-width:760px){.buoc{grid-template-columns:1fr}.buoc li{display:grid;grid-template-columns:60px 1fr;column-gap:8px}.buoc li::before{grid-row:1/3}.buoc h3{margin-top:4px}}
-
-/* BẢNG GIÁ: một tờ thực đơn */
-.gia{background:var(--beige)}
-.gia .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
-.menu{background:var(--paper);padding:clamp(22px,4vw,48px);outline:1px solid var(--champagne);outline-offset:-10px}
-.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:22px 6px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-.plan h3{font:500 clamp(24px,2.600vw,31px)/1.2 var(--display)}
-.plan strong{font:400 clamp(26px,3.200vw,40px)/1.1 var(--display);color:var(--brand)}
-.plan span{grid-column:1/-1;color:var(--soft);max-width:46ch}
-.plan u{grid-column:1/-1;font-weight:600;font-size:15px;color:var(--brand);text-underline-offset:4px;margin-top:6px}
-.menu ul{list-style:none;margin:20px 0 0;padding:0 6px;display:grid;gap:8px}
-.menu li{padding-left:26px;position:relative}
-.menu li::before{content:"";position:absolute;left:2px;top:.46em;width:12px;height:6px;border:solid var(--brand);border-width:0 0 1.6px 1.6px;transform:rotate(-45deg)}
-@media(max-width:860px){.gia .wrap{grid-template-columns:1fr}}
+@media(max-width:760px){.buoc{gap:14px}.buoc h3{font-size:17px;margin-top:8px}}
 
 /* KHO MẪU */
 .tim{position:relative;max-width:460px;margin-top:var(--s3)}
@@ -128,9 +87,10 @@
 .tim input::-webkit-search-cancel-button{display:none}
 .tim svg{position:absolute;left:15px;top:17px;width:20px;height:20px;color:var(--soft);pointer-events:none}
 .tim button{position:absolute;right:5px;top:5px;width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--soft)}
-.mau9{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px}
+.mau9{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:14px}
 .mau9 button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);font:500 14.5px var(--sans);white-space:nowrap}
-.mau9 i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,50,20,.25)}
+.mau9 button{min-width:44px;justify-content:center}.mau9 .an{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mau9 i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,50,20,.25)}
 .mau9 button[aria-pressed=true]{color:var(--ink);border-color:var(--brand)}
 .trong{padding:40px 0 10px;max-width:46ch}.trong .btn{margin-top:14px}
 @media(max-width:760px){.mau9{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px;max-width:100vw}.mau9::-webkit-scrollbar{display:none}.mau9 button{flex:none}.tim{max-width:none}}
@@ -169,7 +129,8 @@
 .foot h4{margin:0 0 8px;font:600 15px var(--sans)}
 .foot a{display:block;color:var(--soft);text-decoration:none;padding:6px 0}.foot a:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){.foot .wrap{grid-template-columns:1fr 1fr}.foot .wrap>div:first-child{grid-column:1/-1}}
-.zalo{position:fixed;right:16px;bottom:86px;z-index:45;min-height:46px;padding:0 18px;border-radius:99px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font:600 14.5px var(--sans);text-decoration:none;border:2px solid var(--bg)}
+.zalo{position:fixed;right:16px;bottom:86px;z-index:45;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font:700 14px var(--sans);text-decoration:none;border:2px solid var(--bg);transition:opacity .25s}
+.zalo.lui{opacity:0;pointer-events:none}
 @media(min-width:761px){.zalo{bottom:24px}}
 
 /* XEM TRƯỚC MẪU */
@@ -188,13 +149,12 @@
     <div class="wrap">
       <div>
         <h1 data-nd="dau.h" data-ten="Tiêu đề lớn đầu trang" data-dai="80">Thiệp cưới online, mời đúng tên từng người</h1>
-        <p data-nd="dau.p" data-ten="Đoạn giới thiệu đầu trang" data-dai="260" class="lead">Chọn mẫu, thêm ảnh và lời mời của hai bạn. Mỗi khách nhận một đường link riêng qua Zalo hay Messenger, mở ra là thấy tên mình.</p>
+        <p data-nd="dau.p" data-ten="Đoạn giới thiệu đầu trang" data-dai="260" class="lead">Chọn mẫu, thêm ảnh, gửi link qua Zalo.</p>
         <form class="ten" id="tenF" onsubmit="return false">
-          <label for="tenI">Viết thử tên một người khách</label>
+          <label for="tenI">Thử tên một người khách</label>
           <div><input id="tenI" maxlength="40" placeholder="Cô Lan, chú Hùng" autocomplete="off" enterkeyhint="go"><button class="btn lg primary" type="submit" id="tenB">Mở thiệp</button></div>
         </form>
         <div class="acts"><a class="btn lg" href="#tatca">Xem các mẫu thiệp</a></div>
-        <p class="fine" id="fine"></p>
       </div>
       <div class="envl hero-card" id="envl">
         <svg class="back" viewBox="0 0 440 300" aria-hidden="true"><path d="M4 128L220 4l216 124v168H4z" fill="#e6d9bd"/><path d="M22 128L220 15l198 113z" fill="#6c7843"/><g stroke="#8b9760" stroke-width="1.300" fill="none"><path d="M220 24c-10 24-10 60 0 104M220 48c14-6 24-18 26-32M220 48c-14-6-24-18-26-32M220 78c22-6 40-20 48-38M220 78c-22-6-40-20-48-38M220 108c34-6 66-22 84-46M220 108c-34-6-66-22-84-46"/></g></svg>
@@ -205,12 +165,24 @@
     </div>
   </section>
 
-  <section class="sec cach" id="mau" style="padding-top:0">
-    <div class="wrap"><h2 data-nd="cach.h" data-ten="Tiêu đề phần cách mở thiệp" data-dai="70" class="h2">Mỗi tấm thiệp mở theo một cách</h2><p class="lead" id="cachT"></p></div>
+  <section class="sec cach" id="mau">
+    <div class="wrap"><h2 data-nd="cach.h" data-ten="Tiêu đề phần cách mở thiệp" data-dai="70" class="h2">Mỗi tấm thiệp mở theo một cách</h2></div>
     <div class="railw">
       <div class="rail" id="rail" tabindex="0" aria-label="Các cách mở thiệp, kéo hoặc vuốt ngang để xem"></div>
       <button class="rnav pv" id="rpv" type="button" aria-label="Mẫu trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="rnav nx" id="rnx" type="button" aria-label="Mẫu sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0" id="tatca">
+    <div class="wrap">
+      <h2 data-nd="mau.h" data-ten="Tiêu đề phần tất cả mẫu" data-dai="60" class="h2">Tất cả mẫu thiệp</h2>
+      <div class="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg><input id="tim" type="search" placeholder="Tìm mẫu" aria-label="Tìm mẫu thiệp" autocomplete="off" enterkeyhint="search"><button type="button" id="timX" aria-label="Xoá chữ tìm" hidden>×</button></div>
+      <div class="loc"><div class="hang" id="tiers" role="group" aria-label="Lọc theo hạng"></div><div class="chips" id="chips" role="group" aria-label="Lọc theo phong cách"></div></div>
+      <div class="mau9" id="colors" role="group" aria-label="Lọc theo màu"></div>
+      <p class="cnt" id="cntT" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="them"><button class="btn lg" type="button" id="more"></button></div>
     </div>
   </section>
 
@@ -220,12 +192,12 @@
       <div>
         <h2 data-nd="link.h" data-ten="Tiêu đề phần tính năng" data-dai="80" class="h2">Mọi thứ khách cần, nằm trong một đường link</h2>
         <ul class="ds">
-          <li><h3 data-nd="tn1.h" data-ten="Tính năng 1: tên" data-dai="50">Ảnh cưới và nhạc</h3><p data-nd="tn1.p" data-ten="Tính năng 1: mô tả" data-dai="220">Ảnh bìa, album chạm vào là lướt xem, nhạc nền phát khi khách mở thiệp.</p></li>
-          <li><h3 data-nd="tn2.h" data-ten="Tính năng 2: tên" data-dai="50">Giờ giấc và đường đi</h3><p data-nd="tn2.p" data-ten="Tính năng 2: mô tả" data-dai="220">Nhiều buổi lễ trong cùng một thiệp, ngày âm lịch tự tính, bấm một nút là mở chỉ đường.</p></li>
-          <li><h3 data-nd="tn3.h" data-ten="Tính năng 3: tên" data-dai="50">Xác nhận tham dự</h3><p data-nd="tn3.p" data-ten="Tính năng 3: mô tả" data-dai="220">Khách báo có đến hay không, đi mấy người, khách nhà trai hay nhà gái. Hai bạn thêm câu hỏi riêng được.</p></li>
-          <li><h3 data-nd="tn4.h" data-ten="Tính năng 4: tên" data-dai="50">Lời chúc</h3><p data-nd="tn4.p" data-ten="Tính năng 4: mô tả" data-dai="220">Lời chúc của mọi người được giữ lại để hai bạn đọc bất cứ lúc nào.</p></li>
-          <li><h3 data-nd="tn5.h" data-ten="Tính năng 5: tên" data-dai="50">Hộp mừng cưới</h3><p data-nd="tn5.p" data-ten="Tính năng 5: mô tả" data-dai="220">Mã QR ngân hàng riêng cho cô dâu và chú rể, dành cho khách ở xa.</p></li>
-          <li><h3 data-nd="tn6.h" data-ten="Tính năng 6: tên" data-dai="50">Sửa sau khi đã gửi</h3><p data-nd="tn6.p" data-ten="Tính năng 6: mô tả" data-dai="220">Đổi giờ, đổi địa điểm lúc nào cũng được. Link giữ nguyên, khách mở lại là thấy bản mới.</p></li>
+          <li><h3 data-nd="tn1.h" data-ten="Tính năng 1: tên" data-dai="50">Ảnh cưới và nhạc</h3></li>
+          <li><h3 data-nd="tn2.h" data-ten="Tính năng 2: tên" data-dai="50">Giờ giấc và đường đi</h3></li>
+          <li><h3 data-nd="tn3.h" data-ten="Tính năng 3: tên" data-dai="50">Xác nhận tham dự</h3></li>
+          <li><h3 data-nd="tn4.h" data-ten="Tính năng 4: tên" data-dai="50">Lời chúc</h3></li>
+          <li><h3 data-nd="tn5.h" data-ten="Tính năng 5: tên" data-dai="50">Hộp mừng cưới</h3></li>
+          <li><h3 data-nd="tn6.h" data-ten="Tính năng 6: tên" data-dai="50">Sửa sau khi đã gửi</h3></li>
         </ul>
       </div>
     </div>
@@ -233,55 +205,12 @@
 
   <section class="sec">
     <div class="wrap">
-      <h2 data-nd="so.h" data-ten="Tiêu đề phần sổ khách" data-dai="70" class="h2">Biết trước ai sẽ đến</h2>
-      <p data-nd="so.p" data-ten="Giới thiệu phần sổ khách" data-dai="200" class="lead">Điền thử như một người khách, rồi xem sổ khách của hai bạn thay đổi.</p>
-      <div class="thu">
-        <form class="phieu" id="demoF" onsubmit="return false">
-          <h3>Khách thấy trên thiệp</h3>
-          <label>Tên của bạn<input id="dn" placeholder="Minh Anh" maxlength="40" autocomplete="off"></label>
-          <span class="lb">Bạn sẽ đến chứ?</span>
-          <div class="opt" id="att"><button type="button" aria-pressed="true">Mình sẽ đến</button><button type="button" aria-pressed="false">Mình không đến được</button></div>
-          <span class="lb">Số người</span>
-          <div class="dem"><button type="button" id="mi" aria-label="Bớt một người">−</button><b id="cntN" aria-live="polite">2</b><button type="button" id="pl" aria-label="Thêm một người">+</button></div>
-          <button class="btn lg primary" type="submit">Gửi xác nhận</button>
-        </form>
-        <div class="so">
-          <h3>Hai bạn thấy trong sổ khách</h3>
-          <div class="tong"><div><b id="sKhach"></b><span>khách xác nhận đến</span></div><div><b id="sNguoi"></b><span>người dự tiệc</span></div></div>
-          <table><thead><tr><th>Tên khách</th><th>Trả lời</th><th>Số người</th></tr></thead><tbody id="sBang"></tbody></table>
-          <p class="vd">Bản thử ngay trên trang này, tên khách là ví dụ và không gửi đi đâu.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" style="padding-top:0">
-    <div class="wrap">
       <h2 data-nd="buoc.h" data-ten="Tiêu đề phần các bước" data-dai="70" class="h2">Làm xong trong một buổi tối</h2>
       <ol class="buoc">
-        <li><h3 data-nd="b1.h" data-ten="Bước 1: tên" data-dai="50">Chọn mẫu</h3><p data-nd="b1.p" data-ten="Bước 1: mô tả" data-dai="200">Mở thử từng mẫu với đủ hiệu ứng. Đổi mẫu sau vẫn giữ nguyên nội dung.</p></li>
-        <li><h3 data-nd="b2.h" data-ten="Bước 2: tên" data-dai="50">Điền thông tin</h3><p data-nd="b2.p" data-ten="Bước 2: mô tả" data-dai="200">Tên, ngày giờ, địa điểm, ảnh cưới. Sửa tới đâu thấy ngay tới đó.</p></li>
-        <li><h3 data-nd="b3.h" data-ten="Bước 3: tên" data-dai="50">Gửi cho từng khách</h3><p data-nd="b3.p" data-ten="Bước 3: mô tả" data-dai="200">Dán danh sách tên, nhận về một link riêng cho mỗi người.</p></li>
+        <li><h3 data-nd="b1.h" data-ten="Bước 1: tên" data-dai="50">Chọn mẫu</h3></li>
+        <li><h3 data-nd="b2.h" data-ten="Bước 2: tên" data-dai="50">Điền thông tin</h3></li>
+        <li><h3 data-nd="b3.h" data-ten="Bước 3: tên" data-dai="50">Gửi cho từng khách</h3></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sec gia" id="gia">
-    <div class="wrap">
-      <div><h2 data-nd="gia.h" data-ten="Tiêu đề phần giá" data-dai="70" class="h2">Trả một lần cho một tấm thiệp</h2><p class="lead" id="pp"></p></div>
-      <div class="menu"><div id="price"></div><ul id="plist"></ul></div>
-    </div>
-  </section>
-
-  <section class="sec" id="tatca">
-    <div class="wrap">
-      <h2 data-nd="mau.h" data-ten="Tiêu đề phần tất cả mẫu" data-dai="60" class="h2">Tất cả mẫu thiệp</h2>
-      <div class="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg><input id="tim" type="search" placeholder="Tìm theo tên, hoa, phong cách" aria-label="Tìm mẫu thiệp" autocomplete="off" enterkeyhint="search"><button type="button" id="timX" aria-label="Xoá chữ tìm" hidden>×</button></div>
-      <div class="loc"><div class="hang" id="tiers" role="group" aria-label="Lọc theo hạng"></div><div class="chips" id="chips" role="group" aria-label="Lọc theo phong cách"></div></div>
-      <div class="mau9" id="colors" role="group" aria-label="Lọc theo màu"></div>
-      <p class="cnt" id="cntT" aria-live="polite"></p>
-      <div class="grid" id="grid"></div>
-      <div class="them"><button class="btn lg" type="button" id="more"></button></div>
     </div>
   </section>
 
@@ -290,20 +219,20 @@
   </section>
 
   <section class="cuoi">
-    <div><h2 data-nd="cuoi.h" data-ten="Tiêu đề cuối trang" data-dai="70" class="h2">Bắt đầu bằng tên của hai bạn</h2><p id="cuoiT"></p><a class="btn lg light" href="#tatca">Chọn mẫu thiệp</a></div>
+    <div><h2 data-nd="cuoi.h" data-ten="Tiêu đề cuối trang" data-dai="70" class="h2">Bắt đầu bằng tên của hai bạn</h2><a class="btn lg light" href="#tatca">Chọn mẫu thiệp</a></div>
     <img data-nd="cuoi.anh" data-ten="Ảnh cuối trang" data-dai="0" src="assets/demo/vo-1.webp" width="860" height="1290" loading="lazy" decoding="async" alt="Cô dâu chú rể trong vườn ô liu">
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <div><p class="lg" id="flogo" style="color:var(--ink);margin:0"></p><p data-nd="chan.p" data-ten="Câu giới thiệu ở chân trang" data-dai="160">Thiệp cưới online có lời mời riêng cho từng khách.</p><p style="font-size:14px" id="copy"></p></div>
-    <div><h4>Sản phẩm</h4><a href="#tatca">Mẫu thiệp</a><a href="#gia">Bảng giá</a><a href="my.html">Thiệp của tôi</a></div>
+    <div><p class="lg" id="flogo" style="color:var(--ink);margin:0"></p><p style="font-size:14px" id="copy"></p></div>
+    <div><h4>Sản phẩm</h4><a href="#tatca">Mẫu thiệp</a><a href="bang-gia.html">Bảng giá</a><a href="my.html">Thiệp của tôi</a></div>
     <div><h4>Hỗ trợ</h4><a id="fz" target="_blank" rel="noopener"></a><a href="#hoidap">Câu hỏi thường gặp</a></div>
     <div><h4>Pháp lý</h4><a href="terms.html">Điều khoản sử dụng</a><a href="privacy.html">Quyền riêng tư</a></div>
   </div>
 </footer>
-<a class="zalo" id="zalo" target="_blank" rel="noopener">Hỏi qua Zalo</a>
+<a class="zalo" id="zalo" target="_blank" rel="noopener" aria-label="Hỏi qua Zalo">Zalo</a>
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
@@ -314,7 +243,7 @@
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=206f8f98"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=m7"></script>
+<script src="assets/app.js?v=m8"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -322,20 +251,12 @@
   App.header("mau");
   const L = TX.list;   /* danh sách sống: đổi theo cấu hình trong trang quản trị */
   $("flogo").innerHTML = App.LOGO + e(APP.BRAND);
-  $("fine").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày, chưa cần trả tiền.`;
-  $("cuoiT").textContent = `Tạo và dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý rồi mới trả tiền.`;
-  $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần: ${APP.PRICE_NOTE.toLowerCase()}.`;
-  const veGia = () => {
-    const nPre = L.filter(t => App.premium(t.id)).length, b = $("tbao"); b.hidden = !APP.THONG_BAO; b.textContent = APP.THONG_BAO;
-    $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${L.length - nPre} mẫu thiệp, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
-    .map(([n, p, d]) => `<a class="plan" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span><u>Xem mẫu ${n}</u></a>`).join("");
-  };
-  veGia();
+  const veBao = () => { const b = $("tbao"); b.hidden = !APP.THONG_BAO; b.textContent = APP.THONG_BAO; };
+  veBao();
   /* chữ và ảnh chủ web sửa trong trang quản trị (mục Trang chủ). Chỉ gắn dạng chữ thường, không nhận mã HTML */
   const goc = new Map([...document.querySelectorAll("[data-nd]")].map(x => [x, x.tagName === "IMG" ? x.getAttribute("src") : x.textContent]));
   const veChu = () => goc.forEach((g, x) => { const v = (APP.TRANG || {})[x.dataset.nd] || g; if (x.tagName === "IMG") { if (x.getAttribute("src") !== v) x.src = v; } else if (x.textContent !== v) x.textContent = v; });
   veChu();
-  $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và lời chúc", "Hộp mừng cưới với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
@@ -357,18 +278,19 @@
     /* đợi bàn phím điện thoại thu lại rồi đưa thiệp vào giữa màn hình */
     setTimeout(() => { const r = env.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 60) scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: reduce ? "auto" : "smooth" }); }, 320);
   };
+  /* nút Zalo tránh ra khi đang ở đầu trang trên điện thoại, để không che nút và phong bì */
+  if ("IntersectionObserver" in window && innerWidth <= 860) new IntersectionObserver(x => $("zalo").classList.toggle("lui", x[0].isIntersecting)).observe(document.querySelector(".hero"));
   if ("IntersectionObserver" in window) new IntersectionObserver(x => { if (!x[0].isIntersecting && env.classList.contains("mo")) dong(); }, { rootMargin: "300px" }).observe(env);
 
   /* thẻ mẫu */
   const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
   const NEW = new Set(L.filter(t => t.added).slice(0, 6).map(t => t.id));
-  const tile = (t, cap) => `<div class="tile"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b><small>${e(cap ? "Mẫu " + t.name : t.tags.slice(0, 3).join(", "))}</small>${cap ? "" : `<span class="row">${tierTag(t)}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</a></div>`;
+  const tile = (t, cap) => `<div class="tile"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b>${cap || !(App.premium(t.id) || NEW.has(t.id)) ? "" : `<span class="row">${App.premium(t.id) ? tierTag(t) : ""}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</a></div>`;
   const fill = (host, list, caps) => { host.innerHTML = list.map((t, i) => tile(t, caps && caps[i])).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (!b || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); preview(TX.info(b.dataset.t)); }; };
 
   /* các cách mở thiệp: mỗi mẫu một động tác khác nhau */
   const CACH = [["vuon-o-liu", "Mở khăn ăn"], ["khu-vuon", "Đẩy cổng vườn"], ["rap-cu", "Bấm máy chiếu"], ["dang-hoa", "Thả đèn trời"], ["nang-kem", "Mở cửa sổ đón nắng"], ["cuon-hy", "Trải cuộn thư lụa"], ["bang-tinh", "Chạm vỡ băng"], ["hong-nhung", "Kéo ngăn tủ gỗ"], ["phong-tranh", "Vén tấm nhung"], ["ren-hong", "Tháo dải nơ"]].filter(x => L.some(t => t.id === x[0]));
   { const c = CACH.filter(x => L.some(t => t.id === x[0])); fill($("rail"), c.map(x => TX.info(x[0])), c.map(x => x[1])); }
-  $("cachT").textContent = matchMedia("(hover:hover) and (pointer:fine)").matches ? "Để chuột lên một tấm thiệp để xem nó mở ra, bấm vào để tự tay mở." : "Dừng lại một chút, thiệp sẽ tự mở. Chạm vào để tự tay mở.";
 
   App.hoverPlay(document.body, ".tile,.hero-card");
 
@@ -409,26 +331,6 @@
     pv.onclick = () => by(-1); nx.onclick = () => by(1); nav();
   }
 
-  /* thử xác nhận: phiếu của khách bên trái, sổ của cô dâu chú rể bên phải */
-  let n = 2;
-  const so = [{ t: "Bác Hoà", a: true, n: 2 }, { t: "Gia đình anh Nam", a: true, n: 4 }, { t: "Chị Thảo", a: false, n: 0 }];
-  const veSo = moi => {
-    const d = so.filter(x => x.a);
-    $("sKhach").textContent = d.length; $("sNguoi").textContent = d.reduce((s, x) => s + x.n, 0);
-    $("sBang").innerHTML = so.map((x, i) => `<tr${moi && !i ? ' class="moi-vao"' : ""}><td>${e(x.t)}</td><td>${x.a ? "Sẽ đến" : "Không đến được"}</td><td>${x.a ? x.n : "–"}</td></tr>`).join("");
-  };
-  veSo();
-  const att = [...$("att").children];
-  att.forEach(b => b.onclick = () => att.forEach(x => x.setAttribute("aria-pressed", x === b)));
-  $("mi").onclick = () => { n = Math.max(1, n - 1); $("cntN").textContent = n; };
-  $("pl").onclick = () => { n = Math.min(20, n + 1); $("cntN").textContent = n; };
-  $("demoF").onsubmit = ev => {
-    ev.preventDefault(); const t = $("dn").value.trim() || "Minh Anh", a = att[0].getAttribute("aria-pressed") === "true", c = so.findIndex(x => x.t === t);
-    if (c >= 0) so.splice(c, 1);
-    so.unshift({ t, a, n: a ? n : 0 }); if (so.length > 6) so.pop(); veSo(true); U.toast("Đã thêm vào sổ khách thử");
-    if (innerWidth <= 860) document.querySelector(".so").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-  };
-
   /* kho mẫu: tìm + lọc. Trạng thái nằm trên địa chỉ (?tim=&hang=&loai=&mau=) nên gửi link hay bấm quay lại vẫn còn */
   const TIERS = ["Tất cả", "Nổi bật", "Cao cấp", "Tiêu chuẩn"], NOI = { includes: x => (APP.NOI_BAT || []).includes(x), get length() { return (APP.NOI_BAT || []).length; } };
   const COLORS = [["trang", "Trắng, kem", "#f6efe0"], ["hong", "Hồng", "#e8a9b4"], ["do", "Đỏ", "#a3202b"], ["nau", "Nâu, cam", "#b5733c"], ["xanhla", "Xanh lá", "#6c7843"], ["xanhduong", "Xanh dương", "#4d6f9c"], ["tim", "Tím", "#8f79b8"], ["den", "Đen", "#1d1d1b"], ["nhieu", "Nhiều màu", "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)"]];
@@ -451,7 +353,7 @@
   const drawGrid = giu => {
     $("tiers").innerHTML = TIERS.filter(x => x !== "Nổi bật" || NOI.length).map(x => nut(x, x === tier)).join("");
     $("chips").innerHTML = tags.map(x => nut(x, x === tag)).join("");
-    if (!$("colors").children.length) $("colors").innerHTML = COLORS.filter(c => L.some(t => t.mau.includes(c[0]))).map(c => nut(c[0], false, `<i style="background:${c[2]}"></i>${e(c[1])}`)).join("");
+    if (!$("colors").children.length) $("colors").innerHTML = COLORS.filter(c => L.some(t => t.mau.includes(c[0]))).map(c => nut(c[0], false, `<i style="background:${c[2]}"></i><span class="an">${e(c[1])}</span>`)).join(""), [...$("colors").children].forEach(b => b.title = b.textContent);
     [...$("colors").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === color));
     $("timX").hidden = !tim;
     const list = loc(), dang = tim || tag || color || tier !== TIERS[0];
@@ -473,20 +375,16 @@
   $("tim").oninput = () => { clearTimeout(cho); cho = setTimeout(() => { tim = $("tim").value.trim(); het = false; drawGrid(); }, 180); };
   $("tim").onkeydown = ev => { if (ev.key === "Enter") ev.target.blur(); };
   $("timX").onclick = () => { tim = $("tim").value = ""; drawGrid(); $("tim").focus(); };
-  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tim = tag = color = $("tim").value = ""; het = false; drawGrid(); } };
   $("more").onclick = () => { het = true; drawGrid(true); };
   drawGrid(true);
-  addEventListener("tx-cfg", () => { veGia(); veChu(); drawGrid(true); hoiDap(); });
+  addEventListener("tx-cfg", () => { veBao(); veChu(); drawGrid(true); hoiDap(); });
 
   /* hỏi đáp */
   const hoiDap = () => { const FAQ = [
-    ["Thiệp cưới online là gì?", "Là một trang web nhỏ thay cho thiệp giấy: có ảnh cưới, nhạc, giờ giấc, bản đồ đường đi, và khách xác nhận tham dự ngay trên thiệp."],
     ["Làm thế nào để tạo thiệp?", "Chọn một mẫu, điền tên, ngày giờ, địa điểm và thêm ảnh. Bấm Xuất bản là có link gửi cho mọi người."],
-    ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt một lần cho mỗi thiệp: mẫu Tiêu chuẩn ${U.money(APP.PRICE)}, mẫu Cao cấp ${U.money(APP.PRICE_PREMIUM)}. Hai hạng đủ chức năng như nhau, chỉ khác thiết kế.`],
-    ["Đã kích hoạt rồi có đổi mẫu được không?", `Được. Thiệp Cao cấp đổi sang mẫu nào cũng được. Thiệp Tiêu chuẩn đổi thoải mái trong hạng, muốn dùng mẫu Cao cấp thì trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`],
-    ["Xuất bản rồi có sửa được không?", "Được, sửa bao nhiêu lần cũng được. Phần đang sửa được lưu nháp, bấm Xuất bản thì khách mới thấy. Link không đổi."],
-    ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện lời mời đúng tên và tự điền tên khi khách gửi lời chúc."],
-    ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, mở Sổ khách mời để xem ai đã xem thiệp, ai sẽ đến và đi mấy người. Nhập danh sách từ Excel và xuất ra Excel đều được."]
+    ["Xuất bản rồi có sửa được không?", "Được, sửa bao nhiêu lần cũng được và link không đổi."],
+    ["Có gửi cho từng người với tên riêng không?", "Có. Dán danh sách tên, nhận về một link riêng cho mỗi người."],
+    ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, mở Sổ khách mời."]
   ];
   $("faq").innerHTML = FAQ.concat(APP.HOI || []).map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join(""); };
   hoiDap();
@@ -505,7 +403,8 @@
     new ResizeObserver(fit).observe(m); fit();
   }
 
-  if (["#mau", "#tatca", "#gia"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
+  if (location.hash === "#gia") location.replace("bang-gia.html");   /* đường link cũ */
+  if (["#mau", "#tatca"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 </script>
 </body>

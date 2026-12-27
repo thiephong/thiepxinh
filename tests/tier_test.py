@@ -17,8 +17,10 @@ with sync_playwright() as p:
     B='http://localhost:8801/'
     pg.goto(B+'index.html'); pg.wait_for_timeout(2500)
     n=pg.evaluate("[TX.list.length,TX.list.filter(t=>App.premium(t.id)).length]")
+    ck('Trang chủ không hiện giá',not re.search(r'\d{2,3}[.]000',pg.evaluate("document.body.textContent.replace(/PRICE.*/g,'')")) )
+    pg.goto('about:blank'); pg.goto(B+'index.html#gia'); pg.wait_for_url('**/bang-gia.html'); pg.wait_for_timeout(1200)
     ck('Bảng giá có hai hạng',pg.locator('#price .plan').count()==2 and '99.000' in pg.inner_text('#price') and '149.000' in pg.inner_text('#price'))
-    pg.locator('#gia').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); shot('gia')
+    shot('gia'); pg.goto(B+'index.html'); pg.wait_for_timeout(1500)
     import os; thieu=[f'{t}-{k}' for t in pg.evaluate("TX.list.map(t=>t.id)") for k in 'cp' if not os.path.exists(f'assets/thumb/{t}-{k}.webp')]
     ck('Mẫu công khai nào cũng có ảnh bìa (tools/chup-anh-bia.py)',not thieu,thieu)
     import hashlib,glob; dm=dict(re.findall(r'"file":"([^"]+)","v":"([^"]+)"',open('assets/danh-muc.js',encoding='utf8').read()))
@@ -27,11 +29,11 @@ with sync_playwright() as p:
     ck('Mẫu nào cũng có trang riêng và ảnh chia sẻ',not [t for t in pg.evaluate("TX.list.map(t=>t.id)") if not (os.path.exists(f'mau/{t}.html') and os.path.exists(f'assets/og/{t}.jpg'))])
     ck('Trang chủ không chạy thiệp thật (tránh sập Safari iPhone)',pg.locator('.mini iframe').count()==0,pg.locator('.mini iframe').count())
     ck('Trang chủ không tràn ngang',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-    pg.locator('#price [data-tier="Cao cấp"]').click(); pg.wait_for_timeout(2500); shot('loc')
+    pg.goto(B+'bang-gia.html'); pg.wait_for_timeout(900); pg.locator('#price .plan').nth(1).click(); pg.wait_for_timeout(2500); shot('loc')
     ck('Bấm bảng giá thì lọc đúng mẫu Cao cấp',pg.locator('#grid .tile').count()==n[1] and pg.locator('#grid .tier.cc').count()==n[1],n)
     ck('Thẻ mẫu không ghi giá','000đ' not in pg.inner_text('#grid')+pg.inner_text('#rail'))
     pg.locator('#tiers button',has_text='Tiêu chuẩn').click(); pg.wait_for_timeout(500); pg.click('#more'); pg.wait_for_timeout(300)
-    ck('Lọc Tiêu chuẩn đúng số mẫu',pg.locator('#grid .tile').count()==n[0]-n[1] and pg.locator('#grid .tier.tc').count()==n[0]-n[1])
+    ck('Lọc Tiêu chuẩn đúng số mẫu',pg.locator('#grid .tile').count()==n[0]-n[1] and pg.locator('#grid .tier').count()==0)
     a=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400); c1=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400)
     ck('Lọc thêm phong cách rồi bỏ chọn',0<c1<a and int(pg.inner_text('#cntT').split()[0])==a,[a,c1])
     # tạo thiệp Tiêu chuẩn đã trả tiền

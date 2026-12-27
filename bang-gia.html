@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<title>Bảng giá – Thiệp Xinh</title>
+<meta name="description" content="Bảng giá thiệp cưới online Thiệp Xinh: hai hạng mẫu, trả một lần cho một tấm thiệp, dùng thử miễn phí.">
+<link rel="canonical" href="https://thiephong.github.io/thiepxinh/bang-gia.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Bảng giá Thiệp Xinh"><meta property="og:description" content="Chọn mẫu, thêm ảnh, gửi mỗi khách một đường link có tên riêng. Dùng thử miễn phí."><meta property="og:url" content="https://thiephong.github.io/thiepxinh/bang-gia.html"><meta property="og:image" content="https://thiephong.github.io/thiepxinh/assets/og/trang-chu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=m8">
+<style>
+.top .wrap,.wrap{max-width:1200px}
+.h2{font:400 var(--t2)/1.16 var(--display);letter-spacing:-.012em;text-wrap:balance;max-width:14ch;margin:0}
+.lead{font-size:17px;line-height:1.6;color:var(--soft);max-width:40ch;margin-top:var(--s2)}
+.gia{padding:var(--s5,56px) 0 var(--s6)}
+.gia .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
+.menu{background:var(--paper);padding:clamp(22px,4vw,48px);outline:1px solid var(--champagne);outline-offset:-10px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:22px 6px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.plan h2{font:500 clamp(24px,2.600vw,31px)/1.2 var(--display);margin:0}
+.plan strong{font:400 clamp(26px,3.200vw,40px)/1.1 var(--display);color:var(--brand)}
+.plan span{grid-column:1/-1;color:var(--soft);max-width:46ch}
+.plan u{grid-column:1/-1;font-weight:600;font-size:15px;color:var(--brand);text-underline-offset:4px;margin-top:6px}
+@media(max-width:860px){.gia .wrap{grid-template-columns:1fr}}
+
+.them{margin-top:26px;padding:0 6px;color:var(--soft);max-width:60ch}
+</style>
+</head>
+<body>
+<main>
+  <section class="gia">
+    <div class="wrap">
+      <div><h1 data-nd="gia.h" data-ten="Tiêu đề trang bảng giá" data-dai="70" class="h2">Trả một lần cho một tấm thiệp</h1><p class="lead" id="pp"></p></div>
+      <div class="menu"><div id="price"></div><p class="them" id="them"></p></div>
+    </div>
+  </section>
+</main>
+<script src="assets/config.js?v=k1"></script>
+<script src="assets/util.js"></script>
+<script src="assets/api.js?v=m6"></script>
+<script src="assets/engine.js?v=m5"></script>
+<script src="assets/danh-muc.js?v=206f8f98"></script>
+<script src="assets/tai-mau.js?v=m4"></script>
+<script src="assets/app.js?v=m8"></script>
+<script>
+{
+  const e = U.esc, $ = s => document.getElementById(s), h1 = document.querySelector("h1"), goc = h1.textContent;
+  App.header("gia");
+  const ve = () => {
+    h1.textContent = (APP.TRANG || {})["gia.h"] || goc;
+    $("pp").textContent = `Dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. ${APP.PRICE_NOTE}.`;
+    const cc = TX.list.filter(t => App.premium(t.id)).length;
+    $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${TX.list.length - cc} mẫu, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${cc} mẫu có hoạt cảnh nhiều lớp. Dùng được cả mẫu Tiêu chuẩn.`]]
+      .map(([n, p, d]) => `<a class="plan" href="index.html?hang=${encodeURIComponent(n)}#tatca"><h2>${n}</h2><strong>${U.money(p)}</strong><span>${e(d)}</span><u>Xem mẫu ${n}</u></a>`).join("");
+    $("them").textContent = `Đổi mẫu cùng hạng thoải mái. Từ Tiêu chuẩn lên Cao cấp chỉ trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`;
+  };
+  ve(); addEventListener("tx-cfg", ve);
+}
+</script>
+</body>
+</html>

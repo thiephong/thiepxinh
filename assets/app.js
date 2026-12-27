@@ -11,11 +11,11 @@
       top.className = "top";
       top.innerHTML = `${API.demo ? `<div class="demo-bar">Đang chạy chế độ demo: dữ liệu chỉ lưu trên trình duyệt này. Điền API_URL trong assets/config.js để chạy thật.</div>` : ""}
       <div class="wrap"><a class="logo" href="index.html">${LOGO}<span>${e(A.BRAND)}</span></a>
-      <nav><a class="lnk" href="index.html#mau">Mẫu thiệp</a><a class="lnk" href="my.html">Thiệp của tôi</a><a class="lnk" href="index.html#gia">Bảng giá</a><span id="who"></span></nav></div>`;
+      <nav><a class="lnk" href="index.html#mau">Mẫu thiệp</a><a class="lnk" href="my.html">Thiệp của tôi</a><a class="lnk" href="bang-gia.html">Bảng giá</a><span id="who"></span></nav></div>`;
       document.body.prepend(top);
       const tab = document.createElement("nav");
       tab.className = "tabbar";
-      tab.innerHTML = `<a href="index.html#mau" class="${active === "mau" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Mẫu thiệp</a><a href="my.html" class="${active === "my" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Thiệp của tôi</a>`;
+      tab.innerHTML = `<a href="index.html#mau" class="${active === "mau" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Mẫu thiệp</a><a href="my.html" class="${active === "my" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Thiệp của tôi</a><a href="bang-gia.html" class="${active === "gia" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12.500 3.500H20.500V11.500L11.500 20.500L3.500 12.500Z"/><circle cx="16" cy="8" r="1.300"/></svg>Bảng giá</a>`;
       document.body.appendChild(tab);
       document.body.classList.add("has-tab");
       App.drawWho();

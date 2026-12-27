@@ -146,9 +146,9 @@
   }
 
   /* ---------- trang chủ ----------
-     Danh sách mục lấy thẳng từ index.html (các thẻ có data-nd), nên trang chủ đổi thì ở đây tự có theo */
+     Danh sách mục lấy thẳng từ index.html và bang-gia.html (các thẻ có data-nd), nên trang chủ đổi thì ở đây tự có theo */
   async function veTrang(con) {
-    const [c, html] = await Promise.all([API.cauHinh(1), fetch("index.html?x=" + Date.now()).then(r => { if (!r.ok) throw new Error(); return r.text(); })]); if (!con()) return; if (!c) throw new Error();
+    const [c, html] = await Promise.all([API.cauHinh(1), Promise.all(["index.html", "bang-gia.html"].map(f => fetch(f + "?x=" + Date.now()).then(r => { if (!r.ok) throw new Error(); return r.text(); }))).then(x => x.join(""))]); if (!con()) return; if (!c) throw new Error();
     const M = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-nd]")].map(x => ({ k: x.dataset.nd, ten: x.dataset.ten, dai: +x.dataset.dai, anh: x.tagName === "IMG", goc: x.tagName === "IMG" ? x.getAttribute("src") : x.textContent.trim() }));
     sua = { trang: Object.assign({}, c.trang), hoi: (c.hoi || []).map(x => x.slice()), thongBao: c.thongBao || "" }; banDau = JSON.stringify(sua);
     const kt = () => { const x = daSua(); $("#luu").disabled = !x; $("#tt").textContent = x ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"; };
