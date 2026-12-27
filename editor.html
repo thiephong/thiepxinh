@@ -19,12 +19,15 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .main{flex:1;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);min-height:0}
 .form{overflow:auto;padding:14px 14px 120px;border-right:1px solid var(--line)}
 .stage{display:grid;place-items:center;padding:20px;background:var(--beige);min-height:0;overflow:auto}
-/* máy xem trước: thiệp luôn chạy đúng cỡ 390 x 844 của điện thoại thật rồi thu nhỏ đều (--k tính trong khungMay) */
-.may{--k:1;position:relative;width:calc(390px*var(--k) + 18px);height:calc(844px*var(--k) + 18px);padding:9px;background:#191a16;border-radius:calc(52px*var(--k) + 9px)}
-.may::before,.may::after{content:"";position:absolute;width:3px;background:#191a16;border-radius:2px}
-.may::before{left:-3px;top:22%;height:13%}.may::after{right:-3px;top:27%;height:9%}
-.may .man{width:100%;height:100%;overflow:hidden;border-radius:calc(52px*var(--k));background:#fffefa;clip-path:inset(0 round calc(52px*var(--k)))}
-.may iframe{display:block;width:390px;height:844px;border:0;background:#fffefa;transform:scale(var(--k));transform-origin:0 0}
+/* máy xem trước: vẽ ở đúng cỡ thật (màn hình 390 x 844) rồi thu nhỏ cả máy theo --k, tính trong khungMay */
+.may{--k:1;width:calc(422px*var(--k));height:calc(876px*var(--k));flex:none}
+.may .than{position:relative;width:422px;height:876px;transform:scale(var(--k));transform-origin:0 0}
+.may .than::before{content:"";position:absolute;inset:6px;border-radius:62px;box-shadow:0 2px 4px rgba(52,44,26,.35),0 16px 26px -8px rgba(52,44,26,.38),0 46px 60px -18px rgba(52,44,26,.42)}
+.may .man{position:absolute;left:16px;top:16px;width:390px;height:844px;border-radius:50px;overflow:hidden;display:flex;flex-direction:column;background:#fffefa}
+.may .gio{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;font:600 16px/1 var(--sans);font-variant-numeric:tabular-nums;color:#1b1c17;background:#fffefa;transition:background .3s,color .3s}
+.may .gio svg{height:13px;width:auto;display:block}
+.may iframe{flex:1;display:block;width:100%;min-height:0;border:0;background:#fffefa}
+.may .vo{position:absolute;left:-4px;top:0;width:430px;height:876px;pointer-events:none;z-index:2}
 .stage .tools{display:flex;gap:8px;margin-bottom:12px}
 .grp{background:var(--paper);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
 .grp>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;font-weight:600;cursor:pointer}
@@ -116,8 +119,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:560px){
   .stage{display:flex;flex-direction:column;align-items:stretch;padding:0}
   .stage .tools{justify-content:center;margin:0;padding:8px 12px}
-  .may{flex:1;width:100%;height:auto;min-height:0;padding:0;border-radius:0;background:none}.may::before,.may::after{display:none}
-  .may .man{border-radius:0;clip-path:none}.may iframe{width:100%;height:100%;transform:none}
+  .may{flex:1;width:100%;height:auto;min-height:0;display:flex}.may .than{flex:1;width:100%;height:auto;transform:none}.may .than::before,.may .vo,.may .gio{display:none}
+  .may .man{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+}
 }
 </style>
 </head>
@@ -132,7 +136,17 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
   <div class="stage">
     <div class="tools"><button class="btn sm" type="button" id="replay">Xem màn mở thiệp</button></div>
-    <div class="may"><div class="man"><iframe id="pv" title="Bản xem trước thiệp"></iframe></div></div>
+    <div class="may"><div class="than"><div class="man"><div class="gio" id="gio" aria-hidden="true"><span></span><svg viewBox="0 0 74 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.500" width="3" height="7.500" rx="1"/><rect x="10" y="2.800" width="3" height="10.200" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M33 2.600c2.600 0 5 1 6.800 2.700l1.300-1.400A11.800 11.800 0 0 0 33 .7a11.800 11.800 0 0 0-8.100 3.200l1.300 1.400A9.900 9.900 0 0 1 33 2.600zm0 3.900c1.500 0 2.900.6 4 1.600l1.300-1.400A7.800 7.800 0 0 0 33 4.600a7.800 7.800 0 0 0-5.300 2.100L29 8.100a5.900 5.900 0 0 1 4-1.600zm2.700 3A3.900 3.900 0 0 0 33 8.500a3.900 3.900 0 0 0-2.700 1L33 12.400z"/><rect x="47.500" y=".6" width="22" height="11.800" rx="3.500" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="49.300" y="2.400" width="16" height="8.200" rx="2"/><path d="M71 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><iframe id="pv" title="Bản xem trước thiệp"></iframe></div><svg class="vo" viewBox="0 0 430 876" aria-hidden="true"><defs>
+<linearGradient id="may-kl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b4a8"/><stop offset=".16" stop-color="#827d72"/><stop offset=".34" stop-color="#66625a"/><stop offset=".52" stop-color="#98938a"/><stop offset=".7" stop-color="#605c54"/><stop offset=".88" stop-color="#858076"/><stop offset="1" stop-color="#aea99d"/></linearGradient>
+<linearGradient id="may-sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".12" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset=".86" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
+<linearGradient id="may-nt"><stop offset="0" stop-color="#6c675d"/><stop offset=".35" stop-color="#a9a498"/><stop offset="1" stop-color="#6f6a60"/></linearGradient>
+<linearGradient id="may-np"><stop offset="0" stop-color="#6f6a60"/><stop offset=".65" stop-color="#a9a498"/><stop offset="1" stop-color="#6c675d"/></linearGradient>
+<radialGradient id="may-ok" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b4a6b"/><stop offset=".45" stop-color="#141a2b"/><stop offset="1" stop-color="#05060a"/></radialGradient></defs>
+<rect x="1" y="172" width="6" height="32" rx="1.6" fill="url(#may-nt)"/><path d="M2 172.6h4M2 203.4h4" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/><rect x="1" y="232" width="6" height="62" rx="1.6" fill="url(#may-nt)"/><path d="M2 232.6h4M2 293.4h4" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/><rect x="1" y="308" width="6" height="62" rx="1.6" fill="url(#may-nt)"/><path d="M2 308.6h4M2 369.4h4" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/><rect x="423" y="262" width="6" height="98" rx="1.6" fill="url(#may-np)"/><path d="M424 262.6h4M424 359.4h4" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/>
+<path fill-rule="evenodd" fill="url(#may-kl)" d="M70 0h290a66 66 0 0 1 66 66v744a66 66 0 0 1 -66 66h-290a66 66 0 0 1 -66 -66v-744a66 66 0 0 1 66 -66zM70 5h290a61 61 0 0 1 61 61v744a61 61 0 0 1 -61 61h-290a61 61 0 0 1 -61 -61v-744a61 61 0 0 1 61 -61z"/><rect x="4" y="96" width="5" height="5" fill="#4f4c46" opacity=".75"/><rect x="421" y="96" width="5" height="5" fill="#4f4c46" opacity=".75"/><rect x="4" y="775" width="5" height="5" fill="#4f4c46" opacity=".75"/><rect x="421" y="775" width="5" height="5" fill="#4f4c46" opacity=".75"/><rect x="96" y="0" width="5" height="5" fill="#4f4c46" opacity=".75"/><rect x="329" y="871" width="5" height="5" fill="#4f4c46" opacity=".75"/>
+<path fill="none" stroke="#4d4942" stroke-width=".8" d="M70.0 0.4h290.0a65.6 65.6 0 0 1 65.6 65.6v744.0a65.6 65.6 0 0 1 -65.6 65.6h-290.0a65.6 65.6 0 0 1 -65.6 -65.6v-744.0a65.6 65.6 0 0 1 65.6 -65.6z"/><path fill="none" stroke="url(#may-sg)" stroke-width="1.1" d="M70.0 1.7h290.0a64.3 64.3 0 0 1 64.3 64.3v744.0a64.3 64.3 0 0 1 -64.3 64.3h-290.0a64.3 64.3 0 0 1 -64.3 -64.3v-744.0a64.3 64.3 0 0 1 64.3 -64.3z"/><path fill="none" stroke="#3c3933" stroke-opacity=".55" stroke-width="1" d="M70.0 4.3h290.0a61.7 61.7 0 0 1 61.7 61.7v744.0a61.7 61.7 0 0 1 -61.7 61.7h-290.0a61.7 61.7 0 0 1 -61.7 -61.7v-744.0a61.7 61.7 0 0 1 61.7 -61.7z"/>
+<path fill-rule="evenodd" fill="#0a0a0b" d="M70.0 4.8h290.0a61.2 61.2 0 0 1 61.2 61.2v744.0a61.2 61.2 0 0 1 -61.2 61.2h-290.0a61.2 61.2 0 0 1 -61.2 -61.2v-744.0a61.2 61.2 0 0 1 61.2 -61.2zM70 16h290a50 50 0 0 1 50 50v744a50 50 0 0 1 -50 50h-290a50 50 0 0 1 -50 -50v-744a50 50 0 0 1 50 -50z"/><path fill="none" stroke="#3a3a3d" stroke-width=".9" d="M70.0 5.6h290.0a60.4 60.4 0 0 1 60.4 60.4v744.0a60.4 60.4 0 0 1 -60.4 60.4h-290.0a60.4 60.4 0 0 1 -60.4 -60.4v-744.0a60.4 60.4 0 0 1 60.4 -60.4z"/><path fill="none" stroke="#1f1f22" stroke-width=".8" d="M70.0 15.4h290.0a50.6 50.6 0 0 1 50.6 50.6v744.0a50.6 50.6 0 0 1 -50.6 50.6h-290.0a50.6 50.6 0 0 1 -50.6 -50.6v-744.0a50.6 50.6 0 0 1 50.6 -50.6z"/>
+<rect x="164" y="28" width="102" height="29" rx="14.5" fill="#060607"/><circle cx="250" cy="42.5" r="6.2" fill="#0f1016"/><circle cx="250" cy="42.5" r="4.3" fill="url(#may-ok)"/><circle cx="248.6" cy="41" r="1" fill="#aebbe0" opacity=".7"/></svg></div></div>
   </div>
 </div>
 <div class="mtabs"><button type="button" data-v="form" aria-pressed="true">Chỉnh sửa</button><button type="button" data-v="view" aria-pressed="false">Xem trước</button></div>
@@ -275,8 +289,16 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
   /* ---------- xem trước ---------- */
   const pv = $("#pv");
-  const khungMay = () => { const s = $(".stage"), t = $(".stage .tools"); $(".may").style.setProperty("--k", Math.max(.45, Math.min(1, (s.clientHeight - 58 - (t ? t.offsetHeight + 12 : 0)) / 844, (s.clientWidth - 64) / 390)).toFixed(4)); };
+  const khungMay = () => { const s = $(".stage"), t = $(".stage .tools"); $(".may").style.setProperty("--k", Math.max(.45, Math.min(1, (s.clientHeight - 52 - (t ? t.offsetHeight : 0)) / 876, (s.clientWidth - 48) / 422)).toFixed(4)); };
   khungMay(); new ResizeObserver(khungMay).observe($(".stage"));
+  /* thanh giờ, pin: lấy màu nền ở mép trên của thiệp để liền một mảng, chữ tự đổi sáng tối */
+  const thanhGio = () => {
+    const g = $("#gio"); if (!g.offsetHeight || document.hidden) return;
+    g.firstChild.textContent = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    let m = null; try { const d = pv.contentDocument; for (let x = d.elementFromPoint(195, 2) || d.body; x && !m; x = x.parentElement) { const c = d.defaultView.getComputedStyle(x).backgroundColor.match(/[\d.]+/g); if (c && (c[3] === undefined || +c[3] > .9)) m = c.slice(0, 3).map(Number); } } catch (er) {}
+    m = m || [255, 254, 250]; g.style.background = `rgb(${m})`; g.style.color = m[0] * .299 + m[1] * .587 + m[2] * .114 > 140 ? "#1b1c17" : "#fffefa";
+  };
+  thanhGio(); setInterval(thanhGio, 800);
   let pvTimer = null, keepY = 0, showCover = false;
   const refresh = now => {
     clearTimeout(pvTimer);
