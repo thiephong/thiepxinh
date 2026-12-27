@@ -7,7 +7,9 @@
    Trang nào nhúng sẵn mọi templates/*.js (studio.html) thì không cần tệp này. */
 (function () {
   const DM = window.TX_DM || [], cat = Object.fromEntries(DM.map(t => [t.id, t])), wait = {};
-  TX.list.push(...DM.filter(t => !t.an));
+  /* mẫu chủ web tạm ẩn trong trang quản trị: rút khỏi danh sách, thiệp đang dùng vẫn mở và sửa bình thường */
+  const loc = () => { const an = (window.APP && APP.AN) || []; TX.list.splice(0, TX.list.length, ...DM.filter(t => !t.an && !an.includes(t.id))); };
+  loc(); addEventListener("tx-cfg", loc);
   TX.info = id => cat[id] || TX.map[id] || null;
   const file = t => wait[t.file] = wait[t.file] || new Promise((ok, no) => {
     const s = document.createElement("script"); s.src = `templates/${t.file}.js?v=${t.v}`;

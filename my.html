@@ -12,6 +12,7 @@
 <style>
 .dau{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:34px 0 22px;border-bottom:1px solid var(--line)}
 h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
+.nutd{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}
 .dau p{color:var(--soft);margin-top:4px}
 /* mỗi thiệp là một hàng, ngăn nhau bằng một nét kẻ */
 .item{display:grid;grid-template-columns:148px minmax(0,1fr) minmax(250px,320px);gap:8px clamp(20px,3vw,44px);padding:30px 0;border-bottom:1px solid var(--line)}
@@ -29,7 +30,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 .rac{margin:26px 0 60px}.rac>button{min-height:44px;padding:0;border:0;background:none;color:var(--soft);font:500 15.5px var(--sans);text-decoration:underline;text-underline-offset:4px}
 .rac ul{list-style:none;margin:8px 0 0;padding:0}.rac li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}.rac li div:first-child{flex:1 1 220px}.rac small{display:block;color:var(--soft);font-size:14px}.rac li div:last-child{display:flex;gap:8px}
 @media(max-width:900px){.item{grid-template-columns:120px minmax(0,1fr)}.viec{grid-column:1/-1;margin-top:12px}}
-@media(max-width:560px){.dau{padding-top:24px}.dau .btn{width:100%}.item{grid-template-columns:92px minmax(0,1fr);gap:6px 16px;padding:24px 0}
+@media(max-width:560px){.dau{padding-top:24px}.nutd{width:100%}.nutd .btn{flex:1}.item{grid-template-columns:92px minmax(0,1fr);gap:6px 16px;padding:24px 0}
 .duoi{grid-column:1/-1;display:block}.so{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch;margin-top:14px;gap:0 12px}.so dd{font-size:28px}.acts{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}.acts .btn{min-height:44px}.viec{margin:14px -18px 0;padding:18px}}
 /* bảng khách trong chế độ demo */
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.stats div{background:var(--beige);padding:10px;text-align:center}.stats b{display:block;font:400 26px var(--display)}.stats span{font-size:13px;color:var(--soft)}
@@ -39,20 +40,20 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 </head>
 <body>
 <main class="wrap">
-  <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><a class="btn primary" href="index.html#mau">Tạo thiệp mới</a></div>
+  <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><div class="nutd"><a class="btn" href="quan-tri.html" id="qt" hidden>Trang quản trị</a><a class="btn primary" href="index.html#mau">Tạo thiệp mới</a></div></div>
   <div id="list" aria-live="polite"><div class="empty">Đang tải…</div></div>
   <section class="rac" id="rac" hidden><button type="button" aria-expanded="false" aria-controls="racds">Thùng rác</button><div id="racds" hidden></div></section>
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m3"></script>
+<script src="assets/api.js?v=m4"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
 <script src="assets/danh-muc.js?v=0dac2a68"></script>
-<script src="assets/tai-mau.js?v=k1"></script>
-<script src="assets/app.js?v=m3"></script>
+<script src="assets/tai-mau.js?v=m4"></script>
+<script src="assets/app.js?v=m4"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -66,6 +67,8 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 
   /* một việc nên làm tiếp, việc gấp đứng trước. nut: [chữ, link] hoặc [chữ, hàm] */
   function viecTiep(c, d) {
+    if (c.choDuyet) return { t: "Đang chờ xác nhận chuyển khoản", p: "Bạn đã báo chuyển tiền. Cần gấp thì nhắn Zalo kèm mã thiệp " + c.id + ".", nut: ["Nhắn Zalo", "https://zalo.me/" + APP.ZALO] };
+    if (c.status === "paid" && c.active === false) return { t: "Gia hạn để mở lại thiệp", p: "Thiệp đã hết 12 tháng, khách đang không xem được.", nut: ["Gia hạn " + U.money(c.paidTier === "premium" ? APP.PRICE_PREMIUM : App.price(c.template)), () => App.pay(c, load)], pay: 1 };
     const con = c.trialEnd - Date.now(), tra = c.status === "paid", ng = conNgay(d), f = (c.data && c.data.photos) || {}, coAnh = !!(f.cover || f.groom || f.bride || (f.album || []).some(Boolean));
     const kh = { nut: ["Kích hoạt " + U.money(App.price(c.template)), () => App.pay(c, load)], pay: 1 };
     if (!tra && con <= 0) return { t: "Kích hoạt để mở lại thiệp", p: "Đã hết hạn dùng thử, khách đang không xem được.", ...kh };
@@ -87,6 +90,8 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
       list.innerHTML = `<div class="empty"><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn" type="button" style="margin-top:14px">Thử lại</button></div>`; list.querySelector("button").onclick = () => { list.innerHTML = `<div class="empty">Đang tải…</div>`; load(); }; return;
     }
     rac.hidden = false;
+    /* lối vào quản trị chỉ hiện với tài khoản admin; máy chủ vẫn kiểm quyền từng lệnh */
+    if (!API.demo) API.whoami().then(w => { document.getElementById("qt").hidden = !w.admin; }, () => {});
     if (!rac.querySelector("#racds").hidden) thungRac();
     if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào. Chọn một mẫu, điền tên và ngày cưới là xong bản đầu tiên.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu</a></div>`; return; }
     list.innerHTML = "";
@@ -96,7 +101,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
       const nut = v && (typeof v.nut[1] === "string" ? `<a class="btn primary" href="${e(v.nut[1])}">${e(v.nut[0])}</a>` : `<button class="btn primary" type="button" data-viec${v.pay ? " data-pay" : ""}>${e(v.nut[0])}</button>`);
       const than = `<dl class="so"><div><dt>lượt mở</dt><dd>${so(c.views)}</dd></div><div><dt>khách mời</dt><dd>${so(API.demo ? c.rsvpCount : c.guestCount)}</dd></div><div><dt>người sẽ đến</dt><dd>${so(c.den)}</dd></div></dl>
         <div class="acts"><a class="btn sm" href="${e(sua(c))}">Sửa thiệp</a>${API.demo ? `<button class="btn sm" type="button" data-g>Khách mời</button>` : `<a class="btn sm" href="${e(soKhach(c))}">Sổ khách mời</a>`}<button class="btn sm" type="button" data-l>Lấy link</button><a class="btn sm" href="t.html?id=${encodeURIComponent(c.id)}">Xem</a></div>
-        <div class="phu"><button type="button" data-cp2>Nhân bản</button>${c.status !== "paid" && !(v && v.pay) ? `<button type="button" data-pay>Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}<button class="xoa" type="button" data-del>Xoá</button></div>`;
+        <div class="phu"><button type="button" data-cp2>Nhân bản</button>${c.status !== "paid" && !c.choDuyet && !(v && v.pay) ? `<button type="button" data-pay>Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}<button class="xoa" type="button" data-del>Xoá</button></div>`;
       el.innerHTML = `<div class="mini"></div><div><h2>${e(names(d).join(" & "))}</h2>
         <p class="meta">${p && ng !== null ? `${e(p.dow)} ${p.d}/${p.m}/${p.y}, <b>${ng > 0 ? "còn " + so(ng) + " ngày" : ng === 0 ? "hôm nay" : "đã qua"}</b><br>` : ""}Mẫu ${e((TX.info(c.template) || { name: c.template }).name)}${c.owner ? `<br>Của ${e(c.owner)}` : ""}</p>
         <div class="tt">${App.status(c)}${c.draftAt ? `<span class="pill warn">Có bản nháp</span>` : ""}</div><div class="duoi">${than}</div></div>

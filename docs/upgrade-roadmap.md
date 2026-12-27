@@ -132,3 +132,11 @@ Khoá `service_role` chỉ nằm trong Edge Functions. Bảng nào cũng bật R
 - Nhân bản thiệp, thùng rác 30 ngày (dọn trong lịch chạy hằng đêm).
 - Thiệp của tôi: lượt mở, khách mời, người sẽ đến và một việc nên làm tiếp.
 - Thứ tự triển khai: máy chủ trước, trang web sau. Quay lui trang web thì không cần quay lui máy chủ, vì lệnh `save` cũ vẫn chạy.
+
+## Đợt 6: trang quản trị (nhánh `quan-tri`)
+
+- `quan-tri.html` + `assets/quan-tri.js`. Máy chủ kiểm quyền admin ở từng lệnh `ad…`.
+- Trang tính mới: `Orders` (đơn chờ, đã thu, đã huỷ), `Settings` (giá, hạng, mẫu ẩn, thông báo), `Log` (nhật ký admin).
+- Giá và danh sách Cao cấp trong `config.js`, `Code.gs` giờ là giá trị gốc; bản lưu trong `Settings` được ưu tiên.
+- Khách bấm "Tôi đã chuyển khoản" thì có đơn chờ, admin xác nhận mới mở thiệp. Có hoàn tác.
+- Chưa làm: gói Free/Premium/Pro, thanh toán tự động, sửa toàn bộ nội dung trang chủ, gửi email báo đơn (cần thêm quyền Google).

@@ -178,10 +178,12 @@
 .prev .acts{margin-top:16px}.prev .acts .btn{flex:1 1 150px}
 .prev .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .prev .tg span:not(.tier){font-size:13.5px;padding:3px 9px;border-radius:var(--r1);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.tbao{margin:0;padding:10px 18px;text-align:center;background:var(--brand-soft);color:var(--brand-2);font-weight:500;font-size:15px}
 </style>
 </head>
 <body>
 <main>
+<p class="tbao" id="tbao" hidden></p>
   <section class="hero">
     <div class="wrap">
       <div>
@@ -305,26 +307,30 @@
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m3"></script>
+<script src="assets/api.js?v=m4"></script>
 <script src="assets/engine.js?v=k2"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
 <script src="assets/danh-muc.js?v=0dac2a68"></script>
-<script src="assets/tai-mau.js?v=k1"></script>
-<script src="assets/app.js?v=m3"></script>
+<script src="assets/tai-mau.js?v=m4"></script>
+<script src="assets/app.js?v=m4"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   App.header("mau");
-  const L = TX.list, nPre = L.filter(t => App.premium(t.id)).length;
+  const L = TX.list;   /* danh sách sống: đổi theo cấu hình trong trang quản trị */
   $("flogo").innerHTML = App.LOGO + e(APP.BRAND);
   $("fine").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày, chưa cần trả tiền.`;
   $("cuoiT").textContent = `Tạo và dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý rồi mới trả tiền.`;
   $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần: ${APP.PRICE_NOTE.toLowerCase()}.`;
-  $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${L.length - nPre} mẫu thiệp, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
+  const veGia = () => {
+    const nPre = L.filter(t => App.premium(t.id)).length, b = $("tbao"); b.hidden = !APP.THONG_BAO; b.textContent = APP.THONG_BAO;
+    $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${L.length - nPre} mẫu thiệp, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
     .map(([n, p, d]) => `<a class="plan" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span><u>Xem mẫu ${n}</u></a>`).join("");
+  };
+  veGia();
   $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và lời chúc", "Hộp mừng cưới với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
@@ -357,7 +363,7 @@
 
   /* các cách mở thiệp: mỗi mẫu một động tác khác nhau */
   const CACH = [["vuon-o-liu", "Mở khăn ăn"], ["khu-vuon", "Đẩy cổng vườn"], ["rap-cu", "Bấm máy chiếu"], ["dang-hoa", "Thả đèn trời"], ["nang-kem", "Mở cửa sổ đón nắng"], ["cuon-hy", "Trải cuộn thư lụa"], ["bang-tinh", "Chạm vỡ băng"], ["hong-nhung", "Kéo ngăn tủ gỗ"], ["phong-tranh", "Vén tấm nhung"], ["ren-hong", "Tháo dải nơ"]].filter(x => L.some(t => t.id === x[0]));
-  fill($("rail"), CACH.map(x => TX.info(x[0])), CACH.map(x => x[1]));
+  { const c = CACH.filter(x => L.some(t => t.id === x[0])); fill($("rail"), c.map(x => TX.info(x[0])), c.map(x => x[1])); }
   $("cachT").textContent = matchMedia("(hover:hover) and (pointer:fine)").matches ? "Để chuột lên một tấm thiệp để xem nó mở ra, bấm vào để tự tay mở." : "Dừng lại một chút, thiệp sẽ tự mở. Chạm vào để tự tay mở.";
 
   App.hoverPlay(document.body, ".tile,.hero-card");
@@ -420,10 +426,10 @@
   };
 
   /* kho mẫu: tìm + lọc. Trạng thái nằm trên địa chỉ (?tim=&hang=&loai=&mau=) nên gửi link hay bấm quay lại vẫn còn */
-  const TIERS = ["Tất cả", "Nổi bật", "Cao cấp", "Tiêu chuẩn"], NOI = APP.NOI_BAT || [];
+  const TIERS = ["Tất cả", "Nổi bật", "Cao cấp", "Tiêu chuẩn"], NOI = { includes: x => (APP.NOI_BAT || []).includes(x), get length() { return (APP.NOI_BAT || []).length; } };
   const COLORS = [["trang", "Trắng, kem", "#f6efe0"], ["hong", "Hồng", "#e8a9b4"], ["do", "Đỏ", "#a3202b"], ["nau", "Nâu, cam", "#b5733c"], ["xanhla", "Xanh lá", "#6c7843"], ["xanhduong", "Xanh dương", "#4d6f9c"], ["tim", "Tím", "#8f79b8"], ["den", "Đen", "#1d1d1b"], ["nhieu", "Nhiều màu", "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)"]];
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
-  const kho = L.map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), t.color, t.desc].join(" ")) }));
+  const kho = TX_DM.filter(t => !t.an).map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), t.color, t.desc].join(" ")) }));
   const DAU = 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
   /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
   const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
@@ -432,7 +438,7 @@
   let tim = q0.get("tim") || "", tier = pick(q0.get("hang"), TIERS, TIERS[0]), tag = pick(q0.get("loai"), tags, ""), color = pick(q0.get("mau"), COLORS.map(x => x[0]), ""), het = false;
   const loc = () => {
     const tu = bo(tim).split(/\s+/).filter(Boolean);
-    let ds = kho.filter(({ t, chu }) => (tier === TIERS[0] || (tier === "Nổi bật" ? NOI.includes(t.id) : App.tierName(t.id) === tier)) && (!tag || t.tags.includes(tag)) && (!color || t.mau.includes(color)) && tu.every(w => chu.includes(" " + w)));
+    let ds = kho.filter(({ t, chu }) => L.includes(t) && (tier === TIERS[0] || (tier === "Nổi bật" ? NOI.includes(t.id) : App.tierName(t.id) === tier)) && (!tag || t.tags.includes(tag)) && (!color || t.mau.includes(color)) && tu.every(w => chu.includes(" " + w)));
     /* tên khớp đứng trước, còn lại giữ thứ tự mới nhất */
     if (tu.length) { const k = x => tu.every(w => (" " + bo(x.t.name)).includes(" " + w)) ? 0 : 1; ds = ds.sort((a, b) => k(a) - k(b)); }
     return ds.map(x => x.t);
@@ -466,9 +472,10 @@
   $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tim = tag = color = $("tim").value = ""; het = false; drawGrid(); } };
   $("more").onclick = () => { het = true; drawGrid(true); };
   drawGrid(true);
+  addEventListener("tx-cfg", () => { veGia(); drawGrid(true); hoiDap(); });
 
   /* hỏi đáp */
-  const FAQ = [
+  const hoiDap = () => { const FAQ = [
     ["Thiệp cưới online là gì?", "Là một trang web nhỏ thay cho thiệp giấy: có ảnh cưới, nhạc, giờ giấc, bản đồ đường đi, và khách xác nhận tham dự ngay trên thiệp."],
     ["Làm thế nào để tạo thiệp?", "Chọn một mẫu, điền tên, ngày giờ, địa điểm và thêm ảnh. Bấm Xuất bản là có link gửi cho mọi người."],
     ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt một lần cho mỗi thiệp: mẫu Tiêu chuẩn ${U.money(APP.PRICE)}, mẫu Cao cấp ${U.money(APP.PRICE_PREMIUM)}. Hai hạng đủ chức năng như nhau, chỉ khác thiết kế.`],
@@ -477,7 +484,8 @@
     ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện lời mời đúng tên và tự điền tên khi khách gửi lời chúc."],
     ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, mở Sổ khách mời để xem ai đã xem thiệp, ai sẽ đến và đi mấy người. Nhập danh sách từ Excel và xuất ra Excel đều được."]
   ];
-  $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join("");
+  $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join(""); };
+  hoiDap();
 
   /* xem trước một mẫu */
   function preview(t) {

@@ -19,6 +19,7 @@
       document.body.appendChild(tab);
       document.body.classList.add("has-tab");
       App.drawWho();
+      API.cauHinh();
     },
     drawWho() {
       const w = document.getElementById("who"); if (!w) return;
@@ -57,7 +58,7 @@
       navigator.clipboard.writeText(text).then(() => { U.toast("Đã sao chép"); }, () => { U.toast("Hãy chọn và sao chép thủ công"); });
     },
     status(c) {
-      if (c.status === "paid") return `<span class="pill ok">Đã kích hoạt</span>`;
+      if (c.status === "paid") return c.active === false ? `<span class="pill bad">Hết hạn 12 tháng</span>` : `<span class="pill ok">Đã kích hoạt</span>`;
       const left = c.trialEnd - Date.now();
       if (left > 0) { const h = Math.ceil(left / 3600e3); return `<span class="pill warn">Dùng thử còn ${h > 24 ? Math.ceil(h / 24) + " ngày" : h + " giờ"}</span>`; }
       return `<span class="pill bad">Hết hạn dùng thử</span>`;
@@ -72,18 +73,25 @@
     /* thiệp đã kích hoạt hạng Tiêu chuẩn muốn dùng mẫu Cao cấp thì phải nâng hạng (thiệp kích hoạt trước khi có hạng: paidTier trống, dùng mẫu nào cũng được) */
     needUpgrade: (c, tid) => !!c && c.status === "paid" && c.paidTier === "standard" && App.premium(tid),
     /* hộp thoại kích hoạt / nâng hạng: hiện QR chuyển khoản đúng số tiền và nội dung. c = thiệp {id, template} */
-    pay(c, onDone, upTo) {
-      const id = c.id, B = A.BANK, tid = upTo || c.template, info = (upTo ? "NANG " : "TX ") + id, sum = upTo ? A.PRICE_PREMIUM - A.PRICE : App.price(tid);
+    async pay(c, onDone, upTo) {
+      await Promise.race([API.cauHinh(), new Promise(r => setTimeout(r, 4000))]);   /* giá trên mã QR phải là giá mới nhất */
+      const id = c.id, B = A.BANK, tid = upTo || c.template, giaHan = !upTo && c.status === "paid", info = (upTo ? "NANG " : "TX ") + id, sum = upTo ? A.PRICE_PREMIUM - A.PRICE : c.paidTier === "premium" ? A.PRICE_PREMIUM : App.price(tid);
       const name = (TX.info(tid) || { name: tid }).name;
       const qr = `https://img.vietqr.io/image/${B.bin}-${B.account}-compact2.png?amount=${sum}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(B.name)}`;
-      const d = App.dialog(`<h3>${upTo ? "Nâng lên hạng Cao cấp" : "Kích hoạt thiệp"}</h3>
+      const d = App.dialog(`<h3>${upTo ? "Nâng lên hạng Cao cấp" : giaHan ? "Gia hạn thiệp" : "Kích hoạt thiệp"}</h3>
         <p style="margin-top:6px;color:var(--soft)">${upTo ? `Mẫu ${e(name)} thuộc hạng Cao cấp. Bạn chỉ trả thêm phần chênh lệch, sau đó dùng được mọi mẫu.` : `Mẫu ${e(name)} · hạng ${App.tierName(tid)}. ${e(A.PRICE_NOTE)}.`}</p>
         <div class="pay"><img src="${qr}" alt="Mã QR chuyển khoản ${U.money(sum)}"><div>
           <p style="font:700 28px var(--display);color:var(--brand)">${U.money(sum)}</p>
           <p>Ngân hàng: <b>${e(B.code)}</b></p><p>Số tài khoản: <b>${e(B.account)}</b></p><p>Chủ tài khoản: <b>${e(B.name)}</b></p>
           <p>Nội dung: <b>${e(info)}</b></p></div></div>
-        <p style="margin-top:14px">Sau khi chuyển khoản, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>. Thiệp sẽ được ${upTo ? "nâng hạng" : "kích hoạt"} trong ít phút.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn primary" href="https://zalo.me/${e(A.ZALO)}" target="_blank" rel="noopener">Nhắn Zalo</a>${API.demo ? `<button class="btn ghost" type="button" id="fake">Giả lập đã kích hoạt (demo)</button>` : ""}</div>`);
+        <p style="margin-top:14px" id="payP">${API.demo ? "" : "Chuyển xong thì bấm nút dưới đây để chúng tôi kiểm tra. "}Muốn nhanh hơn, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${API.demo ? "" : `<button class="btn primary" type="button" id="daChuyen">Tôi đã chuyển khoản</button>`}<a class="btn" href="https://zalo.me/${e(A.ZALO)}" target="_blank" rel="noopener">Nhắn Zalo</a>${API.demo ? `<button class="btn ghost" type="button" id="fake">Giả lập đã kích hoạt (demo)</button>` : ""}</div>`);
+      const dc = d.querySelector("#daChuyen");
+      if (dc) dc.onclick = async () => {
+        dc.disabled = true; dc.textContent = "Đang báo…";
+        try { await API.payReport(id, sum); dc.remove(); d.querySelector("#payP").innerHTML = `<b>Đã ghi nhận.</b> Chúng tôi kiểm tra tài khoản rồi ${upTo ? "nâng hạng" : giaHan ? "gia hạn" : "kích hoạt"}. Mục Thiệp của tôi sẽ hiện trạng thái mới. Cần gấp thì nhắn Zalo <b>${e(A.ZALO)}</b>.`; onDone && onDone(); }
+        catch (er) { dc.disabled = false; dc.textContent = "Tôi đã chuyển khoản"; U.toast(er.code === undefined ? "Mạng yếu, chưa báo được. Bạn thử lại nhé." : er.message); }
+      };
       const f = d.querySelector("#fake");
       if (f) f.onclick = async () => { await API.demoActivate(id, upTo); App.close(d); U.toast("Đã kích hoạt (demo)"); onDone && onDone(); };
     },

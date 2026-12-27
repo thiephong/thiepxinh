@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<title>Quản trị - Thiệp Xinh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=k1">
+<style>
+[hidden]{display:none!important}
+h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em;padding-top:30px}
+.muc{display:flex;gap:26px;margin:18px 0 26px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.muc::-webkit-scrollbar{display:none}
+.muc button{flex:none;min-height:48px;padding:0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--soft);font:500 16px var(--sans);white-space:nowrap}
+.muc button[aria-selected=true]{color:var(--ink);border-color:var(--brand)}
+.muc i{font-style:normal;display:inline-block;min-width:22px;margin-left:7px;padding:1px 6px;border-radius:99px;background:var(--brand);color:var(--on-brand);font-size:13px;text-align:center}
+h2{font:500 26px/1.25 var(--display);margin:38px 0 4px}h2:first-child{margin-top:0}
+.gc{color:var(--soft);font-size:15px;max-width:70ch}
+.so{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:0}
+.so div,.so button{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:15px 18px;border:0;background:var(--paper);text-align:left;color:var(--soft);font:400 15px/1.35 var(--sans)}
+.so b{font:400 clamp(30px,3.4vw,42px)/1.1 var(--display);color:var(--ink)}.so .gap{background:var(--brand-soft);color:var(--brand-2)}
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px;margin-top:16px}
+.cot{display:flex;align-items:flex-end;gap:4px;height:132px;border-bottom:1px solid var(--champagne)}
+.cot span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12.5px;color:var(--soft)}.cot i{display:block;width:100%;max-width:26px;background:var(--brand);border-radius:2px 2px 0 0}
+.tr{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-top:5px}.bd h3{font:500 17px var(--sans);margin-bottom:12px}
+.tk{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.tk input,.tk select,.o input{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r1);background:var(--paper);font:16px var(--sans);color:var(--ink)}
+.tk input{flex:1 1 240px}
+.ds{border-top:1px solid var(--line)}
+.d{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 22px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.d b{font-weight:600;font-size:16.5px}.d small{display:block;color:var(--soft);font-size:14px;line-height:1.5}
+.d .nut{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tien{font:400 25px/1.2 var(--display)}
+.o{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;margin-top:14px}.o label{font-size:14px;font-weight:600}.o input{display:block;width:100%;margin-top:6px;font-weight:400}.o .dai{grid-column:1/-1}
+.o .dai input{max-width:none}
+.mau{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:6px 20px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.mau img{width:52px;height:68px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:2px;display:block}.mau.an img{opacity:.4}.mau small{display:block;color:var(--soft);font-size:14px}
+.mau label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.mau input{width:20px;height:20px;accent-color:var(--brand)}
+.luu{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 0;background:var(--bg);border-top:1px solid var(--line)}.luu span{margin-right:auto;color:var(--soft)}
+main{padding-bottom:80px}
+@media(max-width:760px){
+.so{grid-template-columns:repeat(6,1fr)}.so>*{grid-column:span 2;padding:12px 11px!important;font-size:14px!important}.so>:nth-child(n+4){grid-column:span 3}
+.bd{grid-template-columns:1fr}.muc{gap:22px;margin-inline:-18px;padding:0 18px}
+.d{grid-template-columns:minmax(0,1fr)}.d .nut{justify-content:flex-start;margin-top:4px}.d .btn{min-height:44px}
+.o{grid-template-columns:1fr 1fr}.mau{grid-template-columns:52px minmax(0,1fr);gap:2px 14px}.mau .chn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 16px}.luu{bottom:calc(64px + env(safe-area-inset-bottom))}.luu .btn{flex:1}.luu span{flex:1 0 100%}
+}
+@media(min-width:761px){.mau .chn{display:contents}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Quản trị</h1>
+  <div id="than"><div class="empty">Đang tải…</div></div>
+</main>
+<script src="assets/config.js?v=k1"></script>
+<script src="assets/util.js"></script>
+<script src="assets/api.js?v=m4"></script>
+<script src="assets/engine.js?v=k2"></script>
+<script src="assets/danh-muc.js?v=0dac2a68"></script>
+<script src="assets/tai-mau.js?v=m4"></script>
+<script src="assets/app.js?v=m4"></script>
+<script src="assets/quan-tri.js?v=m4"></script>
+</body>
+</html>

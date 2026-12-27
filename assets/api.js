@@ -57,6 +57,13 @@
     async activate(id, up) { const d = db(), c = d.cards[id]; if (c) { c.status = "paid"; c.paidTier = up || c.paidTier === "premium" || (A.PREMIUM || []).includes(c.template) ? "premium" : "standard"; save(d); } return true; }
   };
 
+  /* ---------- giá, hạng mẫu, mẫu ẩn, thông báo: chủ web đổi trong trang quản trị ----------
+     Trang mở lên dùng ngay bản nhớ trên máy (hoặc config.js), rồi hỏi máy chủ; có thay đổi thì phát sự kiện "tx-cfg" để trang vẽ lại */
+  const CKEY = "tx-cfg", apDung = c => { if (!c || !c.price) return; Object.assign(A, { PRICE: c.price, PRICE_PREMIUM: c.pricePremium, PREMIUM: c.premium, AN: c.an || [], THONG_BAO: c.thongBao || "" }); if (c.noiBat) A.NOI_BAT = c.noiBat; };
+  A.AN = []; A.THONG_BAO = "";
+  let cfg = DEMO ? null : ls.get(CKEY, null), hoi = null; if (cfg) apDung(cfg.c);
+  const nhanCfg = c => { const moi = JSON.stringify(c) !== JSON.stringify(cfg && cfg.c); cfg = { c, at: Date.now() }; ls.set(CKEY, cfg); apDung(c); if (moi) dispatchEvent(new Event("tx-cfg")); return c; };
+
   /* ---------- mẫu canvas (chế độ demo: lưu trong trình duyệt, coi như admin) ---------- */
   const TKEY = "tx-demo-tpl";
   const tdb = () => ls.get(TKEY, { t: {}, v: {} });
@@ -90,6 +97,11 @@
     loginDemo() { const s = { token: "demo", name: "Khách demo", email: "demo@local" }; ls.set(SKEY, s); return s; },
     /* trình sửa: fresh để luôn đọc bản mới nhất. Khách mở thiệp: g là mã trên link riêng */
     getCard: (id, o) => DEMO ? demo.getCard(id) : call("card", Object.assign({ id }, o)),
+    /* đọc cấu hình mới nhất, 5 phút hỏi lại một lần; mất mạng thì dùng bản đang có */
+    cauHinh(gap) { if (DEMO || (!gap && cfg && Date.now() - cfg.at < 3e5)) return Promise.resolve(cfg && cfg.c); return hoi = hoi || call("cauHinh").then(nhanCfg, () => cfg && cfg.c).finally(() => { hoi = null; }); },
+    payReport: (id, amount) => DEMO ? Promise.resolve({}) : call("payReport", { id, amount }),
+    /* quản trị: máy chủ kiểm quyền từng lệnh */
+    ad: (a, o) => DEMO ? Promise.reject(Object.assign(new Error("Chế độ demo không có trang quản trị"), { code: "DEMO" })) : call("ad" + a, o).then(r => a === "Conf" ? nhanCfg(r) : r),
     seen: (id, g) => DEMO ? Promise.resolve() : call("seen", { id, g }),
     myCards: o => DEMO ? demo.myCards(o) : call("myCards", o),
     saveCard: c => DEMO ? demo.saveCard(c) : call("save", Object.assign({ v: 2 }, c)),                                    /* xuất bản: khách thấy ngay */

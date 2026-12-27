@@ -2,6 +2,8 @@
 (function () {
   const id = document.body.dataset.mau, t = TX.info(id), e = U.esc, $ = s => document.getElementById(s), K = $("khung");
   App.header("mau");
+  const hang = () => { const x = document.querySelector(".nh .tier"); if (x) { x.className = "tier " + (App.premium(id) ? "cc" : "tc"); x.textContent = App.tierName(id); } };
+  hang(); addEventListener("tx-cfg", hang);
   let kieu = "dt", ten = "", f = null;
   const CO = { dt: [390, 760], mt: [1280, 800] };
   const vua = () => { if (!f) return; const [w, h] = CO[kieu], k = K.clientWidth / w; f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = `scale(${k})`; };

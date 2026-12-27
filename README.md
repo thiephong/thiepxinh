@@ -8,6 +8,7 @@ Web tĩnh (HTML/JS, không cần build) + backend Google Apps Script lưu dữ l
 |---|---|
 | `index.html` | Trang chủ, thư viện mẫu (lọc theo màu, xem trước, xem demo), bảng giá, hỏi đáp |
 | `editor.html` | Trình chỉnh sửa: form bên trái, xem trước trực tiếp bên phải (điện thoại thì có 2 tab), tự lưu, đổi mẫu, xuất bản |
+| `quan-tri.html` | Trang quản trị (chỉ tài khoản trong `ADMINS` của `Code.gs`): đơn chờ duyệt, kích hoạt, nâng hạng, gia hạn, khách hàng, giá, hạng và ẩn hiện mẫu, nhạc, nhật ký |
 | `my.html` | Thiệp của tôi: số liệu, việc nên làm tiếp, bản nháp, nhân bản, thùng rác 30 ngày, trạng thái dùng thử, lấy link theo tên khách, danh sách khách tham dự, lời chúc, kích hoạt, xoá |
 | `khach.html` | Sổ khách mời: nhập/xuất Excel, nhóm, link và QR riêng, đã gửi/đã xem/đã trả lời, lời chúc. Mã ở `assets/khach.js`, đọc ghi Excel ở `assets/excel.js` |
 | `t.html` | Trang khách xem thiệp: `t.html?id=MÃ_THIỆP&g=MÃ_KHÁCH` (link riêng trong sổ khách) hoặc `&k=Tên khách` (link kiểu cũ, vẫn dùng được) |
