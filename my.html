@@ -72,7 +72,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     if (c.draftAt) return { t: "Xuất bản phần vừa sửa", p: "Bạn có thay đổi khách chưa thấy.", nut: ["Mở để xem và xuất bản", sua(c)] };
     if (!tra && con < 864e5) return { t: "Kích hoạt trước khi hết hạn", p: "Còn chưa tới một ngày dùng thử. Hết hạn thì khách không mở được link.", ...kh };
     if (ng !== null && ng < 0) return API.demo ? null : { t: "Xem lại lời chúc", p: "Lời chúc của khách được giữ trong sổ.", nut: ["Mở sổ khách mời", soKhach(c)] };
-    if (!coAnh) return { t: "Thêm ảnh của hai bạn", p: "Thiệp đang dùng ảnh mẫu.", nut: ["Thêm ảnh", sua(c)] };
+    if (!coAnh) return { t: "Thêm ảnh của hai bạn", p: "Thiệp chưa có ảnh nào của hai bạn.", nut: ["Thêm ảnh", sua(c)] };
     if (!API.demo && !c.guestCount) return { t: "Lập danh sách khách mời", p: "Mỗi khách có link riêng, bạn biết ai đã xem và ai sẽ đến.", nut: ["Thêm khách", soKhach(c)] };
     if (!tra) return { t: "Kích hoạt khi đã ưng ý", p: "Thiệp mở lâu dài, không lo hết hạn giữa chừng.", ...kh };
     return { t: "Gửi thiệp cho khách", p: API.demo ? "Chép link và gửi qua Zalo, Messenger." : "Mở sổ khách, bấm Gửi ở từng người.", nut: API.demo ? ["Lấy link", () => links(c)] : ["Mở sổ khách mời", soKhach(c)] };
