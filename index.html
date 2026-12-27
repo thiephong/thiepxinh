@@ -3,345 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thiệp Xinh - Làm thiệp cưới online</title>
-<meta name="claude:search" content="Bản chạy thử web dịch vụ tạo thiệp cưới online phong cách dễ thương: nền chấm bi, thẻ thiệp như hình dán nghiêng, nhãn vàng, chữ hồng nổi viền trắng, thẻ tính năng màu pastel và form xác nhận tham dự bấm thử được. Người dùng chọn mẫu, điền thông tin, xuất bản link và theo dõi khách.">
+<title>Thiệp Xinh – Thiệp cưới online, mời đúng tên từng khách</title>
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=g4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/app.css?v=h1">
 <style>
-/* Phong cách dễ thương: nền chấm bi, hình dán viền trắng nghiêng, nhãn vàng, chữ hồng nổi, nút 3D, thẻ pastel */
-body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a80;--yellow:#f8d56b;--round:"Baloo 2","Nunito",system-ui,sans-serif;--nun:"Nunito",system-ui,sans-serif;
-  background:#fdf8f6 radial-gradient(#ead9d6 1.2px,transparent 1.3px) 0 0/22px 22px;color:var(--ink2);font-family:var(--nun)}
-.top{background:transparent!important;border:0!important;backdrop-filter:none!important}
-.top .wrap{margin-top:10px;height:62px;background:rgba(255,253,252,.92);backdrop-filter:blur(10px);border-radius:999px;box-shadow:0 10px 30px -18px rgba(120,40,70,.45),0 0 0 1px #f1e3e1;padding:0 10px 0 20px;max-width:1140px}
-.top .logo{font:800 24px var(--round);color:var(--ink2)}
-.top .btn.primary{background:var(--ink2);border-color:var(--ink2);border-radius:999px}
-.wrap{max-width:1140px}
-.pop{font:800 clamp(32px,6.4vw,60px)/1.08 var(--round);color:var(--pink);text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,0 14px 24px rgba(201,61,104,.2);text-align:center;letter-spacing:-.01em;text-wrap:balance}
-.eyebrow2{text-align:center;font:800 14px var(--nun);letter-spacing:.14em;text-transform:uppercase;color:#a39398;margin-bottom:10px}
-.lead2{text-align:center;color:var(--muted);font-size:17.5px;max-width:48ch;margin:14px auto 0;font-weight:600}
-.b3d{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 34px;border-radius:999px;font:800 18px var(--round);text-decoration:none;border:0;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.b3d.pk{background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--pink2),0 14px 24px -10px rgba(201,61,104,.55)}
-.b3d.wt{background:#fff;color:var(--ink2);box-shadow:0 6px 0 #eadfdc,0 14px 24px -14px rgba(0,0,0,.2)}
-.b3d.dk{background:var(--ink2);color:#fff;box-shadow:0 6px 0 #000}
-.b3d:active{transform:translateY(5px);box-shadow:0 1px 0 var(--pink2)}
-.cta3{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:26px}
-.fine3{text-align:center;color:#a39398;font-weight:700;font-size:14.5px;margin-top:16px}
-.sticker{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:999px;font:800 18px var(--round);white-space:nowrap;box-shadow:0 0 0 4px #fff,0 12px 22px -10px rgba(0,0,0,.3)}
-.sticker.y{background:var(--yellow);color:var(--ink2)}
-.sticker.p{background:#fff;color:var(--pink);box-shadow:0 0 0 2px #f6c9d6,0 12px 22px -10px rgba(201,61,104,.4)}
-.sticker svg{width:20px;height:18px}
-.float{animation:fl 5s ease-in-out infinite}
-@keyframes fl{50%{translate:0 -10px}}
-.card3{position:relative;background:#fff;padding:9px;border-radius:30px;box-shadow:0 24px 40px -24px rgba(120,40,70,.5),0 0 0 1px #f3e6e3}
-.card3 .mini{border-radius:22px;aspect-ratio:390/600}
-.sec3{padding:clamp(60px,9vw,110px) 0}
-.rv{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
-.rv.pre{opacity:0;transform:translateY(26px)}
+/* Trang chủ: bộ đồ giấy cưới. Điểm nhấn duy nhất là phong bì ở đầu trang, phần còn lại giữ yên */
+.top .wrap,.wrap{max-width:1200px}
+.sec{padding:var(--s6) 0}
+.h2{font:400 var(--t2)/1.16 var(--display);letter-spacing:-.012em;text-wrap:balance;max-width:20ch}
+.lead{font-size:clamp(16px,1.4vw,18.5px);line-height:1.65;color:var(--soft);max-width:52ch;margin-top:var(--s2)}
 
-/* HERO */
-.hero3{padding:34px 0 20px;text-align:center}
-.stage3{position:relative;height:clamp(440px,96vw,600px);max-width:720px;margin:0 auto}
-.stage3 .main{position:absolute;left:50%;top:10px;width:clamp(230px,56vw,330px);transform:translateX(-50%) rotate(-2deg);z-index:2}
-.card3 .mini.phat{border-radius:0;isolation:isolate}.card3 .mini.phat::before{content:"";position:absolute;inset:0;z-index:2;border-radius:22px;box-shadow:0 0 0 30px #fff;pointer-events:none}   /* bo góc bằng viền trắng: cắt góc iframe bị lộ mẩu đen ở vài máy */
-.stage3 .main .mini{aspect-ratio:390/560}
-.stage3 .side{position:absolute;width:clamp(110px,24vw,170px);z-index:1}
-.stage3 .side .mini{aspect-ratio:390/560;border-radius:18px}
-.stage3 .side.l{left:-2%;top:4%;transform:rotate(-8deg)}
-.stage3 .side.r{right:-2%;top:16%;transform:rotate(8deg)}
-.stage3 .s1{left:4%;top:44%;transform:rotate(-10deg)}
-.stage3 .s2{right:0;top:64%;transform:rotate(6deg)}
-.stage3 .hb{position:absolute;left:8%;top:72%;width:64px;height:64px;border-radius:50%;background:#f3a588;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 5px #fff,0 14px 24px -10px rgba(0,0,0,.3);z-index:4}
-.stage3 .hb svg{width:30px;height:28px}
-.stage3 .date{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:4;background:#fff;border-radius:999px;padding:10px 22px;font:800 19px var(--round);display:flex;gap:8px;align-items:center;box-shadow:0 12px 24px -12px rgba(0,0,0,.35)}
-.brand3{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
-.brand3 i{width:62px;height:62px;border-radius:18px;background:var(--pinkl);display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 0 0 4px #fff,0 10px 20px -10px rgba(201,61,104,.5)}
-.brand3 i svg{width:40px;height:40px}
-.brand3 b{font:800 clamp(36px,7vw,52px) var(--round)}
-.hero3 h1{font:800 clamp(34px,7vw,58px)/1.12 var(--round);margin-top:14px;text-wrap:balance}
-.hl{display:inline-block;background:var(--pink);color:#fff;border-radius:16px;padding:0 .3em;transform:rotate(-2deg);box-shadow:0 6px 0 var(--pink2)}
-.hero3 .lead2{color:#7a6a70}
+/* ĐẦU TRANG */
+.hero{padding:clamp(28px,5vw,72px) 0 var(--s6);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,80px);align-items:center}
+.hero h1{font:400 var(--t1)/1.07 var(--display);letter-spacing:-.022em;text-wrap:balance}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s3)}
+.fine{color:var(--soft);font-size:14.5px;margin-top:var(--s2)}
+.envl{position:relative;width:min(100%,440px);margin:0 auto;padding:0 8% 0}
+.envl .card{position:relative;z-index:2;width:min(300px,76%);margin:0 auto;box-shadow:0 0 0 1px rgba(80,66,34,.14),0 22px 34px -26px rgba(60,48,20,.7);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.envl .mini{aspect-ratio:390/600}
+.envl .back,.envl .front{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;display:block}
+.envl .back{z-index:1}.envl .front{z-index:3;pointer-events:none;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .5s .25s}
+.envl .to{position:absolute;z-index:4;left:12%;right:12%;bottom:6.5%;text-align:center;font:400 clamp(25px,6.4vw,36px)/1.15 var(--script);color:var(--brand-2);pointer-events:none;transition:opacity .3s;overflow-wrap:anywhere}
+.envl .to small{display:block;font:400 13px var(--sans);color:var(--soft);margin-bottom:3px}
+.envl{padding-bottom:21%}
+.envl.mo .front{transform:translateY(60%);opacity:0}.envl.mo .to{opacity:0}.envl.mo .back{opacity:0;transition:opacity .5s}
+.envl.mo .card{transform:translateY(9%) scale(1.17)}
+.envl .mini iframe.that{pointer-events:auto;z-index:2;background:#fff}
+.ten{margin-top:var(--s4);max-width:470px}
+.ten label{display:block;font-weight:600;font-size:15.500px;margin-bottom:8px}
+.ten>div{display:flex;gap:8px}
+.ten input{flex:1;height:54px;padding:0 16px;border:1px solid var(--champagne);border-radius:var(--r1);background:var(--paper);font:16.500px var(--sans);color:var(--ink)}
+.ten .btn{flex:none}
+@media(max-width:860px){
+.hero .wrap{grid-template-columns:1fr;gap:var(--s4)}
+.hero h1{max-width:13ch}
+.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.envl{order:2;margin-top:var(--s3)}.hero .acts{order:3}.hero .fine{order:4}.ten{margin-top:var(--s3);max-width:none}.hero .acts .btn{width:100%}
+.envl{width:min(100%,370px)}
+}
 
-/* BỘ SƯU TẬP DẠNG HÌNH DÁN */
-.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px max(18px,calc((100vw - 1140px)/2 + 18px)) 30px;scrollbar-width:none}
+/* MẪU THIỆP */
+.tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.tile .mini{aspect-ratio:390/600;outline:1px solid rgba(80,66,34,.13);outline-offset:-1px}
+.tile .mini.phat{isolation:isolate}
+.tile b{display:block;font:500 var(--t3)/1.25 var(--display);margin-top:14px}
+.tile small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5;margin-top:3px}
+.tile .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.tier,.moi{display:inline-block;padding:3px 9px;border-radius:var(--r1);font:500 12.5px/1.45 var(--sans);white-space:nowrap}
+.tier.cc{background:var(--brand-2);color:#efdfb4}.tier.tc{background:var(--beige);color:#514b36}
+.moi{color:var(--gold);box-shadow:inset 0 0 0 1px var(--champagne)}
+
+/* dải các cách mở */
+.cach .h2{max-width:16ch}
+.railw{position:relative;margin-top:var(--s4)}
+.rail{--le:max(18px,calc((100vw - 1200px)/2 + 18px));display:flex;gap:clamp(18px,2.4vw,34px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--le);padding:4px var(--le) 12px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
-.railw{position:relative}
+.rail .tile{flex:0 0 clamp(218px,60vw,276px);scroll-snap-align:start}
 .rnav{display:none}
-/* máy tính: kéo bằng chuột và nút mũi tên */
 @media(hover:hover) and (pointer:fine){
 .rail{cursor:grab;user-select:none;-webkit-user-select:none}
 .rail.drag{cursor:grabbing;scroll-snap-type:none}.rail.glide{scroll-snap-type:none}
 .rail.drag button{pointer-events:none}
-.rnav{display:grid;place-items:center;position:absolute;top:50%;z-index:6;width:54px;height:54px;margin-top:-27px;border:0;border-radius:50%;background:#fff;color:var(--pink);cursor:pointer;box-shadow:0 5px 0 #f3d9e1,0 14px 26px -10px rgba(120,40,70,.5);transition:transform .2s,opacity .2s}
-.rnav:hover{transform:translateY(-2px)}.rnav:active{transform:translateY(2px)}
+.rnav{display:grid;place-items:center;position:absolute;top:calc(276px*600/390/2);z-index:6;width:52px;height:52px;margin-top:-26px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--brand);cursor:pointer}
+.rnav:hover{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .rnav:disabled{opacity:0;pointer-events:none}
-.rnav svg{width:24px;height:24px}
+.rnav svg{width:22px;height:22px}
 .rnav.pv{left:clamp(12px,2vw,36px)}.rnav.nx{right:clamp(12px,2vw,36px)}
 }
-.tile{flex:0 0 clamp(230px,62vw,300px);scroll-snap-align:center}
-.tile:nth-child(odd){transform:rotate(-3deg)}.tile:nth-child(even){transform:rotate(3deg) translateY(14px)}
-.tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--ink2);-webkit-tap-highlight-color:transparent}
-.tile .card3{padding:10px 10px 18px;transition:transform .3s}
-@media(hover:hover){.tile button:hover .card3{transform:translateY(-6px) rotate(-1deg)}}
-.tile .sticker{position:absolute;top:20px;left:20px;padding:4px 10px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
-/* nhãn hạng: viên nhỏ chữ hoa ở góc phải ảnh */
-.tier{display:inline-block;padding:4px 10px;border-radius:999px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;color:#fff;white-space:nowrap}
-.tier.cc{background:linear-gradient(90deg,#ee9a00,#e4570c)}.tier.tc{background:linear-gradient(90deg,#7a35e0,#a94be6)}
-@media(max-width:480px){.tile .tier,.tile .sticker{top:17px!important;padding:3px 8px!important;font-size:10px!important;letter-spacing:.02em!important}.tile .tier{right:17px!important}.tile .sticker{left:17px!important}}
-.tile .tier{position:absolute;z-index:4;top:20px;right:20px;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
-.tile b{display:block;font:800 21px var(--round);margin:14px 8px 0}
-.tile small{display:block;color:var(--muted);font-weight:700;margin:0 8px}
 
-/* TÍNH NĂNG PASTEL */
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:40px}
-.feat3{border-radius:26px;padding:24px 22px;box-shadow:0 0 0 1px rgba(0,0,0,.03)}
-.feat3 i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12)}
-.feat3 i svg{width:26px;height:26px}
-.feat3 h3{font:800 21px var(--round);margin-top:16px}
-.feat3 p{color:#6e5f64;margin-top:4px;font-weight:600;font-size:15.5px}
-.c-pk{background:#fde6ee}.c-pk i{background:var(--pink)}
-.c-gr{background:#e3f6ea}.c-gr i{background:#35b36b}
-.c-bl{background:#e4eefc}.c-bl i{background:#4d86e8}
-.c-ye{background:#fdf3d6}.c-ye i{background:#f2b51f}
-.c-li{background:#efe6fb}.c-li i{background:#9a6be0}
-.c-pe{background:#fde8df}.c-pe i{background:#f08a5d}
+/* TÍNH NĂNG: ảnh lớn một bên, danh sách một bên */
+.lo{background:var(--beige)}
+.lo .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start}
+.lo figure{margin:0;position:sticky;top:96px}
+.lo figure img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+.ds{list-style:none;margin:var(--s4) 0 0;padding:0}
+.ds li{padding:20px 0;border-top:1px solid #d6c8a9}
+.ds h3{font:500 var(--t3)/1.3 var(--display)}
+.ds p{color:#57553f;margin-top:4px;max-width:54ch}
+@media(max-width:860px){.lo .wrap{grid-template-columns:1fr}.lo figure{position:static}.lo figure img{aspect-ratio:5/4;object-position:50% 20%}}
 
-/* FORM XÁC NHẬN THỬ */
-.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;margin-top:40px}
-@media(max-width:820px){.try{grid-template-columns:1fr}}
-.form3{background:#fff;border-radius:30px;padding:26px 22px;box-shadow:0 24px 40px -26px rgba(120,40,70,.45),0 0 0 1px #f3e6e3}
-.form3 label{display:block;font:700 14.5px var(--nun);margin-top:14px}
-.form3 input,.form3 textarea{width:100%;margin-top:6px;font:16px var(--nun);padding:12px 14px;border:1.5px solid #f0e2e0;border-radius:14px;background:#fffdfc;color:var(--ink2)}
-.form3 input:focus,.form3 textarea:focus{outline:none;border-color:var(--pink)}
-.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.opt button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #f0e2e0;background:#fff;font:700 15px var(--nun);color:var(--muted)}
-.opt button[aria-pressed=true]{background:#e3f6ea;border-color:#35b36b;color:#1f7a45}
-.step3{display:inline-flex;align-items:center;gap:14px;margin-top:6px;background:#fdf6f4;border-radius:999px;padding:4px}
-.step3 button{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font:800 20px var(--round);box-shadow:0 2px 0 #eadfdc}
-.step3 b{min-width:20px;text-align:center;font:800 18px var(--round)}
-.sw3{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-weight:700;font-size:14.5px}
-.sw3 button{width:52px;height:30px;border-radius:99px;border:0;background:#e6dcda;position:relative;transition:background .2s}
-.sw3 button::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
-.sw3 button[aria-pressed=true]{background:#35b36b}
-.sw3 button[aria-pressed=true]::after{transform:translateX(22px)}
-.form3 .b3d{width:100%;margin-top:20px}
-.form3 .note3{text-align:center;color:#b3a4a8;font-size:13px;margin-top:10px;font-weight:600}
-.photo3{position:relative;width:min(330px,80vw);margin:0 auto}
-.photo3 .card3{transform:rotate(3deg)}
-.photo3 .mini{aspect-ratio:390/560}
-.photo3 .sticker{left:-6%;top:6%;transform:rotate(-8deg);background:var(--pink);color:#fff;font-size:17px}
-.photo3 .tagw{position:absolute;left:8%;bottom:-18px;z-index:4;background:#fff;border-radius:18px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 14px 24px -12px rgba(0,0,0,.3);transform:rotate(-2deg)}
-.photo3 .tagw span{display:block;color:var(--muted);font-weight:600}
+/* THỬ XÁC NHẬN THAM DỰ */
+.thu{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);margin-top:var(--s4);align-items:start}
+.thu h3{font:500 var(--t3)/1.3 var(--display)}
+.phieu{background:var(--paper);border:1px solid var(--line);padding:clamp(20px,3vw,34px)}
+.phieu label,.phieu .lb{display:block;font-weight:600;font-size:14.5px;margin-top:18px}
+.phieu input{width:100%;height:50px;margin-top:6px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r1);font:16px var(--sans);background:#fff;color:var(--ink)}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.opt button{min-height:50px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--soft);font:500 15px var(--sans)}
+.opt button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2)}
+.dem{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.dem button{width:48px;height:48px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--ink);font-size:20px}
+.dem b{min-width:44px;text-align:center;font:500 22px var(--display)}
+.phieu .btn{width:100%;margin-top:22px}
+.so table{width:100%;border-collapse:collapse;margin-top:14px}
+.so th,.so td{padding:13px 8px 13px 0;text-align:left;border-bottom:1px solid var(--line);font-size:15.500px;vertical-align:top}
+.so th{font-weight:500;color:var(--soft);font-size:14px}
+.so td:nth-child(3),.so th:nth-child(3){text-align:right;padding-right:0}
+.so .moi-vao td{background:var(--brand-soft)}
+.so .tong{display:flex;gap:clamp(24px,5vw,56px);margin-top:18px}
+.so .tong b{display:block;font:400 clamp(38px,5vw,56px)/1.1 var(--display);color:var(--brand)}
+.so .tong span{color:var(--soft);font-size:14.5px}
+.vd{color:var(--soft);font-size:14px;margin-top:16px}
+@media(max-width:860px){.thu{grid-template-columns:1fr}}
 
 /* BA BƯỚC */
-.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
-@media(max-width:760px){.steps3{grid-template-columns:1fr}}
-.steps3>div{background:#fff;border-radius:26px;padding:26px 22px;text-align:center;box-shadow:0 18px 30px -24px rgba(120,40,70,.5),0 0 0 1px #f3e6e3}
-.steps3 b{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;font:800 18px var(--round);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
-.steps3 h3{font:800 21px var(--round);margin-top:12px}
-.steps3 p{color:var(--muted);font-weight:600;margin-top:4px}
+.buoc{list-style:none;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin:var(--s4) 0 0;padding:0}
+.buoc li{counter-increment:b;border-top:1px solid var(--champagne);padding-top:18px}
+.buoc li::before{content:counter(b);display:block;font:400 clamp(44px,5vw,66px)/1 var(--display);color:var(--gold)}
+.buoc h3{font:500 var(--t3)/1.3 var(--display);margin-top:14px}
+.buoc p{color:var(--soft);margin-top:6px}
+@media(max-width:760px){.buoc{grid-template-columns:1fr}.buoc li{display:grid;grid-template-columns:60px 1fr;column-gap:8px}.buoc li::before{grid-row:1/3}.buoc h3{margin-top:4px}}
 
-/* GIÁ */
-.price3{position:relative;overflow:hidden;background:#f7a7c0;background:linear-gradient(160deg,#fbb8cc,#f58eae);border-radius:34px;padding:clamp(30px,6vw,56px);color:#fff;margin-top:20px}
-.price3 .k{font:800 13px var(--nun);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.price3 h2{font:800 clamp(30px,6vw,48px)/1.1 var(--round);color:#fff;margin-top:10px;max-width:14ch;text-shadow:0 3px 0 rgba(201,61,104,.35)}
-.price3 p{max-width:40ch;margin-top:12px;font-weight:700;font-size:17px}
-.price3 .plans{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px;max-width:560px}
-.price3 .plan{flex:1 1 220px;background:#fff;color:var(--ink2);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 rgba(201,61,104,.35);text-decoration:none;display:block}
-.price3 .plan h3{font:800 19px var(--round);margin:0}.price3 .plan strong{display:block;margin:4px 0 6px;font:800 32px/1.1 var(--round);color:var(--pink)}.price3 .plan span{font-size:15px;font-weight:700;color:var(--muted)}
-.price3 .plan.pr{background:linear-gradient(150deg,#fffdf6,#f8e8bf)}.price3 .plan.pr strong{color:#8a6118}.price3 .plan.pr span{color:#6d5630}
-.price3 .n{display:inline-block;margin-top:14px;background:#fff;color:var(--pink);border-radius:18px;padding:6px 18px;font:800 34px var(--round);transform:rotate(-2deg);box-shadow:0 6px 0 rgba(201,61,104,.35)}
-.price3 ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;font-weight:700}
-.price3 li::before{content:"♥";margin-right:10px}
-.price3 .b3d{margin-top:22px}
-.stamp{position:absolute;right:-30px;bottom:-30px;width:clamp(180px,34vw,250px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--pink);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,255,255,.4);animation:spin3 24s linear infinite}
-.stamp svg{position:absolute;inset:8%;width:84%;height:84%}
-.stamp b{font:400 clamp(30px,6vw,44px) "Dancing Script",cursive;transform:rotate(-8deg)}
-@keyframes spin3{to{rotate:360deg}}
-@media(max-width:620px){.stamp{position:relative;right:auto;bottom:auto;margin:30px auto 0}}
+/* BẢNG GIÁ: một tờ thực đơn */
+.gia{background:var(--beige)}
+.gia .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,80px);align-items:center}
+.menu{background:var(--paper);padding:clamp(22px,4vw,48px);outline:1px solid var(--champagne);outline-offset:-10px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:22px 6px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.plan h3{font:500 clamp(24px,2.600vw,31px)/1.2 var(--display)}
+.plan strong{font:400 clamp(26px,3.200vw,40px)/1.1 var(--display);color:var(--brand)}
+.plan span{grid-column:1/-1;color:var(--soft);max-width:46ch}
+.plan u{grid-column:1/-1;font-weight:600;font-size:15px;color:var(--brand);text-underline-offset:4px;margin-top:6px}
+.menu ul{list-style:none;margin:20px 0 0;padding:0 6px;display:grid;gap:8px}
+.menu li{padding-left:26px;position:relative}
+.menu li::before{content:"";position:absolute;left:2px;top:.46em;width:12px;height:6px;border:solid var(--brand);border-width:0 0 1.6px 1.6px;transform:rotate(-45deg)}
+@media(max-width:860px){.gia .wrap{grid-template-columns:1fr}}
 
-/* TẤT CẢ MẪU */
-.seg3{display:flex;width:max-content;max-width:100%;margin:22px auto 0;padding:5px;gap:4px;border-radius:999px;background:#fff;box-shadow:0 8px 24px -14px rgba(120,50,70,.45),0 0 0 1px #f3e4e2}
-.seg3 button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:none;font:800 15px var(--nun);color:var(--ink2);cursor:pointer}
-.seg3 button[aria-pressed=true]{background:var(--pink);color:#fff}
-.cnt3{margin-top:16px;text-align:center;font-weight:700;font-size:15px;color:var(--muted)}.cnt3 b{color:var(--ink2)}
-.chips3{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.chips3 button{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid #f0e2e0;background:#fff;font:800 15px var(--nun);color:var(--muted)}
-.chips3 button[aria-pressed=true]{background:var(--ink2);border-color:var(--ink2);color:#fff}
-.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,230px),1fr));gap:18px;margin-top:28px}
-.grid3 .tile{transform:none!important;flex:none}
+/* KHO MẪU */
+.loc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:var(--s3)}
+.hang{display:flex;gap:22px}
+.hang button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);font:500 16px var(--sans)}
+.hang button[aria-pressed=true]{color:var(--ink);border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r1);background:var(--paper);color:var(--soft);font:500 14.5px var(--sans)}
+.chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.cnt{margin-top:var(--s2);color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,232px),1fr));gap:clamp(28px,4vw,52px) clamp(14px,2.400vw,32px);margin-top:var(--s3)}
+.them{display:flex;justify-content:center;margin-top:var(--s4)}
+@media(max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;max-width:100vw}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}.loc{display:block}.loc .chips{margin-top:12px}}
 
 /* HỎI ĐÁP */
-.faq3{max-width:780px;margin:36px auto 0;display:grid;gap:12px}
-.faq3 details{background:#fff;border-radius:22px;padding:4px 22px;box-shadow:0 0 0 1px #f3e6e3}
-.faq3 summary{list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 0;font:800 17px/1.35 var(--nun);cursor:pointer}
-.faq3 summary::-webkit-details-marker{display:none}
-.faq3 summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pinkl);color:var(--pink);font:800 20px var(--round);transition:transform .25s}
-.faq3 details[open] summary::after{transform:rotate(45deg)}
-.faq3 p{color:#6e5f64;font-weight:600;padding-bottom:16px}
+.hoi .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(20px,5vw,80px)}
+.faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px 0;font:500 clamp(18px,1.700vw,21px)/1.4 var(--display);cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--brand);border-width:0 1.600px 1.600px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.faq p{color:var(--soft);padding-bottom:22px;max-width:64ch}
+@media(max-width:860px){.hoi .wrap{grid-template-columns:1fr}}
 
-/* CTA + CHÂN TRANG */
-.end3{background:var(--pink);border-radius:34px;padding:clamp(34px,7vw,64px) 24px;text-align:center;color:#fff;box-shadow:0 8px 0 var(--pink2)}
-.end3 .k{font:800 13px var(--nun);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.end3 h2{font:800 clamp(28px,5.6vw,46px)/1.15 var(--round);margin-top:10px;text-wrap:balance}
-.end3 .b3d{margin-top:22px}
-.foot3{padding:60px 0 calc(40px + env(safe-area-inset-bottom));overflow:hidden}
-.foot3 .lg{display:flex;align-items:center;gap:10px;font:800 24px var(--round)}
-.foot3 .lg svg{width:36px;height:36px}
-.foot3 p{color:var(--muted);font-weight:600;max-width:40ch;margin-top:10px}
-.foot3 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
-@media(max-width:600px){.foot3 .cols{grid-template-columns:1fr 1fr}}
-.foot3 h4{margin:0 0 8px;font:800 15px var(--nun)}
-.foot3 a{display:block;color:var(--muted);text-decoration:none;font-weight:600;padding:4px 0}
-.foot3 a:hover{color:var(--pink)}
-.foot3 .huge{margin-top:30px;font:800 clamp(64px,17vw,190px)/.9 var(--round);color:#f9d9e3;text-align:center;letter-spacing:-.02em;white-space:nowrap}
-.zalo{position:fixed;right:16px;bottom:86px;z-index:45;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:800 13px var(--round);text-decoration:none;box-shadow:0 0 0 4px #fff,0 5px 0 4px var(--pink2),0 14px 26px rgba(201,61,104,.4)}
+/* LỜI MỜI CUỐI + CHÂN TRANG */
+.cuoi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--brand-2);color:#f7f1e0}
+.cuoi>div{padding:clamp(48px,8vw,120px) clamp(22px,6vw,96px);align-self:center;justify-self:end;max-width:640px}
+.cuoi .h2{max-width:13ch}.cuoi p{margin-top:var(--s2);color:#d9d6bd;max-width:42ch}.cuoi .btn{margin-top:var(--s3)}
+.cuoi img{display:block;width:100%;height:100%;min-height:320px;max-height:640px;object-fit:cover;object-position:50% 22%}
+@media(max-width:760px){.cuoi{grid-template-columns:1fr}.cuoi>div{justify-self:start}.cuoi img{order:-1;max-height:380px}}
+.foot{padding:56px 0 calc(48px + env(safe-area-inset-bottom))}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.foot .lg{display:flex;align-items:center;gap:10px;font:500 25px var(--display)}.foot .lg svg{width:34px;height:34px}
+.foot p{color:var(--soft);max-width:36ch;margin-top:10px}
+.foot h4{margin:0 0 8px;font:600 15px var(--sans)}
+.foot a{display:block;color:var(--soft);text-decoration:none;padding:6px 0}.foot a:hover{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.foot .wrap{grid-template-columns:1fr 1fr}.foot .wrap>div:first-child{grid-column:1/-1}}
+.zalo{position:fixed;right:16px;bottom:86px;z-index:45;min-height:46px;padding:0 18px;border-radius:99px;display:grid;place-items:center;background:var(--brand);color:var(--on-brand);font:600 14.5px var(--sans);text-decoration:none;border:2px solid var(--bg)}
 @media(min-width:761px){.zalo{bottom:24px}}
-.prev .mini{width:min(300px,78vw);margin:16px auto 0;aspect-ratio:390/700;border-radius:22px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+
+/* XEM TRƯỚC MẪU */
+.prev .mini{width:min(300px,100%);aspect-ratio:390/700;max-height:56vh;margin:16px auto 0;outline:1px solid var(--line)}
 .prev .mini iframe{pointer-events:auto}
-.prev .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.prev .tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
-.prev .tg span:not(.tier){font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pinkl);color:var(--pink2)}
+.prev .acts{margin-top:16px}.prev .acts .btn{flex:1 1 150px}
+.prev .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.prev .tg span:not(.tier){font-size:13.5px;padding:3px 9px;border-radius:var(--r1);box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
 </style>
 </head>
 <body>
 <main>
-  <!-- HERO -->
-  <section class="hero3">
+  <section class="hero">
     <div class="wrap">
-      <div class="stage3" id="stage">
-        <span class="sticker y s1 float" style="animation-delay:-1s">Thử miễn phí!</span>
-        <span class="sticker p s2 float" style="animation-delay:-2.5s"><svg viewBox="0 0 24 22"><path d="M12 21S1 14.2 1 7.2A5.6 5.6 0 0 1 12 4.6 5.6 5.6 0 0 1 23 7.2C23 14.2 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Save the date</span>
-        <span class="hb float" style="animation-delay:-3.5s"><svg viewBox="0 0 24 22"><path d="M12 21S1 14.2 1 7.2A5.6 5.6 0 0 1 12 4.6 5.6 5.6 0 0 1 23 7.2C23 14.2 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span>
-        <span class="date"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="hdate"></span></span>
-      </div>
-      <div class="brand3"><i id="mark"></i><b id="bname"></b></div>
-      <h1>Thiệp cưới xinh xắn, gửi trọn <span class="hl">yêu thương</span></h1>
-      <p class="lead2">Tạo thiệp cưới online có ảnh, nhạc và lời mời đúng tên từng khách. Gửi cả họ hàng qua Zalo, Messenger chỉ trong một chạm.</p>
-      <div class="cta3"><a class="b3d pk" href="#mau">Tạo thiệp miễn phí</a><a class="b3d wt" href="#tatca">Xem các mẫu ↗</a></div>
-      <p class="fine3" id="fine"></p>
-    </div>
-  </section>
-
-  <!-- BỘ SƯU TẬP -->
-  <section class="sec3" id="mau" style="padding-bottom:40px">
-    <div class="wrap"><p class="eyebrow2 rv">Mỗi cặp đôi, một câu chuyện</p><h2 class="pop rv">Mẫu thiệp online, xinh theo cách của bạn.</h2></div>
-    <div class="railw">
-      <div class="rail" id="rail" tabindex="0" aria-label="Các mẫu thiệp, kéo hoặc vuốt ngang để xem"></div>
-      <button class="rnav pv" id="rpv" type="button" aria-label="Mẫu trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="rnav nx" id="rnx" type="button" aria-label="Mẫu sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="cta3"><a class="b3d pk" href="#tatca">Xem tất cả mẫu ↗</a></div>
-  </section>
-
-  <!-- TÍNH NĂNG -->
-  <section class="sec3">
-    <div class="wrap">
-      <p class="eyebrow2 rv">Tính năng</p>
-      <h2 class="pop rv">Đủ đầy cho ngày vui.</h2>
-      <div class="feats">
-        <div class="feat3 c-pk rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></i><h3>Ảnh, nhạc và album</h3><p>Ảnh bìa, album lướt 3D, nhạc nền phát khi khách mở thiệp.</p></div>
-        <div class="feat3 c-gr rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg></i><h3>Xác nhận tham dự</h3><p>Khách báo đến hay không, đi mấy người, khách nhà trai hay nhà gái.</p></div>
-        <div class="feat3 c-bl rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg></i><h3>Hộp quà mừng</h3><p>Mã QR và số tài khoản của cô dâu chú rể, khách ở xa vẫn gửi được quà.</p></div>
-        <div class="feat3 c-ye rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></i><h3>Sổ lưu bút</h3><p>Lời chúc của mọi người hiện ngay trên thiệp, lưu lại làm kỷ niệm.</p></div>
-        <div class="feat3 c-li rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></i><h3>Mời đúng tên từng khách</h3><p>Mỗi khách một link, thiệp hiện "Thân mời" kèm tên người nhận.</p></div>
-        <div class="feat3 c-pe rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><h3>Đếm ngược và âm lịch</h3><p>Ngày âm lịch tự tính theo ngày dương, đồng hồ đếm ngược đến giờ cưới.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- THỬ FORM XÁC NHẬN -->
-  <section class="sec3" style="padding-top:20px">
-    <div class="wrap">
-      <p class="eyebrow2 rv">Thử như khách mời</p>
-      <h2 class="pop rv">Bạn sẽ đến chứ?</h2>
-      <p class="lead2 rv">Đây là ô xác nhận khách thấy trên thiệp. Bấm thử xem, hai bạn sẽ thấy câu trả lời ngay trong sổ khách.</p>
-      <div class="try">
-        <form class="form3 rv" id="demoF" onsubmit="return false">
-          <label>Tên của bạn<input id="dn" placeholder="Ví dụ: Minh Anh" maxlength="40"></label>
-          <label>Lời chúc gửi cô dâu chú rể<textarea id="dm" rows="3" placeholder="Chúc hai bạn trăm năm hạnh phúc…"></textarea></label>
-          <label>Bạn có tham dự được không?</label>
-          <div class="opt" id="att"><button type="button" aria-pressed="true">Có, mình sẽ đến!</button><button type="button" aria-pressed="false">Tiếc quá, bận rồi</button></div>
-          <label>Số người tham dự</label>
-          <div class="step3"><button type="button" id="mi" aria-label="Bớt một người">−</button><b id="cnt">2</b><button type="button" id="pl" aria-label="Thêm một người">+</button></div>
-          <div class="sw3"><span>Bật nhạc nền khi mở thiệp</span><button type="button" id="mus" aria-pressed="true" aria-label="Bật nhạc nền"></button></div>
-          <button class="b3d pk" type="submit">Gửi xác nhận ✈</button>
-          <p class="note3">Bản xem thử trên trang, không gửi đi đâu.</p>
+      <div>
+        <h1>Thiệp cưới online, mời đúng tên từng người</h1>
+        <p class="lead">Chọn mẫu, thêm ảnh và lời mời của hai bạn. Mỗi khách nhận một đường link riêng qua Zalo hay Messenger, mở ra là thấy tên mình.</p>
+        <form class="ten" id="tenF" onsubmit="return false">
+          <label for="tenI">Viết thử tên một người khách</label>
+          <div><input id="tenI" maxlength="40" placeholder="Cô Lan, chú Hùng" autocomplete="off" enterkeyhint="go"><button class="btn lg primary" type="submit" id="tenB">Mở thiệp</button></div>
         </form>
-        <div class="photo3 rv"><span class="sticker" style="position:absolute">Hẹn bạn nhé!</span><div class="card3"><div class="mini" id="ph3"></div></div><div class="tagw" id="tagw"></div></div>
+        <div class="acts"><a class="btn lg" href="#tatca">Xem các mẫu thiệp</a></div>
+        <p class="fine" id="fine"></p>
+      </div>
+      <div class="envl hero-card" id="envl">
+        <svg class="back" viewBox="0 0 440 300" aria-hidden="true"><path d="M4 128L220 4l216 124v168H4z" fill="#e6d9bd"/><path d="M22 128L220 15l198 113z" fill="#6c7843"/><g stroke="#8b9760" stroke-width="1.300" fill="none"><path d="M220 24c-10 24-10 60 0 104M220 48c14-6 24-18 26-32M220 48c-14-6-24-18-26-32M220 78c22-6 40-20 48-38M220 78c-22-6-40-20-48-38M220 108c34-6 66-22 84-46M220 108c-34-6-66-22-84-46"/></g></svg>
+        <div class="card"><div class="mini"></div></div>
+        <svg class="front" viewBox="0 0 440 172" aria-hidden="true"><path d="M4 0l216 92L436 0v168H4z" fill="#f3ead6"/><path d="M4 168L200 74c12-6 28-6 40 0l196 94z" fill="#f8f1e0" stroke="#dccdaa" stroke-width="1.200"/><path d="M4 0l196 83M436 0L240 83" stroke="#dccdaa" stroke-width="1.200" fill="none"/></svg>
+        <p class="to"><small>Thân mời</small><span id="to">Cô Lan, chú Hùng</span></p>
       </div>
     </div>
   </section>
 
-  <!-- BA BƯỚC -->
-  <section class="sec3">
+  <section class="sec cach" id="mau" style="padding-top:0">
+    <div class="wrap"><h2 class="h2">Mỗi tấm thiệp mở theo một cách</h2><p class="lead" id="cachT"></p></div>
+    <div class="railw">
+      <div class="rail" id="rail" tabindex="0" aria-label="Các cách mở thiệp, kéo hoặc vuốt ngang để xem"></div>
+      <button class="rnav pv" id="rpv" type="button" aria-label="Mẫu trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="rnav nx" id="rnx" type="button" aria-label="Mẫu sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <section class="sec lo">
     <div class="wrap">
-      <p class="eyebrow2 rv">Dành thời gian cho điều quan trọng</p>
-      <h2 class="pop rv">Chăm chút lời mời, nhẹ nhàng phần quản lý.</h2>
-      <div class="steps3">
-        <div class="rv"><b style="background:var(--pink)">01</b><h3>Chọn mẫu bạn thích</h3><p>Xem thử đủ hiệu ứng mở thiệp trước khi chọn, đổi mẫu lúc nào cũng được.</p></div>
-        <div class="rv"><b style="background:#35b36b">02</b><h3>Thêm câu chuyện của hai bạn</h3><p>Tên, ngày giờ, địa điểm và những tấm ảnh yêu thích.</p></div>
-        <div class="rv"><b style="background:#4d86e8">03</b><h3>Gửi lời mời đến mọi người</h3><p>Chia sẻ link có tên từng khách, nhận lời chúc và theo dõi ai sẽ đến.</p></div>
+      <figure><img src="assets/demo/vo-3.webp" width="860" height="1290" loading="lazy" decoding="async" alt="Cô dâu chú rể ngồi bên bàn tiệc ngoài vườn"></figure>
+      <div>
+        <h2 class="h2">Mọi thứ khách cần, nằm trong một đường link</h2>
+        <ul class="ds">
+          <li><h3>Ảnh cưới và nhạc</h3><p>Ảnh bìa, album chạm vào là lướt xem, nhạc nền phát khi khách mở thiệp.</p></li>
+          <li><h3>Giờ giấc và đường đi</h3><p>Nhiều buổi lễ trong cùng một thiệp, ngày âm lịch tự tính, bấm một nút là mở chỉ đường.</p></li>
+          <li><h3>Xác nhận tham dự</h3><p>Khách báo có đến hay không, đi mấy người, khách nhà trai hay nhà gái. Hai bạn thêm câu hỏi riêng được.</p></li>
+          <li><h3>Lời chúc</h3><p>Lời chúc của mọi người được giữ lại để hai bạn đọc bất cứ lúc nào.</p></li>
+          <li><h3>Hộp mừng cưới</h3><p>Mã QR ngân hàng riêng cho cô dâu và chú rể, dành cho khách ở xa.</p></li>
+          <li><h3>Sửa sau khi đã gửi</h3><p>Đổi giờ, đổi địa điểm lúc nào cũng được. Link giữ nguyên, khách mở lại là thấy bản mới.</p></li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- GIÁ -->
-  <section class="sec3" id="gia" style="padding-top:20px">
+  <section class="sec">
     <div class="wrap">
-      <div class="price3 rv">
-        <p class="k">Một lần cho một tấm thiệp</p>
-        <h2>Ngày cưới qua đi. Kỷ niệm còn ở lại.</h2>
-        <p id="pp"></p>
-        <div class="plans" id="price"></div>
-        <ul id="plist"></ul>
-        <a class="b3d wt" href="#tatca">Bắt đầu miễn phí ↗</a>
-        <div class="stamp" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="cir" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text font-family="Nunito" font-weight="800" font-size="15" letter-spacing="4" fill="#ea5b86"><textPath href="#cir">MỘT LỜI MỜI · MỘT ĐỜI THƯƠNG · MỘT LỜI MỜI · </textPath></text></svg><b>mãi mãi</b></div>
+      <h2 class="h2">Biết trước ai sẽ đến</h2>
+      <p class="lead">Điền thử như một người khách, rồi xem sổ khách của hai bạn thay đổi.</p>
+      <div class="thu">
+        <form class="phieu" id="demoF" onsubmit="return false">
+          <h3>Khách thấy trên thiệp</h3>
+          <label>Tên của bạn<input id="dn" placeholder="Minh Anh" maxlength="40" autocomplete="off"></label>
+          <span class="lb">Bạn sẽ đến chứ?</span>
+          <div class="opt" id="att"><button type="button" aria-pressed="true">Mình sẽ đến</button><button type="button" aria-pressed="false">Mình không đến được</button></div>
+          <span class="lb">Số người</span>
+          <div class="dem"><button type="button" id="mi" aria-label="Bớt một người">−</button><b id="cntN" aria-live="polite">2</b><button type="button" id="pl" aria-label="Thêm một người">+</button></div>
+          <button class="btn lg primary" type="submit">Gửi xác nhận</button>
+        </form>
+        <div class="so">
+          <h3>Hai bạn thấy trong sổ khách</h3>
+          <div class="tong"><div><b id="sKhach"></b><span>khách xác nhận đến</span></div><div><b id="sNguoi"></b><span>người dự tiệc</span></div></div>
+          <table><thead><tr><th>Tên khách</th><th>Trả lời</th><th>Số người</th></tr></thead><tbody id="sBang"></tbody></table>
+          <p class="vd">Bản thử ngay trên trang này, tên khách là ví dụ và không gửi đi đâu.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- TẤT CẢ MẪU -->
-  <section class="sec3" id="tatca" style="padding-top:30px">
+  <section class="sec" style="padding-top:0">
     <div class="wrap">
-      <p class="eyebrow2">Kho mẫu</p>
-      <h2 class="pop">Mẫu thiệp cưới online đẹp</h2>
-      <div class="seg3" id="tiers" role="group" aria-label="Lọc theo hạng"></div>
-      <div class="chips3" id="chips" role="group" aria-label="Lọc theo phong cách"></div>
-      <p class="cnt3" id="cntT" aria-live="polite"></p>
-      <div class="grid3" id="grid"></div>
+      <h2 class="h2">Làm xong trong một buổi tối</h2>
+      <ol class="buoc">
+        <li><h3>Chọn mẫu</h3><p>Mở thử từng mẫu với đủ hiệu ứng. Đổi mẫu sau vẫn giữ nguyên nội dung.</p></li>
+        <li><h3>Điền thông tin</h3><p>Tên, ngày giờ, địa điểm, ảnh cưới. Sửa tới đâu thấy ngay tới đó.</p></li>
+        <li><h3>Gửi cho từng khách</h3><p>Dán danh sách tên, nhận về một link riêng cho mỗi người.</p></li>
+      </ol>
     </div>
   </section>
 
-  <!-- HỎI ĐÁP -->
-  <section class="sec3" id="hoidap" style="padding-top:30px">
+  <section class="sec gia" id="gia">
     <div class="wrap">
-      <p class="eyebrow2">Giải đáp</p>
-      <h2 class="pop">Câu hỏi về thiệp cưới online.</h2>
-      <div class="faq3" id="faq"></div>
+      <div><h2 class="h2">Trả một lần cho một tấm thiệp</h2><p class="lead" id="pp"></p></div>
+      <div class="menu"><div id="price"></div><ul id="plist"></ul></div>
     </div>
   </section>
 
-  <section class="sec3" style="padding-top:10px">
-    <div class="wrap"><div class="end3 rv"><p class="k">Bắt đầu bằng một lời mời</p><h2 id="endh"></h2><a class="b3d dk" href="#mau">Chọn mẫu thiệp ngay ↗</a></div></div>
+  <section class="sec" id="tatca">
+    <div class="wrap">
+      <h2 class="h2">Tất cả mẫu thiệp</h2>
+      <div class="loc"><div class="hang" id="tiers" role="group" aria-label="Lọc theo hạng"></div><div class="chips" id="chips" role="group" aria-label="Lọc theo phong cách"></div></div>
+      <p class="cnt" id="cntT" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <div class="them"><button class="btn lg" type="button" id="more"></button></div>
+    </div>
+  </section>
+
+  <section class="sec hoi" id="hoidap" style="padding-top:0">
+    <div class="wrap"><h2 class="h2">Câu hỏi thường gặp</h2><div class="faq" id="faq"></div></div>
+  </section>
+
+  <section class="cuoi">
+    <div><h2 class="h2">Bắt đầu bằng tên của hai bạn</h2><p id="cuoiT"></p><a class="btn lg light" href="#tatca">Chọn mẫu thiệp</a></div>
+    <img src="assets/demo/vo-1.webp" width="860" height="1290" loading="lazy" decoding="async" alt="Cô dâu chú rể trong vườn ô liu">
   </section>
 </main>
 
-<footer class="foot3">
+<footer class="foot">
   <div class="wrap">
-    <p class="lg" id="flogo"></p>
-    <p>Một lời mời thật riêng, cho ngày hai bạn bắt đầu hành trình chung.</p>
-    <div class="cols">
-      <div><h4>Sản phẩm</h4><a href="#tatca">Mẫu thiệp</a><a href="#gia">Bảng giá</a><a href="my.html">Thiệp của tôi</a></div>
-      <div><h4>Hỗ trợ</h4><a id="fz" target="_blank" rel="noopener"></a><a href="#hoidap">Câu hỏi thường gặp</a></div>
-      <div><h4>Pháp lý</h4><a href="terms.html">Điều khoản sử dụng</a><a href="privacy.html">Chính sách bảo mật</a></div>
-    </div>
-    <p style="margin-top:24px;font-size:13px" id="copy"></p>
-    <p class="huge" id="huge" aria-hidden="true"></p>
+    <div><p class="lg" id="flogo" style="color:var(--ink);margin:0"></p><p>Thiệp cưới online có lời mời riêng cho từng khách.</p><p style="font-size:14px" id="copy"></p></div>
+    <div><h4>Sản phẩm</h4><a href="#tatca">Mẫu thiệp</a><a href="#gia">Bảng giá</a><a href="my.html">Thiệp của tôi</a></div>
+    <div><h4>Hỗ trợ</h4><a id="fz" target="_blank" rel="noopener"></a><a href="#hoidap">Câu hỏi thường gặp</a></div>
+    <div><h4>Pháp lý</h4><a href="terms.html">Điều khoản sử dụng</a><a href="privacy.html">Quyền riêng tư</a></div>
   </div>
 </footer>
-<a class="zalo" id="zalo" target="_blank" rel="noopener" aria-label="Nhắn Zalo hỗ trợ">Zalo</a>
+<a class="zalo" id="zalo" target="_blank" rel="noopener">Hỏi qua Zalo</a>
 
 <script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
@@ -396,45 +351,54 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="templates/vuon-o-liu.js?v=g3"></script>
 <script src="templates/giai-dieu-tim.js?v=g3"></script>
 <script src="templates/nang-kem.js?v=g4"></script>
-<script src="assets/app.js?v=g7"></script>
+<script src="assets/app.js?v=h1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   App.header("mau");
-  const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 31V14c0-4 6-5 8-1l4 8 4-8c2-4 8-3 8 1v17" fill="none" stroke="#ea5b86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 4l1.2 2.8L37 8l-2.8 1.2L33 12l-1.2-2.8L29 8l2.8-1.2z" fill="#f8d56b"/></svg>`;
-  $("mark").innerHTML = MARK;
-  $("bname").textContent = APP.BRAND;
-  $("flogo").innerHTML = MARK + e(APP.BRAND);
-  $("huge").textContent = APP.BRAND;
-  $("fine").textContent = `Tạo miễn phí · Thử ${APP.TRIAL_DAYS} ngày · Chia sẻ bằng link`;
-  $("endh").innerHTML = `Thiệp cưới online của hai bạn.<br>Bắt đầu cùng ${e(APP.BRAND)}.`;
-  $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần, ${APP.PRICE_NOTE.toLowerCase()}.`;
-  const nPre = TX.list.filter(t => App.premium(t.id)).length;
-  $("price").innerHTML = [["", "Tiêu chuẩn", APP.PRICE, `${TX.list.length - nPre} mẫu, mở thiệp nhẹ nhàng, đủ mọi chức năng.`], ["pr", "Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
-    .map(([c, n, p, d]) => `<a class="plan ${c}" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span></a>`).join("");
-  $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và sổ lưu bút", "Hộp quà mừng với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
+  const L = TX.list, nPre = L.filter(t => App.premium(t.id)).length;
+  $("flogo").innerHTML = App.LOGO + e(APP.BRAND);
+  $("fine").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày, chưa cần trả tiền.`;
+  $("cuoiT").textContent = `Tạo và dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý rồi mới trả tiền.`;
+  $("pp").textContent = `Dùng thử ${APP.TRIAL_DAYS} ngày miễn phí. Ưng ý thì kích hoạt một lần: ${APP.PRICE_NOTE.toLowerCase()}.`;
+  $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${L.length - nPre} mẫu thiệp, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${nPre} mẫu có hoạt cảnh mở nhiều lớp và ảnh trang trí riêng. Dùng được cả mẫu Tiêu chuẩn.`]]
+    .map(([n, p, d]) => `<a class="plan" href="#tatca" data-tier="${n}"><h3>${n}</h3><strong>${U.money(p)}</strong><span>${d}</span><u>Xem mẫu ${n}</u></a>`).join("");
+  $("plist").innerHTML = ["Đổi mẫu cùng hạng, sửa không giới hạn", "Link riêng có tên từng khách", "Sổ khách mời và lời chúc", "Hộp mừng cưới với mã QR"].map(x => `<li>${e(x)}</li>`).join("");
   $("fz").textContent = "Zalo " + APP.ZALO; $("fz").href = "https://zalo.me/" + APP.ZALO;
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
-  const S = TX.norm(null), P = U.parts(S.party.date);
-  $("hdate").textContent = `${P.d}.${P.m}.${P.y}`;
 
-  /* sân khấu đầu trang: thiệp chính + 2 thiệp phụ dạng hình dán */
-  const st = $("stage");
-  const card = (cls, tid, opts) => { const c = document.createElement("div"); c.className = "card3 " + cls; c.innerHTML = `<div class="mini"></div>`; st.appendChild(c); App.mini(c.firstChild, tid, null, opts); return c; };
-  const L = TX.list, pick = i => L[i % L.length].id;
-  card("main", pick(0), {});
-  card("side l float", pick(2), { cover: true }).style.animationDelay = "-2s";
-  card("side r float", pick(1), { cover: true });
+  /* phong bì đầu trang: gõ tên khách, bấm mở là thiệp thật chạy ngay trong khung */
+  const HERO = "buu-anh", env = $("envl"), hm = env.querySelector(".mini"), ten = () => $("tenI").value.trim() || $("tenI").placeholder;
+  App.mini(hm, HERO, null, { cover: true });
+  $("tenI").oninput = () => { $("to").textContent = ten(); if (env.classList.contains("mo")) dong(); };
+  const dong = () => { const f = hm.querySelector(".that"); if (f) f.remove(); env.classList.remove("mo"); hm.dataset.tid = HERO; $("tenB").textContent = "Mở thiệp"; };
+  $("tenF").onsubmit = ev => {
+    ev.preventDefault();
+    if (env.classList.contains("mo")) return dong();
+    $("to").textContent = ten(); $("tenI").blur(); delete hm.dataset.tid; hm.querySelectorAll(".hv").forEach(x => x.remove());
+    const f = document.createElement("iframe"), k = hm.clientWidth / 390;
+    f.className = "that"; f.title = "Thiệp mời " + ten(); f.style.transform = `scale(${k})`; f.style.height = Math.ceil(hm.clientHeight / k) + "px";
+    f.srcdoc = TX.doc(HERO, null, { mode: "preview", cover: true, guest: ten() });
+    hm.appendChild(f); env.classList.add("mo"); $("tenB").textContent = "Cất thiệp";
+    /* đợi bàn phím điện thoại thu lại rồi đưa thiệp vào giữa màn hình */
+    setTimeout(() => { const r = env.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 60) scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: reduce ? "auto" : "smooth" }); }, 320);
+  };
+  if ("IntersectionObserver" in window) new IntersectionObserver(x => { if (!x[0].isIntersecting && env.classList.contains("mo")) dong(); }, { rootMargin: "300px" }).observe(env);
 
-  /* đường ray mẫu */
+  /* thẻ mẫu */
   const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
-  const tile = t => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="card3">${tierTag(t)}${t.badge && (t.badge !== "Mới" || t.added) ? `<span class="sticker y">${e(t.badge)}</span>` : ""}<div class="mini"></div><b>${e(t.name)}</b><small>${e(t.tags.join(" · "))}</small></div></button></div>`;
-  const fill = (host, list) => { host.innerHTML = list.map(tile).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
-  fill($("rail"), L.length < 5 ? [...L, ...L].slice(0, 5) : L);
+  const NEW = new Set(L.filter(t => t.added).slice(0, 6).map(t => t.id));
+  const tile = (t, cap) => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b><small>${e(cap ? "Mẫu " + t.name : t.tags.slice(0, 3).join(", "))}</small>${cap ? "" : `<span class="row">${tierTag(t)}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</button></div>`;
+  const fill = (host, list, caps) => { host.innerHTML = list.map((t, i) => tile(t, caps && caps[i])).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
 
-  App.hoverPlay(document.body, ".tile,.stage3 .card3");
+  /* các cách mở thiệp: mỗi mẫu một động tác khác nhau */
+  const CACH = [["vuon-o-liu", "Mở khăn ăn"], ["khu-vuon", "Đẩy cổng vườn"], ["rap-cu", "Bấm máy chiếu"], ["dang-hoa", "Thả đèn trời"], ["nang-kem", "Mở cửa sổ đón nắng"], ["cuon-hy", "Trải cuộn thư lụa"], ["bang-tinh", "Chạm vỡ băng"], ["hong-nhung", "Kéo ngăn tủ gỗ"], ["phong-tranh", "Vén tấm nhung"], ["ren-hong", "Tháo dải nơ"]].filter(x => L.some(t => t.id === x[0]));
+  fill($("rail"), CACH.map(x => TX.map[x[0]]), CACH.map(x => x[1]));
+  $("cachT").textContent = matchMedia("(hover:hover) and (pointer:fine)").matches ? "Để chuột lên một tấm thiệp để xem nó mở ra, bấm vào để tự tay mở." : "Dừng lại một chút, thiệp sẽ tự mở. Chạm vào để tự tay mở.";
+
+  App.hoverPlay(document.body, ".tile,.hero-card");
 
   /* máy tính: kéo dải mẫu bằng chuột, thả tay thì trôi tiếp rồi dừng ngay ngắn; nút mũi tên lướt 3 mẫu. Cảm ứng dùng cuộn sẵn có */
   {
@@ -473,20 +437,30 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     pv.onclick = () => by(-1); nx.onclick = () => by(1); nav();
   }
 
-  /* form xác nhận thử */
+  /* thử xác nhận: phiếu của khách bên trái, sổ của cô dâu chú rể bên phải */
   let n = 2;
+  const so = [{ t: "Bác Hoà", a: true, n: 2 }, { t: "Gia đình anh Nam", a: true, n: 4 }, { t: "Chị Thảo", a: false, n: 0 }];
+  const veSo = moi => {
+    const d = so.filter(x => x.a);
+    $("sKhach").textContent = d.length; $("sNguoi").textContent = d.reduce((s, x) => s + x.n, 0);
+    $("sBang").innerHTML = so.map((x, i) => `<tr${moi && !i ? ' class="moi-vao"' : ""}><td>${e(x.t)}</td><td>${x.a ? "Sẽ đến" : "Không đến được"}</td><td>${x.a ? x.n : "–"}</td></tr>`).join("");
+  };
+  veSo();
   const att = [...$("att").children];
   att.forEach(b => b.onclick = () => att.forEach(x => x.setAttribute("aria-pressed", x === b)));
-  $("mi").onclick = () => { n = Math.max(1, n - 1); $("cnt").textContent = n; };
-  $("pl").onclick = () => { n = Math.min(20, n + 1); $("cnt").textContent = n; };
-  $("mus").onclick = function () { this.setAttribute("aria-pressed", this.getAttribute("aria-pressed") !== "true"); };
-  $("demoF").onsubmit = ev => { ev.preventDefault(); const nm = $("dn").value.trim() || "Bạn"; U.toast(att[0].getAttribute("aria-pressed") === "true" ? `Cảm ơn ${nm}! Hẹn gặp ${n > 1 ? n + " người" : "bạn"} trong ngày vui.` : `Cảm ơn ${nm} đã báo trước nhé!`); };
-  App.mini($("ph3"), pick(1), null, {});
-  $("tagw").innerHTML = `${e(P.dow)}, ${P.d}.${P.m}.${P.y}<span>${e(S.party.venue)}</span>`;
+  $("mi").onclick = () => { n = Math.max(1, n - 1); $("cntN").textContent = n; };
+  $("pl").onclick = () => { n = Math.min(20, n + 1); $("cntN").textContent = n; };
+  $("demoF").onsubmit = ev => {
+    ev.preventDefault(); const t = $("dn").value.trim() || "Minh Anh", a = att[0].getAttribute("aria-pressed") === "true", c = so.findIndex(x => x.t === t);
+    if (c >= 0) so.splice(c, 1);
+    so.unshift({ t, a, n: a ? n : 0 }); if (so.length > 6) so.pop(); veSo(true); U.toast("Đã thêm vào sổ khách thử");
+    if (innerWidth <= 860) document.querySelector(".so").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  };
 
   /* tất cả mẫu + lọc */
   const TIERS = ["Tất cả", "Cao cấp", "Tiêu chuẩn"];
-  let tier = "Tất cả", tag = "";
+  let tier = "Tất cả", tag = "", het = false;
+  const DAU = 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
   /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
   const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
   const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
@@ -494,12 +468,15 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     $("tiers").innerHTML = TIERS.map(x => `<button type="button" aria-pressed="${x === tier}">${x}</button>`).join("");
     $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join("");
     const list = L.filter(t => (tier === "Tất cả" || App.tierName(t.id) === tier) && (!tag || t.tags.includes(tag)));
-    $("cntT").innerHTML = list.length ? `Hiển thị <b>${list.length}</b> mẫu thiệp` : "Chưa có mẫu nào hợp cả hai lựa chọn. Hãy bỏ bớt một lựa chọn.";
-    fill($("grid"), list);
+    $("cntT").innerHTML = list.length ? `${list.length} mẫu thiệp` : "Chưa có mẫu nào hợp cả hai lựa chọn. Hãy bỏ bớt một lựa chọn.";
+    const cat = !het && list.length > DAU + 3;
+    fill($("grid"), cat ? list.slice(0, DAU) : list);
+    $("more").parentNode.hidden = !cat; $("more").style.display = cat ? "" : "none"; $("more").textContent = `Xem cả ${list.length} mẫu`;
   };
-  $("tiers").onclick = ev => { const b = ev.target.closest("button"); if (b) { tier = b.textContent; drawGrid(); } };
-  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { tag = tag === b.textContent ? "" : b.textContent; drawGrid(); } };
+  $("tiers").onclick = ev => { const b = ev.target.closest("button"); if (b) { tier = b.textContent; het = false; drawGrid(); } };
+  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { tag = tag === b.textContent ? "" : b.textContent; het = false; drawGrid(); } };
   $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tag = ""; drawGrid(); } };
+  $("more").onclick = () => { het = true; drawGrid(); };
   drawGrid();
 
   /* hỏi đáp */
@@ -509,7 +486,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     ["Chi phí bao nhiêu?", `Tạo và dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. Ưng ý thì kích hoạt một lần cho mỗi thiệp: mẫu Tiêu chuẩn ${U.money(APP.PRICE)}, mẫu Cao cấp ${U.money(APP.PRICE_PREMIUM)}. Hai hạng đủ chức năng như nhau, chỉ khác thiết kế.`],
     ["Đã kích hoạt rồi có đổi mẫu được không?", `Được. Thiệp Cao cấp đổi sang mẫu nào cũng được. Thiệp Tiêu chuẩn đổi thoải mái trong hạng, muốn dùng mẫu Cao cấp thì trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`],
     ["Xuất bản rồi có sửa được không?", "Được, sửa bao nhiêu lần cũng được. Khách mở lại link là thấy bản mới, link không đổi."],
-    ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện \"Thân mời\" đúng tên và tự điền tên khi khách gửi lời chúc."],
+    ["Có gửi cho từng người với tên riêng không?", "Có. Nhập danh sách tên khách để tạo link riêng. Thiệp hiện lời mời đúng tên và tự điền tên khi khách gửi lời chúc."],
     ["Xem ai sẽ đến ở đâu?", "Trong Thiệp của tôi, bấm Khách mời để xem số người đến, khách nhà trai hay nhà gái, và sao chép danh sách sang Excel."]
   ];
   $("faq").innerHTML = FAQ.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join("");
@@ -528,11 +505,6 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
     new ResizeObserver(fit).observe(m); fit();
   }
 
-  /* hiện dần */
-  if (!reduce && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.remove("pre"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".sec3").forEach(s => [...s.querySelectorAll(".rv")].forEach((el, i) => { el.style.setProperty("--d", Math.min(i * 100, 500) + "ms"); if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("pre"); io.observe(el); } }));
-  }
   if (["#mau", "#tatca", "#gia"].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
 }
 </script>

@@ -1,7 +1,7 @@
 /* Phần dùng chung cho các trang quản lý: thanh trên, đăng nhập, hộp thoại, thanh toán, thiệp thu nhỏ */
 (function () {
   const A = window.APP, e = U.esc;
-  const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="24" rx="4" fill="#f6e4e8" stroke="#a3324f" stroke-width="1.6"/><path d="M4 11l16 12 16-12" fill="none" stroke="#a3324f" stroke-width="1.6"/><path d="M20 29s-7-4.3-7-8.8a3.6 3.6 0 0 1 7-1.4 3.6 3.6 0 0 1 7 1.4c0 4.5-7 8.8-7 8.8z" fill="#a3324f"/></svg>`;
+  const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h32v21H4z" fill="#fffefa" stroke="#535f2e" stroke-width="1.6"/><path d="M4 12l16 12 16-12" fill="#ebedda" stroke="#535f2e" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="23.5" r="4.6" fill="#535f2e"/><path d="M20 26s-2.6-1.6-2.6-3.3a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5c0 1.700-2.600 3.300-2.600 3.300z" fill="#fffefa"/></svg>`;
   const THUMB_V = 8;   /* tăng số này mỗi khi chụp lại ảnh bìa */
   window.App = {
     LOGO,
