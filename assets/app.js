@@ -2,7 +2,7 @@
 (function () {
   const A = window.APP, e = U.esc;
   const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="24" rx="4" fill="#f6e4e8" stroke="#a3324f" stroke-width="1.6"/><path d="M4 11l16 12 16-12" fill="none" stroke="#a3324f" stroke-width="1.6"/><path d="M20 29s-7-4.3-7-8.8a3.6 3.6 0 0 1 7-1.4 3.6 3.6 0 0 1 7 1.4c0 4.5-7 8.8-7 8.8z" fill="#a3324f"/></svg>`;
-  const THUMB_V = 7;   /* tăng số này mỗi khi chụp lại ảnh bìa */
+  const THUMB_V = 8;   /* tăng số này mỗi khi chụp lại ảnh bìa */
   window.App = {
     LOGO,
     header(active) {
@@ -99,20 +99,25 @@
       im.src = `assets/thumb/${encodeURIComponent(tid)}-${opts && opts.cover ? "c" : "p"}.webp?v=${THUMB_V}`;
     },
     /* Máy tính: để chuột lên thiệp thì thiệp tự mở rồi tự cuộn ngay trong khung, rời chuột thì về ảnh bìa.
-       Mỗi lúc chỉ chạy MỘT thiệp, không tiếng; điện thoại, máy tính bảng không chạy (tránh sập trang trên iPhone). */
+       Điện thoại, máy tính bảng: ngừng cuộn thì các thiệp nằm trọn giữa màn hình lần lượt tự chạy, mỗi thiệp vài giây.
+       Mỗi lúc chỉ chạy MỘT thiệp, không tiếng. Máy nào từng sập khi đang chạy thì lần sau tự tắt (khoá tx_phat). */
     hoverPlay(root, itemSel) {
-      if (!matchMedia("(hover:hover) and (pointer:fine)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const chuot = matchMedia("(hover:hover) and (pointer:fine)").matches;
+      const kho = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (er) {} return null; };
+      if (!chuot) { if (kho("tx_phat") === "chay") kho("tx_phat", "tat"); if (kho("tx_phat") === "tat" || (navigator.connection && navigator.connection.saveData)) return; }
       let cur = null, run = null;
       const stop = () => {
         if (!run) return; const r = run; run = null; r.off = true; clearTimeout(r.t); cancelAnimationFrame(r.raf); r.el.classList.remove("wait");
-        if (r.f) { r.f.classList.remove("on"); setTimeout(() => r.f.remove(), 260); }
+        if (!chuot) kho("tx_phat", null);
+        if (r.f) { r.f.classList.remove("on"); setTimeout(() => { r.f.remove(); if (!run || run.el !== r.el) r.el.classList.remove("phat"); }, 260); }
       };
-      const play = item => {
+      const play = (item, xong) => {
         const el = item.querySelector(".mini[data-tid]"); if (!el) return;
         const r = run = { el, off: false, f: null, t: 0, raf: 0 };
         const wait = ms => new Promise(ok => { r.t = setTimeout(ok, ms); });
         r.t = setTimeout(async () => {
-          el.classList.add("wait");
+          el.classList.add("wait"); if (!chuot) kho("tx_phat", "chay");
           const f = r.f = document.createElement("iframe"), k = el.clientWidth / 390;
           f.className = "hv"; f.title = "Thiệp đang chạy thử"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
           f.style.transform = `scale(${k})`; f.style.height = Math.ceil(el.clientHeight / k) + "px";
@@ -123,22 +128,40 @@
           const w = f.contentWindow, d = f.contentDocument;
           try { await Promise.race([d.fonts.ready, wait(1200)]); } catch (er) {}
           if (r.off) return;
-          el.classList.remove("wait"); f.classList.add("on");
+          el.classList.remove("wait"); el.classList.add("phat"); f.classList.add("on");
           await wait(650); if (r.off) return;
           const b = d.getElementById("open"); if (b) b.click();
           /* chờ màn mở chạy xong (bìa biến mất) rồi mới cuộn */
           for (let i = 0; i < 60 && !r.off; i++) { const c = d.getElementById("cover"); if (!d.body.classList.contains("locked") && (!c || c.classList.contains("gone"))) break; await wait(150); }
           await wait(900); if (r.off) return;
-          let y = 0, last = performance.now(), v = 0;
+          let y = 0, last = performance.now(), v = 0; const t0 = last;
           const go = now => {
             if (r.off || !f.isConnected) return;
             const dt = Math.min(60, now - last) / 1000; last = now; v = Math.min(150, v + 140 * dt); y += v * dt;
             w.scrollTo(0, y);
+            if (xong && now - t0 > 7000) { stop(); xong(); return; }
             if (y < d.documentElement.scrollHeight - w.innerHeight) r.raf = requestAnimationFrame(go);
           };
           r.raf = requestAnimationFrame(go);
         }, 220);
       };
+      if (!chuot) {
+        let hen = 0, hang = [];
+        const thoi = () => { clearTimeout(hen); hang = []; stop(); };
+        const tiep = () => { const it = hang.shift(); if (it && it.isConnected && !document.hidden && !document.querySelector(".dlg")) play(it, () => { hen = setTimeout(tiep, 700); }); };
+        const chon = () => {
+          const W = innerWidth, giua = innerHeight / 2;
+          hang = [...root.querySelectorAll(itemSel)].map(it => { const m = it.querySelector(".mini[data-tid]"); return m && [it, m.getBoundingClientRect()]; })
+            .filter(x => x && x[1].width && x[1].left > -W * .08 && x[1].right < W * 1.08 && x[1].top < giua && x[1].bottom > giua)
+            .sort((a, b) => a[1].left - b[1].left).map(x => x[0]).slice(0, 3);
+          tiep();
+        };
+        const doi = () => { thoi(); hen = setTimeout(chon, 550); };
+        addEventListener("scroll", doi, { passive: true, capture: true });
+        addEventListener("touchstart", thoi, { passive: true }); addEventListener("touchend", doi, { passive: true });
+        addEventListener("pagehide", thoi); document.addEventListener("visibilitychange", () => document.hidden ? thoi() : doi());
+        doi(); return;
+      }
       root.addEventListener("pointerover", ev => {
         if (ev.pointerType !== "mouse") return;
         const it = ev.target.closest(itemSel); if (it === cur) return;

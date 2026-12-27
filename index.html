@@ -8,7 +8,7 @@
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=g3">
+<link rel="stylesheet" href="assets/app.css?v=g4">
 <style>
 /* Phong cách dễ thương: nền chấm bi, hình dán viền trắng nghiêng, nhãn vàng, chữ hồng nổi, nút 3D, thẻ pastel */
 body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a80;--yellow:#f8d56b;--round:"Baloo 2","Nunito",system-ui,sans-serif;--nun:"Nunito",system-ui,sans-serif;
@@ -44,6 +44,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 .hero3{padding:34px 0 20px;text-align:center}
 .stage3{position:relative;height:clamp(440px,96vw,600px);max-width:720px;margin:0 auto}
 .stage3 .main{position:absolute;left:50%;top:10px;width:clamp(230px,56vw,330px);transform:translateX(-50%) rotate(-2deg);z-index:2}
+.card3 .mini.phat{border-radius:0;isolation:isolate}.card3 .mini.phat::before{content:"";position:absolute;inset:0;z-index:2;border-radius:22px;box-shadow:0 0 0 30px #fff;pointer-events:none}   /* bo góc bằng viền trắng: cắt góc iframe bị lộ mẩu đen ở vài máy */
 .stage3 .main .mini{aspect-ratio:390/560}
 .stage3 .side{position:absolute;width:clamp(110px,24vw,170px);z-index:1}
 .stage3 .side .mini{aspect-ratio:390/560;border-radius:18px}
@@ -80,7 +81,7 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 }
 .tile{flex:0 0 clamp(230px,62vw,300px);scroll-snap-align:center}
 .tile:nth-child(odd){transform:rotate(-3deg)}.tile:nth-child(even){transform:rotate(3deg) translateY(14px)}
-.tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit}
+.tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--ink2);-webkit-tap-highlight-color:transparent}
 .tile .card3{padding:10px 10px 18px;transition:transform .3s}
 .tile button:hover .card3{transform:translateY(-6px) rotate(-1deg)}
 .tile .sticker{position:absolute;top:20px;left:20px;padding:4px 10px;font:800 11px/1.3 var(--nun);letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 8px -2px rgba(0,0,0,.35)}
@@ -394,8 +395,8 @@ body{--pink:#ea5b86;--pink2:#c93d68;--pinkl:#fde4ec;--ink2:#2a1a1f;--muted:#8a7a
 <script src="templates/hong-nhung.js?v=g3"></script>
 <script src="templates/vuon-o-liu.js?v=g3"></script>
 <script src="templates/giai-dieu-tim.js?v=g3"></script>
-<script src="templates/nang-kem.js?v=g3"></script>
-<script src="assets/app.js?v=g3"></script>
+<script src="templates/nang-kem.js?v=g4"></script>
+<script src="assets/app.js?v=g5"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
