@@ -23,14 +23,15 @@
   const db = () => ls.get(DKEY, { cards: {}, rsvp: {}, wishes: {} });
   const save = d => { if (!ls.set(DKEY, d)) throw new Error("Bộ nhớ trình duyệt đã đầy, hãy dùng ảnh nhỏ hơn"); };
   const isActive = c => c.status === "paid" || Date.now() < c.trialEnd;
+  const ra = c => ({ ...c, active: isActive(c), mine: 1, moc: c.draftAt || c.updated, draft: c.draft || null, draftAt: c.draftAt || 0 });
   const demo = {
     async getCard(id) {
       const d = db(), c = d.cards[id];
-      if (!c) throw new Error("Không tìm thấy thiệp");
-      return { ...c, active: isActive(c), wishes: (d.wishes[id] || []).slice().reverse() };
+      if (!c || c.deletedAt) throw new Error("Không tìm thấy thiệp");
+      return { ...ra(c), wishes: (d.wishes[id] || []).slice().reverse() };
     },
-    async myCards() { return Object.values(db().cards).sort((a, b) => b.updated - a.updated).map(c => ({ ...c, active: isActive(c), rsvpCount: (db().rsvp[c.id] || []).length })); },
-    async saveCard({ id, template, data, base }) {
+    async myCards(o) { return Object.values(db().cards).filter(c => !!c.deletedAt === !!(o && o.trash)).sort((a, b) => b.updated - a.updated).map(c => ({ ...ra(c), hetHan: c.deletedAt + 30 * 864e5, rsvpCount: (db().rsvp[c.id] || []).length })); },
+    async saveCard({ id, template, data, base, nhap }) {
       const d = db(), now = Date.now();
       if (!id) {
         id = (U.slugify(data.groom && data.groom.short) + "-" + U.slugify(data.bride && data.bride.short)).replace(/^-|-$/g, "") || "thiep";
@@ -38,17 +39,21 @@
         d.cards[id] = { id, created: now, trialEnd: now + A.TRIAL_DAYS * 864e5, status: "trial" };
       }
       if (d.cards[id].status === "paid" && d.cards[id].paidTier === "standard" && (A.PREMIUM || []).includes(template)) { const er = new Error("Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi"); er.code = "UPGRADE"; throw er; }
-      if (base && d.cards[id].updated && base !== d.cards[id].updated) { const er = new Error("Thiệp vừa được sửa ở nơi khác"); er.code = "CONFLICT"; throw er; }
-      Object.assign(d.cards[id], { template, data, updated: now });
+      if (base && d.cards[id].updated && base !== (d.cards[id].draftAt || d.cards[id].updated)) { const er = new Error("Thiệp vừa được sửa ở nơi khác"); er.code = "CONFLICT"; throw er; }
+      Object.assign(d.cards[id], nhap ? { draft: { template, data }, draftAt: now } : { template, data, updated: now, draft: null, draftAt: 0 });
       save(d);
-      return { ...d.cards[id], active: isActive(d.cards[id]) };
+      return ra(d.cards[id]);
     },
     async upload(dataURL) { return dataURL; },
     async rsvp(id, r) { const d = db(); (d.rsvp[id] = d.rsvp[id] || []).push({ ...r, at: Date.now() }); save(d); return true; },
     async wish(id, w) { const d = db(); (d.wishes[id] = d.wishes[id] || []).push({ ...w, at: Date.now() }); save(d); return (d.wishes[id] || []).slice().reverse(); },
     async guests(id) { const d = db(); return { rsvp: d.rsvp[id] || [], wishes: (d.wishes[id] || []).filter(w => !w.hidden) }; },
     async hideWish(id, at) { const d = db(); (d.wishes[id] || []).forEach(w => { if (String(w.at) === String(at)) w.hidden = 1; }); save(d); return true; },
-    async deleteCard(id) { const d = db(); delete d.cards[id]; delete d.rsvp[id]; delete d.wishes[id]; save(d); return true; },
+    async deleteCard(id) { const d = db(); d.cards[id].deletedAt = Date.now(); save(d); return true; },
+    async restoreCard(id) { const d = db(); delete d.cards[id].deletedAt; save(d); return true; },
+    async purgeCard(id) { const d = db(); delete d.cards[id]; delete d.rsvp[id]; delete d.wishes[id]; save(d); return true; },
+    async dropDraft(id) { const d = db(), c = d.cards[id]; c.draft = null; c.draftAt = 0; save(d); return ra(c); },
+    async copyCard(id) { const c = db().cards[id], n = c.draft || c; return demo.saveCard({ template: n.template, data: n.data }); },
     async activate(id, up) { const d = db(), c = d.cards[id]; if (c) { c.status = "paid"; c.paidTier = up || c.paidTier === "premium" || (A.PREMIUM || []).includes(c.template) ? "premium" : "standard"; save(d); } return true; }
   };
 
@@ -86,8 +91,13 @@
     /* trình sửa: fresh để luôn đọc bản mới nhất. Khách mở thiệp: g là mã trên link riêng */
     getCard: (id, o) => DEMO ? demo.getCard(id) : call("card", Object.assign({ id }, o)),
     seen: (id, g) => DEMO ? Promise.resolve() : call("seen", { id, g }),
-    myCards: () => DEMO ? demo.myCards() : call("myCards"),
-    saveCard: c => DEMO ? demo.saveCard(c) : call("save", c),
+    myCards: o => DEMO ? demo.myCards(o) : call("myCards", o),
+    saveCard: c => DEMO ? demo.saveCard(c) : call("save", Object.assign({ v: 2 }, c)),                                    /* xuất bản: khách thấy ngay */
+    saveDraft: c => DEMO ? demo.saveCard(Object.assign({ nhap: 1 }, c)) : call("saveDraft", c),   /* tự lưu: chỉ vào bản nháp */
+    dropDraft: id => DEMO ? demo.dropDraft(id) : call("dropDraft", { id }),
+    copyCard: id => DEMO ? demo.copyCard(id) : call("copyCard", { id }),
+    restoreCard: id => DEMO ? demo.restoreCard(id) : call("restoreCard", { id }),
+    purgeCard: id => DEMO ? demo.purgeCard(id) : call("purgeCard", { id }),
     async upload(file, kind) {
       if (kind === "audio") {
         if (file.size > 8 * 1024 * 1024) throw new Error("File nhạc tối đa 8 MB");

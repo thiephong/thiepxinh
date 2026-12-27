@@ -35,9 +35,16 @@ with sync_playwright() as p:
         net["mode"] = "ok"; g.click("#pub"); g.wait_for_timeout(1500)
         T("xuất bản ra link", g.locator(".dlg").count() == 1 and "id=" in g.url, g.url)
         cid = re.search("id=([^&]+)", g.url).group(1); g.keyboard.press("Escape"); g.wait_for_timeout(400)
-        read = lambda: g.evaluate("i=>API.getCard(i).then(c=>c.data.groom.short+'|'+c.data.bride.short)", cid)
-        g.fill(G, "Đức Anh 2"); g.wait_for_timeout(2500); T("tự lưu", read() == "Đức Anh 2|Mai", read())
+        ten = "d=>d.groom.short+'|'+d.bride.short"
+        read = lambda: g.evaluate("i=>API.getCard(i,{fresh:1}).then(c=>(%s)((c.draft||c).data))" % ten, cid)      # bản mới nhất, chủ thiệp thấy
+        khach = lambda: g.evaluate("i=>API.getCard(i).then(c=>(%s)(c.data))" % ten, cid)                         # bản khách đang thấy
+        g.fill(G, "Đức Anh 2"); g.wait_for_timeout(2500); T("tự lưu vào bản nháp, khách vẫn thấy bản cũ", read() == "Đức Anh 2|Mai" and khach() == "Đức Anh|Mai" and g.locator("#nhap").count() == 1, [read(), khach()])
         T("dòng trạng thái lưu nhìn thấy được", g.is_visible("#st") and "Đã lưu" in g.inner_text("#st"), g.inner_text("#st"))
+        g.click("#pub"); g.wait_for_timeout(1200); T("xuất bản: khách thấy bản mới, hết dòng báo nháp, nút thành Lấy link", khach() == "Đức Anh 2|Mai" and g.locator("#nhap").count() == 0 and g.inner_text("#pub") == "Lấy link", khach()); g.keyboard.press("Escape"); g.wait_for_timeout(400)
+        g.fill(G, "Lỡ tay"); g.wait_for_timeout(2300); g.reload(); g.wait_for_timeout(1000); T("mở lại trình sửa: tiếp tục từ bản nháp", g.input_value(G) == "Lỡ tay" and g.locator("#nhap").count() == 1 and g.inner_text("#pub") == "Xuất bản")
+        g.click("#boNhap"); g.click("#bn"); g.wait_for_timeout(900); T("bỏ thay đổi: về đúng bản khách đang thấy", g.input_value(G) == "Đức Anh 2" and read() == khach() and g.locator("#nhap").count() == 0, [read(), khach()])
+        g.fill(G, "Bấm liền"); g.click("#pub"); g.wait_for_timeout(1500); T("gõ xong bấm Xuất bản ngay: không mất chữ", khach().startswith("Bấm liền"), khach()); g.keyboard.press("Escape"); g.wait_for_timeout(400)
+        lạ = ctx("TK", dev).new_page(); lạ.goto(W + "editor.html?id=" + cid); lạ.wait_for_timeout(1200); T("tài khoản khác mở trình sửa: không thấy nội dung, được nhắc đăng nhập đúng tài khoản", lạ.locator(G).count() == 0 and lạ.locator(".dlg").count() == 1); lạ.close()
         # hai nơi cùng sửa
         a = c.new_page(); d = ctx("TA", dev).new_page()
         for t in (a, d): t.on("pageerror", lambda e: er.append(str(e))); t.on("dialog", lambda x: x.accept()); t.goto(W + "editor.html?id=" + cid); t.wait_for_timeout(900)
@@ -57,6 +64,7 @@ with sync_playwright() as p:
         T("máy chủ đã lưu nhưng mất câu trả lời: không báo đụng giả", d.locator("#cMine").count() == 0 and "Đã lưu" in d.inner_text("#st"), d.inner_text("#st"))
         net["mode"] = "cut"; d.fill(B, "Gõ rồi đóng"); d.wait_for_timeout(2300); d.goto("about:blank"); net["mode"] = "ok"
         d.goto(W + "editor.html?id=" + cid); d.wait_for_timeout(2500); T("đóng trang khi chưa lưu, mở lại: khôi phục và lưu", d.input_value(B) == "Gõ rồi đóng" and read().endswith("Gõ rồi đóng"), read())
+        d.click("#pub"); d.wait_for_timeout(1500); T("xuất bản sau khi khôi phục", khach().endswith("Gõ rồi đóng"), khach())
         net["mode"] = "cut"; d.reload(); d.wait_for_timeout(900); T("không mở được thiệp: không cho sửa nhầm lên thiệp trống", d.is_disabled("#pub") and d.locator(G).count() == 0); net["mode"] = "ok"
         T("nút bật/tắt có tên đọc được", g.evaluate("[...document.querySelectorAll('.swt')].every(x=>x.getAttribute('aria-label'))"))
         # khách mời

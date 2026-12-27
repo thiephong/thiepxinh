@@ -125,3 +125,10 @@ Giữ nguyên: bộ dựng thiệp, mẫu, Studio, định dạng dữ liệu th
 
 Khoá `service_role` chỉ nằm trong Edge Functions. Bảng nào cũng bật RLS và có kiểm thử "người khác không đọc được".
 
+
+## Đợt 5: bảng điều khiển và trình sửa (nhánh `bang-dieu-khien`)
+
+- Bản nháp tách khỏi bản khách đang xem. Trang `Cards` thêm ba cột cuối `draft`, `draftAt`, `deletedAt`; `template` và `data` vẫn là bản khách thấy.
+- Nhân bản thiệp, thùng rác 30 ngày (dọn trong lịch chạy hằng đêm).
+- Thiệp của tôi: lượt mở, khách mời, người sẽ đến và một việc nên làm tiếp.
+- Thứ tự triển khai: máy chủ trước, trang web sau. Quay lui trang web thì không cần quay lui máy chủ, vì lệnh `save` cũ vẫn chạy.

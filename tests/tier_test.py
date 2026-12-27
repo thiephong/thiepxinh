@@ -40,11 +40,11 @@ with sync_playwright() as p:
     pg.click('[data-pay]'); pg.wait_for_timeout(500); src=pg.get_attribute('.pay img','src'); ck('Mã chuyển khoản 99.000',f'amount=99000' in src and 'TX%20'+cid in src,src)
     pg.click('#fake'); pg.wait_for_timeout(600)
     pg.goto(B+'editor.html?id='+cid); pg.wait_for_timeout(2500)
-    pg.select_option('#tpl','nhung-do'); pg.wait_for_timeout(2300); ck('Đã trả Tiêu chuẩn: đổi trong hạng',pg.evaluate(f"API.getCard('{cid}').then(c=>c.template)")=='nhung-do')
+    pg.select_option('#tpl','nhung-do'); pg.wait_for_timeout(2300); ck('Đã trả Tiêu chuẩn: đổi trong hạng',pg.evaluate(f"API.getCard('{cid}').then(c=>(c.draft||c).template)")=='nhung-do')
     pg.select_option('#tpl','sen-som'); pg.wait_for_timeout(700); shot('nang')
     ck('Chọn mẫu Cao cấp: hiện nâng hạng 50.000đ, giữ mẫu cũ','50.000' in pg.inner_text('.dlg .pay') and 'amount=50000' in pg.get_attribute('.pay img','src') and pg.input_value('#tpl')=='nhung-do')
     pg.click('#fake'); pg.wait_for_timeout(700); pg.select_option('#tpl','sen-som'); pg.wait_for_timeout(2300)
-    ck('Nâng hạng xong đổi được',pg.evaluate(f"API.getCard('{cid}').then(c=>c.template+c.paidTier)")=='sen-sompremium')
+    ck('Nâng hạng xong đổi được',pg.evaluate(f"API.getCard('{cid}').then(c=>(c.draft||c).template+c.paidTier)")=='sen-sompremium')
     # thiệp dùng thử với mẫu cao cấp
     c2=pg.evaluate("API.saveCard({template:'lavender',data:{groom:{short:'Ba'},bride:{short:'Chi'}}}).then(c=>c.id)")
     pg.goto(B+'my.html'); pg.wait_for_timeout(1500); pg.click('[data-pay]'); pg.wait_for_timeout(500); shot('tra')
