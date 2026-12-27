@@ -95,3 +95,14 @@ img{max-width:100%}
 .skel{background:var(--beige);border-radius:var(--r2);min-height:120px;position:relative;overflow:hidden}
 .skel::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--champagne);animation:hvw 1s ease-in-out infinite alternate}
 .err{padding:14px 16px;border-left:3px solid var(--bad);background:#fbeee8;color:#7c2415;border-radius:0 var(--r1) var(--r1) 0}
+/* thẻ mẫu thiệp */
+.tile>a{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.tile .mini{aspect-ratio:390/600;outline:1px solid rgba(80,66,34,.13);outline-offset:-1px}
+.tile .mini.phat{isolation:isolate}
+.tile b{display:block;font:500 var(--t3)/1.25 var(--display);margin-top:14px}
+.tile small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5;margin-top:3px}
+.tile .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.tier,.moi{display:inline-block;padding:3px 9px;border-radius:var(--r1);font:500 12.5px/1.45 var(--sans);white-space:nowrap}
+.tier.cc{background:var(--brand-2);color:#efdfb4}.tier.tc{background:var(--beige);color:#514b36}
+.moi{color:var(--gold);box-shadow:inset 0 0 0 1px var(--champagne)}
+

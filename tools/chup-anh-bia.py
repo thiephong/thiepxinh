@@ -33,7 +33,7 @@ with sync_playwright() as p:
     if FD: cx.route(re.compile(r'fonts\.(googleapis|gstatic)\.com'), route)
     cx.route(re.compile(r'vietqr|google\.com/maps|accounts\.google'), lambda r: r.abort())
     g = cx.new_page(); g.goto('http://localhost:8801/index.html', wait_until='domcontentloaded'); g.wait_for_function('window.TX&&TX.list.length>5')
-    ids = a or g.evaluate('Object.keys(TX.map)'); tot = 0
+    g.evaluate('TX.loadAll()'); ids = a or g.evaluate('Object.keys(TX.map)'); tot = 0
     q = cx.new_page(); box = ['']
     q.route('**/_bia.html', lambda r: r.fulfill(body=box[0], content_type='text/html; charset=utf-8'))
     for t in ids:

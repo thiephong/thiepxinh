@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <title>Thiệp Xinh – Thiệp cưới online, mời đúng tên từng khách</title>
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
+<link rel="canonical" href="https://thiephong.github.io/thiepxinh/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Thiệp cưới online, mời đúng tên từng khách"><meta property="og:description" content="Chọn mẫu, thêm ảnh, gửi mỗi khách một đường link có tên riêng. Dùng thử miễn phí."><meta property="og:url" content="https://thiephong.github.io/thiepxinh/"><meta property="og:image" content="https://thiephong.github.io/thiepxinh/assets/og/trang-chu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=h1">
+<link rel="stylesheet" href="assets/app.css?v=k1">
 <style>
 /* Trang chủ: bộ đồ giấy cưới. Điểm nhấn duy nhất là phong bì ở đầu trang, phần còn lại giữ yên */
 .top .wrap,.wrap{max-width:1200px}
@@ -44,16 +47,6 @@
 }
 
 /* MẪU THIỆP */
-.tile button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--ink);-webkit-tap-highlight-color:transparent}
-.tile .mini{aspect-ratio:390/600;outline:1px solid rgba(80,66,34,.13);outline-offset:-1px}
-.tile .mini.phat{isolation:isolate}
-.tile b{display:block;font:500 var(--t3)/1.25 var(--display);margin-top:14px}
-.tile small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5;margin-top:3px}
-.tile .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
-.tier,.moi{display:inline-block;padding:3px 9px;border-radius:var(--r1);font:500 12.5px/1.45 var(--sans);white-space:nowrap}
-.tier.cc{background:var(--brand-2);color:#efdfb4}.tier.tc{background:var(--beige);color:#514b36}
-.moi{color:var(--gold);box-shadow:inset 0 0 0 1px var(--champagne)}
-
 /* dải các cách mở */
 .cach .h2{max-width:16ch}
 .railw{position:relative;margin-top:var(--s4)}
@@ -64,7 +57,7 @@
 @media(hover:hover) and (pointer:fine){
 .rail{cursor:grab;user-select:none;-webkit-user-select:none}
 .rail.drag{cursor:grabbing;scroll-snap-type:none}.rail.glide{scroll-snap-type:none}
-.rail.drag button{pointer-events:none}
+.rail.drag a{pointer-events:none}
 .rnav{display:grid;place-items:center;position:absolute;top:calc(276px*600/390/2);z-index:6;width:52px;height:52px;margin-top:-26px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--brand);cursor:pointer}
 .rnav:hover{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .rnav:disabled{opacity:0;pointer-events:none}
@@ -130,6 +123,17 @@
 @media(max-width:860px){.gia .wrap{grid-template-columns:1fr}}
 
 /* KHO MẪU */
+.tim{position:relative;max-width:460px;margin-top:var(--s3)}
+.tim input{width:100%;height:54px;padding:0 48px 0 46px;border:1px solid var(--champagne);border-radius:var(--r1);background:var(--paper);font:16.5px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
+.tim input::-webkit-search-cancel-button{display:none}
+.tim svg{position:absolute;left:15px;top:17px;width:20px;height:20px;color:var(--soft);pointer-events:none}
+.tim button{position:absolute;right:5px;top:5px;width:44px;height:44px;border:0;background:none;font-size:20px;color:var(--soft)}
+.mau9{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px}
+.mau9 button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);font:500 14.5px var(--sans);white-space:nowrap}
+.mau9 i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,50,20,.25)}
+.mau9 button[aria-pressed=true]{color:var(--ink);border-color:var(--brand)}
+.trong{padding:40px 0 10px;max-width:46ch}.trong .btn{margin-top:14px}
+@media(max-width:760px){.mau9{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px;max-width:100vw}.mau9::-webkit-scrollbar{display:none}.mau9 button{flex:none}.tim{max-width:none}}
 .loc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:var(--s3)}
 .hang{display:flex;gap:22px}
 .hang button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);font:500 16px var(--sans)}
@@ -270,7 +274,9 @@
   <section class="sec" id="tatca">
     <div class="wrap">
       <h2 class="h2">Tất cả mẫu thiệp</h2>
+      <div class="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg><input id="tim" type="search" placeholder="Tìm theo tên, hoa, phong cách" aria-label="Tìm mẫu thiệp" autocomplete="off" enterkeyhint="search"><button type="button" id="timX" aria-label="Xoá chữ tìm" hidden>×</button></div>
       <div class="loc"><div class="hang" id="tiers" role="group" aria-label="Lọc theo hạng"></div><div class="chips" id="chips" role="group" aria-label="Lọc theo phong cách"></div></div>
+      <div class="mau9" id="colors" role="group" aria-label="Lọc theo màu"></div>
       <p class="cnt" id="cntT" aria-live="polite"></p>
       <div class="grid" id="grid"></div>
       <div class="them"><button class="btn lg" type="button" id="more"></button></div>
@@ -297,60 +303,16 @@
 </footer>
 <a class="zalo" id="zalo" target="_blank" rel="noopener">Hỏi qua Zalo</a>
 
-<script src="assets/config.js?v=h1"></script>
+<script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=h2"></script>
-<script src="assets/engine.js?v=g6"></script>
+<script src="assets/engine.js?v=k1"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
-<script src="templates/ngoc-trai.js?v=g3"></script>
-<script src="templates/nhung-do.js?v=g3"></script>
-<script src="templates/tulip-trang.js?v=g3"></script>
-<script src="templates/hien-dai.js?v=g3"></script>
-<script src="templates/thu-tay.js?v=g3"></script>
-<script src="templates/vuon-xuan.js?v=g3"></script>
-<script src="templates/thuoc-phim.js?v=g3"></script>
-<script src="templates/ky-niem.js?v=g3"></script>
-<script src="templates/nga-kim.js?v=g3"></script>
-<script src="templates/cuon-hy.js?v=g3"></script>
-<script src="templates/chuyen-bay.js?v=g3"></script>
-<script src="templates/dia-nhac.js?v=g3"></script>
-<script src="templates/rem-nhung.js?v=g3"></script>
-<script src="templates/green-love.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="templates/canvas-tulip.js?v=g3"></script>
-<script src="templates/lan-ngoc.js?v=g3"></script>
-<script src="templates/lavender.js?v=g3"></script>
-<script src="templates/da-kim.js?v=g3"></script>
-<script src="templates/so-dac-biet.js?v=g3"></script>
-<script src="templates/thu-phong.js?v=g3"></script>
-<script src="templates/song-hy.js?v=g3"></script>
-<script src="templates/hop-thu-hong.js?v=g3"></script>
-<script src="templates/sen-som.js?v=g3"></script>
-<script src="templates/suong-cam-tu.js?v=g3"></script>
-<script src="templates/lua-ngoc.js?v=g3"></script>
-<script src="templates/phong-tranh.js?v=g3"></script>
-<script src="templates/phung-kim.js?v=g3"></script>
-<script src="templates/ren-hong.js?v=g3"></script>
-<script src="templates/trang-doi.js?v=g3"></script>
-<script src="templates/vang-bo.js?v=g3"></script>
-<script src="templates/buu-anh.js?v=g3"></script>
-<script src="templates/giay-do.js?v=g3"></script>
-<script src="templates/rap-cu.js?v=g3"></script>
-<script src="templates/thien-nga.js?v=g3"></script>
-<script src="templates/bang-tinh.js?v=g3"></script>
-<script src="templates/ruou-vang.js?v=g3"></script>
-<script src="templates/man-nhung.js?v=g3"></script>
-<script src="templates/khu-vuon.js?v=g3"></script>
-<script src="templates/nen-trang.js?v=g3"></script>
-<script src="templates/dang-hoa.js?v=g3"></script>
-<script src="templates/voan-suong.js?v=g3"></script>
-<script src="templates/lanh-o-liu.js?v=g3"></script>
-<script src="templates/hong-nhung.js?v=g3"></script>
-<script src="templates/vuon-o-liu.js?v=g3"></script>
-<script src="templates/giai-dieu-tim.js?v=g3"></script>
-<script src="templates/nang-kem.js?v=g4"></script>
-<script src="assets/app.js?v=h1"></script>
+<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/tai-mau.js?v=k1"></script>
+<script src="assets/app.js?v=k1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -379,7 +341,8 @@
     $("to").textContent = ten(); $("tenI").blur(); delete hm.dataset.tid; hm.querySelectorAll(".hv").forEach(x => x.remove());
     const f = document.createElement("iframe"), k = hm.clientWidth / 390;
     f.className = "that"; f.title = "Thiệp mời " + ten(); f.style.transform = `scale(${k})`; f.style.height = Math.ceil(hm.clientHeight / k) + "px";
-    f.srcdoc = TX.doc(HERO, null, { mode: "preview", cover: true, guest: ten() });
+    f.srcdoc = "";
+    TX.load(HERO).then(() => { if (f.isConnected) f.srcdoc = TX.doc(HERO, null, { mode: "preview", cover: true, guest: ten() }); }, er => { dong(); U.toast(er.message); });
     hm.appendChild(f); env.classList.add("mo"); $("tenB").textContent = "Cất thiệp";
     /* đợi bàn phím điện thoại thu lại rồi đưa thiệp vào giữa màn hình */
     setTimeout(() => { const r = env.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight - 60) scrollTo({ top: scrollY + (r.top + r.bottom) / 2 - innerHeight / 2, behavior: reduce ? "auto" : "smooth" }); }, 320);
@@ -389,12 +352,12 @@
   /* thẻ mẫu */
   const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
   const NEW = new Set(L.filter(t => t.added).slice(0, 6).map(t => t.id));
-  const tile = (t, cap) => `<div class="tile"><button type="button" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b><small>${e(cap ? "Mẫu " + t.name : t.tags.slice(0, 3).join(", "))}</small>${cap ? "" : `<span class="row">${tierTag(t)}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</button></div>`;
-  const fill = (host, list, caps) => { host.innerHTML = list.map((t, i) => tile(t, caps && caps[i])).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (b) preview(TX.map[b.dataset.t]); }; };
+  const tile = (t, cap) => `<div class="tile"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b><small>${e(cap ? "Mẫu " + t.name : t.tags.slice(0, 3).join(", "))}</small>${cap ? "" : `<span class="row">${tierTag(t)}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</a></div>`;
+  const fill = (host, list, caps) => { host.innerHTML = list.map((t, i) => tile(t, caps && caps[i])).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (!b || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); preview(TX.info(b.dataset.t)); }; };
 
   /* các cách mở thiệp: mỗi mẫu một động tác khác nhau */
   const CACH = [["vuon-o-liu", "Mở khăn ăn"], ["khu-vuon", "Đẩy cổng vườn"], ["rap-cu", "Bấm máy chiếu"], ["dang-hoa", "Thả đèn trời"], ["nang-kem", "Mở cửa sổ đón nắng"], ["cuon-hy", "Trải cuộn thư lụa"], ["bang-tinh", "Chạm vỡ băng"], ["hong-nhung", "Kéo ngăn tủ gỗ"], ["phong-tranh", "Vén tấm nhung"], ["ren-hong", "Tháo dải nơ"]].filter(x => L.some(t => t.id === x[0]));
-  fill($("rail"), CACH.map(x => TX.map[x[0]]), CACH.map(x => x[1]));
+  fill($("rail"), CACH.map(x => TX.info(x[0])), CACH.map(x => x[1]));
   $("cachT").textContent = matchMedia("(hover:hover) and (pointer:fine)").matches ? "Để chuột lên một tấm thiệp để xem nó mở ra, bấm vào để tự tay mở." : "Dừng lại một chút, thiệp sẽ tự mở. Chạm vào để tự tay mở.";
 
   App.hoverPlay(document.body, ".tile,.hero-card");
@@ -456,27 +419,53 @@
     if (innerWidth <= 860) document.querySelector(".so").scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
   };
 
-  /* tất cả mẫu + lọc */
-  const TIERS = ["Tất cả", "Cao cấp", "Tiêu chuẩn"];
-  let tier = "Tất cả", tag = "", het = false;
+  /* kho mẫu: tìm + lọc. Trạng thái nằm trên địa chỉ (?tim=&hang=&loai=&mau=) nên gửi link hay bấm quay lại vẫn còn */
+  const TIERS = ["Tất cả", "Nổi bật", "Cao cấp", "Tiêu chuẩn"], NOI = APP.NOI_BAT || [];
+  const COLORS = [["trang", "Trắng, kem", "#f6efe0"], ["hong", "Hồng", "#e8a9b4"], ["do", "Đỏ", "#a3202b"], ["nau", "Nâu, cam", "#b5733c"], ["xanhla", "Xanh lá", "#6c7843"], ["xanhduong", "Xanh dương", "#4d6f9c"], ["tim", "Tím", "#8f79b8"], ["den", "Đen", "#1d1d1b"], ["nhieu", "Nhiều màu", "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)"]];
+  const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const kho = L.map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), t.color, t.desc].join(" ")) }));
   const DAU = 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
   /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
   const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
   const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
-  const drawGrid = () => {
-    $("tiers").innerHTML = TIERS.map(x => `<button type="button" aria-pressed="${x === tier}">${x}</button>`).join("");
-    $("chips").innerHTML = tags.map(x => `<button type="button" aria-pressed="${x === tag}">${e(x)}</button>`).join("");
-    const list = L.filter(t => (tier === "Tất cả" || App.tierName(t.id) === tier) && (!tag || t.tags.includes(tag)));
-    $("cntT").innerHTML = list.length ? `${list.length} mẫu thiệp` : "Chưa có mẫu nào hợp cả hai lựa chọn. Hãy bỏ bớt một lựa chọn.";
-    const cat = !het && list.length > DAU + 3;
-    fill($("grid"), cat ? list.slice(0, DAU) : list);
-    $("more").parentNode.hidden = !cat; $("more").style.display = cat ? "" : "none"; $("more").textContent = `Xem cả ${list.length} mẫu`;
+  const q0 = new URLSearchParams(location.search), pick = (v, ds, d) => ds.includes(v) ? v : d;
+  let tim = q0.get("tim") || "", tier = pick(q0.get("hang"), TIERS, TIERS[0]), tag = pick(q0.get("loai"), tags, ""), color = pick(q0.get("mau"), COLORS.map(x => x[0]), ""), het = false;
+  const loc = () => {
+    const tu = bo(tim).split(/\s+/).filter(Boolean);
+    let ds = kho.filter(({ t, chu }) => (tier === TIERS[0] || (tier === "Nổi bật" ? NOI.includes(t.id) : App.tierName(t.id) === tier)) && (!tag || t.tags.includes(tag)) && (!color || t.mau.includes(color)) && tu.every(w => chu.includes(" " + w)));
+    /* tên khớp đứng trước, còn lại giữ thứ tự mới nhất */
+    if (tu.length) { const k = x => tu.every(w => (" " + bo(x.t.name)).includes(" " + w)) ? 0 : 1; ds = ds.sort((a, b) => k(a) - k(b)); }
+    return ds.map(x => x.t);
   };
-  $("tiers").onclick = ev => { const b = ev.target.closest("button"); if (b) { tier = b.textContent; het = false; drawGrid(); } };
-  $("chips").onclick = ev => { const b = ev.target.closest("button"); if (b) { tag = tag === b.textContent ? "" : b.textContent; het = false; drawGrid(); } };
-  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tag = ""; drawGrid(); } };
-  $("more").onclick = () => { het = true; drawGrid(); };
-  drawGrid();
+  const nut = (x, on, tr) => `<button type="button" data-v="${e(x)}" aria-pressed="${on}">${tr || e(x)}</button>`;
+  const drawGrid = giu => {
+    $("tiers").innerHTML = TIERS.filter(x => x !== "Nổi bật" || NOI.length).map(x => nut(x, x === tier)).join("");
+    $("chips").innerHTML = tags.map(x => nut(x, x === tag)).join("");
+    if (!$("colors").children.length) $("colors").innerHTML = COLORS.filter(c => L.some(t => t.mau.includes(c[0]))).map(c => nut(c[0], false, `<i style="background:${c[2]}"></i>${e(c[1])}`)).join("");
+    [...$("colors").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === color));
+    $("timX").hidden = !tim;
+    const list = loc(), dang = tim || tag || color || tier !== TIERS[0];
+    $("cntT").textContent = list.length ? `${list.length} mẫu thiệp` : "";
+    if (list.length) {
+      const cat = !het && list.length > DAU + 3;
+      fill($("grid"), cat ? list.slice(0, DAU) : list);
+      $("more").style.display = cat ? "" : "none"; $("more").textContent = `Xem cả ${list.length} mẫu`;
+    } else {
+      $("grid").innerHTML = `<div class="trong" style="grid-column:1/-1"><p>Chưa có mẫu nào hợp${tim ? ` với “${e(tim)}”` : ""}. Thử từ khác hoặc bỏ bớt lựa chọn.</p><button class="btn" type="button" id="boLoc">Bỏ hết lựa chọn</button></div>`;
+      $("more").style.display = "none"; $("boLoc").onclick = () => { tim = tag = color = ""; tier = TIERS[0]; $("tim").value = ""; het = false; drawGrid(); };
+    }
+    if (!giu) { const u = new URLSearchParams(); if (tim) u.set("tim", tim); if (tier !== TIERS[0]) u.set("hang", tier); if (tag) u.set("loai", tag); if (color) u.set("mau", color); try { history.replaceState(null, "", location.pathname + (dang ? "?" + u : "") + (dang ? "#tatca" : "")); } catch (er) {} }
+  };
+  const chon = (host, fn) => host.onclick = ev => { const b = ev.target.closest("[data-v]"); if (b) { fn(b.dataset.v); het = false; drawGrid(); const n = host.querySelector(`[data-v="${CSS.escape(b.dataset.v)}"]`); n && n.focus({ preventScroll: true }); } };
+  chon($("tiers"), v => tier = v); chon($("chips"), v => tag = tag === v ? "" : v); chon($("colors"), v => color = color === v ? "" : v);
+  let cho = 0;
+  $("tim").value = tim;
+  $("tim").oninput = () => { clearTimeout(cho); cho = setTimeout(() => { tim = $("tim").value.trim(); het = false; drawGrid(); }, 180); };
+  $("tim").onkeydown = ev => { if (ev.key === "Enter") ev.target.blur(); };
+  $("timX").onclick = () => { tim = $("tim").value = ""; drawGrid(); $("tim").focus(); };
+  $("price").onclick = ev => { const a = ev.target.closest("[data-tier]"); if (a) { tier = a.dataset.tier; tim = tag = color = $("tim").value = ""; het = false; drawGrid(); } };
+  $("more").onclick = () => { het = true; drawGrid(true); };
+  drawGrid(true);
 
   /* hỏi đáp */
   const FAQ = [
@@ -495,10 +484,10 @@
     const d = App.dialog(`<div class="prev"><h3>${e(t.name)}</h3><p style="color:var(--soft);margin-top:6px">${e(t.desc)}</p>
       <div class="tg">${tierTag(t)}${t.tags.map(x => `<span>${e(x)}</span>`).join("")}</div>
       <div class="mini" id="pv"></div>
-      <div class="acts"><a class="btn primary" href="editor.html?tpl=${e(t.id)}">+ Dùng mẫu này</a><a class="btn" href="t.html?demo=${e(t.id)}">Xem thiệp mẫu</a></div></div>`);
+      <div class="acts"><a class="btn primary" href="editor.html?tpl=${e(t.id)}">+ Dùng mẫu này</a><a class="btn" href="mau/${e(t.id)}.html">Xem kỹ mẫu này</a></div></div>`);
     const m = d.querySelector("#pv"), f = document.createElement("iframe");
     f.title = "Xem trước " + t.name;
-    f.srcdoc = TX.doc(t.id, null, { mode: "preview", cover: true });
+    TX.load(t.id).then(() => { if (f.isConnected) f.srcdoc = TX.doc(t.id, null, { mode: "preview", cover: true }); }, er => U.toast(er.message));
     m.appendChild(f);
     const fit = () => { const s = m.clientWidth / 390; f.style.transform = `scale(${s})`; f.style.height = (m.clientHeight / s) + "px"; };
     new ResizeObserver(fit).observe(m); fit();

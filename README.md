@@ -63,7 +63,7 @@ Muốn ẩn một lời chúc không phù hợp: trong trang Wishes, gõ `x` và
 ## Thêm mẫu thiệp mới
 
 1. Copy một file trong `templates/`, đổi `id`, `name`, `tags`, `color`, rồi sửa biến màu và font trong `css`, phần `cover` (màn mở thiệp) và `hero` (phần đầu thiệp).
-2. Thêm thẻ `<script src="templates/ten-mau.js"></script>` vào **cả 4 file** `index.html`, `editor.html`, `my.html`, `t.html`.
+2. Chụp ảnh bìa: `python3 tools/chup-anh-bia.py <id>`, rồi chạy `python3 tools/tao-danh-muc.py --anh` để cập nhật danh mục, trang riêng `mau/<id>.html`, ảnh chia sẻ và sitemap. Không phải sửa trang nào bằng tay. **Sửa một tệp mẫu có sẵn cũng phải chạy lại lệnh này** để khách nhận bản mới.
 
 Các khối giữa thiệp (thông tin, album, lịch, bản đồ, lịch trình, lưu bút, hộp quà) dùng chung cho mọi mẫu. Mẫu mới chỉ cần đổi màu và font là đã khác hẳn.
 

@@ -28,11 +28,14 @@ Mỗi mẫu là một file JavaScript độc lập trong `templates/`. Thêm m�
 
 ## 2. Gắn vào các trang
 
-Thêm một dòng sau dòng `templates/thuoc-phim.js` trong **cả 4 file** `index.html`, `editor.html`, `my.html`, `t.html`:
+Không phải thêm thẻ script vào trang nào. Mã của mẫu chỉ được tải khi có người xem mẫu đó. Sau khi viết xong, chạy:
 
-```html
-<script src="templates/ten-mau.js"></script>
 ```
+python3 tools/chup-anh-bia.py ten-mau
+python3 tools/tao-danh-muc.py --anh
+```
+
+Lệnh thứ hai cập nhật `assets/danh-muc.js`, `mau/ten-mau.html`, ảnh chia sẻ và `sitemap.xml`. Màu mới chưa có nhóm thì khai báo thêm ở `NHOM` trong tệp công cụ. Chạy lại mỗi khi sửa một tệp trong `templates/`.
 
 ## 3. Section
 

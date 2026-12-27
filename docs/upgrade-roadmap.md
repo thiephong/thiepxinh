@@ -54,7 +54,7 @@ Thiệp đã trả tiền giữ nguyên quyền lợi đang có. Mọi con số 
 |---|---|---|
 | **0. Vá lỗi** | L1–L5, chặn lập chỉ mục thiệp khách, nút bật/tắt có tên, giới hạn gửi dồn dập | Xong, lên trang thật 27/12/2026 |
 | **1. Design System và trang chủ** | Bảng màu ivory, champagne, beige, olive; chữ; nút, thẻ, ô nhập, hộp thoại, trạng thái tải/trống/lỗi; trang chủ mới | Xong, lên trang thật 27/12/2026 |
-| **2. Kho mẫu** | Tìm tên, lọc màu/phong cách/hạng, trang chi tiết có đường dẫn riêng, xem điện thoại và máy tính, chỉ tải mã mẫu đang xem | `t.html?demo=` cũ còn chạy |
+| **2. Kho mẫu** | Tìm tên, lọc màu/phong cách/hạng, trang chi tiết có đường dẫn riêng, xem điện thoại và máy tính, chỉ tải mã mẫu đang xem | Xong trên nhánh `kho-mau`, chờ duyệt. "Phổ biến" để sau, khi có số lượt xem thật |
 | **3. Tốc độ và nền dữ liệu** | Lưu tạm thiệp, các trang dữ liệu mới, sao lưu hằng ngày | Đo trước và sau; bộ kiểm thử cũ vẫn đạt |
 | **4. Khách mời** | Nhập Excel có xem trước và báo dòng lỗi, nhóm, link và QR riêng, đã gửi/đã xem/đã xác nhận, lọc, xuất Excel | Thử với 1.000 khách, dùng được bằng một tay trên điện thoại |
 | **5. Bảng điều khiển và trình sửa** | Nháp tách khỏi bản xuất bản, nhân bản, thùng rác, lượt xem | |

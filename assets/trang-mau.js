@@ -1,0 +1,27 @@
+/* Trang riêng của mẫu: thiệp thật chạy trong khung điện thoại hoặc máy tính, thử với tên khách, mẫu gần giống */
+(function () {
+  const id = document.body.dataset.mau, t = TX.info(id), e = U.esc, $ = s => document.getElementById(s), K = $("khung");
+  App.header("mau");
+  let kieu = "dt", ten = "", f = null;
+  const CO = { dt: [390, 760], mt: [1280, 800] };
+  const vua = () => { if (!f) return; const [w, h] = CO[kieu], k = K.clientWidth / w; f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = `scale(${k})`; };
+  /* mỗi lúc chỉ một khung thiệp; ra khỏi màn hình thì gỡ để nhẹ máy */
+  const chay = () => {
+    if (f) f.remove();
+    const g = f = document.createElement("iframe"); f.title = "Thiệp mẫu " + t.name; f.onload = () => { if (g.srcdoc) g.classList.add("on"); };
+    K.appendChild(f); vua();
+    TX.load(id).then(() => { if (f === g) g.srcdoc = TX.doc(id, null, { mode: "preview", cover: true, guest: ten }); }, er => U.toast(er.message));
+  };
+  const cat = () => { if (f) { f.remove(); f = null; } };
+  new ResizeObserver(vua).observe(K);
+  new IntersectionObserver(x => { const on = x[x.length - 1].isIntersecting; if (on && !f) chay(); else if (!on) cat(); }, { rootMargin: "200px" }).observe(K);
+  document.querySelector(".doi").onclick = ev => { const b = ev.target.closest("button"); if (!b || b.dataset.k === kieu) return; kieu = b.dataset.k; document.querySelectorAll(".doi button").forEach(x => x.setAttribute("aria-pressed", x === b)); K.className = "khung " + kieu; chay(); };
+  $("tenF").onsubmit = ev => { ev.preventDefault(); ten = $("tenI").value.trim() || $("tenI").placeholder; $("tenI").blur(); $("toan").href = `t.html?demo=${id}&k=${encodeURIComponent(ten)}`; chay(); setTimeout(() => { const r = K.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) scrollTo({ top: scrollY + r.top - 130, behavior: "smooth" }); }, 320); };
+  $("chep").onclick = () => App.copy(location.origin + location.pathname);
+  /* quay lại đúng chỗ đang lọc nếu khách đến từ kho mẫu */
+  $("ve").onclick = ev => { if (document.referrer && new URL(document.referrer).origin === location.origin && /(\/|index\.html)(\?[^#]*)?$/.test(document.referrer.split("#")[0]) && history.length > 1) { ev.preventDefault(); history.back(); } };
+  const gan = TX.list.filter(x => x.id !== id).map((x, i) => [x.tags.filter(y => t.tags.includes(y)).length * 3 + x.mau.filter(y => t.mau.includes(y)).length * 2 - i / 100, x]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(x => x[1]);
+  $("luoi").innerHTML = gan.map(x => `<div class="tile"><a href="mau/${e(x.id)}.html"><div class="mini"></div><b>${e(x.name)}</b><small>${e(x.tags.slice(0, 3).join(", "))}</small></a></div>`).join("");
+  [...document.querySelectorAll("#luoi .mini")].forEach((m, i) => App.mini(m, gan[i].id, null, { cover: true }));
+  App.hoverPlay(document.body, "#luoi .tile");
+})();

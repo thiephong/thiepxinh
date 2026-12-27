@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={"width": 390, "height": 780}, reduced_motion="reduce")
     c.route(re.compile(r".*(vietqr|google|gstatic).*"), lambda r: r.abort())
     g = c.new_page(); g.goto(f"http://localhost:{port}/index.html", wait_until="domcontentloaded"); g.wait_for_timeout(1200)
-    ids = ids or g.evaluate("TX.list.map(t=>t.id)"); q = c.new_page(); box = [""]; q.route("**/_s.html", lambda r: r.fulfill(body=box[0], content_type="text/html; charset=utf-8")); bad = 0
+    g.evaluate("TX.loadAll()"); ids = ids or g.evaluate("TX.list.map(t=>t.id)"); q = c.new_page(); box = [""]; q.route("**/_s.html", lambda r: r.fulfill(body=box[0], content_type="text/html; charset=utf-8")); bad = 0
     for t in ids:
         box[0] = g.evaluate("t=>TX.doc(t,null,{mode:'live',cover:true,guest:'Anh Nam'})", t); q.set_viewport_size({"width": 390, "height": 780})
         q.goto(f"http://localhost:{port}/_s.html", wait_until="load"); q.evaluate("()=>{document.querySelectorAll('#cover,.lb,.modal,.tx-bar,.tx-play').forEach(e=>e.remove());document.body.classList.remove('locked');document.documentElement.style.overflow=document.body.style.overflow='visible';document.querySelectorAll('img').forEach(i=>i.loading='eager');document.querySelectorAll('.a-pre').forEach(e=>e.classList.remove('a-pre'))}")

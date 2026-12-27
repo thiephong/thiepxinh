@@ -13,7 +13,7 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':390,'height':844},reduced_motion=rm); pg=ctx.new_page()
         errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         pg.route(re.compile(r".*(vietqr|maps\.google|fonts\.g).*"), lambda r: r.abort())
-        pg.goto("http://localhost:8801/t.html?demo=thu-tay"); pg.wait_for_timeout(300)
+        pg.goto("http://localhost:8801/t.html?demo=thu-tay"); pg.wait_for_timeout(300); pg.evaluate("TX.loadAll()")
         for t in TPL:
             for name,data in [("sample",None),("old",old),("empty",empty)]:
                 n0=len(errs)

@@ -21,15 +21,19 @@ with sync_playwright() as p:
     pg.locator('#gia').scroll_into_view_if_needed(); pg.wait_for_timeout(1500); shot('gia')
     import os; thieu=[f'{t}-{k}' for t in pg.evaluate("TX.list.map(t=>t.id)") for k in 'cp' if not os.path.exists(f'assets/thumb/{t}-{k}.webp')]
     ck('Mẫu công khai nào cũng có ảnh bìa (tools/chup-anh-bia.py)',not thieu,thieu)
+    import hashlib,glob; dm=dict(re.findall(r'"file":"([^"]+)","v":"([^"]+)"',open('assets/danh-muc.js',encoding='utf8').read()))
+    cu=[x for x in glob.glob('templates/*.js') if dm.get(os.path.basename(x)[:-3])!=hashlib.sha1(open(x,'rb').read()).hexdigest()[:8]]
+    ck('Danh mục khớp với templates/ (chạy lại tools/tao-danh-muc.py)',not cu,cu)
+    ck('Mẫu nào cũng có trang riêng và ảnh chia sẻ',not [t for t in pg.evaluate("TX.list.map(t=>t.id)") if not (os.path.exists(f'mau/{t}.html') and os.path.exists(f'assets/og/{t}.jpg'))])
     ck('Trang chủ không chạy thiệp thật (tránh sập Safari iPhone)',pg.locator('.mini iframe').count()==0,pg.locator('.mini iframe').count())
     ck('Trang chủ không tràn ngang',pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-    pg.locator('#price .pr').click(); pg.wait_for_timeout(2500); shot('loc')
+    pg.locator('#price [data-tier="Cao cấp"]').click(); pg.wait_for_timeout(2500); shot('loc')
     ck('Bấm bảng giá thì lọc đúng mẫu Cao cấp',pg.locator('#grid .tile').count()==n[1] and pg.locator('#grid .tier.cc').count()==n[1],n)
     ck('Thẻ mẫu không ghi giá','000đ' not in pg.inner_text('#grid')+pg.inner_text('#rail'))
-    pg.locator('#tiers button',has_text='Tiêu chuẩn').click(); pg.wait_for_timeout(500)
+    pg.locator('#tiers button',has_text='Tiêu chuẩn').click(); pg.wait_for_timeout(500); pg.click('#more'); pg.wait_for_timeout(300)
     ck('Lọc Tiêu chuẩn đúng số mẫu',pg.locator('#grid .tile').count()==n[0]-n[1] and pg.locator('#grid .tier.tc').count()==n[0]-n[1])
     a=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400); c1=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400)
-    ck('Lọc thêm phong cách rồi bỏ chọn',0<c1<a and pg.locator('#grid .tile').count()==a,[a,c1])
+    ck('Lọc thêm phong cách rồi bỏ chọn',0<c1<a and int(pg.inner_text('#cntT').split()[0])==a,[a,c1])
     # tạo thiệp Tiêu chuẩn đã trả tiền
     pg.evaluate("API.loginDemo()"); cid=pg.evaluate("API.saveCard({template:'ngoc-trai',data:{groom:{short:'An'},bride:{short:'Bình'}}}).then(c=>c.id)")
     pg.goto(B+'my.html'); pg.wait_for_timeout(1500); ck('Thiệp của tôi: nút kích hoạt 99.000đ','99.000' in pg.inner_text('[data-pay]'))

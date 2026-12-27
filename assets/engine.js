@@ -9,7 +9,7 @@
   const TX = { list: [], map: {} };
   /* biến thể chỉ khác màu/hoa: ẩn khỏi danh sách chọn, thiệp khách đang dùng vẫn mở và sửa bình thường. Muốn hiện lại thì xoá id ở đây */
   TX.AN = ["ky-niem-hoa", "ky-niem-lam", "ky-niem-hong", "nga-kim-den", "nga-kim-navy", "cuon-hy-xanh", "cuon-hy-lam", "chuyen-bay-hoang-hon", "dia-nhac-xanh", "rem-nhung-luc"];
-  TX.add = t => { if (!t.hidden && !TX.AN.includes(t.id)) { TX.list.push(t); TX.list.sort((a, b) => (b.added || "").localeCompare(a.added || "")); } TX.map[t.id] = t; };   /* added "YYYY-MM-DD": mẫu mới nhất đứng đầu */   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
+  TX.add = t => { if (!t.hidden && !TX.AN.includes(t.id)) { const i = TX.list.findIndex(x => x.id === t.id); i < 0 ? TX.list.push(t) : TX.list[i] = Object.assign({}, TX.list[i], t); if (i < 0) TX.list.sort((a, b) => (b.added || "").localeCompare(a.added || "")); } TX.map[t.id] = t; };   /* added "YYYY-MM-DD": mẫu mới nhất đứng đầu */   /* hidden: mẫu thử nghiệm, chỉ mở bằng link */
 
   TX.sample = () => ({
     title: "Save the date",
@@ -741,7 +741,8 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
   };
 
   TX.doc = function (tid, data, opts = {}) {
-    const t = TX.map[tid] || TX.list[0];
+    const t = TX.map[tid] || TX.map[(TX.list[0] || {}).id];
+    if (!t) throw new Error("Chưa tải mẫu " + tid + ", hãy gọi TX.load trước");
     const d = TX.norm(data);
     /* ảnh mẫu chỉ dùng cho bản xem thử của mẫu (chưa có dữ liệu thật), không bao giờ chen vào thiệp của khách */
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && ((TX.map[tid] || {}).demo || (window.APP && APP.DEMO_PHOTOS))) || [] }, opts);

@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
 <title>Thiệp của tôi - Thiệp Xinh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=h1">
+<link rel="stylesheet" href="assets/app.css?v=k1">
 <style>
 h1{font:700 34px var(--display);margin:30px 0 4px}
 .list{display:grid;gap:14px;margin:20px 0 40px}
@@ -34,60 +36,16 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
   <p style="color:var(--soft)">Quản lý thiệp, xem khách xác nhận tham dự và lời chúc.</p>
   <div class="list" id="list"><div class="empty">Đang tải…</div></div>
 </main>
-<script src="assets/config.js?v=h1"></script>
+<script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=h2"></script>
-<script src="assets/engine.js?v=g6"></script>
+<script src="assets/engine.js?v=k1"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
-<script src="templates/ngoc-trai.js?v=g3"></script>
-<script src="templates/nhung-do.js?v=g3"></script>
-<script src="templates/tulip-trang.js?v=g3"></script>
-<script src="templates/hien-dai.js?v=g3"></script>
-<script src="templates/thu-tay.js?v=g3"></script>
-<script src="templates/vuon-xuan.js?v=g3"></script>
-<script src="templates/thuoc-phim.js?v=g3"></script>
-<script src="templates/ky-niem.js?v=g3"></script>
-<script src="templates/nga-kim.js?v=g3"></script>
-<script src="templates/cuon-hy.js?v=g3"></script>
-<script src="templates/chuyen-bay.js?v=g3"></script>
-<script src="templates/dia-nhac.js?v=g3"></script>
-<script src="templates/rem-nhung.js?v=g3"></script>
-<script src="templates/green-love.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="templates/canvas-tulip.js?v=g3"></script>
-<script src="templates/lan-ngoc.js?v=g3"></script>
-<script src="templates/lavender.js?v=g3"></script>
-<script src="templates/da-kim.js?v=g3"></script>
-<script src="templates/so-dac-biet.js?v=g3"></script>
-<script src="templates/sen-som.js?v=g3"></script>
-<script src="templates/hop-thu-hong.js?v=g3"></script>
-<script src="templates/song-hy.js?v=g3"></script>
-<script src="templates/thu-phong.js?v=g3"></script>
-<script src="templates/suong-cam-tu.js?v=g3"></script>
-<script src="templates/lua-ngoc.js?v=g3"></script>
-<script src="templates/phong-tranh.js?v=g3"></script>
-<script src="templates/phung-kim.js?v=g3"></script>
-<script src="templates/ren-hong.js?v=g3"></script>
-<script src="templates/trang-doi.js?v=g3"></script>
-<script src="templates/vang-bo.js?v=g3"></script>
-<script src="templates/buu-anh.js?v=g3"></script>
-<script src="templates/giay-do.js?v=g3"></script>
-<script src="templates/rap-cu.js?v=g3"></script>
-<script src="templates/thien-nga.js?v=g3"></script>
-<script src="templates/bang-tinh.js?v=g3"></script>
-<script src="templates/ruou-vang.js?v=g3"></script>
-<script src="templates/man-nhung.js?v=g3"></script>
-<script src="templates/khu-vuon.js?v=g3"></script>
-<script src="templates/nen-trang.js?v=g3"></script>
-<script src="templates/dang-hoa.js?v=g3"></script>
-<script src="templates/voan-suong.js?v=g3"></script>
-<script src="templates/lanh-o-liu.js?v=g3"></script>
-<script src="templates/hong-nhung.js?v=g3"></script>
-<script src="templates/vuon-o-liu.js?v=g3"></script>
-<script src="templates/giai-dieu-tim.js?v=g3"></script>
-<script src="templates/nang-kem.js?v=g4"></script>
-<script src="assets/app.js?v=h1"></script>
+<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/tai-mau.js?v=k1"></script>
+<script src="assets/app.js?v=k1"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -105,7 +63,7 @@ h1{font:700 34px var(--display);margin:30px 0 4px}
       const el = document.createElement("article"); el.className = "item";
       el.innerHTML = `<div class="mini"></div><div>
         <h2>${e(names(d).join(" & "))}</h2>
-        <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e(TX.map[c.template] ? TX.map[c.template].name : c.template)} (${App.tierName(c.template)}) · mã ${e(c.id)}</p>
+        <p class="meta">${e(p.dow)} ${p.d}/${p.m}/${p.y} · mẫu ${e((TX.info(c.template) || { name: c.template }).name)} (${App.tierName(c.template)}) · mã ${e(c.id)}</p>
         <p style="margin-top:6px">${App.status(c)}</p>
         <div class="acts">
           <a class="btn sm primary" href="editor.html?id=${encodeURIComponent(c.id)}">Sửa</a>

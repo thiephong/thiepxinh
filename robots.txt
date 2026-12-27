@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thiephong.github.io/thiepxinh/sitemap.xml

@@ -72,7 +72,7 @@
     /* hộp thoại kích hoạt / nâng hạng: hiện QR chuyển khoản đúng số tiền và nội dung. c = thiệp {id, template} */
     pay(c, onDone, upTo) {
       const id = c.id, B = A.BANK, tid = upTo || c.template, info = (upTo ? "NANG " : "TX ") + id, sum = upTo ? A.PRICE_PREMIUM - A.PRICE : App.price(tid);
-      const name = TX.map[tid] ? TX.map[tid].name : tid;
+      const name = (TX.info(tid) || { name: tid }).name;
       const qr = `https://img.vietqr.io/image/${B.bin}-${B.account}-compact2.png?amount=${sum}&addInfo=${encodeURIComponent(info)}&accountName=${encodeURIComponent(B.name)}`;
       const d = App.dialog(`<h3>${upTo ? "Nâng lên hạng Cao cấp" : "Kích hoạt thiệp"}</h3>
         <p style="margin-top:6px;color:var(--soft)">${upTo ? `Mẫu ${e(name)} thuộc hạng Cao cấp. Bạn chỉ trả thêm phần chênh lệch, sau đó dùng được mọi mẫu.` : `Mẫu ${e(name)} · hạng ${App.tierName(tid)}. ${e(A.PRICE_NOTE)}.`}</p>
@@ -89,7 +89,7 @@
        có dữ liệu riêng (thiệp của khách) hoặc chưa có ảnh thì chạy thiệp thật trong iframe, CHỈ khi khung gần màn hình.
        Không đặt nhiều iframe cùng lúc: mỗi thiệp tốn hàng chục MB ảnh, Safari trên iPhone sẽ sập trang. */
     mini(el, tid, data, opts) {
-      const name = "Xem trước mẫu " + (TX.map[tid] ? TX.map[tid].name : "");
+      const name = "Xem trước mẫu " + (TX.info(tid) || { name: "" }).name;
       if (data) return App.miniLive(el, tid, data, opts, name);
       el.dataset.tid = tid;
       const im = new Image();
@@ -117,7 +117,9 @@
         const r = run = { el, off: false, f: null, t: 0, raf: 0 };
         const wait = ms => new Promise(ok => { r.t = setTimeout(ok, ms); });
         r.t = setTimeout(async () => {
-          el.classList.add("wait"); if (!chuot) kho("tx_phat", "chay");
+          el.classList.add("wait");
+          try { await TX.load(el.dataset.tid); } catch (er) { el.classList.remove("wait"); return; }
+          if (r.off) return; if (!chuot) kho("tx_phat", "chay");
           const f = r.f = document.createElement("iframe"), k = el.clientWidth / 390;
           f.className = "hv"; f.title = "Thiệp đang chạy thử"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
           f.style.transform = `scale(${k})`; f.style.height = Math.ceil(el.clientHeight / k) + "px";
@@ -179,8 +181,8 @@
       new IntersectionObserver(es => {
         const on = es[es.length - 1].isIntersecting;
         if (on && !f) {
-          f = document.createElement("iframe"); f.title = name; f.setAttribute("tabindex", "-1");
-          f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts)); el.appendChild(f); fit();
+          const g = f = document.createElement("iframe"); f.title = name; f.setAttribute("tabindex", "-1"); el.appendChild(f); fit();
+          TX.load(tid).then(() => { if (f === g) f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts)); }, () => {});
         } else if (!on && f) { f.remove(); f = null; }
       }, { rootMargin: "150px" }).observe(el);
     }

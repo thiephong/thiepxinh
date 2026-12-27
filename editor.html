@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <title>Chỉnh sửa thiệp - Thiệp Xinh</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=h1">
+<link rel="stylesheet" href="assets/app.css?v=k1">
 <style>
 body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -126,60 +127,16 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 </div>
 <div class="mtabs"><button type="button" data-v="form" aria-pressed="true">Chỉnh sửa</button><button type="button" data-v="view" aria-pressed="false">Xem trước</button></div>
 
-<script src="assets/config.js?v=h1"></script>
+<script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=h2"></script>
-<script src="assets/engine.js?v=g6"></script>
+<script src="assets/engine.js?v=k1"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
-<script src="templates/ngoc-trai.js?v=g3"></script>
-<script src="templates/nhung-do.js?v=g3"></script>
-<script src="templates/tulip-trang.js?v=g3"></script>
-<script src="templates/hien-dai.js?v=g3"></script>
-<script src="templates/thu-tay.js?v=g3"></script>
-<script src="templates/vuon-xuan.js?v=g3"></script>
-<script src="templates/thuoc-phim.js?v=g3"></script>
-<script src="templates/ky-niem.js?v=g3"></script>
-<script src="templates/nga-kim.js?v=g3"></script>
-<script src="templates/cuon-hy.js?v=g3"></script>
-<script src="templates/chuyen-bay.js?v=g3"></script>
-<script src="templates/dia-nhac.js?v=g3"></script>
-<script src="templates/rem-nhung.js?v=g3"></script>
-<script src="templates/green-love.js?v=g3"></script>
 <script src="assets/canvas.js?v=g3"></script>
-<script src="templates/canvas-tulip.js?v=g3"></script>
-<script src="templates/lan-ngoc.js?v=g3"></script>
-<script src="templates/lavender.js?v=g3"></script>
-<script src="templates/da-kim.js?v=g3"></script>
-<script src="templates/so-dac-biet.js?v=g3"></script>
-<script src="templates/thu-phong.js?v=g3"></script>
-<script src="templates/song-hy.js?v=g3"></script>
-<script src="templates/hop-thu-hong.js?v=g3"></script>
-<script src="templates/sen-som.js?v=g3"></script>
-<script src="templates/suong-cam-tu.js?v=g3"></script>
-<script src="templates/lua-ngoc.js?v=g3"></script>
-<script src="templates/phong-tranh.js?v=g3"></script>
-<script src="templates/phung-kim.js?v=g3"></script>
-<script src="templates/ren-hong.js?v=g3"></script>
-<script src="templates/trang-doi.js?v=g3"></script>
-<script src="templates/vang-bo.js?v=g3"></script>
-<script src="templates/buu-anh.js?v=g3"></script>
-<script src="templates/giay-do.js?v=g3"></script>
-<script src="templates/rap-cu.js?v=g3"></script>
-<script src="templates/thien-nga.js?v=g3"></script>
-<script src="templates/bang-tinh.js?v=g3"></script>
-<script src="templates/ruou-vang.js?v=g3"></script>
-<script src="templates/man-nhung.js?v=g3"></script>
-<script src="templates/khu-vuon.js?v=g3"></script>
-<script src="templates/nen-trang.js?v=g3"></script>
-<script src="templates/dang-hoa.js?v=g3"></script>
-<script src="templates/voan-suong.js?v=g3"></script>
-<script src="templates/lanh-o-liu.js?v=g3"></script>
-<script src="templates/hong-nhung.js?v=g3"></script>
-<script src="templates/vuon-o-liu.js?v=g3"></script>
-<script src="templates/giai-dieu-tim.js?v=g3"></script>
-<script src="templates/nang-kem.js?v=g4"></script>
-<script src="assets/app.js?v=h1"></script>
+<script src="assets/danh-muc.js?v=k1"></script>
+<script src="assets/tai-mau.js?v=k1"></script>
+<script src="assets/app.js?v=k1"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -313,8 +270,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     clearTimeout(pvTimer);
     pvTimer = setTimeout(() => {
       try { keepY = pv.contentWindow ? pv.contentWindow.scrollY : 0; } catch (er) { keepY = 0; }
-      pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: showCover });
-      showCover = false;
+      const cv = showCover, id0 = tpl; showCover = false;
+      TX.load(id0).then(() => { if (tpl === id0) pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: cv }); }, er => U.toast(er.message));
     }, now ? 0 : 450);
   };
   pv.addEventListener("load", () => { try { if (keepY) pv.contentWindow.scrollTo(0, keepY); } catch (er) {} });
@@ -351,7 +308,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (p) { const n = $(`[data-p="${p}"]`); if (n) { n.focus({ preventScroll: true }); try { if (a != null) n.setSelectionRange(a, a); } catch (er) {} } }
     $("#form").scrollTop = y; sel.value = tpl; refresh(true);
   };
-  const take = (d, t) => { data = TX.norm(d); prep(); if (TX.map[t]) tpl = t; redrawAll(); };
+  const take = (d, t) => { data = TX.norm(d); prep(); if (TX.info(t)) tpl = t; redrawAll(); };
   async function conflict(send) {
     const c = await API.getCard(id), hit = { n: 0 }, theirs = strip(TX.norm(c.data)), b = base || { data: theirs, tpl: c.template };
     card = c;
@@ -616,9 +573,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
       st("Chưa xuất bản");
     }
     prep();
-    if (!TX.map[tpl]) tpl = TX.list[0].id;
+    if (!TX.info(tpl)) tpl = TX.list[0].id;
     /* thiệp cũ đang dùng mẫu đã ẩn khỏi danh sách: vẫn cho thấy đúng tên và chọn lại được */
-    if (!TX.list.some(t => t.id === tpl)) sel.insertAdjacentHTML("afterbegin", optg("Mẫu đang dùng", [TX.map[tpl]]));
+    if (!TX.list.some(t => t.id === tpl)) sel.insertAdjacentHTML("afterbegin", optg("Mẫu đang dùng", [TX.info(tpl)]));
     sel.value = tpl;
     renderForm(); refresh(true);
     if (resumed) {

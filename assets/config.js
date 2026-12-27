@@ -15,6 +15,8 @@ window.APP = {
   PRICE_PREMIUM: 149000,                // giá kích hoạt 1 thiệp hạng Cao cấp (VNĐ)
   // Mã các mẫu hạng Cao cấp. Mẫu không có trong danh sách là Tiêu chuẩn. PHẢI khớp với PREMIUM trong backend/Code.gs.
   PREMIUM: ["lan-ngoc", "lavender", "da-kim", "so-dac-biet", "thu-phong", "song-hy", "hop-thu-hong", "sen-som", "suong-cam-tu", "lua-ngoc", "phong-tranh", "phung-kim", "ren-hong"],
+  // Mẫu hiện ở nút lọc "Nổi bật" trên trang chủ, do chủ web tự chọn. Để trống thì ẩn nút.
+  NOI_BAT: ["vuon-o-liu", "sen-som", "phong-tranh", "trang-doi", "ren-hong", "khu-vuon", "song-hy", "nang-kem"],
   PRICE_NOTE: "Thiệp hoạt động 12 tháng, sửa không giới hạn",
 
   // Thông tin nhận tiền: dùng để tạo mã VietQR tự điền số tiền + nội dung
