@@ -47,5 +47,5 @@
       nang("z-s", "s-end", 10, 20, 460), ...pic("z-p", "s-end", "photo.foot", 50, 60, 320, 440, 0, { fy: 16 }), bong("z-b0", "s-end", 160, 0, 420, 0, .45), tx("z-t", "s-end", 20, 560, 390, 110, "Cảm ơn bạn", Object.assign({}, ep, { size: 86 }), { z: 6, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 50, 676, 330, 80, body, { z: 6, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "nang-kem", name: "Nắng Kem", desc: "Đẩy hai cánh cửa chớp cho nắng ùa vào: vệt nắng và bóng lá trải trên bức tường màu kem.", tags: ["Nhẹ nhàng", "Nắng sớm", "Kem", "Tối giản"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["nk-1", "nk-2", "nk-3", "nk-4", "nk-1", "nk-2", "nk-3", "nk-4", "nk-1", "nk-2", "nk-4", "nk-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "nang-kem", name: "Nắng Kem", desc: "Đẩy hai cánh cửa chớp cho nắng ùa vào: vệt nắng và bóng lá trải trên bức tường màu kem.", tags: ["Nhẹ nhàng", "Nắng sớm", "Kem", "Tối giản"], color: "Kem", badge: "Mới", added: "2026-12-27", demo: ["nk-1", "nk-2", "nk-3", "nk-4", "nk-1", "nk-2", "nk-3", "nk-4", "nk-1", "nk-2", "nk-4", "nk-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

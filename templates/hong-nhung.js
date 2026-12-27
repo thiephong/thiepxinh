@@ -51,5 +51,5 @@
     ]
   };
   function hoaC(id, x, y, w, hh, rot) { return dc(id, "cover", F("burgundy-posy"), x, y, w, hh, { name: "Hoa hồng", z: 10, rot: rot || 0, eager: true }); }
-  TX.addCanvas({ id: "hong-nhung", name: "Hồng Nhung", desc: "Kéo ngăn tủ gỗ ra là gặp xấp thư tình: mỗi mục là một lá thư có dấu sáp và hồng nhung.", tags: ["Lãng mạn", "Thư tình", "Đỏ mận", "Vintage"], color: "Đỏ", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-4", "hn-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "hong-nhung", name: "Hồng Nhung", desc: "Kéo ngăn tủ gỗ ra là gặp xấp thư tình: mỗi mục là một lá thư có dấu sáp và hồng nhung.", tags: ["Lãng mạn", "Thư tình", "Đỏ mận", "Vintage"], color: "Đỏ", badge: "Mới", added: "2026-12-27", demo: ["hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-3", "hn-4", "hn-1", "hn-2", "hn-4", "hn-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

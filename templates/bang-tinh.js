@@ -47,5 +47,5 @@
       ...kh("z-p", "s-end", "photo.foot", "d", 24, 30, 382, 560, 0), hoa("z-h1", "s-end", -10, 500, 120, 8), hoa("z-h2", "s-end", 330, 40, 90, 24), tx("z-t", "s-end", 20, 640, 390, 90, "Cảm ơn bạn", Object.assign({}, lu, { size: 76 }), { z: 5, ...A("write", .1, 1.7) }), bd("z-b", "s-end", "thanks", 55, 740, 320, 76, body, { z: 5, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "bang-tinh", name: "Băng Tinh", desc: "Chạm vào là băng vỡ thành từng mảnh, lộ khung pha lê ôm ảnh cưới dưới đèn chùm.", tags: ["Sang trọng", "Pha lê", "Xanh băng", "Lấp lánh"], color: "Xanh", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["bt-1", "bt-2", "bt-3", "bt-4", "bt-1", "bt-2", "bt-3", "bt-4", "bt-1", "bt-2", "bt-4", "bt-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "bang-tinh", name: "Băng Tinh", desc: "Chạm vào là băng vỡ thành từng mảnh, lộ khung pha lê ôm ảnh cưới dưới đèn chùm.", tags: ["Sang trọng", "Pha lê", "Xanh băng", "Lấp lánh"], color: "Xanh", badge: "Mới", added: "2026-12-27", demo: ["bt-1", "bt-2", "bt-3", "bt-4", "bt-1", "bt-2", "bt-3", "bt-4", "bt-1", "bt-2", "bt-4", "bt-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

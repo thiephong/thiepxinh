@@ -45,5 +45,5 @@
       dc("z-v", "s-end", S("vong"), -30, 30, 490, 490, { name: "Vòng hoa baby", z: 4, ...A("zoom-in", 0, 1.4) }), im("z-p", "s-end", "photo.foot", 70, 130, 290, 290, { radius: 145, crop: { fx: 50, fy: 14 } }, { z: 3, ...A("settle", 0, 1.7) }), tx("z-t", "s-end", 20, 560, 390, 110, "Cảm ơn bạn", Object.assign({}, sc, { size: 60 }), { z: 6, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 55, 676, 320, 80, body, { z: 6, ...A("fade", .3) }), tham("z-th", "s-end", 818)
     ]
   };
-  TX.addCanvas({ id: "voan-suong", name: "Voan Sương", desc: "Hai lớp voan trắng bay lên, bên dưới là thảm hoa baby và những tấm ảnh thả lửng.", tags: ["Nhẹ nhàng", "Hoa baby", "Kem đào", "Lãng mạn"], color: "Kem", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["vs-1", "vs-2", "vs-3", "vs-4", "vs-1", "vs-2", "vs-3", "vs-4", "vs-1", "vs-2", "vs-4", "vs-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "voan-suong", name: "Voan Sương", desc: "Hai lớp voan trắng bay lên, bên dưới là thảm hoa baby và những tấm ảnh thả lửng.", tags: ["Nhẹ nhàng", "Hoa baby", "Kem đào", "Lãng mạn"], color: "Kem", badge: "Mới", added: "2026-12-27", demo: ["vs-1", "vs-2", "vs-3", "vs-4", "vs-1", "vs-2", "vs-3", "vs-4", "vs-1", "vs-2", "vs-4", "vs-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

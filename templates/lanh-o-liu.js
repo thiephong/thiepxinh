@@ -51,5 +51,5 @@
     ]
   };
   function canhC(id, x, y, w, rot, fl) { return dc(id, "cover", S("canh"), x, y, w, w * .467, { name: "Cành thêu", z: 3, rot, flipX: !!fl, eager: true, anim: { loop: { type: "float", amp: 3, dur: 7 } } }); }
-  TX.addCanvas({ id: "lanh-o-liu", name: "Lanh Ô Liu", desc: "Tấm vải trong khung thêu lật mở ra ảnh cưới; cành ô liu thêu chỉ và những mảnh vải khâu viền.", tags: ["Mộc mạc", "Vải lanh", "Ô liu", "Thủ công"], color: "Xanh lá", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["lo-1", "lo-2", "lo-3", "lo-4", "lo-1", "lo-2", "lo-3", "lo-4", "lo-1", "lo-2", "lo-4", "lo-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "lanh-o-liu", name: "Lanh Ô Liu", desc: "Tấm vải trong khung thêu lật mở ra ảnh cưới; cành ô liu thêu chỉ và những mảnh vải khâu viền.", tags: ["Mộc mạc", "Vải lanh", "Ô liu", "Thủ công"], color: "Xanh lá", badge: "Mới", added: "2026-12-27", demo: ["lo-1", "lo-2", "lo-3", "lo-4", "lo-1", "lo-2", "lo-3", "lo-4", "lo-1", "lo-2", "lo-4", "lo-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();

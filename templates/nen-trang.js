@@ -51,5 +51,5 @@
       quang("z-q", "s-end", -60, 260, 550, .5), pic("z-p", "s-end", "photo.foot", 55, 80, 320, 450, 0, "arch", { fy: 18 }), lan("z-l1", "s-end", -40, 430, 250), lan("z-l2", "s-end", 220, 440, 250, 1), ...nen("z-n", "s-end", 135, 500, 160), tx("z-t", "s-end", 20, 726, 390, 90, "Cảm ơn bạn", Object.assign({}, sc, { size: 76, color: "#f3dfb4" }), { z: 7, ...A("write", .1, 1.8) }), bd("z-b", "s-end", "thanks", 50, 820, 330, 80, Object.assign({}, body, { color: "#e9d6b4" }), { z: 7, ...A("fade", .3) })
     ]
   };
-  TX.addCanvas({ id: "nen-trang", name: "Nến Trắng", desc: "Phòng tối, từng ngọn nến thắp lên soi rõ ảnh cưới; quyển sách mở và lan trắng.", tags: ["Lãng mạn", "Nến", "Trắng ngà", "Hoa lan"], color: "Trắng", hidden: true, badge: "Mới", added: "2026-12-25-4", demo: ["nt-1", "nt-2", "nt-3", "nt-4", "nt-1", "nt-2", "nt-3", "nt-4", "nt-1", "nt-2", "nt-4", "nt-3"].map(n => `assets/demo/${n}.webp`) }, design);
+  TX.addCanvas({ id: "nen-trang", name: "Nến Trắng", desc: "Phòng tối, từng ngọn nến thắp lên soi rõ ảnh cưới; quyển sách mở và lan trắng.", tags: ["Lãng mạn", "Nến", "Trắng ngà", "Hoa lan"], color: "Trắng", badge: "Mới", added: "2026-12-27", demo: ["nt-1", "nt-2", "nt-3", "nt-4", "nt-1", "nt-2", "nt-3", "nt-4", "nt-1", "nt-2", "nt-4", "nt-3"].map(n => `assets/demo/${n}.webp`) }, design);
 })();
