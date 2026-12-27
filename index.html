@@ -23,15 +23,19 @@
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,80px);align-items:center}
 .hero h1{font:400 var(--t1)/1.07 var(--display);letter-spacing:-.022em;text-wrap:balance}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s3)}
-.envl{--w:min(100%,440px);position:relative;width:var(--w);margin:0 auto;padding:0 calc(var(--w)*.08) calc(var(--w)*.23)}   /* % của padding tính theo khung cha nên phải nhân từ chính bề rộng phong bì */
-.envl .card{position:relative;z-index:2;width:min(300px,76%);margin:0 auto;box-shadow:0 0 0 1px rgba(80,66,34,.14),0 22px 34px -26px rgba(60,48,20,.7);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+/* phong bì: ảnh giấy thật tách hai lớp, thiệp nằm giữa. Mọi số đo tính theo bề rộng phong bì (--w) */
+.envl{--w:min(100%,430px);position:relative;width:var(--w);margin:0 auto}
+.envl .khung{position:relative;padding-bottom:127%}
+.envl .khung::after{content:"";position:absolute;left:4%;right:4%;bottom:-2.5%;height:7%;background:radial-gradient(closest-side,rgba(48,44,20,.42),transparent);z-index:0;transition:opacity .5s}
+.envl .card{position:absolute;z-index:2;left:18%;width:64%;top:0;box-shadow:0 2px 12px rgba(20,24,8,.3);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .envl .mini{aspect-ratio:390/600}
-.envl .back,.envl .front{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;display:block}
-.envl .back{z-index:1}.envl .front{z-index:3;pointer-events:none;transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .5s .25s}
-.envl .to{position:absolute;z-index:4;left:12%;right:12%;bottom:6.5%;text-align:center;font:400 clamp(25px,6.4vw,36px)/1.15 var(--script);color:var(--brand-2);pointer-events:none;transition:opacity .3s;overflow-wrap:anywhere}
-.envl .to small{display:block;font:400 13px var(--sans);color:var(--soft);margin-bottom:3px}
-.envl.mo .front{transform:translateY(60%);opacity:0}.envl.mo .to{opacity:0}.envl.mo .back{opacity:0;transition:opacity .5s}
-.envl.mo .card{transform:translateY(9%) scale(1.17)}
+.envl .khung>img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none}
+.envl .back{z-index:1;transition:opacity .5s}
+.envl .front{z-index:3;filter:drop-shadow(0 -2px 5px rgba(20,24,8,.32));transition:transform .8s cubic-bezier(.5,0,.3,1),opacity .5s .25s}
+.envl .to{position:absolute;z-index:4;left:6%;right:6%;bottom:2.2%;margin:0;text-align:center;font:400 clamp(23px,6.2vw,32px)/1.25 var(--script);color:#f4e7c3;text-shadow:0 1px 2px rgba(20,24,8,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .3s}
+.envl .to.dai{font-size:clamp(17px,4.6vw,23px)}
+.envl.mo .front{transform:translateY(40%);opacity:0}.envl.mo .to,.envl.mo .back,.envl.mo .khung::after{opacity:0}
+.envl.mo .card{transform:translateY(14.5%) scale(1.34)}
 .envl .mini iframe.that{pointer-events:auto;z-index:2;background:#fff}
 .ten{margin-top:var(--s4);max-width:470px}
 .ten label{display:block;font-weight:600;font-size:15.500px;margin-bottom:8px}
@@ -42,7 +46,7 @@
 .hero .wrap{grid-template-columns:1fr;gap:var(--s4)}
 .hero h1{max-width:13ch}
 .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.envl{order:2;margin-top:var(--s3)}.hero .acts{order:3}.ten{margin-top:var(--s3);max-width:none}.hero .acts .btn{width:100%}
-.envl{--w:min(100%,370px)}
+.envl{--w:min(92%,350px)}
 }
 
 /* MẪU THIỆP */
@@ -157,10 +161,12 @@
         <div class="acts"><a class="btn lg" href="#tatca">Xem các mẫu thiệp</a></div>
       </div>
       <div class="envl hero-card" id="envl">
-        <svg class="back" viewBox="0 0 440 300" aria-hidden="true"><path d="M4 128L220 4l216 124v168H4z" fill="#e6d9bd"/><path d="M22 128L220 15l198 113z" fill="#6c7843"/><g stroke="#8b9760" stroke-width="1.300" fill="none"><path d="M220 24c-10 24-10 60 0 104M220 48c14-6 24-18 26-32M220 48c-14-6-24-18-26-32M220 78c22-6 40-20 48-38M220 78c-22-6-40-20-48-38M220 108c34-6 66-22 84-46M220 108c-34-6-66-22-84-46"/></g></svg>
-        <div class="card"><div class="mini"></div></div>
-        <svg class="front" viewBox="0 0 440 172" aria-hidden="true"><path d="M4 0l216 92L436 0v168H4z" fill="#f3ead6"/><path d="M4 168L200 74c12-6 28-6 40 0l196 94z" fill="#f8f1e0" stroke="#dccdaa" stroke-width="1.200"/><path d="M4 0l196 83M436 0L240 83" stroke="#dccdaa" stroke-width="1.200" fill="none"/></svg>
-        <p class="to"><small>Thân mời</small><span id="to">Cô Lan, chú Hùng</span></p>
+        <div class="khung">
+          <img class="back" src="assets/img-trang-chu/pb-sau.webp" width="760" height="854" alt="">
+          <div class="card"><div class="mini"></div></div>
+          <img class="front" src="assets/img-trang-chu/pb-truoc.webp" width="760" height="854" alt="">
+          <p class="to" id="to">Cô Lan, chú Hùng</p>
+        </div>
       </div>
     </div>
   </section>
@@ -262,14 +268,15 @@
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
 
   /* phong bì đầu trang: gõ tên khách, bấm mở là thiệp thật chạy ngay trong khung */
-  const HERO = "buu-anh", env = $("envl"), hm = env.querySelector(".mini"), ten = () => $("tenI").value.trim() || $("tenI").placeholder;
+  const HERO = "tulip-trang", env = $("envl"), hm = env.querySelector(".mini"), ten = () => $("tenI").value.trim() || $("tenI").placeholder;
   App.mini(hm, HERO, null, { cover: true });
-  $("tenI").oninput = () => { $("to").textContent = ten(); if (env.classList.contains("mo")) dong(); };
+  const ghiTen = () => { const t = ten(); $("to").textContent = t; $("to").classList.toggle("dai", t.length > 20); };
+  $("tenI").oninput = () => { ghiTen(); if (env.classList.contains("mo")) dong(); };
   const dong = () => { const f = hm.querySelector(".that"); if (f) f.remove(); env.classList.remove("mo"); hm.dataset.tid = HERO; $("tenB").textContent = "Mở thiệp"; };
   $("tenF").onsubmit = ev => {
     ev.preventDefault();
     if (env.classList.contains("mo")) return dong();
-    $("to").textContent = ten(); $("tenI").blur(); delete hm.dataset.tid; hm.querySelectorAll(".hv").forEach(x => x.remove());
+    ghiTen(); $("tenI").blur(); delete hm.dataset.tid; hm.querySelectorAll(".hv").forEach(x => x.remove());
     const f = document.createElement("iframe"), k = hm.clientWidth / 390;
     f.className = "that"; f.title = "Thiệp mời " + ten(); f.style.transform = `scale(${k})`; f.style.height = Math.ceil(hm.clientHeight / k) + "px";
     f.srcdoc = "";
