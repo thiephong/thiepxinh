@@ -205,7 +205,28 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   for (let i = 0; i < 17; i++) { E.moi(); E.g.saoLuu(); } check("Sao lưu chỉ giữ 14 bản gần nhất", E.folder.ds.filter(f => !f.trash).length === 14);
   check("Xoá khách khỏi sổ", call("guestDelete", { token: "TA1", id: c.id, ids: [B] }).data === 1 && gl().guests.length === 1 && gl().guests[0].id === A);
   gs({ guests: Array.from({ length: 999 }, (_, i) => ({ name: "K" + i })) }); check("Đủ 1.000 khách, thêm nữa bị chặn", gl().guests.length === 1000 && gs({ guests: [{ name: "dư" }] }).code === "FULL");
-  call("card", { id: c.id }); call("delete", { token: "TA1", id: c.id }); check("Xoá thiệp: link đóng ngay, dọn sạch sổ khách và lượt xem, không đụng thiệp khác", !call("card", { id: c.id }).ok && ["RSVP", "Wishes", "Guests", "Views"].every(n => !E.sheets[n].data.some(r => r.includes(c.id))) && E.sheets.Wishes.data.length === 401 && call("card", { id: c2.id }).ok);
+  /* bản nháp */
+  const P = o => call("saveDraft", Object.assign({ token: "TA1", id: c.id, template: "ngoc-trai", data: { groom: { short: "Nháp" }, bride: {} } }, o)), m0 = get({ fresh: 1, token: "TA1" });
+  const p1 = P({ base: m0.moc }); check("Lưu nháp: khách vẫn thấy bản cũ, chủ thiệp thấy nháp", p1.ok && get().data.groom.short === "Đổi" && get({ fresh: 1, token: "TA1" }).draft.data.groom.short === "Nháp" && p1.data.moc > m0.moc, p1);
+  check("Bản nháp không lộ cho khách hay tài khoản khác", !JSON.stringify([get(), get({ fresh: 1 }), get({ fresh: 1, token: "TB1" })]).includes("Nháp"));
+  check("Lưu nháp: người khác không làm được; mốc cũ bị từ chối", !P({ token: "TB1" }).ok && P({ base: m0.moc }).code === "CONFLICT" && P({ base: p1.data.moc }).ok);
+  check("Tab trình sửa cũ không ghi đè được bản nháp", call("save", { token: "TA1", id: c.id, template: "ngoc-trai", data: { groom: {}, bride: {} }, base: m0.updated }).code === "RELOAD");
+  check("Có nháp mới hơn thì xuất bản theo mốc cũ bị từ chối", call("save", { v: 2, token: "TA1", id: c.id, template: "ngoc-trai", data: { groom: {}, bride: {} }, base: m0.moc }).code === "CONFLICT");
+  check("Danh sách thiệp báo có nháp", call("myCards", { token: "TA1" }).data[0].draftAt > 0);
+  const p2 = call("save", { v: 2, token: "TA1", id: c.id, template: "ngoc-trai", data: { groom: { short: "Nháp" }, bride: {} }, base: get({ fresh: 1, token: "TA1" }).moc }); check("Xuất bản: khách thấy ngay, nháp được dọn", p2.ok && get().data.groom.short === "Nháp" && !p2.data.draft && !p2.data.draftAt, p2);
+  P({ data: { groom: { short: "Bỏ" }, bride: {} } }); check("Bỏ nháp: về bản đang xuất bản", call("dropDraft", { token: "TB1", id: c.id }).ok === false && call("dropDraft", { token: "TA1", id: c.id }).data.draft === null && get().data.groom.short === "Nháp");
+  P({ data: p2.data.data }); check("Sửa rồi trả lại như cũ: không tính là nháp", !get({ fresh: 1, token: "TA1" }).draftAt);
+  /* nhân bản */
+  P({ data: { groom: { short: "Mới nhất" }, bride: { short: "B" } } }); const cp = call("copyCard", { token: "TA1", id: c.id }); check("Nhân bản: thiệp dùng thử mới, lấy nội dung mới nhất, không kèm khách", cp.ok && cp.data.id !== c.id && cp.data.status === "trial" && cp.data.data.groom.short === "Mới nhất" && call("guestList", { token: "TA1", id: cp.data.id }).data.guests.length === 0 && call("copyCard", { token: "TB1", id: c.id }).code === "FORBIDDEN", cp);
+  const mc = call("myCards", { token: "TA1" }).data.find(x => x.id === c.id); check("Số khách mời và số người sẽ đến theo thiệp", mc.guestCount === 1000 && mc.den === 0 && mc.rsvpCount === 1, [mc.guestCount, mc.den, mc.rsvpCount]);
+  /* thùng rác */
+  const del = (a, t, i) => call(a, { token: t || "TA1", id: i || c.id }), dem2 = () => ["RSVP", "Guests", "Views", "Cards"].map(n => E.sheets[n].data.filter(r => r.includes(c.id)).length), d0 = dem2();
+  check("Xoá hẳn thiệp không ở thùng rác: bị từ chối", del("purgeCard").code === "NOTFOUND"); check("Người khác không xoá được", !del("delete", "TB1").ok);
+  del("delete"); check("Bỏ vào thùng rác: link đóng ngay, không xác nhận, sửa, nhân bản được; dữ liệu còn nguyên", !call("card", { id: c.id }).ok && !call("rsvp", { id: c.id, name: "X", attend: "Có", count: "1" }).ok && !P({}).ok && del("copyCard").code === "FORBIDDEN" && String(dem2()) === String(d0));
+  check("Danh sách tách thùng rác", !call("myCards", { token: "TA1" }).data.some(x => x.id === c.id) && call("myCards", { token: "TA1", trash: 1 }).data[0].id === c.id && call("myCards", { token: "TB1", trash: 1 }).data.length === 0);
+  check("Khôi phục: mở lại đủ khách", !del("restoreCard", "TB1").ok && del("restoreCard").ok && call("card", { id: c.id }).ok && call("guestList", { token: "TA1", id: c.id }).data.guests.length === 1000);
+  del("delete"); del("delete", "TA1", cp.data.id); const hr = E.sheets.Cards.data.findIndex(r => r[0] === c.id); E.sheets.Cards.data[hr][12] = Date.now() - 31 * 864e5; E.moi(); E.g.donThungRac(); check("Quá 30 ngày thì xoá hẳn, thiệp mới bỏ vào thì giữ", String(dem2()) === "0,0,0,0" && call("myCards", { token: "TA1", trash: 1 }).data.length === 1);
+  check("Xoá hẳn bằng tay", del("purgeCard", "TB1", cp.data.id).code === "NOTFOUND" && del("purgeCard", "TA1", cp.data.id).ok && call("myCards", { token: "TA1", trash: 1 }).data.length === 0); check("Không đụng thiệp khác", E.sheets.Wishes.data.length === 401 && call("card", { id: c2.id }).ok);
 }
 
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);

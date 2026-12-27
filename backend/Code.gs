@@ -16,7 +16,7 @@ const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (kh
 
 const COLS = {
   Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
-  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier'],
+  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier', 'draft', 'draftAt', 'deletedAt'],   // template + data = bản khách đang xem; draft = bản nháp chưa xuất bản
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
@@ -30,6 +30,7 @@ const MAX_LAYERS = 600;
 const MAX_GUEST_ROWS = 3000;    // số dòng xác nhận (và số lời chúc) tối đa mỗi thiệp
 const MAX_GUESTS = 1000;        // số khách mời tối đa mỗi thiệp
 const CARD_CACHE = 600;         // giữ tạm nội dung thiệp (giây). Sửa tay trong Sheet thì chậm nhất từng này giây khách mới thấy
+const TRASH_DAYS = 30;          // thiệp trong thùng rác giữ bao nhiêu ngày rồi xoá hẳn
 const KEEP_BACKUPS = 14;        // số bản sao lưu giữ lại
 const RATE_CARD = 200, RATE_GUEST = 10;   // số lần gửi tối đa trong 10 phút: mỗi thiệp / mỗi khách
 
@@ -69,7 +70,8 @@ const ACTIONS = {
     const h = hotCard(b.id, b.fresh);
     if (!h) throw new Error('Không tìm thấy thiệp');
     const g = b.g ? guestOf(h.c.id, b.g) : null;
-    return pub(h.c, Object.assign({ wishes: h.wishes }, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
+    const u = b.fresh && optAuth(b), chu = u && h.x && (h.x.owner === u.email || isAdmin(u)) ? ownerPart(h.x) : {};   // chỉ chủ thiệp nhận bản nháp
+    return pub(h.c, Object.assign({ wishes: h.wishes }, chu, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
   },
 
   /* đếm một lượt mở thiệp. Chỉ ghi thêm một dòng, không khoá, để lúc đông khách không chặn việc xác nhận tham dự */
@@ -83,11 +85,13 @@ const ACTIONS = {
     return true;
   },
 
+  /* danh sách cho Thiệp của tôi; b.trash: các thiệp trong thùng rác */
   myCards(b) {
-    const u = auth(b), cs = isAdmin(u) ? rows('Cards') : pick('Cards', 'owner', u.email);
+    const u = auth(b), ad = isAdmin(u), cs = (ad ? rows('Cards') : pick('Cards', 'owner', u.email)).filter(c => !!Number(c.deletedAt) === !!b.trash);
     if (!cs.length) return [];
-    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n');
-    return cs.sort((x, y) => y.updated - x.updated).map(c => pub(c, { rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0 }));
+    if (b.trash) return cs.sort((x, y) => y.deletedAt - x.deletedAt).map(c => pub(c, { deletedAt: Number(c.deletedAt), hetHan: Number(c.deletedAt) + TRASH_DAYS * 864e5 }));
+    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests'), den = comingBy();
+    return cs.sort((x, y) => mark(y) - mark(x)).map(c => pub(c, Object.assign({ rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0, guestCount: gs[c.id] || 0, den: den[c.id] || 0, draftAt: Number(c.draftAt) || 0 }, ad && c.owner !== u.email ? { owner: c.owner } : {})));
   },
 
   /* ---------- sổ khách mời (chủ thiệp) ---------- */
@@ -147,33 +151,37 @@ const ACTIONS = {
     return withLock(() => { const rs = pick('Guests', 'cardId', c.id).filter(g => ids[g.id]); dropRows('Guests', rs.map(g => g.row)); rs.forEach(g => CacheService.getScriptCache().remove('gu:' + g.id)); return rs.length; });
   },
 
+  /* xuất bản: khách thấy ngay. Không có id thì tạo thiệp mới. Bản nháp (nếu có) được dọn đi */
   save(b) {
-    const u = auth(b);
-    if (!b.template || !b.data) throw new Error('Thiếu dữ liệu');
-    const json = JSON.stringify(b.data);
-    if (json.length > 45000) throw new Error('Thiệp quá dài, hãy bớt nội dung');
-    if (/data:image|data:audio/.test(json)) throw new Error('Ảnh phải được tải lên trước khi lưu');
+    const u = auth(b), json = checkCard(b);
     return withLock(() => {
-      const now = Date.now();
       if (b.id) {
-        const c = find('Cards', 'id', b.id);
-        if (!c) throw new Error('Không tìm thấy thiệp');
-        if (c.owner !== u.email && !isAdmin(u)) throw new Error('Bạn không có quyền sửa thiệp này');
-        /* thiệp trả tiền hạng Tiêu chuẩn không được chuyển sang mẫu Cao cấp khi chưa nâng hạng */
-        if (c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
-        /* base: mốc "updated" của bản mà trình sửa đang dựa vào. Lệch nghĩa là có nơi khác vừa lưu → không ghi đè */
-        if (b.base && Number(b.base) !== Number(c.updated)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
-        update('Cards', c.row, { template: b.template, data: json, updated: Math.max(now, Number(c.updated) + 1) });
+        /* v: trang sửa có hiểu bản nháp. Tab mở từ trước khi nâng cấp thì không, để nó tải lại thay vì ghi đè nháp */
+        const cu = cardRow(b.id); if (!b.v && cu && cu.owner === u.email && Number(cu.draftAt)) throw codeErr('Thiệp đang có bản nháp mới hơn. Hãy tải lại trang này rồi sửa tiếp.', 'RELOAD');
+        const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1);
+        update('Cards', c.row, { template: b.template, data: json, updated: now, draft: '', draftAt: '' });
         touch(c.id);
-        return pub(find('Cards', 'id', b.id));
+        return ownerPub(find('Cards', 'id', c.id));
       }
-      const thu = pick('Cards', 'owner', u.email).filter(c => c.status !== 'paid' && now < Number(c.trialEnd));
-      if (thu.length >= 3) throw new Error('Bạn đang có 3 thiệp dùng thử. Hãy kích hoạt hoặc xoá bớt.');
-      let id = (slug(b.data.groom && b.data.groom.short) + '-' + slug(b.data.bride && b.data.bride.short)).replace(/^-|-$/g, '') || 'thiep';
-      id += '-' + newCode().slice(0, 8);
-      append('Cards', { id, owner: u.email, template: b.template, data: json, status: 'trial', trialEnd: now + TRIAL_DAYS * 864e5, paidUntil: '', created: now, updated: now });
-      return pub(find('Cards', 'id', id));
+      return newCard(u, b.template, json, b.data);
     });
+  },
+  /* tự lưu khi đang sửa: chỉ vào bản nháp, khách vẫn thấy bản cũ */
+  saveDraft(b) {
+    const u = auth(b), json = checkCard(b);
+    return withLock(() => {
+      const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1);
+      if (json === c.data && b.template === c.template) update('Cards', c.row, { draft: '', draftAt: '' });   // sửa rồi trả lại như cũ: coi như không có nháp
+      else update('Cards', c.row, { draft: JSON.stringify({ template: b.template, data: b.data }), draftAt: now });
+      return ownerPub(find('Cards', 'id', c.id));
+    });
+  },
+  /* bỏ bản nháp, quay về bản khách đang xem */
+  dropDraft(b) { const u = auth(b); return withLock(() => { const c = canEdit(u, { id: b.id }); update('Cards', c.row, { draft: '', draftAt: '' }); return ownerPub(find('Cards', 'id', c.id)); }); },
+  /* nhân bản nội dung mới nhất (kể cả nháp) thành thiệp dùng thử mới. Không chép khách, lời chúc, trả lời */
+  copyCard(b) {
+    const u = auth(b);
+    return withLock(() => { const c = mine(b), n = readDraft(c) || { template: c.template, data: JSON.parse(c.data || '{}') }; return newCard(u, n.template, JSON.stringify(n.data), n.data); });
   },
 
   upload(b) {
@@ -205,7 +213,7 @@ const ACTIONS = {
   },
 
   rsvp(b) {
-    const c = find('Cards', 'id', b.id);
+    const c = cardRow(b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
     const g = b.g ? guestOf(c.id, b.g) : null, name = clip(b.name, 60) || (g ? g.name : ''), gid = g ? String(b.g) : guestId(b.gid);
     if (!name) throw new Error('Thiếu tên khách');
@@ -223,7 +231,7 @@ const ACTIONS = {
   },
 
   wish(b) {
-    const c = find('Cards', 'id', b.id);
+    const c = cardRow(b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
     if (!String(b.name || '').trim() || !String(b.msg || '').trim()) throw new Error('Thiếu tên hoặc lời chúc');
     const name = clip(b.name, 40), msg = clip(b.msg, 300);
@@ -239,7 +247,7 @@ const ACTIONS = {
   },
 
   guests(b) {
-    const u = auth(b), c = find('Cards', 'id', b.id);
+    const u = auth(b), c = cardRow(b.id);
     if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền xem');
     return {
       rsvp: pick('RSVP', 'cardId', b.id).map(r => ({ name: r.name, attend: r.attend, count: r.count, side: r.side, at: r.at, answers: r.answers || '' })),
@@ -249,7 +257,7 @@ const ACTIONS = {
 
   /* ẩn một lời chúc khỏi thiệp (chủ thiệp) */
   hideWish(b) {
-    const u = auth(b), c = find('Cards', 'id', b.id);
+    const u = auth(b), c = cardRow(b.id);
     if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền');
     const w = pick('Wishes', 'cardId', b.id).find(x => String(x.at) === String(b.at));
     if (!w) throw new Error('Không tìm thấy lời chúc');
@@ -261,17 +269,19 @@ const ACTIONS = {
   music() {
     return rows('Music').filter(m => m.url).map(m => ({ title: String(m.title), artist: String(m.artist || ''), url: String(m.url) }));
   },
+  /* xoá = bỏ vào thùng rác: link đóng ngay, dữ liệu còn nguyên TRASH_DAYS ngày */
   delete(b) {
     const u = auth(b);
     return withLock(() => {
-      const c = find('Cards', 'id', b.id);
+      const c = cardRow(b.id);
       if (!c || (c.owner !== u.email && !isAdmin(u))) throw new Error('Không có quyền xoá');
-      sheet('Cards').deleteRow(c.row);
-      ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row)));
-      touch(c.id);
+      update('Cards', c.row, { deletedAt: Date.now() }); touch(c.id);
       return true;
     });
   },
+  restoreCard(b) { const u = auth(b); return withLock(() => { const c = trashed(u, b.id); update('Cards', c.row, { deletedAt: '' }); touch(c.id); return true; }); },
+  /* xoá hẳn, chỉ làm được với thiệp đang ở thùng rác */
+  purgeCard(b) { const u = auth(b); return withLock(() => { purge(trashed(u, b.id)); return true; }); },
 
   /* ================= MẪU THIỆP CANVAS (giai đoạn 3) =================
      Phân quyền kiểm tra tại đây (server), không dựa vào giao diện:
@@ -500,7 +510,11 @@ function nangHang() {
 /* ---------------- VIỆC HẰNG NGÀY ----------------
    Đặt lịch một lần: Trình kích hoạt (biểu tượng đồng hồ) > Thêm > chọn hàm viecHangNgay > Theo thời gian > Hằng ngày > 2–3 giờ sáng.
    Không tự tạo lịch bằng mã, vì như vậy phải xin thêm quyền Google. */
-function viecHangNgay() { saoLuu(); gomLuot(); }
+function viecHangNgay() { saoLuu(); gomLuot(); donThungRac(); }
+function donThungRac() {
+  const han = Date.now() - TRASH_DAYS * 864e5;
+  withLock(() => { rows('Cards').filter(c => Number(c.deletedAt) && Number(c.deletedAt) < han).sort((a, b) => b.row - a.row).forEach(purge); });
+}
 /* chép cả Google Sheet vào thư mục sao lưu, giữ KEEP_BACKUPS bản gần nhất (bản cũ vào Thùng rác của Drive) */
 function saoLuu() {
   const p = PropertiesService.getScriptProperties(), DAU = 'Thiep Xinh sao luu ';
@@ -623,7 +637,41 @@ function withLock(fn) { const l = LockService.getScriptLock(); l.waitLock(20000)
 function newCode() { const A = 'abcdefghjkmnpqrstuvwxyz23456789', h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid()); let s = ''; for (let i = 0; i < 10; i++) s += A[((h[i] + 256) % 256) % A.length]; return s; }
 /* chỉ lưu bản băm của mã phiên: xem được Sheet cũng không đăng nhập thay được */
 function hash(t) { return 'h:' + Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t)).map(x => ((x + 256) % 256).toString(16).padStart(2, '0')).join(''); }
-function mine(b) { const u = auth(b), c = find('Cards', 'id', b.id); if (!c || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không có quyền', 'FORBIDDEN'); return c; }
+function mine(b) { const u = auth(b), c = cardRow(b.id); if (!c || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không có quyền', 'FORBIDDEN'); return c; }
+/* ---- thiệp: bản nháp, thùng rác ---- */
+function cardRow(id) { const c = find('Cards', 'id', id); return c && !Number(c.deletedAt) ? c : null; }
+function trashed(u, id) { const c = find('Cards', 'id', id); if (!c || !Number(c.deletedAt) || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không tìm thấy thiệp trong thùng rác', 'NOTFOUND'); return c; }
+function purge(c) { ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row))); sheet('Cards').deleteRow(c.row); touch(c.id); }
+/* mốc của lần sửa gần nhất, dù là nháp hay xuất bản: dùng để phát hiện hai nơi cùng sửa */
+function mark(c) { return Number(c.draftAt) || Number(c.updated) || 0; }
+function readDraft(c) { try { const d = JSON.parse(c.draft); return d && d.data ? d : null; } catch (e) { return null; } }
+function ownerPart(c) { return { mine: 1, moc: mark(c), draft: readDraft(c), draftAt: Number(c.draftAt) || 0 }; }
+function ownerPub(c) { return pub(c, ownerPart(c)); }
+function checkCard(b) {
+  if (!b.template || !b.data) throw new Error('Thiếu dữ liệu');
+  const json = JSON.stringify(b.data);
+  if (json.length > 45000) throw new Error('Thiệp quá dài, hãy bớt nội dung');
+  if (/data:image|data:audio/.test(json)) throw new Error('Ảnh phải được tải lên trước khi lưu');
+  return json;
+}
+function canEdit(u, b) {
+  const c = cardRow(b.id);
+  if (!c) throw new Error('Không tìm thấy thiệp');
+  if (c.owner !== u.email && !isAdmin(u)) throw new Error('Bạn không có quyền sửa thiệp này');
+  /* thiệp trả tiền hạng Tiêu chuẩn không được chuyển sang mẫu Cao cấp khi chưa nâng hạng */
+  if (b.template && c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
+  /* base: mốc của bản mà trình sửa đang dựa vào. Lệch nghĩa là có nơi khác vừa lưu → không ghi đè */
+  if (b.base && Number(b.base) !== mark(c)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
+  return c;
+}
+function newCard(u, template, json, data) {
+  const now = Date.now(), thu = pick('Cards', 'owner', u.email).filter(c => c.status !== 'paid' && !Number(c.deletedAt) && now < Number(c.trialEnd));
+  if (thu.length >= 3) throw codeErr('Bạn đang có 3 thiệp dùng thử. Hãy kích hoạt hoặc xoá bớt.', 'TRIAL');
+  let id = (slug(data.groom && data.groom.short) + '-' + slug(data.bride && data.bride.short)).replace(/^-|-$/g, '') || 'thiep';
+  id += '-' + newCode().slice(0, 8);
+  append('Cards', { id, owner: u.email, template, data: json, status: 'trial', trialEnd: now + TRIAL_DAYS * 864e5, paidUntil: '', created: now, updated: now });
+  return ownerPub(find('Cards', 'id', id));
+}
 function idSet(a) { const o = {}; (Array.isArray(a) ? a : []).slice(0, 1000).forEach(x => o[String(x)] = 1); return o; }
 function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created) }; }
 function guestOf(cardId, code) {
@@ -641,10 +689,11 @@ function hotCard(id, fresh) {
   id = String(id || ''); if (!id || id.length > 80) return null;
   const c = CacheService.getScriptCache(), dau = c.get('cv:' + id) || '0', k = 'cd:' + id;
   if (!fresh) { const s = cacheGet(k); if (s) try { const o = JSON.parse(s); if (o.dau === dau) return o; } catch (e) {} }
-  const x = find('Cards', 'id', id); if (!x) return null;
+  const x = cardRow(id); if (!x) return null;
   const wishes = pick('Wishes', 'cardId', x.id).filter(w => !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at })).reverse().slice(0, 300);
   const o = { dau, c: { id: x.id, template: x.template, data: x.data, status: x.status, trialEnd: x.trialEnd, paidUntil: x.paidUntil, paidTier: x.paidTier, updated: x.updated }, wishes };
   if (x.id === id) cachePut(k, JSON.stringify(o), CARD_CACHE);
+  o.x = x;   // cả dòng, chỉ dùng trong lượt này, không vào bộ nhớ tạm
   return o;
 }
 
@@ -694,9 +743,11 @@ function pick(name, key, val) {
 /* đếm số dòng (hoặc cộng cột cong) theo mã thiệp */
 function sumBy(name, cong) {
   const sh = sheet(name), h = COLS[name], n = sh.getLastRow() - 1, o = {}; if (n < 1) return o;
-  const a = sh.getRange(2, 1, n, 1).getValues(), b = cong ? sh.getRange(2, h.indexOf(cong) + 1, n, 1).getValues() : null;
+  const a = sh.getRange(2, h.indexOf('cardId') + 1, n, 1).getValues(), b = cong ? sh.getRange(2, h.indexOf(cong) + 1, n, 1).getValues() : null;
   a.forEach((v, i) => o[v[0]] = (o[v[0]] || 0) + (b ? Number(b[i][0]) || 1 : 1)); return o;
 }
+/* số người sẽ đến theo từng thiệp */
+function comingBy() { const sh = sheet('RSVP'), n = sh.getLastRow() - 1, o = {}; if (n < 1) return o; sh.getRange(2, 1, n, 4).getValues().forEach(r => { if (r[2] === 'Có') o[r[0]] = (o[r[0]] || 0) + Math.max(1, parseInt(r[3], 10) || 1); }); return o; }
 /* xoá nhiều dòng, dòng liền nhau xoá một lần, từ dưới lên */
 function dropRows(name, rs) {
   const sh = sheet(name); rs = rs.slice().sort((a, b) => b - a);
