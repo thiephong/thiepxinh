@@ -740,6 +740,8 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     }
   };
 
+  /* màn mở hiện trước: ảnh của bìa tải ưu tiên, ảnh bên dưới nhường đường truyền */
+  const uuTien = (h, muc) => String(h).replace(/<img (?![^>]*fetchpriority)/g, `<img fetchpriority="${muc}" `);
   TX.doc = function (tid, data, opts = {}) {
     const t = TX.map[tid] || TX.map[(TX.list[0] || {}).id];
     if (!t) throw new Error("Chưa tải mẫu " + tid + ", hãy gọi TX.load trước");
@@ -784,9 +786,9 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">
 <style>${BASE_CSS}\n${t.palette ? ":root{" + Object.entries(t.palette).map(([k, v]) => `--${k}:${v}`).join(";") + "}" : ""}\n${t.anim && window.TXA_SRC ? TXA_SRC.css : ""}\n${t.css}</style></head>
 <body class="${o.mode === "thumb" ? "thumb" : ""}${d.sd.countdown === false ? " nocd" : ""}">
-${t.cover ? t.cover(ctx) : ""}
+${t.cover ? uuTien(t.cover(ctx), "high") : ""}
 ${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>`}
-<main class="page">${body}</main>
+<main class="page">${o.cover && t.cover ? uuTien(body, "low") : body}</main>
 ${o.mode === "thumb" ? "" : modals(d)}
 ${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
 ${d.music && o.mode !== "thumb" && !o.silent ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
