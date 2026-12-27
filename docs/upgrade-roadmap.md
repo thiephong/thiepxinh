@@ -140,3 +140,10 @@ Khoá `service_role` chỉ nằm trong Edge Functions. Bảng nào cũng bật R
 - Giá và danh sách Cao cấp trong `config.js`, `Code.gs` giờ là giá trị gốc; bản lưu trong `Settings` được ưu tiên.
 - Khách bấm "Tôi đã chuyển khoản" thì có đơn chờ, admin xác nhận mới mở thiệp. Có hoàn tác.
 - Chưa làm: gói Free/Premium/Pro, thanh toán tự động, sửa toàn bộ nội dung trang chủ, gửi email báo đơn (cần thêm quyền Google).
+
+## Đợt 6b (nhánh `bao-mat-2`, máy chủ phiên bản 13)
+
+- Máy chủ bỏ những mục chủ thiệp đang ẩn khỏi dữ liệu gửi khách (`bocMucAn`), giới hạn số tệp tải lên, dọn tệp của thiệp đã xoá hẳn trong lịch hằng đêm (trang tính `Files`).
+- Mẫu tự do: `TXC.theoMuc` áp công tắc ẩn/hiện và tự thêm khối lời chúc, chuyện tình yêu, buổi tiệc khác, trang phục.
+- Trang chủ sửa được trong trang quản trị: thẻ nào có `data-nd` trong `index.html` là sửa được.
+- Kiểm thử mới: `muc_an_test.py`, `nhanh_test.py`.

@@ -153,12 +153,12 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m4"></script>
-<script src="assets/engine.js?v=k2"></script>
+<script src="assets/api.js?v=m6"></script>
+<script src="assets/engine.js?v=m5"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
-<script src="assets/canvas.js?v=g3"></script>
-<script src="assets/danh-muc.js?v=0dac2a68"></script>
+<script src="assets/canvas.js?v=m5"></script>
+<script src="assets/danh-muc.js?v=bff89af4"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
 <script src="assets/app.js?v=m4"></script>
 <script>
@@ -279,11 +279,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (!get(pre)) return;
     if (!url) { const p = get(pre); delete p.lat; delete p.lng; if (st) st.textContent = ""; changed(); return; }
     if (st) st.textContent = "Đang tìm vị trí…";
-    let c = null;
-    try { c = await API.mapCoords(url); } catch (er) { c = null; }
+    let c = null, dn = false;
+    try { c = await API.mapCoords(url); } catch (er) { c = null; dn = er.code === "AUTH"; }
     const p = get(pre); if (!p) return;
     if (c) { p.lat = c.lat; p.lng = c.lng; if (st) st.textContent = "✓ Đã có vị trí trên bản đồ"; }
-    else { delete p.lat; delete p.lng; if (st) st.textContent = "Chưa đọc được vị trí từ link này, thiệp sẽ tìm theo địa chỉ"; }
+    else { delete p.lat; delete p.lng; if (st) st.textContent = dn ? "Đăng nhập rồi dán lại link để ghim đúng vị trí, tạm thời thiệp tìm theo địa chỉ" : "Chưa đọc được vị trí từ link này, thiệp sẽ tìm theo địa chỉ"; }
     changed();
   }
 

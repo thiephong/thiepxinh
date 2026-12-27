@@ -89,6 +89,7 @@ body{background:#eeeeee;font-family:var(--serif)}
 .gb .count{display:flex;gap:10px;margin:0;max-width:none;height:100%}
 .gb .count div{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:10px;background:${OL};color:#fff;padding:0}
 .gb .count b{font:500 20px/1.2 Lora,serif;color:#fff}.gb .count span{font:400 14.6px Lora,serif;color:#fff;text-transform:none;letter-spacing:0}
+.gl-wish{text-align:center}.gl-wish h2{margin:0 0 14px;font:400 34px/1.3 "Great Vibes",cursive;color:${OL}}.gl-wish .wish-list{height:270px;margin:0 0 20px}.gl-wish .wish-list.it{height:auto;max-height:270px;overflow:hidden}.gl-wish .wish{background:none;border:0;border-top:1px solid rgba(95,117,64,.3);border-radius:0;padding:14px 2px}.gl-wish .wish b{color:${OL};font:600 16px Lora,serif}.gl-wish .wish p{color:#2b2b2b;opacity:1;font-size:15px;line-height:1.5}
 /* thanh công cụ nổi */
 .gl-bar{position:fixed;z-index:55;display:flex;gap:6px;left:50%;bottom:14px;transform:translateX(calc(-50% - 30px));flex-direction:row;padding:5px;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(0,0,0,.15)}
 .gl-bar button,.gl-bar a{box-shadow:none!important;background:transparent!important}
@@ -137,11 +138,14 @@ body{background:#eeeeee;font-family:var(--serif)}
       /* ===== thơ + gia đình ===== */
       E.push(box(680, 0, 430, 66.2, `<p style="font:400 22.36px/1.5 'Pinyon Script',cursive;color:${OL};text-align:center">"Hôn nhân là chuyện cả đời,<br>Yêu người vừa ý, cưới người mình thương..."</p>`, "", an("up")));
       [[a, 0, "right"], [b, 215, "left"]].forEach(([p, x, dir]) => {
+        const gd = d.show.family !== false, yn = gd ? 0 : -104;   /* ẩn gia đình: tên hai người dời vào giữa khoảng */
+        if (gd) {
         E.push(box(776.3, x, 215, 23.2, `<p class="t b up dk" style="font-size:14.62px">${lab(p)}</p>`, "", an(dir)));
         E.push(box(800.2, x, 215, 0, `<p class="t up dk" style="font-size:${co(13.76, 21, p.father, p.mother)}px">${e(p.father)}<br>${e(p.mother)}</p>`, "", an(dir)));
         E.push(box(845, x, 215, 0, `<p class="t dk" style="font-size:13.76px;padding:0 10px">${e(p.addr)}</p>`, "", an(dir)));
-        E.push(box(962.5, x, 215, 23.2, `<p class="t b up dk" style="font-size:14.62px">${role(p)}</p>`, "", an(dir)));
-        E.push(box(986, x, 215, 37.8, `<p style="font:400 31.82px/1.2 'Great Vibes',cursive;color:${INK};text-align:center">${e(p.short)}</p>`, "", an("up")));
+        }
+        E.push(box(962.5 + yn, x, 215, 23.2, `<p class="t b up dk" style="font-size:14.62px">${role(p)}</p>`, "", an(dir)));
+        E.push(box(986 + yn, x, 215, 37.8, `<p style="font:400 31.82px/1.2 'Great Vibes',cursive;color:${INK};text-align:center">${e(p.short)}</p>`, "", an("up")));
       });
       E.push(box(870, 179, 72.2, 80, A.pimg(PK, "heart"), "pulse", an("fade"), "--pd:1.5s"));
       /* ===== khối olive 2 ảnh ===== */
@@ -193,15 +197,18 @@ body{background:#eeeeee;font-family:var(--serif)}
         if (d.rsvp.mode === "inline") E.push(box(Y(4320), 23.5, 382.7, 0, sec.rsvp(d)));
         else E.push(box(Y(4355), 0, 430, 0, `<div style="text-align:center"><p class="rs-k">R.S.V.P.</p><p class="rs-t" style="margin:6px 0 16px">Xác nhận tham dự</p><button class="rs-b" type="button" data-open="rsvp">${heart}Gửi xác nhận</button></div>`));
       }
+      /* ===== lời chúc ===== */
+      const inl = d.show.rsvp && d.rsvp.mode === "inline" ? 330 + (d.rsvp.questions || []).filter(Boolean).length * 78 : 0, LC = (d.show.wishes ? 480 : 0) + inl;
+      if (d.show.wishes) E.push(box(Y(4529 + inl), 28, 374, 0, `<div class="gl-wish"><h2>Lời chúc của mọi người</h2><div class="wish-list"><div class="wish-roll" id="roll"></div></div><button class="rs-b" type="button" data-open="wishM">Gửi lời chúc</button></div>`, "", an("up")));
       /* ===== đếm ngược ===== */
-      E.push(box(Y(4529), 0, 430, 72.2, `<p style="font:400 48.16px/1.5 'Monsieur La Doulaise',cursive;color:${OL};text-align:center">Countdown</p>`, "", an("zoom")));
-      E.push(box(Y(4609), 39.6, 350.5, 79.5, H.count()));
+      E.push(box(Y(4529 + LC), 0, 430, 72.2, `<p style="font:400 48.16px/1.5 'Monsieur La Doulaise',cursive;color:${OL};text-align:center">Countdown</p>`, "", an("zoom")));
+      E.push(box(Y(4609 + LC), 39.6, 350.5, 79.5, H.count()));
       /* ===== cảm ơn ===== */
-      E.push(box(Y(4721.7), 0, 430, 312.9, H.ph(d.photos.foot || pic(6), "Ảnh cưới"), "ft"));
-      E.push(box(Y(4820), 0, 430, 215, "", "grad"));
-      E.push(box(Y(4835.5), 0, 430, 54.2, `<p style="font:400 36.12px/1.5 'Monsieur La Doulaise',cursive;color:#fff;text-align:center">Thank you</p>`, "", an("up")));
-      E.push(box(Y(4894.5), 12.5, 405.1, 84.3, `<p class="t w" style="font-size:13.76px">${e(d.thanks || "")}</p>`, "", an("up")));
-      const Htot = Y(5035.3);
+      E.push(box(Y(4721.7 + LC), 0, 430, 312.9, H.ph(d.photos.foot || pic(6), "Ảnh cưới"), "ft"));
+      E.push(box(Y(4820 + LC), 0, 430, 215, "", "grad"));
+      E.push(box(Y(4835.5 + LC), 0, 430, 54.2, `<p style="font:400 36.12px/1.5 'Monsieur La Doulaise',cursive;color:#fff;text-align:center">Thank you</p>`, "", an("up")));
+      E.push(box(Y(4894.5 + LC), 12.5, 405.1, 84.3, `<p class="t w" style="font-size:13.76px">${e(d.thanks || "")}</p>`, "", an("up")));
+      const Htot = Y(5035.3 + LC);
       const I = {
         wish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`,
         gift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>`,

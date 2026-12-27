@@ -2,7 +2,7 @@
 (function () {
   const e = U.esc, $ = (s, r) => (r || document).querySelector(s), than = $("#than");
   App.header("qt");
-  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["nhac", "Nhạc"], ["nk", "Nhật ký"]];
+  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["trang", "Trang chủ"], ["nhac", "Nhạc"], ["nk", "Nhật ký"]];
   const LOAI = { moi: "Kích hoạt", nang: "Nâng hạng", giahan: "Gia hạn" }, HANG = t => t === "premium" ? "Cao cấp" : "Tiêu chuẩn";
   const so = n => (n || 0).toLocaleString("vi-VN"), ngay = (t, gio) => t ? new Date(t).toLocaleString("vi-VN", gio ? { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -24,12 +24,12 @@
   }
   const daSua = () => sua && JSON.stringify(sua) !== banDau;
   function chuyen(k) {
-    if (daSua()) { const d = App.dialog(`<h3>Bỏ phần chưa lưu?</h3><p style="margin-top:8px">Giá hoặc mẫu bạn vừa đổi chưa được lưu.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Ở lại</button><button class="btn danger" type="button" id="ok">Bỏ và chuyển mục</button></div>`); $("#ok", d).onclick = () => { App.close(d); sua = null; chuyen(k); }; return; }
+    if (daSua()) { const d = App.dialog(`<h3>Bỏ phần chưa lưu?</h3><p style="margin-top:8px">Những gì bạn vừa đổi chưa được lưu.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Ở lại</button><button class="btn danger" type="button" id="ok">Bỏ và chuyển mục</button></div>`); $("#ok", d).onclick = () => { App.close(d); sua = null; chuyen(k); }; return; }
     sua = null; muc = k; tim = loc = ""; try { history.replaceState(null, "", "#" + k); } catch (er) {} ve();
   }
   addEventListener("beforeunload", ev => { if (daSua()) { ev.preventDefault(); ev.returnValue = ""; } });
 
-  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, nhac: veNhac, nk: veNk };
+  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, trang: veTrang, nhac: veNhac, nk: veNk };
   async function ve() {
     const m = ++luot;
     document.querySelectorAll(".muc [data-k]").forEach(b => { b.setAttribute("aria-selected", b.dataset.k === muc); if (b.dataset.k === muc) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
@@ -125,16 +125,16 @@
   /* ---------- mẫu và giá ---------- */
   async function veMau(con) {
     const c = await API.cauHinh(1); if (!con()) return; if (!c) { const er = new Error(); throw er; }
-    const ds = TX_DM.filter(t => !t.an); sua = { price: c.price, pricePremium: c.pricePremium, premium: c.premium.slice().sort(), an: c.an.slice().sort(), noiBat: (c.noiBat || APP.NOI_BAT || []).slice(), thongBao: c.thongBao || "" }; banDau = JSON.stringify(sua);
+    const ds = TX_DM.filter(t => !t.an); sua = { price: c.price, pricePremium: c.pricePremium, premium: c.premium.slice().sort(), an: c.an.slice().sort(), noiBat: (c.noiBat || APP.NOI_BAT || []).slice() }; banDau = JSON.stringify(sua);
     O().innerHTML = `<h2>Giá</h2><p class="gc">Đổi giá có hiệu lực với lần kích hoạt sau. Khách đang mở trang có thể còn thấy giá cũ trong khoảng 5 phút.</p>
-      <div class="o"><label>Tiêu chuẩn (đồng)<input id="g1" inputmode="numeric" value="${so(sua.price)}"></label><label>Cao cấp (đồng)<input id="g2" inputmode="numeric" value="${so(sua.pricePremium)}"></label><label class="dai">Dòng thông báo đầu trang chủ, để trống thì không hiện<input id="tb" maxlength="160" value="${e(sua.thongBao)}" placeholder="Ví dụ: Tết này vẫn kích hoạt thiệp bình thường"></label></div>
+      <div class="o"><label>Tiêu chuẩn (đồng)<input id="g1" inputmode="numeric" value="${so(sua.price)}"></label><label>Cao cấp (đồng)<input id="g2" inputmode="numeric" value="${so(sua.pricePremium)}"></label></div>
       <h2>${ds.length} mẫu thiệp</h2><p class="gc">Bỏ chọn “Đang bán” thì mẫu biến khỏi trang chủ, thiệp khách đã làm bằng mẫu đó vẫn chạy bình thường. Khách đã kích hoạt không bị ảnh hưởng khi bạn đổi hạng.</p>
       <div class="ds" id="dm" style="margin-top:14px">${ds.map(t => `<div class="mau${sua.an.includes(t.id) ? " an" : ""}" data-m="${e(t.id)}"><img src="assets/thumb/${e(t.id)}-c.webp" alt="" loading="lazy" width="52" height="68"><div><b>${e(t.name)}</b><small>${e(t.tags.slice(0, 3).join(", "))}</small></div><div class="chn">${[["ban", "Đang bán", !sua.an.includes(t.id)], ["premium", "Cao cấp", sua.premium.includes(t.id)], ["noiBat", "Nổi bật", sua.noiBat.includes(t.id)]].map(([k, n, on]) => `<label><input type="checkbox" data-k="${k}"${on ? " checked" : ""} aria-label="${n}: ${e(t.name)}">${n}</label>`).join("")}</div></div>`).join("")}</div>
       <div class="luu"><span id="tt" role="status">Chưa có thay đổi</span><button class="btn primary" type="button" id="luu" disabled>Lưu thay đổi</button></div>`;
     const kt = () => { const x = daSua(); $("#luu").disabled = !x; $("#tt").textContent = x ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"; }, tien = i => parseInt(i.value.replace(/\D/g, ""), 10) || 0;
     const bat = (k, id, on) => { sua[k] = on ? sua[k].concat(id) : sua[k].filter(x => x !== id); if (k !== "noiBat") sua[k].sort(); };
     O().oninput = ev => {
-      const x = ev.target; if (x.id === "g1") sua.price = tien(x); if (x.id === "g2") sua.pricePremium = tien(x); if (x.id === "tb") sua.thongBao = x.value.trim();
+      const x = ev.target; if (x.id === "g1") sua.price = tien(x); if (x.id === "g2") sua.pricePremium = tien(x);
       if (x.dataset.k) { const r = x.closest("[data-m]"), id = r.dataset.m; if (x.dataset.k === "ban") { bat("an", id, !x.checked); r.classList.toggle("an", !x.checked); } else bat(x.dataset.k, id, x.checked); }
       kt();
     };
@@ -143,6 +143,32 @@
       const b = ev.currentTarget; if (ds.every(t => sua.an.includes(t.id))) return U.toast("Phải còn ít nhất một mẫu đang bán"); b.disabled = true; $("#tt").textContent = "Đang lưu…";
       try { await API.ad("Conf", { conf: sua, ban: c.ban || 0 }); sua = null; delete D.Log; delete D.Cards; U.toast("Đã lưu"); await ve(); } catch (er) { kt(); U.toast(loi(er)); }
     };
+  }
+
+  /* ---------- trang chủ ----------
+     Danh sách mục lấy thẳng từ index.html (các thẻ có data-nd), nên trang chủ đổi thì ở đây tự có theo */
+  async function veTrang(con) {
+    const [c, html] = await Promise.all([API.cauHinh(1), fetch("index.html?x=" + Date.now()).then(r => { if (!r.ok) throw new Error(); return r.text(); })]); if (!con()) return; if (!c) throw new Error();
+    const M = [...new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-nd]")].map(x => ({ k: x.dataset.nd, ten: x.dataset.ten, dai: +x.dataset.dai, anh: x.tagName === "IMG", goc: x.tagName === "IMG" ? x.getAttribute("src") : x.textContent.trim() }));
+    sua = { trang: Object.assign({}, c.trang), hoi: (c.hoi || []).map(x => x.slice()), thongBao: c.thongBao || "" }; banDau = JSON.stringify(sua);
+    const kt = () => { const x = daSua(); $("#luu").disabled = !x; $("#tt").textContent = x ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"; };
+    const muc = m => m.anh ? `<div class="nd" data-k="${e(m.k)}"><b>${e(m.ten)}</b><div class="nda"><img src="${e(sua.trang[m.k] || m.goc)}" alt="" width="96" height="128"><div><label class="btn sm">Đổi ảnh<input type="file" accept="image/*" hidden></label><button class="btn sm" type="button" data-goc${sua.trang[m.k] ? "" : " hidden"}>Về ảnh gốc</button></div></div></div>`
+      : `<div class="nd" data-k="${e(m.k)}"><label for="nd-${e(m.k)}">${e(m.ten)}</label><textarea id="nd-${e(m.k)}" rows="${m.dai > 100 ? 3 : 1}" maxlength="${m.dai}">${e(sua.trang[m.k] || m.goc)}</textarea><button type="button" class="vg" data-goc${sua.trang[m.k] ? "" : " hidden"}>Về chữ gốc</button></div>`;
+    const cau = () => { $("#cau").innerHTML = sua.hoi.map((x, i) => `<div class="nd" data-i="${i}"><label>Câu hỏi<textarea rows="1" maxlength="120" data-h="0">${e(x[0])}</textarea></label><label>Trả lời<textarea rows="3" maxlength="600" data-h="1">${e(x[1])}</textarea></label><button type="button" class="vg" data-bo>Bỏ câu này</button></div>`).join(""); $("#themcau").hidden = sua.hoi.length >= 12; };
+    O().innerHTML = `<h2>Dòng thông báo</h2><p class="gc">Hiện trên cùng trang chủ. Để trống thì ẩn.</p><div class="nd"><textarea id="tb" rows="1" maxlength="160" aria-label="Dòng thông báo" placeholder="Ví dụ: Tết này vẫn kích hoạt thiệp bình thường">${e(sua.thongBao)}</textarea></div>
+      <h2>Chữ và ảnh</h2><p class="gc">Khách thấy bản mới trong khoảng 5 phút sau khi lưu. <a href="index.html" target="_blank" rel="noopener">Mở trang chủ</a></p><div id="nds">${M.map(muc).join("")}</div>
+      <h2>Câu hỏi thường gặp thêm</h2><p class="gc">Xếp sau các câu có sẵn. Câu chưa đủ cả hỏi và trả lời thì không lưu.</p><div id="cau"></div><button class="btn sm" type="button" id="themcau" style="margin-top:14px">Thêm câu hỏi</button>
+      <div class="luu"><span id="tt" role="status">Chưa có thay đổi</span><button class="btn primary" type="button" id="luu" disabled>Lưu thay đổi</button></div>`;
+    cau();
+    const dat = (r, m, v) => { if (v && v !== m.goc) sua.trang[m.k] = v; else delete sua.trang[m.k]; $("[data-goc]", r).hidden = !sua.trang[m.k]; kt(); }, cua = x => { const r = x.closest("[data-k]"); return r && [r, M.find(m => m.k === r.dataset.k)]; };
+    O().oninput = ev => { const x = ev.target; if (x.id === "tb") { sua.thongBao = x.value.trim(); return kt(); } if (x.dataset.h) { sua.hoi[x.closest("[data-i]").dataset.i][+x.dataset.h] = x.value; return kt(); } const p = x.tagName === "TEXTAREA" && cua(x); if (p) dat(p[0], p[1], x.value.trim()); };
+    O().onclick = ev => {
+      const x = ev.target; if (x.id === "themcau") { sua.hoi.push(["", ""]); cau(); $("#cau .nd:last-child textarea").focus(); return kt(); }
+      if (x.closest("[data-bo]")) { sua.hoi.splice(+x.closest("[data-i]").dataset.i, 1); cau(); return kt(); }
+      if (x.closest("[data-goc]")) { const [r, m] = cua(x); if (m.anh) $("img", r).src = m.goc; else $("textarea", r).value = m.goc; dat(r, m, ""); }
+    };
+    $("#nds").onchange = async ev => { const x = ev.target; if (x.type !== "file" || !x.files[0]) return; const [r, m] = cua(x); U.toast("Đang tải ảnh lên…"); try { const u = await API.upload(x.files[0]); $("img", r).src = u; dat(r, m, u); U.toast("Đã tải ảnh, bấm Lưu thay đổi để đưa lên trang chủ"); } catch (er) { U.toast(loi(er)); } x.value = ""; };
+    $("#luu").onclick = async ev => { const b = ev.currentTarget; b.disabled = true; $("#tt").textContent = "Đang lưu…"; try { await API.ad("Conf", { conf: sua, ban: c.ban || 0 }); sua = null; delete D.Log; U.toast("Đã lưu"); await ve(); } catch (er) { kt(); U.toast(loi(er)); } };
   }
 
   /* ---------- nhạc ---------- */

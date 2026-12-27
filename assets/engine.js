@@ -751,7 +751,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
     const guestLine = o.guest ? `<p class="guest">${e(d.invite || "Thân mời")} <b>${e(o.guest)}</b></p>` : "";
     const ctx = { e, H, d, o, guestLine, sec, A: window.TXL };
-    o.gallery = t.anim && t.anim.gallery; o.giftEnv = t.anim && t.anim.giftEnv;
+    o.tid = tid; o.gallery = t.anim && t.anim.gallery; o.giftEnv = t.anim && t.anim.giftEnv;
     const S = d.show;
     if (t.order) {
       /* mẫu tự khai báo thứ tự section; section riêng của mẫu ghi đè section chung */

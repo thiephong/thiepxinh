@@ -226,6 +226,95 @@
       + `<i class="cv-mep" aria-hidden="true" style="${e(st(TXC.mep(kind, i), H, 1 - H))}"></i>`;
   };
 
+  /* ---------- công tắc ẩn/hiện của chủ thiệp và các khối bổ sung ----------
+     Mẫu thiết kế tự do đặt từng lớp cố định nên không tự biết mục nào đang tắt. Trước khi dựng, TXC.theoMuc trả về bản thiết kế đã:
+     - bỏ hẳn mục đang tắt (nhận ra mục qua dữ liệu và nút nằm trong nó), hoặc bỏ riêng phần đó rồi khép khoảng trống;
+     - thêm khối lời chúc, chuyện tình yêu, buổi tiệc khác, trang phục nếu mẫu chưa có chỗ cho chúng. Khối lấy màu và chữ của chính mẫu. */
+  const la = (L, k) => L.type === "widget" && L.props.kind === k, nut = (L, a) => la(L, "button") && (L.props.action || "rsvp") === a, FAM = /^(groom|bride|first|second)\.(father|mother|addr)$/;
+  /* khép khoảng trống [y0, y1] của một mục, chừa lại phần đang có lớp nội dung khác */
+  const khep = (s, ls, y0, y1) => {
+    const nd = ls.filter(L => L.anchor !== "bottom" && (L.type === "text" || L.type === "widget" || L.type === "image")).map(L => [L.y, L.y + L.h]).filter(x => x[1] > y0 + 6 && x[0] < y1 - 6).sort((a, b) => a[0] - b[0]);
+    let best = [0, 0], c = y0; nd.concat([[y1, y1]]).forEach(([a, b]) => { if (Math.min(a, y1) - c > best[1] - best[0]) best = [c, Math.min(a, y1)]; c = Math.max(c, b); });
+    const [a, b] = best, k = b - a - 12; if (k < 30) return;
+    ls.forEach(L => { if (L.anchor === "bottom") return; if (L.y >= b - 14) L.y -= k; else if (L.y <= a + 4 && L.y + L.h >= b - 4) { if (L.h - k > 60 && (L.type === "shape" || (L.props || {}).fit === "fill" || (L.props || {}).fit === "cover" || L.type === "image")) L.h -= k; } else if (L.y + L.h / 2 > (a + b) / 2 && L.y > a) L.y = Math.max(a, L.y - k); });
+    s.h -= k;
+  };
+  TXC.theoMuc = (design, ctx) => {
+    const d = ctx.d, S = d.show || {}, tat = k => S[k] === false, G = !tat("gift") && (d.banks || []).some(b => b.num), ra = [], lop = {};
+    design.layers.forEach(L => { (lop[L.sec] = lop[L.sec] || []).push(L); });
+    const doi = tat("family") || tat("couple") || tat("timeline") || tat("note") || tat("rsvp") || tat("wishes") || tat("album") || tat("sd") || tat("events") || tat("thanks") || !G;
+    const co = {};   /* mục mẫu đã có sẵn chỗ */
+    design.sections.forEach(s0 => {
+      if (s0.hidden) return;
+      let ls = (lop[s0.id] || []).filter(L => !L.hidden), s = s0; const b = ls.map(L => L.bind).filter(Boolean), W = k => ls.some(L => la(L, k)), N = a => ls.some(L => nut(L, a));
+      (s.widgets || []).forEach(k => co[k] = s.id); if (W("dress")) co.dress = s.id; if (W("map") || b.includes("venue")) co.venue = s.id; if (b.some(x => FAM.test(x))) co.fam = s.id; if (N("rsvp")) co.rsvpAt = s.id; if (W("giftbox") || N("giftM")) co.gift = s.id; if (W("calendar")) co.cal = co.cal || s.id;
+      if (s === design.sections[0]) { ra.push([s, tat("note") ? ls.filter(L => L.bind !== "coverNote") : ls]); return; }
+      if (s.type === "flow" || !doi) { ra.push([s, ls]); return; }
+      const fam = b.some(x => FAM.test(x)), cap = b.includes("photo.groom") || b.includes("photo.bride"), chiAnh = b.length && b.every(x => /^(album\.|photo\.|(groom|bride|first|second)\.(short|full)$)/.test(x)) && b.some(x => /^album/.test(x)) && !ls.some(L => L.type === "widget");
+      /* cả mục chỉ nói về thứ đang tắt */
+      if (N("rsvp") ? tat("rsvp") : (W("giftbox") || N("giftM")) && !G) return;
+      if (chiAnh && tat("album")) return;
+      if (b.includes("thanks") && tat("thanks")) return;
+      if (W("schedule") && !b.includes("venue") && !W("calendar") && tat("timeline") && !(W("dress") && S.dress && (d.dress || []).length)) return;
+      if (W("map") && !W("calendar") && tat("events")) return;
+      if (W("calendar") && !W("map") && !b.includes("venue") && tat("sd")) return;
+      if (b.includes("coverNote") && tat("note") && !fam && !b.includes("guestName") && !b.includes("intro")) return;
+      if (fam && tat("family") && !b.includes("coverNote") && !b.includes("intro") && (!cap || tat("couple"))) return;
+      if (cap && !fam && tat("couple") && !b.some(x => /^(album|photo\.cover|date|venue)/.test(x))) return;
+      /* còn lại: bỏ riêng phần đang tắt */
+      const bo = new Set(), khoang = [];
+      const gom = (xs, tren) => { if (!xs.length) return; const x0 = Math.min(...xs.map(L => L.x)), x1 = Math.max(...xs.map(L => L.x + L.w)), y0 = Math.min(...xs.map(L => L.y)), y1 = Math.max(...xs.map(L => L.y + L.h));
+        let t = y0; ls.forEach(L => { if (L.bind || L.anchor === "bottom" || bo.has(L) || !(L.type === "text" || (L.type === "shape" && L.h <= 14) || (L.type === "deco" && L.h <= 50))) return; const m = L.y + L.h / 2; if (m > y0 - tren && m < y1 && L.y < y1 && L.x < x1 - 4 && L.x + L.w > x0 + 4 && L.w < 420) { bo.add(L); if (L.type === "text") t = Math.min(t, L.y); } });
+        xs.forEach(L => bo.add(L)); khoang.push([t, y1]); };
+      if (fam && tat("family")) { const f = ls.filter(L => FAM.test(L.bind || "")); ["groom", "bride"].forEach(k => gom(f.filter(L => L.bind.startsWith(k)), 46)); }
+      /* ảnh chân dung hai người: bỏ ảnh, khung quanh ảnh và tên nằm sát dưới ảnh */
+      if (cap && tat("couple")) ls.filter(L => /^photo\.(groom|bride)$/.test(L.bind || "")).forEach(P => {
+        ls.forEach(L => { if (bo.has(L) || L === P || L.anchor === "bottom") return; const cx = L.x + L.w / 2, cy = L.y + L.h / 2, m = P.w * .14, o = cx > P.x - m && cx < P.x + P.w + m;
+          if (/^(groom|bride|first|second)\.(short|full)$/.test(L.bind || "") ? o && cy > P.y && cy < P.y + P.h + 60 : !L.bind && L.type !== "widget" && o && cy > P.y - m && cy < P.y + P.h + m && L.w <= P.w * 1.6 && L.h <= P.h * 1.6) bo.add(L); });
+        bo.add(P); khoang.push([P.y, P.y + P.h]); });
+      if (b.includes("coverNote") && tat("note")) gom(ls.filter(L => L.bind === "coverNote"), 0);
+      if (tat("timeline")) gom(ls.filter(L => la(L, "schedule")), 84);
+      if (tat("wishes")) ls.filter(L => nut(L, "wishM")).forEach(L => bo.add(L));
+      if (!G) ls.filter(L => nut(L, "giftM")).forEach(L => bo.add(L));
+      if (bo.size) {
+        /* tấm nền (thẻ, khung giấy) chỉ ôm phần vừa bỏ thì bỏ theo; đường kẻ nằm trong khoảng trống cũng vậy */
+        const nd = L => L.type === "text" || L.type === "widget" || L.bind, trong = (L, C) => { const x = L.x + L.w / 2, y = L.y + L.h / 2; return x > C.x && x < C.x + C.w && y > C.y && y < C.y + C.h; };
+        ls.filter(C => !nd(C) && !bo.has(C) && C.anchor !== "bottom" && C.h >= 60 && C.w >= 60 && C.h < (s0.h || 600) * .8).forEach(C => { const x = ls.filter(L => nd(L) && trong(L, C)); if (x.length && x.every(L => bo.has(L))) { bo.add(C); khoang.push([C.y, C.y + C.h]); } });
+        ls.forEach(L => { if (!nd(L) && !bo.has(L) && L.type === "shape" && Math.min(L.w, L.h) <= 16 && khoang.some(k => Math.min(L.y + L.h, k[1]) - Math.max(L.y, k[0]) > L.h * .6)) bo.add(L); });
+        if (!ls.some(L => !bo.has(L) && (L.bind || L.type === "widget"))) return;   /* chỉ còn mỗi tiêu đề */
+        s = Object.assign({}, s0); ls = ls.filter(L => !bo.has(L)).map(L => Object.assign({}, L));
+        const kh = khoang.sort((x, y) => x[0] - y[0]).reduce((m, x) => { const t = m[m.length - 1]; if (t && x[0] <= t[1] + 4) t[1] = Math.max(t[1], x[1]); else m.push(x.slice()); return m; }, []);
+        kh.reverse().forEach(k => khep(s, ls, k[0], k[1]));
+      }
+      ra.push([s, ls]);
+    });
+    /* khối bổ sung. Dữ liệu mẫu còn nguyên thì không tính là khách đã nhập */
+    if (ctx.o.mode !== "thumb") {
+      const M = window.TX && TX.sample ? TX.sample() : {}, giong = (x, y) => JSON.stringify(x) === JSON.stringify(y), i = k => ra.findIndex(x => x[0].id === k), them = (sau, k) => { const at = i(sau); ra.splice(at < 0 ? ra.length - 1 : at + 1, 0, [{ id: "x-" + k, type: "flow", widgets: ["x-" + k], bg: { color: ((design.page || {}).theme || {}).bg || "#fff" }, pad: [0, 0] }, []]); };
+      const ev = TXC.tiecKhac(d);
+      if (!co.wishes && !tat("wishes")) them(co.rsvpAt && i(co.rsvpAt) >= 0 ? co.rsvpAt : co.gift || co.venue, "wishes");
+      if (!co.dress && S.dress && (d.dress || []).length) them(co.venue, "dress");
+      if (co.venue && !(design.sections.find(s => s.id === co.venue) || {}).widgets && !tat("events") && ev.length) them(co.venue, "events");
+      if (!co.story && !tat("story") && (d.story || []).some(x => x.title || x.text) && !giong(d.story, M.story)) them(co.fam && i(co.fam) >= 0 ? co.fam : design.sections[0].id, "story");
+    }
+    return Object.assign({}, design, { sections: ra.map(x => x[0]), layers: [].concat((lop.cover || []), ...ra.map(x => x[1])) });
+  };
+  /* các buổi tiệc ngoài buổi chính, bỏ những buổi còn nguyên chữ mẫu */
+  TXC.tiecKhac = d => { const m = mainEv(d), M = ((window.TX && TX.sample ? TX.sample() : {}).events || []).map(x => x.venue + "|" + x.address); return (d.events || []).filter(x => x !== m && (x.venue || x.address) && !M.includes((x.venue || "") + "|" + (x.address || ""))); };
+  const LOI = { "trang-doi": "Bạn đọc viết", "vang-bo": "Nhắn hai đứa", "buu-anh": "Thư gửi về", "rap-cu": "Lời khán giả", "bang-tinh": "Lời chúc", "nen-trang": "Thắp một lời chúc", "lanh-o-liu": "Lời chúc thêu tay", "hong-nhung": "Những lá thư gửi về", "man-nhung": "Khán giả nhắn gửi", "khu-vuon": "Gieo một lời chúc", "dang-hoa": "Lời chúc đêm hội", "vuon-o-liu": "Lời chúc bên bàn tiệc", "phong-tranh": "Sổ ghi cảm nghĩ", "phung-kim": "Lời chúc phúc", "so-dac-biet": "Thư bạn đọc", "song-hy": "Lời chúc hỷ", "giai-dieu-tim": "Lời nhắn thính giả" };
+  const KHOI = {
+    wishes: (d, h, ctx) => `${h(LOI[ctx.o.tid] || "Lời chúc của mọi người")}<div class="wish-list rv"><div class="wish-roll" id="roll"></div></div><div class="btns rv"><button class="btn solid" type="button" data-open="wishM">Gửi lời chúc</button></div>`,
+    story: (d, h, ctx) => `${h(ctx.o.tid === "hop-thu-hong" ? "Những cột mốc" : "Chuyện chúng mình")}<ol class="xt">${d.story.filter(x => x.title || x.text).map(x => `<li class="rv"><small>${e(x.when)}</small><b>${e(x.title)}</b>${x.text ? `<p>${e(x.text)}</p>` : ""}</li>`).join("")}</ol>`,
+    events: (d, h, ctx) => `${h(TXC.tiecKhac(d).length > 1 ? "Các buổi tiệc khác" : e(TXC.tiecKhac(d)[0].title || "Buổi tiệc khác"))}${TXC.tiecKhac(d).map((x, i, A) => `<div class="xe rv">${A.length > 1 ? `<b>${e(x.title)}</b>` : ""}<p class="xg">${[x.time && ctx.H.t(d, x.time), x.date && ctx.H.dm(x.date)].filter(Boolean).map(e).join(", ")}</p><p class="xv">${e(x.venue)}</p><p>${e(x.address)}</p><div class="btns"><a class="btn line" href="${e(ctx.H.mapHref(x))}" target="_blank" rel="noopener">Chỉ đường</a></div></div>`).join("")}`,
+    dress: (d, h) => `${h("Trang phục")}<div class="sw rv">${d.dress.map(c => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(c) ? c : "#ccc"}"></span>`).join("")}</div>${d.dressNote ? `<p class="xn rv">${e(d.dressNote)}</p>` : ""}`
+  };
+  const sang = c => { const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c || ""); if (!m) return null; const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1], f = i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(0) + .7152 * f(2) + .0722 * f(4); };
+  const tuongPhan = (a, b) => { const x = sang(a), y = sang(b); return x == null || y == null ? 0 : (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  /* chữ và màu nhấn của khối bổ sung phải đọc được trên nền mẫu */
+  const mauKhoi = t => { const bg = t.bg || "#ffffff", chon = (ds, min) => ds.find(c => tuongPhan(c, bg) >= min) || (sang(bg) > .3 ? "#26221c" : "#f7efe0"); return `--xi:${chon([t.ink, t["block-ink"]], 6)};--xa:${chon([t.accent, t.gold, t.hl], 4.5)}`; };
+  /* tiêu đề lấy đúng kiểu chữ tiêu đề lớn nhất ở các mục của mẫu */
+  const kieuDau = design => { const T = design.layers.filter(L => L.type === "text" && !L.bind && L.sec !== "cover" && L.sec !== design.sections[0].id && (L.props.size || 0) >= 24 && (L.props.size || 0) <= 80 && String(L.props.html || "").replace(/<[^>]+>/g, "").length > 5).sort((a, b) => b.props.size - a.props.size)[0], p = T ? T.props : {}, bg = ((design.page || {}).theme || {}).bg; return fontCss({ font: p.font || "var(--serif)", weight: p.weight || 400, color: tuongPhan(p.color, bg) >= 3.2 ? p.color : "", italic: p.italic, transform: p.transform, letterSpacing: p.letterSpacing > .06 ? .06 : p.letterSpacing, size: Math.min(46, Math.max(30, p.size || 34)), lineHeight: 1.2 }); };
+
   /* ---------- section ---------- */
   const WHEN = {
     note: d => d.show.note && d.coverNote, info: () => true, couple: d => d.show.couple, story: d => d.show.story && d.story.some(x => x.title || x.text),
@@ -235,6 +324,7 @@
   };
   TXC.widget = (k, ctx) => {
     const { sec, d, o } = ctx, f = sec[k];
+    if (/^x-/.test(k)) return `<div class="xk" style="${mauKhoi((ctx.goc || ctx.design).page.theme || {})}">${KHOI[k.slice(2)](d, t => `<h2 class="rv" style="${e(kieuDau(ctx.goc || ctx.design))}">${t}</h2>`, ctx)}</div>`;
     if (!f || (WHEN[k] && !WHEN[k](d))) return "";
     try {
       let h = f.length > 1 ? f(d, o) : f(d);
@@ -262,6 +352,7 @@
     return `<div class="cover cv-cover" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
   };
   TXC.body = (design, ctx) => {
+    ctx.goc = design; if (!ctx.o.edit) design = TXC.theoMuc(design, ctx);
     ctx.design = design;
     /* chế độ chỉnh sửa: bìa hiện như một section đầu tiên (id "cover") để kéo thả được */
     const cov = ctx.o.edit && design.cover ? `<section class="cv-sec cv-free cv-coversec" data-sid="cover" style="height:${px(design.cover.h || 760)};${e(bgCss(design.cover.bg))}">${design.layers.filter(L => L.sec === "cover").map((L, i) => TXC.layer(L, i, ctx)).join("")}</section>` : "";
@@ -285,6 +376,15 @@
 .page{max-width:none;background:transparent;box-shadow:none}
 .cv{width:${W}px;zoom:var(--k,1);margin:0 auto;position:relative;z-index:0;overflow:hidden}
 .cv-sec{position:relative;width:${W}px}
+/* khối bổ sung: lời chúc, chuyện, tiệc khác, trang phục */
+.xk{padding:64px 34px 60px;color:var(--xi);text-align:center;font-family:var(--sans)}
+.xk h2{margin:0 0 6px;color:var(--xi)}
+.xk .wish-list{margin-top:18px}.xk .wish{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 2px;text-align:left}.xk .wish-list.it .wish:first-child{border-top:0}
+.xk .wish b{color:var(--xa);font:700 17px/1.4 var(--serif)}.xk .wish p{font-size:15.5px;line-height:1.55;opacity:1;color:var(--xi)}
+.xk .btns{margin-top:24px}.xk .btn.line{color:var(--xa);border-color:var(--xa)}
+.xt{list-style:none;margin:22px 0 0;padding:0;text-align:left}.xt li{padding:18px 0;border-top:1px solid var(--line)}.xt li:first-child{border-top:0}.xt small{display:block;font:600 15px var(--serif);color:var(--xa)}.xt b{display:block;font:600 21px/1.35 var(--serif)}.xt p{margin:6px 0 0;font-size:15.5px;line-height:1.6;color:var(--xi)}
+.xe{margin-top:20px}.xe+.xe{padding-top:22px;border-top:1px solid var(--line)}.xe b{font:600 20px var(--serif)}.xe p{margin:4px 0 0;font-size:15.5px;line-height:1.5}.xe .xg{color:var(--xa);font-weight:600}.xe .xv{font:600 22px/1.3 var(--serif);margin-top:8px}.xe .btns{margin-top:16px}
+.xk .sw{margin-top:22px}.xn{margin:16px auto 0;font-size:15.5px;line-height:1.6;max-width:32ch}
 .cv-mep{position:absolute;left:0;right:0;z-index:0;pointer-events:none}
 .cv-flow>.cv-body{position:relative;z-index:5}
 .cv-l{position:absolute;box-sizing:border-box}
