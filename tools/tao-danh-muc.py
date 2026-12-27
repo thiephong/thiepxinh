@@ -8,7 +8,7 @@ Mỗi tệp mẫu có mã phiên bản tính từ nội dung nên trình duyệt
 import glob, hashlib, html, json, os, re, sys, urllib.parse as U
 from playwright.sync_api import sync_playwright
 SITE = 'https://thiephong.github.io/thiepxinh/'
-VER = 'k1'   # ?v= của các tệp dùng chung trong trang mau/*.html, khớp với index.html
+VER = 'k2'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',

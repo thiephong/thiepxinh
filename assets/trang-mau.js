@@ -8,9 +8,9 @@
   /* mỗi lúc chỉ một khung thiệp; ra khỏi màn hình thì gỡ để nhẹ máy */
   const chay = () => {
     if (f) f.remove();
-    const g = f = document.createElement("iframe"); f.title = "Thiệp mẫu " + t.name; f.onload = () => { if (g.srcdoc) g.classList.add("on"); };
+    const g = f = document.createElement("iframe"); f.title = "Thiệp mẫu " + t.name;
     K.appendChild(f); vua();
-    TX.load(id).then(() => { if (f === g) g.srcdoc = TX.doc(id, null, { mode: "preview", cover: true, guest: ten }); }, er => U.toast(er.message));
+    TX.load(id).then(() => { if (f === g) g.srcdoc = TX.doc(id, null, { mode: "preview", cover: true, guest: ten }); App.hienDuoc(g).then(() => g.classList.add("on")); }, er => U.toast(er.message));
   };
   const cat = () => { if (f) { f.remove(); f = null; } };
   new ResizeObserver(vua).observe(K);

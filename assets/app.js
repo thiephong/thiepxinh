@@ -98,6 +98,16 @@
       el.appendChild(im);
       im.src = `assets/thumb/${encodeURIComponent(tid)}-${opts && opts.cover ? "c" : "p"}.webp?v=${THUMB_V}`;
     },
+    /* Chờ khung thiệp đủ để hiện: trang đã dựng và ảnh của phần bìa đã tải. Không chờ mọi ảnh bên dưới (sự kiện load), vì mạng chậm sẽ mất nhiều giây */
+    hienDuoc(f, toiDa = 5000) {
+      const t0 = performance.now();
+      return new Promise(ok => (function xem() {
+        let d = null; try { d = f.contentDocument; } catch (er) {}
+        const co = d && d.URL === "about:srcdoc" && d.readyState !== "loading" && d.body, c = co && d.getElementById("cover");
+        const anh = co ? [...(c || d.body).querySelectorAll("img")].filter(i => i.getAttribute("src") && i.loading !== "lazy") : [];
+        if ((co && anh.every(i => i.complete)) || !f.isConnected || performance.now() - t0 > toiDa) ok(); else setTimeout(xem, 80);
+      })());
+    },
     /* Máy tính: để chuột lên thiệp thì thiệp tự mở rồi tự cuộn ngay trong khung, rời chuột thì về ảnh bìa.
        Điện thoại, máy tính bảng: ngừng cuộn thì các thiệp đang hiện rõ lần lượt tự chạy, mỗi thiệp vài giây.
        Mỗi lúc chỉ chạy MỘT thiệp, không tiếng. Máy nào từng sập khi đang chạy thì lần sau tự tắt (khoá tx_phat). */
@@ -123,10 +133,9 @@
           const f = r.f = document.createElement("iframe"), k = el.clientWidth / 390;
           f.className = "hv"; f.title = "Thiệp đang chạy thử"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
           f.style.transform = `scale(${k})`; f.style.height = Math.ceil(el.clientHeight / k) + "px";
-          const ready = new Promise(ok => f.onload = ok);
           f.srcdoc = TX.doc(el.dataset.tid, null, { mode: "preview", cover: true, silent: true }).replace("</head>", "<style>html{scrollbar-width:none;scroll-behavior:auto!important}::-webkit-scrollbar{display:none}.tx-bar,.music,.tx-play,.tx-toast{display:none!important}</style></head>");
           el.appendChild(f);
-          await Promise.race([ready, wait(6000)]); if (r.off) return;
+          await App.hienDuoc(f); if (r.off) return;
           const w = f.contentWindow, d = f.contentDocument;
           try { await Promise.race([d.fonts.ready, wait(1200)]); } catch (er) {}
           if (r.off) return;
