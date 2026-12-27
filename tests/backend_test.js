@@ -260,11 +260,36 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Đổi giá, hạng, ẩn mẫu: có hiệu lực ngay", s1.ok && call("cauHinh", {}).data.price === 120000 && call("cauHinh", {}).data.an[0] === "bang-tinh" && A("adCards").data.find(x => x.id === c2.id).can === 120000, s1);
   check("Hai người cùng sửa cấu hình: báo, không ghi đè", gui({}, 0).code === "CONFLICT");
   check("Cấu hình sai bị từ chối", !gui({ price: 5 }, s1.data.ban).ok && !gui({ price: 200000 }, s1.data.ban).ok && !gui({ premium: ["<script>"] }, s1.data.ban).ok);
+  { const b0 = s1.data.ban, t = conf => A("adConf", { conf }), r1 = A("adConf", { ban: b0, conf: { trang: { "dau.h": "Chào" }, hoi: [["Hỏi", "Đáp"], ["", "x"]] } });
+    check("Sửa trang chủ: giữ nguyên giá và mẫu, bỏ câu thiếu", r1.ok && r1.data.price === 120000 && r1.data.an[0] === "bang-tinh" && r1.data.trang["dau.h"] === "Chào" && r1.data.hoi.length === 1, r1);
+    check("Trang chủ: chặn ảnh ngoài và mục lạ", !t({ trang: { "dau.anh": "https://xau.com/a.jpg" } }).ok && !t({ trang: { "__proto__x": "a" } }).ok); check("Sửa giá không làm mất chữ trang chủ", t({ price: 120000 }).data.trang["dau.h"] === "Chào"); }
   g.update("Cards", row(), { paidTier: "standard" }); const sv = t => K("save", { v: 2, id: c.id, template: t, data: dt }); check("Mẫu bị xếp lên Cao cấp: khách cũ đang dùng vẫn sửa được, không đổi sang mẫu Cao cấp khác", sv("ngoc-trai").ok);
   /* nhạc */
   check("Nhạc: thêm, sửa, xoá, chặn link lạ", A("adMusic", { url: "https://a.vn/1.mp3", title: "Bài 1" }).data.length === 1 && A("adMusic", { url: "https://a.vn/1.mp3", title: "Bài 1b" }).data[0].title === "Bài 1b" && !A("adMusic", { url: "javascript:alert(1)", title: "x" }).ok && A("adMusic", { url: "https://a.vn/1.mp3", xoa: 1 }).data.length === 0);
   const l = A("adLog").data; check("Nhật ký ghi đủ ai làm gì", l.length > 8 && l.every(x => x.by === "vhdvip@gmail.com") && l.some(x => x.what === "Sửa mẫu và giá" && /price/.test(x.detail)), l.length);
   check("Danh sách khách hàng không lộ mã phiên", !JSON.stringify(A("adUsers").data).includes("h:") && A("adUsers").data.find(x => x.email === "k1@gmail.com").thiep === 2);
+}
+
+/* ---------- mục ẩn, tệp tải lên, link bản đồ ---------- */
+{
+  const E = makeEnv(), g = E.g, call = E.call, far = Date.now() + 864e5, M = "vhdvip@gmail.com";
+  [["vhdvip@gmail.com", "AD"], ["k1@gmail.com", "K1"], ["k2@gmail.com", "K2"]].forEach(([e, t]) => g.append("Users", { email: e, name: e, token: g.hash(t), tokenExp: far }));
+  const show = { gift: false, family: false, wishes: false }, dt = { groom: { short: "An", father: "Ông Kín" }, bride: { short: "Bình" }, banks: [{ num: "KIN123" }], show };
+  const c = call("save", { token: "K1", template: "ngoc-trai", data: dt }).data; call("wish", { id: c.id, name: "X", msg: "Lời kín" });
+  const lo = o => /KIN123|Ông Kín|Lời kín/.test(JSON.stringify(call("card", Object.assign({ id: c.id }, o)).data));
+  check("Mục đang ẩn không gửi cho khách, kể cả gọi thẳng máy chủ hay đăng nhập tài khoản khác", !lo({}) && !lo({ fresh: 1 }) && !lo({ fresh: 1, token: "K2" }));
+  check("Chủ thiệp mở trình sửa vẫn thấy đủ", lo({ fresh: 1, token: "K1" }) && /KIN123/.test(JSON.stringify(call("myCards", { token: "K1" }).data))); check("Bật lại thì khách thấy", (call("save", { v: 2, token: "K1", id: c.id, template: "ngoc-trai", data: Object.assign({}, dt, { show: {} }) }).ok && lo({})));
+  /* tệp */
+  E.moi(); const now = Date.now(), up = t => call("upload", { token: t || "K1", name: "a.jpg", b64: "data:image/jpeg;base64,AAAA" });
+  const u1 = up(); check("Tải tệp: có ghi sổ", u1.ok && E.sheets.Files.data.length === 2 && E.sheets.Files.data[1][1] === "k1@gmail.com", u1);
+  E.moi(); g.appendMany("Files", Array.from({ length: 199 }, (_, i) => ({ id: "x" + i, email: "k1@gmail.com", size: 1, at: now }))); check("Quá số tệp một ngày thì chặn, người khác và admin không bị ảnh hưởng", up().code === "RATE" && up("K2").ok && up("AD").ok);
+  /* dọn tệp của thiệp đã xoá hẳn */
+  E.moi(); const id = k => ("TEP" + k).padEnd(28, "a"), link = k => "https://lh3.googleusercontent.com/d/" + id(k) + "=w1600"; ["1", "2", "3", "4"].forEach(k => { E.files[id(k)] = { trash: false, desc: k === "4" ? "k2@gmail.com" : "k1@gmail.com", getDescription() { return this.desc; }, setTrashed(v) { this.trash = v; } }; if (k !== "3") g.append("Files", { id: id(k), email: "k1@gmail.com", size: 1, at: now }); });
+  const S = (t, ks) => call("save", { v: 2, token: t, template: "ngoc-trai", data: { groom: { short: "A" }, bride: { short: "B" }, photos: { album: ks.map(link) } } }).data;
+  const a = S("K1", ["1", "2", "3", "4"]), b2 = S("K1", ["2"]); call("delete", { token: "K1", id: a.id }); E.moi(); g.donTep(); check("Thiệp mới vào thùng rác: ảnh còn nguyên", !E.files[id("1")].trash);
+  call("purgeCard", { token: "K1", id: a.id }); E.moi(); g.donTep(); check("Xoá hẳn: dọn ảnh riêng, giữ ảnh thiệp khác còn dùng, không đụng ảnh người khác", E.files[id("1")].trash && E.files[id("3")].trash && !E.files[id("2")].trash && !E.files[id("4")].trash, [1, 2, 3, 4].map(k => E.files[id(k)].trash));
+  call("delete", { token: "K1", id: b2.id }); call("purgeCard", { token: "K1", id: b2.id }); E.moi(); g.donTep(); check("Thiệp cuối cùng dùng ảnh bị xoá thì ảnh cũng dọn", E.files[id("2")].trash);
+  check("Link bản đồ: phải đăng nhập", call("mapCoords", { url: "https://www.google.com/maps/@21.1,105.8,15z" }).code === "AUTH" && call("mapCoords", { token: "K1", url: "https://www.google.com/maps/@21.1,105.8,15z" }).data.lat === 21.1);
 }
 
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);

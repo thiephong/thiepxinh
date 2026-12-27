@@ -24,6 +24,7 @@ const COLS = {
   Views: ['cardId', 'gid', 'at', 'n'],                                                              // lượt mở thiệp; mỗi đêm gộp lại theo ngày
   Orders: ['id', 'cardId', 'email', 'kind', 'tier', 'amount', 'status', 'created', 'doneAt', 'by', 'note', 'before'],   // kind: moi | nang | giahan; status: cho | xong | huy
   Settings: ['key', 'value', 'updated', 'by'],
+  Files: ['id', 'email', 'size', 'at', 'bo'],   // tệp khách tải lên; bo = lúc thiệp dùng tệp này bị xoá hẳn, chờ dọn
   Log: ['at', 'by', 'what', 'target', 'detail'],   // nhật ký thao tác của admin
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
   TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
@@ -35,6 +36,7 @@ const MAX_GUESTS = 1000;        // số khách mời tối đa mỗi thiệp
 const CARD_CACHE = 600;         // giữ tạm nội dung thiệp (giây). Sửa tay trong Sheet thì chậm nhất từng này giây khách mới thấy
 const TRASH_DAYS = 30;          // thiệp trong thùng rác giữ bao nhiêu ngày rồi xoá hẳn
 const KEEP_BACKUPS = 14;        // số bản sao lưu giữ lại
+const MAX_FILES = 1500, MAX_FILES_DAY = 200;   // số tệp mỗi tài khoản: tổng cộng / mỗi ngày
 const RATE_CARD = 200, RATE_GUEST = 10;   // số lần gửi tối đa trong 10 phút: mỗi thiệp / mỗi khách
 
 /* ---------------- cổng vào ---------------- */
@@ -74,7 +76,9 @@ const ACTIONS = {
     if (!h) throw new Error('Không tìm thấy thiệp');
     const g = b.g ? guestOf(h.c.id, b.g) : null;
     const u = b.fresh && optAuth(b), chu = u && h.x && (h.x.owner === u.email || isAdmin(u)) ? ownerPart(h.x) : {};   // chỉ chủ thiệp nhận bản nháp
-    return pub(h.c, Object.assign({ wishes: h.wishes }, chu, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
+    const o = pub(h.c, Object.assign({ wishes: h.wishes }, chu, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
+    if (!chu.mine) { bocMucAn(o.data); if (o.data.show && o.data.show.wishes === false) o.wishes = []; }
+    return o;
   },
 
   /* đếm một lượt mở thiệp. Chỉ ghi thêm một dòng, không khoá, để lúc đông khách không chặn việc xác nhận tham dự */
@@ -196,13 +200,20 @@ const ACTIONS = {
     const bytes = Utilities.base64Decode(m[2]);
     if (bytes.length > MAX_UPLOAD_MB * 1024 * 1024) throw new Error('File quá lớn (tối đa ' + MAX_UPLOAD_MB + ' MB)');
     const blob = Utilities.newBlob(bytes, m[1], String(b.name || 'file').slice(0, 80));
+    if (!isAdmin(u)) {
+      const cu = pick('Files', 'email', u.email), nay = Date.now() - 864e5;
+      if (cu.length >= MAX_FILES) throw codeErr('Tài khoản đã tải lên quá nhiều tệp. Nhắn Zalo cho chúng tôi để được hỗ trợ nhé.', 'FULL');
+      if (cu.filter(x => Number(x.at) > nay).length >= MAX_FILES_DAY) throw codeErr('Hôm nay bạn đã tải lên ' + MAX_FILES_DAY + ' tệp, mai tải tiếp nhé', 'RATE');
+    }
     const f = folder().createFile(blob);
     f.setDescription(u.email);
+    append('Files', { id: f.getId(), email: u.email, size: bytes.length, at: Date.now() });
     f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return /^image/.test(m[1]) ? 'https://lh3.googleusercontent.com/d/' + f.getId() + '=w1600' : 'https://drive.google.com/uc?export=download&id=' + f.getId();
   },
 
   mapCoords(b) {
+    const u = auth(b); rateLimit('map:' + u.email, '');
     let url = String(b.url || '').trim();
     if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/.test(url)) throw new Error('Không phải link Google Maps');
     for (let i = 0; i < 6; i++) {
@@ -211,6 +222,7 @@ const ACTIONS = {
       const r = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true });
       const loc = r.getHeaders()['Location'] || r.getHeaders()['location'];
       if (!loc) { const html = r.getContentText().slice(0, 200000); return parseCoords(html); }
+      if (!/^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//.test(loc)) return null;   // chỉ đi theo link của Google
       url = loc;
     }
     return null;
@@ -365,14 +377,15 @@ const ACTIONS = {
   adConf(b) {
     const u = needAdmin(b), g = b.conf || {}, gia = x => { const n = parseInt(x, 10); if (!(n >= 1000 && n <= 1e7)) throw new Error('Giá từ 1.000 đến 10.000.000 đồng'); return n; };
     const ma = (a, ten) => { if (!Array.isArray(a) || a.length > 300) throw new Error(ten + ' không hợp lệ'); return a.map(cleanId).filter((x, i, l) => l.indexOf(x) === i); };
-    const o = { price: gia(g.price), pricePremium: gia(g.pricePremium), premium: ma(g.premium, 'Danh sách mẫu Cao cấp'), an: ma(g.an, 'Danh sách mẫu ẩn'), noiBat: ma(g.noiBat, 'Danh sách nổi bật'), thongBao: clip(g.thongBao, 160) };
+    /* mục nào không gửi lên thì giữ nguyên */
+    const co = k => g[k] !== undefined, cu0 = conf(), o = { price: co('price') ? gia(g.price) : cu0.price, pricePremium: co('pricePremium') ? gia(g.pricePremium) : cu0.pricePremium, premium: co('premium') ? ma(g.premium, 'Danh sách mẫu Cao cấp') : cu0.premium, an: co('an') ? ma(g.an, 'Danh sách mẫu ẩn') : cu0.an, noiBat: co('noiBat') ? ma(g.noiBat, 'Danh sách nổi bật') : cu0.noiBat, thongBao: co('thongBao') ? clip(g.thongBao, 160) : cu0.thongBao, trang: co('trang') ? trangSach(g.trang) : cu0.trang, hoi: co('hoi') ? hoiSach(g.hoi) : cu0.hoi };
     if (o.pricePremium < o.price) throw new Error('Giá Cao cấp phải bằng hoặc cao hơn giá Tiêu chuẩn');
     return withLock(() => {
       const c = find('Settings', 'key', 'cauHinh'), cu = conf(), now = Date.now(), v = Object.assign(o, { ban: now });
       if (b.ban !== undefined && Number(b.ban) !== Number(cu.ban || 0)) throw codeErr('Cấu hình vừa được sửa ở nơi khác, hãy tải lại trang', 'CONFLICT');
       if (c) update('Settings', c.row, { value: JSON.stringify(v), updated: now, by: u.email }); else append('Settings', { key: 'cauHinh', value: JSON.stringify(v), updated: now, by: u.email });
       delete MEMO.conf; CacheService.getScriptCache().remove('cfg');
-      ghi(u, 'Sửa mẫu và giá', '', ['price', 'pricePremium', 'premium', 'an', 'noiBat', 'thongBao'].filter(k => JSON.stringify(cu[k]) !== JSON.stringify(v[k])).join(', ')); return conf();
+      ghi(u, co('trang') ? 'Sửa trang chủ' : 'Sửa mẫu và giá', '', ['price', 'pricePremium', 'premium', 'an', 'noiBat', 'thongBao', 'trang', 'hoi'].filter(k => JSON.stringify(cu[k]) !== JSON.stringify(v[k])).join(', ')); return conf();
     });
   },
   adMusic(b) {
@@ -552,11 +565,21 @@ function priceOf(tid) { return tierOf(tid) === 'premium' ? conf().pricePremium :
 /* cấu hình đổi được trong trang quản trị, chưa đổi gì thì dùng các hằng số đầu tệp */
 function conf() {
   if (MEMO.conf) return MEMO.conf;
-  const k = CacheService.getScriptCache(), goc = { price: PRICE, pricePremium: PRICE_PREMIUM, premium: PREMIUM, an: [], noiBat: null, thongBao: '', ban: 0 };
+  const k = CacheService.getScriptCache(), goc = { price: PRICE, pricePremium: PRICE_PREMIUM, premium: PREMIUM, an: [], noiBat: null, thongBao: '', trang: {}, hoi: [], ban: 0 };
   let v = null; try { v = JSON.parse(k.get('cfg')); } catch (e) {}
   if (!v) { const c = find('Settings', 'key', 'cauHinh'); try { v = c ? JSON.parse(c.value) : {}; } catch (e) { v = {}; } k.put('cfg', JSON.stringify(v), 600); }
   return MEMO.conf = Object.assign(goc, v);
 }
+/* chữ và ảnh trang chủ: chỉ nhận chữ thường và ảnh đã tải lên Drive */
+function trangSach(t) {
+  const o = {}; Object.keys(t || {}).slice(0, 80).forEach(k => {
+    if (!/^[a-z0-9]{1,12}\.[a-z]{1,6}$/.test(k)) throw new Error('Mục nội dung không hợp lệ');
+    const v = clip(t[k], 400); if (!v) return;
+    if (/\.anh$/.test(k) && !/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]{20,}=w\d+$/.test(v)) throw new Error('Ảnh phải được tải lên trong trang quản trị');
+    o[k] = v;
+  }); return o;
+}
+function hoiSach(a) { if (!Array.isArray(a) || a.length > 12) throw new Error('Tối đa 12 câu hỏi thêm'); return a.map(x => [clip(x && x[0], 120), clip(x && x[1], 600)]).filter(x => x[0] && x[1]); }
 /* việc cần thu tiền tiếp theo của một thiệp: kích hoạt, nâng hạng hay gia hạn */
 function loaiDon(c) { return c.status !== 'paid' ? 'moi' : c.paidTier === 'standard' && active(c) ? 'nang' : 'giahan'; }
 function canThu(c, kind) { return kind === 'nang' ? Math.max(0, conf().pricePremium - conf().price) : c.paidTier === 'premium' ? conf().pricePremium : priceOf(c.template); }
@@ -633,10 +656,32 @@ function nangHang() {
 /* ---------------- VIỆC HẰNG NGÀY ----------------
    Đặt lịch một lần: Trình kích hoạt (biểu tượng đồng hồ) > Thêm > chọn hàm viecHangNgay > Theo thời gian > Hằng ngày > 2–3 giờ sáng.
    Không tự tạo lịch bằng mã, vì như vậy phải xin thêm quyền Google. */
-function viecHangNgay() { saoLuu(); gomLuot(); donThungRac(); }
+function viecHangNgay() { saoLuu(); gomLuot(); donThungRac(); donTep(); }
 function donThungRac() {
   const han = Date.now() - TRASH_DAYS * 864e5;
   withLock(() => { rows('Cards').filter(c => Number(c.deletedAt) && Number(c.deletedAt) < han).sort((a, b) => b.row - a.row).forEach(purge); });
+}
+/* dọn ảnh, nhạc của thiệp đã xoá hẳn: vào Thùng rác của Drive, còn lấy lại được 30 ngày.
+   Chỉ bỏ tệp do chính chủ thiệp tải lên và không còn thiệp, bài nhạc hay mẫu nào dùng tới (thiệp nhân bản dùng chung ảnh) */
+function donTep() {
+  const cho = rows('Files').filter(x => Number(x.bo)).slice(0, 200); if (!cho.length) return;
+  const con = {}; rows('Cards').forEach(c => tepTrong(c.data + ' ' + c.draft).forEach(i => con[i] = 1)); rows('Music').forEach(m => tepTrong(m.url).forEach(i => con[i] = 1)); rows('Templates').forEach(t => tepTrong(t.thumb).forEach(i => con[i] = 1));
+  const xong = [];
+  cho.forEach(x => {
+    if (con[x.id]) { xong.push([x, 0]); return; }
+    try { const f = DriveApp.getFileById(x.id); if (f.getDescription() === x.email) f.setTrashed(true); xong.push([x, 1]); } catch (e) { xong.push([x, 1]); }
+  });
+  withLock(() => { const by = {}; xong.forEach(([x, bo]) => by[x.id] = bo); const xoa = []; rows('Files').forEach(x => { if (!(x.id in by) || !Number(x.bo)) return; if (by[x.id]) xoa.push(x.row); else update('Files', x.row, { bo: '' }); }); dropRows('Files', xoa); });
+}
+/* mã tệp Drive có trong một đoạn dữ liệu */
+function tepTrong(t) { const o = {}, re = /(?:googleusercontent\.com\/d\/|[?&]id=)([\w-]{20,})/g; let m; while ((m = re.exec(String(t || '')))) o[m[1]] = 1; return Object.keys(o); }
+/* thiệp sắp bị xoá hẳn: đánh dấu các tệp của nó để đêm dọn */
+function danhDauTep(c) {
+  if (isAdmin({ email: c.owner })) return;   // ảnh admin tải lên có thể đang nằm trong mẫu thiết kế
+  const ids = tepTrong(c.data + ' ' + c.draft), co = {}, moi = []; if (!ids.length) return;
+  pick('Files', 'email', c.owner).forEach(x => co[x.id] = x);
+  ids.forEach(i => { if (co[i]) update('Files', co[i].row, { bo: Date.now() }); else moi.push({ id: i, email: c.owner, bo: Date.now() }); });
+  if (moi.length) appendMany('Files', moi);
 }
 /* chép cả Google Sheet vào thư mục sao lưu, giữ KEEP_BACKUPS bản gần nhất (bản cũ vào Thùng rác của Drive) */
 function saoLuu() {
@@ -668,6 +713,18 @@ function setup() { Object.keys(COLS).forEach(sheet); folder(); designFolder(); }
 function active(c) {
   if (c.status === 'paid') return !c.paidUntil || Date.now() < Number(c.paidUntil);
   return Date.now() < Number(c.trialEnd);
+}
+/* khách mở thiệp: bỏ khỏi dữ liệu những mục chủ thiệp đang ẩn, để không ai xem được bằng cách soi mã trang */
+function bocMucAn(d) {
+  const s = d.show || {}, an = k => s[k] === false;
+  if (an('gift')) d.banks = [];
+  if (an('story')) d.story = [];
+  if (an('timeline')) d.timeline = [];
+  if (an('note')) d.coverNote = '';
+  if (an('dress')) { d.dress = []; d.dressNote = ''; }
+  if (an('rsvp') && d.rsvp) d.rsvp.questions = [];
+  if (an('family')) [d.groom, d.bride].forEach(p => { if (p) p.father = p.mother = p.addr = ''; });
+  return d;
 }
 function pub(c, extra) {
   let data = {};
@@ -764,7 +821,7 @@ function mine(b) { const u = auth(b), c = cardRow(b.id); if (!c || (c.owner !== 
 /* ---- thiệp: bản nháp, thùng rác ---- */
 function cardRow(id) { const c = find('Cards', 'id', id); return c && !Number(c.deletedAt) ? c : null; }
 function trashed(u, id) { const c = find('Cards', 'id', id); if (!c || !Number(c.deletedAt) || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không tìm thấy thiệp trong thùng rác', 'NOTFOUND'); return c; }
-function purge(c) { ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row))); sheet('Cards').deleteRow(c.row); touch(c.id); }
+function purge(c) { danhDauTep(c); ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row))); sheet('Cards').deleteRow(c.row); touch(c.id); }
 /* mốc của lần sửa gần nhất, dù là nháp hay xuất bản: dùng để phát hiện hai nơi cùng sửa */
 function mark(c) { return Number(c.draftAt) || Number(c.updated) || 0; }
 function readDraft(c) { try { const d = JSON.parse(c.draft); return d && d.data ? d : null; } catch (e) { return null; } }
