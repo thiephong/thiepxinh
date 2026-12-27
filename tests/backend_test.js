@@ -131,5 +131,25 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Giá theo hạng", E.g.priceOf("sen-som") === 149000 && E.g.priceOf("ngoc-trai") === 99000 && E.g.priceOf("mau-la") === 99000);
 }
 
+/* ---------- khách mời và chống ghi đè ---------- */
+{
+  const c = call("save", { token: "TA", template: "ngoc-trai", data: { groom: { short: "An" }, bride: { short: "Bình" } } }).data, G = "khach0000001";
+  const list = () => call("guests", { token: "TA", id: c.id }).data;
+  const rs = o => call("rsvp", Object.assign({ id: c.id, name: "Anh Nam", attend: "Có", count: "2", side: "Nhà trai", gid: G }, o));
+  rs(); rs({ count: "4", name: " anh  nam " });
+  check("Khách gửi lại: sửa dòng cũ, không cộng đôi", list().rsvp.length === 1 && String(list().rsvp[0].count) === "4", list().rsvp);
+  rs({ name: "Chị Hoa" }); check("Cùng máy, khác tên: thêm khách mới", list().rsvp.length === 2);
+  rs({ gid: undefined }); check("Trang cũ không gửi mã khách vẫn xác nhận được", list().rsvp.length === 3);
+  check("Không có tên thì không ghi", !rs({ name: "  " }).ok && list().rsvp.length === 3);
+  for (const x of ["=1+1", "+84 Nam", "-Nam", "@nam", "'Nam"]) { call("wish", { id: c.id, name: x, msg: x }); check("Chữ bắt đầu bằng ký hiệu giữ nguyên: " + x, list().wishes.some(w => w.name === x && w.msg === x), list().wishes); }
+  const n = list().wishes.length; call("wish", { id: c.id, name: "@nam", msg: "@nam" }); check("Lời chúc gửi lại không bị trùng", list().wishes.length === n);
+  let last; for (let i = 0; i < 12; i++) last = rs({ gid: "khach0000002", name: "K" + i }); check("Một khách gửi dồn dập bị chặn", last.code === "RATE", last);
+  for (let i = 0; i < 220; i++) last = rs({ gid: undefined, name: "T" + i }); check("Gửi dồn dập vào một thiệp bị chặn", last.code === "RATE" && list().rsvp.length <= 200, list().rsvp.length);
+  const sv = (base, v) => call("save", { token: "TA", id: c.id, template: "ngoc-trai", data: { groom: { short: v }, bride: {} }, base });
+  const c1 = sv(c.updated, "A"); check("Lưu với mốc đúng", c1.ok && c1.data.updated > c.updated, c1);
+  check("Lưu với mốc cũ bị từ chối, không ghi đè", sv(c.updated, "B").code === "CONFLICT" && call("card", { id: c.id }).data.data.groom.short === "A");
+  check("Trang cũ không gửi mốc vẫn lưu được", sv(undefined, "C").ok);
+}
+
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);
 process.exit(bad ? 1 : 0);

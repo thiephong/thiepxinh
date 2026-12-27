@@ -72,4 +72,5 @@ Các khối giữa thiệp (thông tin, album, lịch, bản đồ, lịch trìn
 - **Nhạc từ Google Drive** đôi khi không phát được, nhất là với file lớn hoặc khi nhiều người nghe cùng lúc. Nên khuyên khách dán link mp3 từ nơi khác, hoặc sau này chuyển nhạc sang Cloudflare R2.
 - **Ảnh xem trước khi gửi link qua Zalo/Facebook** sẽ giống nhau cho mọi thiệp, vì trang tĩnh không đổi được thẻ og theo từng thiệp. Muốn mỗi thiệp có ảnh riêng thì cần thêm một máy chủ nhỏ (ví dụ Cloudflare Worker).
 - **Apps Script** chịu được vài trăm thiệp và vài nghìn lượt xem mỗi ngày. Khi lớn hơn thì chuyển sang Firebase hoặc Supabase. Chỉ cần viết lại `assets/api.js`, giao diện giữ nguyên.
+- Mỗi thiệp nhận tối đa 3.000 xác nhận và 3.000 lời chúc, 200 lượt gửi trong 10 phút (`MAX_GUEST_ROWS`, `RATE_CARD`, `RATE_GUEST` trong `Code.gs`).
 - Mỗi tài khoản được giữ tối đa 3 thiệp đang dùng thử, để tránh bị lạm dụng.

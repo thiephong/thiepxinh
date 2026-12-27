@@ -450,7 +450,32 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const reduce = THUMB || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const send = (type, payload) => parent.postMessage({ tx: 1, type, payload }, "*");
+    /* thiệp thật: chờ trang ngoài báo máy chủ đã lưu rồi mới cảm ơn khách. Bản xem thử thì không gửi đi đâu */
+    const waits = {}; let seq = 0;
+    const send = (type, payload) => {
+      if (o.mode !== "live") { parent.postMessage({ tx: 1, type, payload }, "*"); return Promise.resolve(); }
+      return new Promise((res, rej) => {
+        const n = ++seq; waits[n] = { res, rej };
+        setTimeout(() => { if (waits[n]) { delete waits[n]; rej(new Error("Mạng đang chậm. Bạn bấm gửi lại nhé.")); } }, 45000);
+        parent.postMessage({ tx: 1, type, payload, n }, "*");
+      });
+    };
+    addEventListener("message", ev => { const m = ev.data || {}, w = m.tx && m.type === "ack" && ev.source === parent && waits[m.n]; if (!w) return; delete waits[m.n]; m.ok ? w.res() : w.rej(new Error(m.error || "Chưa gửi được.")); });
+    /* báo ngắn ở cuối màn hình (nhiều mẫu không có chỗ hiện lời chúc, khách cần biết là đã gửi) */
+    const note = t => {
+      const n = document.createElement("p"); n.className = "sent-ok"; n.setAttribute("role", "status"); n.textContent = t;
+      n.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:120;margin:0;width:max-content;max-width:86vw;padding:12px 20px;border-radius:99px;background:#2b2320;color:#fff;font:500 15px/1.4 var(--sans,sans-serif);text-align:center";
+      document.body.appendChild(n); setTimeout(() => n.remove(), 3500);
+    };
+    /* khoá nút khi đang gửi; lỗi thì giữ nguyên chữ khách đã gõ và báo ngay trong form */
+    const sendForm = async (f, type, payload, done) => {
+      const b = f.querySelector("[type=submit]"); if (b.disabled) return;
+      let er = f.querySelector(".sent-err");
+      if (!er) { er = document.createElement("p"); er.className = "sent-err"; er.setAttribute("role", "alert"); er.style.cssText = "margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fdecec;color:#8f1d2c;font-size:14.5px;line-height:1.5"; b.parentNode.before(er); }
+      er.hidden = true; const t = b.textContent; b.disabled = true; b.textContent = "Đang gửi…"; b.setAttribute("aria-busy", "true");
+      try { await send(type, payload); done(); } catch (x) { er.textContent = x.message; er.hidden = false; }
+      b.disabled = false; b.textContent = t; b.removeAttribute("aria-busy");
+    };
     const T = new Date(`${d.party.date}T${d.party.time || "18:00"}:00+07:00`);
 
     /* lịch */
@@ -566,7 +591,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
         ev.preventDefault(); const f = Object.fromEntries(new FormData(rf));
         const qs = (d.rsvp && d.rsvp.questions || []).filter(Boolean); if (qs.length) { f.answers = qs.map((q, i) => q + ": " + (f["q" + i] || "")).join(" | "); qs.forEach((_, i) => delete f["q" + i]); }
         $("#rsvpMsg").textContent = f.attend === "Có" ? `Hẹn gặp ${f.name} trong ngày vui nhé.` : `Cảm ơn ${f.name} đã báo, gia đình rất tiếc vì không gặp được bạn.`;
-        send("rsvp", f); rf.hidden = true; $("#rsvp .ok").hidden = false;
+        sendForm(rf, "rsvp", f, () => { rf.hidden = true; $("#rsvp .ok").hidden = false; });
       });
     }
     const wf = $("#wishF");
@@ -575,7 +600,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       wf.addEventListener("submit", ev => {
         ev.preventDefault(); const f = Object.fromEntries(new FormData(wf));
         f.name = f.name.trim(); f.msg = f.msg.trim(); if (!f.name || !f.msg) return;
-        wishes.unshift([f.name, f.msg]); drawW(); send("wish", f); wf.msg.value = ""; closeM($("#wishM"));
+        sendForm(wf, "wish", f, () => { if (o.mode !== "live") { wishes.unshift([f.name, f.msg]); drawW(); } wf.msg.value = ""; closeM($("#wishM")); note("Đã gửi lời chúc. Cảm ơn bạn!"); });
       });
     }
 

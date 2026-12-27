@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chỉnh sửa thiệp - Thiệp Xinh</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="assets/app.css?v=g3">
@@ -53,7 +54,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   .mtabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
   .mtabs button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600}
   .mtabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
-  .bar .st{display:none}
+  .bar{flex-wrap:wrap}
+  .bar .st{order:9;flex-basis:100%;margin:0;text-align:center;font-size:12.5px}
+  .bar .st:empty{display:none}
 }
 .grp>summary .gt{flex:1}
 .swt{flex:none;position:relative;display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 0;font:500 13px var(--sans);color:var(--soft);cursor:pointer}
@@ -111,7 +114,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <div class="bar">
   <a class="back" href="my.html" aria-label="Về Thiệp của tôi">←</a>
   <label>Đổi mẫu<select id="tpl"></select></label>
-  <span class="st" id="st"></span>
+  <span class="st" id="st" role="status"></span>
   <button class="btn primary" type="button" id="pub">Xuất bản</button>
 </div>
 <div class="main">
@@ -125,8 +128,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=h1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=h1"></script>
-<script src="assets/engine.js?v=g3"></script>
+<script src="assets/api.js?v=h2"></script>
+<script src="assets/engine.js?v=g6"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=g3"></script>
 <script src="templates/ngoc-trai.js?v=g3"></script>
@@ -183,7 +186,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   document.title = document.title.replace("Thiệp Xinh", APP.BRAND);
   const q = new URLSearchParams(location.search || location.hash.slice(1));
   let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null, data = TX.norm(null), wishCount = null;
-  const DRAFT = "tx-draft-" + (id || "new");
+  let DRAFT = "tx-draft-" + (id || "new");
 
   /* ngân hàng hỗ trợ VietQR: tên ngắn, tên đầy đủ, mã BIN, mã logo */
   const BANKS = [
@@ -216,8 +219,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   const fText = (p, label, o = {}) => `<label class="field"><span>${e(label)}</span><input type="${o.type || "text"}" data-p="${p}" value="${e(get(p) ?? "")}"${o.ph ? ` placeholder="${e(o.ph)}"` : ""}${o.num ? " data-num" : ""}${o.type === "number" ? ' inputmode="numeric" min="1" max="20"' : ""}>${hint(o.hint)}${o.type === "date" ? `<span class="lun" data-lun="${p}">${e(U.lunarText(get(p)) || "")}</span>` : ""}</label>`;
   const fArea = (p, label, o = {}) => `<label class="field"><span>${e(label)}</span><textarea data-p="${p}" rows="${o.rows || 3}"${o.ph ? ` placeholder="${e(o.ph)}"` : ""}>${e(get(p) || "")}</textarea>${hint(o.hint)}</label>`;
   const fSeg = (p, label, opts, o = {}) => `<div class="field"><span>${e(label)}</span><div class="seg2" role="group" aria-label="${e(label)}">${opts.map(([v, t]) => `<button type="button" data-seg="${p}" data-v='${e(JSON.stringify(v))}' aria-pressed="${String(get(p)) === String(v)}">${e(t)}</button>`).join("")}</div>${hint(o.hint)}</div>`;
-  const fCheck = (p, label, o = {}) => `<div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="margin:0">${e(label)}${o.hint ? `<small style="display:block;font-weight:400">${e(o.hint)}</small>` : ""}</span>${sw(p)}</div>`;
-  const sw = p => `<button type="button" class="swt" role="switch" data-sw="${p}" aria-checked="${get(p) !== false}"><i></i></button>`;
+  const fCheck = (p, label, o = {}) => `<div class="field" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="margin:0">${e(label)}${o.hint ? `<small style="display:block;font-weight:400">${e(o.hint)}</small>` : ""}</span>${sw(p, label)}</div>`;
+  const sw = (p, label) => `<button type="button" class="swt" role="switch" aria-label="${e(label || "Hiện mục này")}" data-sw="${p}" aria-checked="${get(p) !== false}"><i></i></button>`;
   const fImg = (p, label, o = {}) => { const v = get(p); return `<div class="field"><span>${e(label)}</span><div class="up${o.wide ? " wide" : ""}"><div class="pic" data-img="${p}"></div><div class="acts"><label class="btn sm">Tải lên<input type="file" accept="image/*" data-up="${p}"></label>${hint(o.hint)}</div></div></div>`; };
   const fMap = (pre, label) => `<label class="field"><span>${e(label)}</span><input data-p="${pre}.map" data-map="${pre}" value="${e(get(pre + ".map") || "")}" inputmode="url" placeholder="https://maps.app.goo.gl/…"><small>Mở Google Maps, giữ tay lên đúng chỗ, bấm Chia sẻ → Sao chép liên kết rồi dán vào đây. Để trống thì nút Chỉ đường tìm theo địa chỉ.</small><small class="lun" data-mapst="${pre}">${get(pre + ".lat") ? "✓ Đã có vị trí trên bản đồ" : ""}</small></label>`;
   const two = (...a) => `<div class="two">${a.join("")}</div>`;
@@ -277,7 +280,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   ];
 
   const renderForm = () => {
-    $("#form").innerHTML = SECTIONS.map(S => `<details class="grp${S.s && get(S.s) === false ? " off" : ""}" data-k="${S.k}" ${S.open ? "open" : ""}><summary><span class="gt">${e(S.t)}</span>${S.s ? `<span style="font-size:12.5px;color:var(--soft)" data-swl="${S.s}">${get(S.s) === false ? "Ẩn" : "Hiện"}</span>${sw(S.s)}` : ""}</summary><div class="in" id="in_${S.k}">${S.b()}</div></details>`).join("");
+    $("#form").innerHTML = SECTIONS.map(S => `<details class="grp${S.s && get(S.s) === false ? " off" : ""}" data-k="${S.k}" ${S.open ? "open" : ""}><summary><span class="gt">${e(S.t)}</span>${S.s ? `<span style="font-size:12.5px;color:var(--soft)" data-swl="${S.s}">${get(S.s) === false ? "Ẩn" : "Hiện"}</span>${sw(S.s, "Hiện mục " + S.t)}` : ""}</summary><div class="in" id="in_${S.k}">${S.b()}</div></details>`).join("");
     after();
   };
   const redraw = k => { const S = SECTIONS.find(x => x.k === k), el = $("#in_" + k); if (S && el) { el.innerHTML = S.b(); after(); } };
@@ -318,18 +321,80 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   $("#replay").onclick = () => { showCover = true; keepY = 0; refresh(true); if (innerWidth <= 860) view("view"); };
 
   /* ---------- lưu ---------- */
-  let dirty = false, saving = false, saveTimer = null;
+  let dirty = false, saving = false, saveTimer = null, edits = 0, tries = 0, base = null, asking = false;
   const st = t => { $("#st").textContent = t; };
-  const clean = () => { const o = JSON.parse(JSON.stringify(data)); ["sampleWishes", "party", "ceremony", "party2"].forEach(k => delete o[k]); return o; };
-  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data: clean() })); } catch (er) {} };
-  const changed = () => { dirty = true; draft(); refresh(); if (id) { st("Đang lưu…"); clearTimeout(saveTimer); saveTimer = setTimeout(save, 1500); } else st("Chưa xuất bản"); };
-  async function save() {
-    if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); return; }
-    saving = true;
-    try { card = await API.saveCard({ id, template: tpl, data: clean() }); id = card.id; dirty = false; st("Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })); }
-    catch (er) { st("Lưu lỗi"); U.toast(er.message); }
-    saving = false;
+  const strip = o => { o = JSON.parse(JSON.stringify(o)); ["sampleWishes", "party", "ceremony", "party2"].forEach(k => delete o[k]); return o; };
+  const clean = () => strip(data);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* bản nháp trên máy: thiệp mới thì giữ tới lúc xuất bản; thiệp cũ thì giữ phần chưa kịp lưu lên máy chủ */
+  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data: clean(), base })); } catch (er) {} };
+  const dropDraft = () => { try { localStorage.removeItem(DRAFT); } catch (er) {} };
+  const later = ms => { clearTimeout(saveTimer); saveTimer = setTimeout(save, ms); };
+  const changed = () => { dirty = true; edits++; tries = 0; draft(); refresh(); if (id) { st("Đang lưu…"); later(1500); } else st("Chưa xuất bản"); };
+  /* bản trên máy chủ, đưa về cùng dạng với bản đang sửa để so sánh */
+  const setBase = c => { base = { at: c.updated, tpl: c.template, data: strip(TX.norm(c.data)) }; };
+  /* ghép hai bên cùng sửa: mỗi ô lấy bên có thay đổi; cả hai cùng đổi một ô khác nhau thì báo đụng */
+  const merge = (b, m, t, hit) => {
+    if (same(m, t) || same(b, t)) return m;
+    if (same(b, m)) return t;
+    const obj = x => x && typeof x === "object" && !Array.isArray(x);
+    if (!obj(b) || !obj(m) || !obj(t)) { hit.n++; return m; }
+    const o = {};
+    new Set([...Object.keys(m), ...Object.keys(t)]).forEach(k => { const v = merge(b[k], m[k], t[k], hit); if (v !== undefined) o[k] = v; });
+    return o;
+  };
+  /* vẽ lại form mà không làm mất chỗ đang gõ và các mục đang mở */
+  const redrawAll = () => {
+    const f = document.activeElement, p = f && f.dataset && f.dataset.p, a = p && f.selectionStart, y = $("#form").scrollTop, open = $$(".grp[open]").map(x => x.dataset.k);
+    renderForm();
+    $$(".grp").forEach(x => x.open = open.includes(x.dataset.k));
+    if (p) { const n = $(`[data-p="${p}"]`); if (n) { n.focus({ preventScroll: true }); try { if (a != null) n.setSelectionRange(a, a); } catch (er) {} } }
+    $("#form").scrollTop = y; sel.value = tpl; refresh(true);
+  };
+  const take = (d, t) => { data = TX.norm(d); prep(); if (TX.map[t]) tpl = t; redrawAll(); };
+  async function conflict(send) {
+    const c = await API.getCard(id), hit = { n: 0 }, theirs = strip(TX.norm(c.data)), b = base || { data: theirs, tpl: c.template };
+    card = c;
+    /* lần lưu trước thật ra đã tới máy chủ, chỉ mất câu trả lời */
+    if (same(theirs, send.data) && c.template === send.tpl) { setBase(c); return true; }
+    const m = merge({ d: b.data, t: b.tpl }, { d: clean(), t: tpl }, { d: theirs, t: c.template }, hit);
+    if (!hit.n) { setBase(c); take(m.d, m.t); draft(); U.toast("Đã ghép với phần vừa sửa ở nơi khác"); return true; }
+    asking = true; st("Chờ bạn chọn bản giữ lại");
+    const d = App.dialog(`<h3>Thiệp vừa được sửa ở nơi khác</h3><p style="margin-top:8px">Có mục bị sửa ở cả hai nơi. Bạn muốn giữ chữ nào ở những mục đó? Các mục còn lại được ghép đủ cả hai bên.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" type="button" id="cMine">Giữ chữ tôi vừa gõ</button><button class="btn" type="button" id="cThey">Lấy chữ ở nơi kia</button></div>`, () => { asking = false; later(1500); });
+    d.querySelector(".x").remove();
+    const done = r => { App.close(d); asking = false; setBase(c); take(r.d, r.t); draft(); dirty = true; edits++; save(); };
+    d.querySelector("#cMine").onclick = () => done(merge({ d: b.data, t: b.tpl }, { d: clean(), t: tpl }, { d: theirs, t: c.template }, { n: 0 }));
+    d.querySelector("#cThey").onclick = () => done(merge({ d: b.data, t: b.tpl }, { d: theirs, t: c.template }, { d: clean(), t: tpl }, { n: 0 }));
+    return false;
   }
+  async function save() {
+    if (asking) return false;
+    if (saving) { later(800); return false; }
+    clearTimeout(saveTimer); saving = true;
+    const n = edits, send = { tpl, data: clean() };
+    let ok = false;
+    try {
+      card = await API.saveCard({ id, template: send.tpl, data: send.data, base: id && base ? base.at : undefined });
+      id = card.id; setBase(card); tries = 0; ok = true;
+      if (n === edits) { dirty = false; dropDraft(); st("Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })); }
+      else { draft(); later(800); }
+    } catch (er) {
+      dirty = true;
+      if (er.code === "CONFLICT" && id) {
+        try { if (await conflict(send)) later(100); } catch (e2) { st("Chưa lưu, sẽ tự thử lại"); later(5000); }
+      } else if (er.code === "AUTH") {
+        st("Chưa lưu, cần đăng nhập lại");
+        if (id) { asking = true; App.needLogin("Phiên đăng nhập đã hết. Đăng nhập lại để lưu tiếp, chữ bạn vừa gõ vẫn còn.").then(() => { asking = false; save(); }); }
+      } else if (er.code === undefined) {        /* mất mạng, máy chủ bận: tự thử lại, giãn dần tới 60 giây */
+        if (id) { const s = Math.min(60, 5 * Math.pow(2, tries++)); st(`Chưa lưu được, thử lại sau ${s} giây`); later(s * 1000); if (tries === 1) U.toast("Mạng yếu, chưa lưu được. Chữ vẫn giữ trên máy này và sẽ tự lưu lại."); }
+        else { st("Chưa xuất bản"); U.toast("Mạng yếu, chưa xuất bản được. Bạn thử lại nhé."); }
+      } else { st("Chưa lưu được"); U.toast(er.message); }
+    }
+    saving = false;
+    return ok;
+  }
+  addEventListener("online", () => { if (dirty && id) { tries = 0; save(); } });
 
   /* ---------- tải lên ---------- */
   const up = async (file, kind) => { st("Đang tải lên…"); try { const u = await API.upload(file, kind); st(""); return u; } catch (er) { U.toast(er.message); st(""); return null; } };
@@ -501,10 +566,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   $("#pub").onclick = async () => {
     await App.needLogin("Đăng nhập để lưu và xuất bản thiệp.");
     $("#pub").disabled = true;
-    await save();
-    $("#pub").disabled = false;
-    if (!card) return;
-    if (!q.get("id")) { history.replaceState(null, "", "editor.html?id=" + encodeURIComponent(id)); localStorage.removeItem(DRAFT); }
+    $("#pub").textContent = "Đang lưu…";
+    const saved = await save();
+    $("#pub").disabled = false; $("#pub").textContent = "Xuất bản";
+    if (!card || !saved) return;
+    if (!q.get("id")) { history.replaceState(null, "", "editor.html?id=" + encodeURIComponent(id)); try { localStorage.removeItem("tx-draft-new"); } catch (er) {} DRAFT = "tx-draft-" + id; }
     const link = App.link(id);
     const d = App.dialog(`<h3>Thiệp đã sẵn sàng</h3>
       <p style="margin-top:6px">${App.status(card)}</p>
@@ -519,20 +585,34 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   /* ---------- xem trên điện thoại: hai tab ---------- */
   const view = v => { document.body.dataset.v = v; $$(".mtabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); };
   $$(".mtabs button").forEach(b => b.onclick = () => view(b.dataset.v));
-  addEventListener("beforeunload", () => { if (dirty && id) save(); });
+  addEventListener("beforeunload", ev => { if (dirty && id) { save(); ev.preventDefault(); ev.returnValue = ""; } });
 
   /* ---------- khởi động ---------- */
   const prep = () => {
     data.rsvp.limit = !!(data.rsvp.limit || +data.rsvp.max > 0);
     data.banks.forEach(b => { if (!b.bin) { const k = bankBy(b); if (k && !b.qr) b.bin = k[2]; } });
   };
+  let resumed = false;
+  const failOpen = er => {
+    st("Không mở được thiệp"); $("#pub").disabled = true;
+    $("#form").innerHTML = `<div class="empty"><p>${e(er.code === undefined ? "Mạng yếu, chưa mở được thiệp." : er.message)}</p><button class="btn primary" type="button" style="margin-top:14px" onclick="location.reload()">Thử lại</button></div>`;
+  };
   (async () => {
     if (id) {
       st("Đang tải…");
-      try { const c = await API.getCard(id); card = c; tpl = c.template; data = TX.norm(c.data); wishCount = (c.wishes || []).length; st(""); }
-      catch (er) { U.toast(er.message); }
+      try { const c = await API.getCard(id); card = c; tpl = c.template; data = TX.norm(c.data); setBase(c); wishCount = (c.wishes || []).length; st(""); }
+      catch (er) { return failOpen(er); }
+      /* phần gõ dở lần trước chưa kịp lưu lên máy chủ */
+      try {
+        const dr = JSON.parse(localStorage.getItem(DRAFT));
+        if (dr && dr.base && dr.data) {
+          const now = base; base = dr.base; data = TX.norm(dr.data); const dt = tpl; tpl = dr.tpl;
+          if (dr.base.at === now.at) { base = now; } else if (same(clean(), now.data) && tpl === dt) { base = now; dropDraft(); }
+          if (!same(clean(), now.data) || tpl !== dt) { dirty = true; edits++; setTimeout(() => { U.toast("Đã khôi phục phần bạn gõ mà chưa kịp lưu"); save(); }, 600); } else dropDraft();
+        }
+      } catch (er) {}
     } else {
-      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && !q.get("tpl")) { tpl = dr.tpl; data = TX.norm(dr.data); } } catch (er) {}
+      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && dr.data) { tpl = q.get("tpl") || dr.tpl; data = TX.norm(dr.data); resumed = true; } } catch (er) {}
       st("Chưa xuất bản");
     }
     prep();
@@ -541,6 +621,10 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (!TX.list.some(t => t.id === tpl)) sel.insertAdjacentHTML("afterbegin", optg("Mẫu đang dùng", [TX.map[tpl]]));
     sel.value = tpl;
     renderForm(); refresh(true);
+    if (resumed) {
+      $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="res" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Đang dùng lại nội dung bạn soạn dở trên máy này.</span><button class="btn sm" type="button" style="flex:none">Soạn từ đầu</button></div>`);
+      $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = TX.norm(null); prep(); renderForm(); refresh(true); }; };
+    }
   })();
 }
 </script>

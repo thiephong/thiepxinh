@@ -30,7 +30,7 @@
       return { ...c, active: isActive(c), wishes: (d.wishes[id] || []).slice().reverse() };
     },
     async myCards() { return Object.values(db().cards).sort((a, b) => b.updated - a.updated).map(c => ({ ...c, active: isActive(c), rsvpCount: (db().rsvp[c.id] || []).length })); },
-    async saveCard({ id, template, data }) {
+    async saveCard({ id, template, data, base }) {
       const d = db(), now = Date.now();
       if (!id) {
         id = (U.slugify(data.groom && data.groom.short) + "-" + U.slugify(data.bride && data.bride.short)).replace(/^-|-$/g, "") || "thiep";
@@ -38,6 +38,7 @@
         d.cards[id] = { id, created: now, trialEnd: now + A.TRIAL_DAYS * 864e5, status: "trial" };
       }
       if (d.cards[id].status === "paid" && d.cards[id].paidTier === "standard" && (A.PREMIUM || []).includes(template)) { const er = new Error("Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi"); er.code = "UPGRADE"; throw er; }
+      if (base && d.cards[id].updated && base !== d.cards[id].updated) { const er = new Error("Thiệp vừa được sửa ở nơi khác"); er.code = "CONFLICT"; throw er; }
       Object.assign(d.cards[id], { template, data, updated: now });
       save(d);
       return { ...d.cards[id], active: isActive(d.cards[id]) };

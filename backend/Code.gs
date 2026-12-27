@@ -17,7 +17,7 @@ const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (kh
 const COLS = {
   Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
   Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier'],
-  RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers'],
+  RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
@@ -25,6 +25,8 @@ const COLS = {
 };
 const MAX_DESIGN_KB = 600;      // giới hạn 1 thiết kế
 const MAX_LAYERS = 600;
+const MAX_GUEST_ROWS = 3000;    // số dòng xác nhận (và số lời chúc) tối đa mỗi thiệp
+const RATE_CARD = 200, RATE_GUEST = 10;   // số lần gửi tối đa trong 10 phút: mỗi thiệp / mỗi khách
 
 /* ---------------- cổng vào ---------------- */
 function doGet() { return out({ ok: true, data: 'Thiệp Online API đang chạy' }); }
@@ -86,7 +88,9 @@ const ACTIONS = {
         if (c.owner !== u.email && !isAdmin(u)) throw new Error('Bạn không có quyền sửa thiệp này');
         /* thiệp trả tiền hạng Tiêu chuẩn không được chuyển sang mẫu Cao cấp khi chưa nâng hạng */
         if (c.status === 'paid' && c.paidTier === 'standard' && tierOf(b.template) === 'premium' && !isAdmin(u)) throw codeErr('Mẫu này thuộc hạng Cao cấp, thiệp cần nâng hạng trước khi đổi', 'UPGRADE');
-        update('Cards', c.row, { template: b.template, data: json, updated: now });
+        /* base: mốc "updated" của bản mà trình sửa đang dựa vào. Lệch nghĩa là có nơi khác vừa lưu → không ghi đè */
+        if (b.base && Number(b.base) !== Number(c.updated)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
+        update('Cards', c.row, { template: b.template, data: json, updated: Math.max(now, Number(c.updated) + 1) });
         return pub(find('Cards', 'id', b.id));
       }
       const mine = rows('Cards').filter(c => c.owner === u.email && c.status !== 'paid' && now < Number(c.trialEnd));
@@ -129,15 +133,33 @@ const ACTIONS = {
   rsvp(b) {
     const c = find('Cards', 'id', b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
-    withLock(() => append('RSVP', { cardId: b.id, name: clip(b.name, 60), attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now(), answers: clip(b.answers, 1000) }));
-    return true;
+    const name = clip(b.name, 60), gid = guestId(b.gid);
+    if (!name) throw new Error('Thiếu tên khách');
+    const o = { cardId: c.id, name, attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now(), answers: clip(b.answers, 1000), gid };
+    return withLock(() => {
+      rateLimit(c.id, gid);
+      const mine = rows('RSVP').filter(r => r.cardId === c.id);
+      /* cùng một khách trên cùng một máy gửi lại: sửa dòng cũ, không cộng đôi số người */
+      const old = gid && mine.find(r => r.gid === gid && sameName(r.name, name));
+      if (old) { update('RSVP', old.row, o); return true; }
+      if (mine.length >= MAX_GUEST_ROWS) throw codeErr('Sổ xác nhận của thiệp đã đầy, bạn báo giúp cô dâu chú rể nhé', 'FULL');
+      append('RSVP', o);
+      return true;
+    });
   },
 
   wish(b) {
     const c = find('Cards', 'id', b.id);
     if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
     if (!String(b.name || '').trim() || !String(b.msg || '').trim()) throw new Error('Thiếu tên hoặc lời chúc');
-    withLock(() => append('Wishes', { cardId: b.id, name: clip(b.name, 40), msg: clip(b.msg, 300), at: Date.now(), hidden: '' }));
+    const name = clip(b.name, 40), msg = clip(b.msg, 300);
+    withLock(() => {
+      rateLimit(c.id, guestId(b.gid));
+      const mine = rows('Wishes').filter(w => w.cardId === c.id);
+      if (mine.some(w => String(w.name) === name && String(w.msg) === msg)) return;   // gửi lại do mạng chậm: không ghi trùng
+      if (mine.length >= MAX_GUEST_ROWS) throw codeErr('Sổ lưu bút của thiệp đã đầy', 'FULL');
+      append('Wishes', { cardId: c.id, name, msg, at: Date.now(), hidden: '' });
+    });
     return ACTIONS.card({ id: b.id }).wishes;
   },
 
@@ -524,8 +546,21 @@ function find(name, key, val) {
   const r = hit.getRow(), v = sh.getRange(r, 1, 1, h.length).getValues()[0];
   const o = { row: r }; h.forEach((k, j) => o[k] = v[j]); return o;
 }
-function append(name, o) { sheet(name).appendRow(COLS[name].map(k => o[k] === undefined ? '' : o[k])); }
+/* chữ người dùng gõ luôn được ghi là chữ thường, kể cả khi bắt đầu bằng ký hiệu */
+function cell(v) { return typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v; }
+function guestId(s) { return /^[a-z0-9]{8,40}$/.test(String(s || '')) ? String(s) : ''; }
+function sameName(a, b) { const f = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); return f(a) === f(b); }
+/* chặn gửi dồn dập, gọi bên trong withLock */
+function rateLimit(cardId, gid) {
+  const c = CacheService.getScriptCache();
+  [['rl:' + cardId, RATE_CARD]].concat(gid ? [['rl:' + cardId + ':' + gid, RATE_GUEST]] : []).forEach(([k, max]) => {
+    const slot = k + ':' + Math.floor(Date.now() / 6e5), n = Number(c.get(slot) || 0);
+    if (n >= max) throw codeErr('Đang có quá nhiều lượt gửi, bạn thử lại sau ít phút nhé', 'RATE');
+    c.put(slot, String(n + 1), 900);
+  });
+}
+function append(name, o) { sheet(name).appendRow(COLS[name].map(k => o[k] === undefined ? '' : cell(o[k]))); }
 function update(name, row, o) {
   const sh = sheet(name), h = COLS[name];
-  Object.keys(o).forEach(k => { const c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(o[k]); });
+  Object.keys(o).forEach(k => { const c = h.indexOf(k); if (c >= 0) sh.getRange(row, c + 1).setValue(cell(o[k])); });
 }

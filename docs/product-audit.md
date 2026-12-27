@@ -28,6 +28,10 @@ Chưa kiểm tra: iPhone và Android thật, đăng nhập Google thật từ đ
 | L4 | Chọn mẫu, gõ nội dung, chưa xuất bản, rồi mở lại cũng từ nút "Dùng mẫu này": nội dung trống, gõ tiếp là đè mất bản nháp cũ. | Khách mới bỏ cuộc | Vừa |
 | L5 | Một khách gửi xác nhận 2 lần thành 2 dòng, tổng số người bị cộng đôi. | Đặt thừa mâm | Vừa |
 
+**Đã sửa ngày 27/12/2026 trên nhánh `va-loi`**, chờ đưa lên trang thật: L1 đến L5. Kiểm thử: `tests/luong_khach_test.py`, `tests/backend_test.js`.
+
+Phát hiện thêm khi sửa: 29/42 mẫu chỉ có nút gửi lời chúc, không có chỗ hiện lời chúc, trong khi trang chủ viết "lời chúc hiện ngay trên thiệp". Đã thêm lời báo đã gửi cho khách; việc thêm khối hiện lời chúc hoặc sửa câu quảng cáo để ở đợt 1.
+
 ## Phân loại từng phần
 
 ### Trang chủ

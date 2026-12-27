@@ -80,5 +80,5 @@ Chưa có kiểm thử cho luồng khách hàng (tạo, lưu, xác nhận, mất
 
 Nguồn giá: [Supabase Pricing](https://supabase.com/pricing), xem ngày 27/12/2026.
 
-**Đề xuất: chuyển sang Supabase.** Dựng và thử ở gói Free, lên Pro khi bắt đầu phục vụ khách thật.
-**Không đề xuất** viết lại bằng Next.js/React: bộ dựng thiệp và 42 mẫu đang chạy tốt, viết lại tốn công mà khách không thấy khác.
+**Quyết định của chủ dự án (27/12/2026): tiếp tục dùng Apps Script miễn phí.** Supabase để lại làm phương án sau, khi chạm một trong các ngưỡng ghi ở `upgrade-roadmap.md`.
+Dù chọn máy chủ nào cũng **không** viết lại bằng Next.js/React: bộ dựng thiệp và 42 mẫu đang chạy tốt.
