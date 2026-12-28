@@ -63,7 +63,7 @@
         const di = (o, a) => Object.assign(o, { anim: a }), chu = d => ({ open: { y: -46, o: 0, t: .8, d, to: .5 } });
         return [
           di(im("c-anh", "cover", "photo.cover", 47, 118, 281, 560, { radius: Z(140), border: "5px solid rgba(255,255,255,.85)", crop: { fx: 50, fy: 14 } }, { name: "Ảnh sau vòm hoa", z: 1, eager: true }), { pre: { s: .9, o: .9 }, open: { s: 1.06, o: 1, t: 2.2, d: .1, e: "out" } }),
-          di(gl("c-suong", "cover", -40, -60, 460, 960, 0, { name: "Lớp sương", z: 2 }, { fill: "linear-gradient(180deg,rgba(240,229,242,.86),rgba(238,226,240,.9) 34%,rgba(238,226,240,.9) 62%,rgba(240,229,242,.7))", blur: 5, stroke: "none", strokeWidth: 0, shadow: "none" }), { open: { o: 0, t: 1.5, d: .35, to: 1.5 } }),
+          di(gl("c-suong", "cover", -1000, -400, 2375, 1700, 0, { name: "Lớp sương", z: 2 }, { fill: "linear-gradient(180deg,rgba(240,229,242,.8),rgba(238,226,240,.9) 45%,rgba(238,226,240,.9) 60%,rgba(240,229,242,.78))", blur: 5, stroke: "none", strokeWidth: 0, shadow: "none" }), { open: { o: 0, t: 1.5, d: .35, to: 1.5 } }),
           di(dc("c-w3", "cover", "lib:flowers/wisteria-hanging", 226, -60, 206, 322, { name: "Tử đằng phải", z: 3, flipX: true, eager: true }), { open: { x: 96, y: -24, r: -8, t: 2.1, d: .3, o: 1 } }),
           di(dc("c-w2", "cover", "lib:flowers/wisteria-branch", 150, -52, 270, 176, { name: "Cành tử đằng", z: 4, flipX: true, eager: true }), { open: { x: 60, y: -70, r: 5, t: 1.9, d: .2, o: 1 } }),
           di(dc("c-w1", "cover", "lib:flowers/wisteria-hanging", -74, -46, 250, 391, { name: "Tử đằng trái", z: 5, eager: true }), { open: { x: -118, y: -24, r: 8, t: 1.8, d: .15, o: 1 } }),
