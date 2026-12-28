@@ -16,11 +16,12 @@ const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (kh
 
 const COLS = {
   Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
-  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier', 'draft', 'draftAt', 'deletedAt'],   // template + data = bản khách đang xem; draft = bản nháp chưa xuất bản
+  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier', 'draft', 'draftAt', 'deletedAt', 'an', 'maQuet'],   // template + data = bản khách đang xem; draft = bản nháp chưa xuất bản
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
-  Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created'],   // id = mã trên link riêng của khách (&g=)
+  Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created', 'table', 'checkinAt', 'arrived'],   // id = mã trên link riêng của khách (&g=)
+  Tables: ['id', 'cardId', 'name', 'seats', 'created'],                                              // bàn tiệc; Guests.table = id bàn
   Views: ['cardId', 'gid', 'at', 'n'],                                                              // lượt mở thiệp; mỗi đêm gộp lại theo ngày
   Orders: ['id', 'cardId', 'email', 'kind', 'tier', 'amount', 'status', 'created', 'doneAt', 'by', 'note', 'before'],   // kind: moi | nang | giahan; status: cho | xong | huy
   Settings: ['key', 'value', 'updated', 'by'],
@@ -33,6 +34,7 @@ const MAX_DESIGN_KB = 600;      // giới hạn 1 thiết kế
 const MAX_LAYERS = 600;
 const MAX_GUEST_ROWS = 3000;    // số dòng xác nhận (và số lời chúc) tối đa mỗi thiệp
 const MAX_GUESTS = 1000;        // số khách mời tối đa mỗi thiệp
+const MAX_TABLES = 200;         // số bàn tiệc tối đa mỗi thiệp
 const CARD_CACHE = 600;         // giữ tạm nội dung thiệp (giây). Sửa tay trong Sheet thì chậm nhất từng này giây khách mới thấy
 const TRASH_DAYS = 30;          // thiệp trong thùng rác giữ bao nhiêu ngày rồi xoá hẳn
 const KEEP_BACKUPS = 14;        // số bản sao lưu giữ lại
@@ -74,6 +76,8 @@ const ACTIONS = {
   card(b) {
     const h = hotCard(b.id, b.fresh);
     if (!h) throw new Error('Không tìm thấy thiệp');
+    /* đang tạm ẩn: người không phải chủ thiệp không nhận được chút nội dung nào */
+    if (Number(h.c.an)) { const u = b.fresh && optAuth(b); if (!(u && h.x && (h.x.owner === u.email || isAdmin(u)))) return { id: h.c.id, an: 1, active: false, template: h.c.template, data: {}, wishes: [] }; }
     const g = b.g ? guestOf(h.c.id, b.g) : null;
     const u = b.fresh && optAuth(b), chu = u && h.x && (h.x.owner === u.email || isAdmin(u)) ? ownerPart(h.x) : {};   // chỉ chủ thiệp nhận bản nháp
     const o = pub(h.c, Object.assign({ wishes: h.wishes }, chu, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
@@ -84,7 +88,7 @@ const ACTIONS = {
   /* đếm một lượt mở thiệp. Chỉ ghi thêm một dòng, không khoá, để lúc đông khách không chặn việc xác nhận tham dự */
   seen(b) {
     const h = hotCard(b.id);
-    if (!h || !active(h.c)) return false;
+    if (!h || !mo(h.c)) return false;
     const c = CacheService.getScriptCache(), k = 'sv:' + h.c.id + ':' + Math.floor(Date.now() / 6e5), n = Number(c.get(k) || 0);
     if (n >= 1000) return false;
     c.put(k, String(n + 1), 900);
@@ -97,9 +101,9 @@ const ACTIONS = {
     const u = auth(b), cs = pick('Cards', 'owner', u.email).filter(c => !!Number(c.deletedAt) === !!b.trash);
     if (!cs.length) return [];
     if (b.trash) return cs.sort((x, y) => y.deletedAt - x.deletedAt).map(c => pub(c, { deletedAt: Number(c.deletedAt), hetHan: Number(c.deletedAt) + TRASH_DAYS * 864e5 }));
-    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests'), den = comingBy(), cho = {};
+    const rs = sumBy('RSVP'), vs = sumBy('Views', 'n'), gs = sumBy('Guests'), den = comingBy(), tl = replyBy(), toi = sumBy('Guests', 'arrived', 0), cho = {};
     pick('Orders', 'email', u.email).forEach(o => { if (o.status === 'cho') cho[o.cardId] = Number(o.created); });
-    return cs.sort((x, y) => mark(y) - mark(x)).map(c => pub(c, Object.assign({ rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0, guestCount: gs[c.id] || 0, den: den[c.id] || 0, draftAt: Number(c.draftAt) || 0, choDuyet: cho[c.id] || 0 })));
+    return cs.sort((x, y) => mark(y) - mark(x)).map(c => pub(c, Object.assign({ rsvpCount: rs[c.id] || 0, views: vs[c.id] || 0, guestCount: gs[c.id] || 0, den: den[c.id] || 0, tl: tl[c.id] || null, toi: toi[c.id] || 0, draftAt: Number(c.draftAt) || 0, choDuyet: cho[c.id] || 0 })));
   },
 
   /* ---------- sổ khách mời (chủ thiệp) ---------- */
@@ -112,7 +116,7 @@ const ACTIONS = {
       const n = Number(v.n) || 1, at = Number(v.at); tong += n; if (!v.gid) return;
       const o = vs[v.gid] = vs[v.gid] || { n: 0, first: at, last: at }; o.n += n; o.first = Math.min(o.first, at); o.last = Math.max(o.last, at);
     });
-    return { views: tong, khac, wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
+    return { views: tong, khac, tables: banCua(c.id), maQuet: String(c.maQuet || ''), wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
   },
   /* thêm hoặc sửa nhiều khách một lần: khách có id thì sửa, chưa có thì thêm. Có một dòng sai thì không ghi dòng nào */
   guestSave(b) {
@@ -158,6 +162,58 @@ const ACTIONS = {
     const c = mine(b), ids = idSet(b.ids);
     return withLock(() => { const rs = pick('Guests', 'cardId', c.id).filter(g => ids[g.id]); dropRows('Guests', rs.map(g => g.row)); rs.forEach(g => CacheService.getScriptCache().remove('gu:' + g.id)); return rs.length; });
   },
+
+  /* ---------- bàn tiệc ---------- */
+  /* thêm hoặc sửa nhiều bàn một lần */
+  tableSave(b) {
+    const c = mine(b), ds = (Array.isArray(b.tables) ? b.tables : []).slice(0, MAX_TABLES).map(t => ({ id: t.id ? String(t.id) : '', name: clip(t.name, 40), seats: Math.max(1, Math.min(60, parseInt(t.seats, 10) || 10)) }));
+    if (!ds.length || ds.some(t => !t.name)) throw new Error('Bàn chưa có tên');
+    return withLock(() => {
+      const co = pick('Tables', 'cardId', c.id), by = {}; co.forEach(t => by[t.id] = t); const moi = ds.filter(t => !t.id);
+      ds.forEach(t => { if (t.id && !by[t.id]) throw codeErr('Bàn "' + t.name + '" không còn, hãy tải lại trang', 'NOTFOUND'); });
+      if (co.length + moi.length > MAX_TABLES) throw codeErr('Mỗi thiệp tối đa ' + MAX_TABLES + ' bàn', 'FULL');
+      ds.filter(t => t.id).forEach(t => update('Tables', by[t.id].row, { name: t.name, seats: t.seats }));
+      if (moi.length) appendMany('Tables', moi.map(t => Object.assign(t, { id: newCode(), cardId: c.id, created: Date.now() })));
+      return banCua(c.id);
+    });
+  },
+  tableDelete(b) {
+    const c = mine(b), id = String(b.table || '');
+    return withLock(() => { pick('Guests', 'cardId', c.id).filter(g => String(g.table) === id).forEach(g => update('Guests', g.row, { table: '' })); dropRows('Tables', pick('Tables', 'cardId', c.id).filter(t => t.id === id).map(t => t.row)); return banCua(c.id); });
+  },
+  /* xếp khách vào bàn: items = [{ id, table }], table rỗng là bỏ khỏi bàn */
+  seat(b) {
+    const c = mine(b), to = {}; (Array.isArray(b.items) ? b.items : []).slice(0, 1000).forEach(x => to[String(x.id)] = String(x.table || ''));
+    return withLock(() => {
+      const ban = {}; pick('Tables', 'cardId', c.id).forEach(t => ban[t.id] = 1);
+      Object.keys(to).forEach(k => { if (to[k] && !ban[to[k]]) throw codeErr('Bàn này không còn, hãy tải lại trang', 'NOTFOUND'); });
+      let n = 0; pick('Guests', 'cardId', c.id).forEach(g => { if (g.id in to && String(g.table || '') !== to[g.id]) { update('Guests', g.row, { table: to[g.id] }); n++; } }); return n;
+    });
+  },
+
+  /* ---------- check-in ngày cưới ----------
+     Hai người dùng được: chủ thiệp đã đăng nhập, hoặc người đón khách cầm link có mã quét (Cards.maQuet). Người cầm link chỉ thấy tên, nhóm, bàn, số người */
+  quetLink(b) { const c = mine(b); return withLock(() => { const m = b.tat ? '' : b.doi || !c.maQuet ? newCode() + newCode() : String(c.maQuet); if (m !== String(c.maQuet || '')) update('Cards', c.row, { maQuet: m }); return m; }); },
+  quetMo(b) { return quetDs(quyenQuet(b)); },
+  /* items = [{ g, arrived, at }]: ghi khách đã tới; arrived 0 là bỏ check-in. Khách ngoài sổ: { g: mã mới, moi: 1, name, arrived, at }.
+     Gửi lại nhiều lần không sao: cùng một khách chỉ có một dòng, giữ giờ tới sớm nhất */
+  quetGhi(b) {
+    const c = quyenQuet(b), ds = (Array.isArray(b.items) ? b.items : []).slice(0, 300), now = Date.now();
+    return withLock(() => {
+      rateLimit('quet:' + c.id, '');
+      const by = {}, co = pick('Guests', 'cardId', c.id); co.forEach(g => by[g.id] = g); const moi = {}, ra = {};
+      ds.forEach(x => {
+        const k = String(x.g || ''), n = Math.max(0, Math.min(50, parseInt(x.arrived, 10) || 0)), at = Math.min(now, Math.max(now - 3 * 864e5, Number(x.at) || now)), g = by[k];
+        if (g) { const cu = Number(g.checkinAt) || 0; g.checkinAt = n ? (cu ? Math.min(cu, at) : at) : ''; g.arrived = n || ''; ra[k] = [g.checkinAt || 0, n]; }
+        else if (x.moi && n && /^[a-z0-9]{10}$/.test(k) && clip(x.name, 60)) { moi[k] = { id: k, cardId: c.id, name: clip(x.name, 60), note: 'Khách tới ngoài danh sách', created: now, checkinAt: at, arrived: n }; ra[k] = [at, n]; }
+      });
+      Object.keys(ra).forEach(k => { if (by[k]) update('Guests', by[k].row, { checkinAt: by[k].checkinAt, arrived: by[k].arrived }); });
+      const ms = Object.keys(moi).map(k => moi[k]); if (ms.length) { if (co.length + ms.length > MAX_GUESTS + 200) throw codeErr('Sổ khách đã đầy', 'FULL'); if (ms.some(m => find('Guests', 'id', m.id))) throw new Error('Mã khách bị trùng'); appendMany('Guests', ms); }
+      return ra;
+    });
+  },
+  /* tạm ẩn hoặc mở lại thiệp: khách mở link không thấy nội dung, dữ liệu còn nguyên */
+  hideCard(b) { const c = mine(b); return withLock(() => { update('Cards', c.row, { an: b.an ? Date.now() : '' }); touch(c.id); return !!b.an; }); },
 
   /* xuất bản: khách thấy ngay. Không có id thì tạo thiệp mới. Bản nháp (nếu có) được dọn đi */
   save(b) {
@@ -230,7 +286,7 @@ const ACTIONS = {
 
   rsvp(b) {
     const c = cardRow(b.id);
-    if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
+    if (!c || !mo(c)) throw new Error(c && Number(c.an) ? 'Cô dâu chú rể đang tạm ẩn thiệp này' : 'Thiệp không còn hoạt động');
     const g = b.g ? guestOf(c.id, b.g) : null, name = clip(b.name, 60) || (g ? g.name : ''), gid = g ? String(b.g) : guestId(b.gid);
     if (!name) throw new Error('Thiếu tên khách');
     const o = { cardId: c.id, name, attend: b.attend === 'Không' ? 'Không' : 'Có', count: clip(b.count, 4), side: clip(b.side, 20), at: Date.now(), answers: clip(b.answers, 1000), gid };
@@ -248,7 +304,7 @@ const ACTIONS = {
 
   wish(b) {
     const c = cardRow(b.id);
-    if (!c || !active(c)) throw new Error('Thiệp không còn hoạt động');
+    if (!c || !mo(c)) throw new Error(c && Number(c.an) ? 'Cô dâu chú rể đang tạm ẩn thiệp này' : 'Thiệp không còn hoạt động');
     if (!String(b.name || '').trim() || !String(b.msg || '').trim()) throw new Error('Thiếu tên hoặc lời chúc');
     const name = clip(b.name, 40), msg = clip(b.msg, 300);
     withLock(() => {
@@ -726,10 +782,12 @@ function bocMucAn(d) {
   if (an('family')) [d.groom, d.bride].forEach(p => { if (p) p.father = p.mother = p.addr = ''; });
   return d;
 }
+/* khách mở được: còn hạn và chủ thiệp không tạm ẩn */
+function mo(c) { return active(c) && !Number(c.an); }
 function pub(c, extra) {
   let data = {};
   try { data = JSON.parse(c.data || '{}'); } catch (e) {}
-  return Object.assign({ id: c.id, template: c.template, data, status: c.status, trialEnd: Number(c.trialEnd), paidUntil: Number(c.paidUntil) || 0, paidTier: c.paidTier || '', updated: Number(c.updated), active: active(c) }, extra || {});
+  return Object.assign({ id: c.id, template: c.template, data, status: c.status, trialEnd: Number(c.trialEnd), paidUntil: Number(c.paidUntil) || 0, paidTier: c.paidTier || '', updated: Number(c.updated), active: active(c), an: Number(c.an) ? 1 : 0 }, extra || {});
 }
 function auth(b) {
   if (!b.token) throw authErr();
@@ -821,7 +879,7 @@ function mine(b) { const u = auth(b), c = cardRow(b.id); if (!c || (c.owner !== 
 /* ---- thiệp: bản nháp, thùng rác ---- */
 function cardRow(id) { const c = find('Cards', 'id', id); return c && !Number(c.deletedAt) ? c : null; }
 function trashed(u, id) { const c = find('Cards', 'id', id); if (!c || !Number(c.deletedAt) || (c.owner !== u.email && !isAdmin(u))) throw codeErr('Không tìm thấy thiệp trong thùng rác', 'NOTFOUND'); return c; }
-function purge(c) { danhDauTep(c); ['RSVP', 'Wishes', 'Guests', 'Views'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row))); sheet('Cards').deleteRow(c.row); touch(c.id); }
+function purge(c) { danhDauTep(c); ['RSVP', 'Wishes', 'Guests', 'Views', 'Tables'].forEach(n => dropRows(n, pick(n, 'cardId', c.id).map(x => x.row))); sheet('Cards').deleteRow(c.row); touch(c.id); }
 /* mốc của lần sửa gần nhất, dù là nháp hay xuất bản: dùng để phát hiện hai nơi cùng sửa */
 function mark(c) { return Number(c.draftAt) || Number(c.updated) || 0; }
 function readDraft(c) { try { const d = JSON.parse(c.draft); return d && d.data ? d : null; } catch (e) { return null; } }
@@ -854,7 +912,19 @@ function newCard(u, template, json, data) {
   return ownerPub(find('Cards', 'id', id));
 }
 function idSet(a) { const o = {}; (Array.isArray(a) ? a : []).slice(0, 1000).forEach(x => o[String(x)] = 1); return o; }
-function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created) }; }
+function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created), table: String(g.table || ''), checkinAt: Number(g.checkinAt) || 0, arrived: Number(g.arrived) || 0 }; }
+function banCua(id) { return pick('Tables', 'cardId', id).map(t => ({ id: t.id, name: String(t.name), seats: Number(t.seats) || 10 })); }
+function quyenQuet(b) {
+  if (!b.ma) return mine(b);
+  const c = cardRow(b.id), m = String(b.ma); if (!c || !/^[a-z0-9]{20}$/.test(m) || String(c.maQuet || '') !== m) throw codeErr('Link quét này không còn dùng được. Hãy xin link mới từ cô dâu chú rể.', 'QUET');
+  return c;
+}
+function quetDs(c) {
+  let d = {}; try { d = JSON.parse(c.data || '{}'); } catch (e) {}
+  const a = [(d.groom || {}).short, (d.bride || {}).short]; if (d.brideFirst) a.reverse();
+  const rs = {}; pick('RSVP', 'cardId', c.id).forEach(r => { if (r.gid) rs[r.gid] = r.attend === 'Có' ? Math.max(1, parseInt(r.count, 10) || 1) : -1; });
+  return { ten: a.filter(Boolean).join(' & '), tables: banCua(c.id), guests: pick('Guests', 'cardId', c.id).map(g => ({ id: g.id, ten: [g.title, g.name].filter(Boolean).join(' '), group: String(g.group || ''), table: String(g.table || ''), max: Number(g.max) || 0, tl: rs[g.id] || 0, at: Number(g.checkinAt) || 0, n: Number(g.arrived) || 0 })) };
+}
 function guestOf(cardId, code) {
   code = String(code || ''); if (!/^[a-z0-9]{10}$/.test(code)) return null;
   const c = CacheService.getScriptCache(), k = 'gu:' + code; let g = null;
@@ -872,7 +942,7 @@ function hotCard(id, fresh) {
   if (!fresh) { const s = cacheGet(k); if (s) try { const o = JSON.parse(s); if (o.dau === dau) return o; } catch (e) {} }
   const x = cardRow(id); if (!x) return null;
   const wishes = pick('Wishes', 'cardId', x.id).filter(w => !w.hidden).map(w => ({ name: w.name, msg: w.msg, at: w.at })).reverse().slice(0, 300);
-  const o = { dau, c: { id: x.id, template: x.template, data: x.data, status: x.status, trialEnd: x.trialEnd, paidUntil: x.paidUntil, paidTier: x.paidTier, updated: x.updated }, wishes };
+  const o = { dau, c: { id: x.id, template: x.template, data: x.data, status: x.status, trialEnd: x.trialEnd, paidUntil: x.paidUntil, paidTier: x.paidTier, updated: x.updated, an: x.an }, wishes };
   if (x.id === id) cachePut(k, JSON.stringify(o), CARD_CACHE);
   o.x = x;   // cả dòng, chỉ dùng trong lượt này, không vào bộ nhớ tạm
   return o;
@@ -922,11 +992,13 @@ function pick(name, key, val) {
   return out;
 }
 /* đếm số dòng (hoặc cộng cột cong) theo mã thiệp */
-function sumBy(name, cong) {
+function sumBy(name, cong, trong) {   // trong: ô trống tính là mấy
   const sh = sheet(name), h = COLS[name], n = sh.getLastRow() - 1, o = {}; if (n < 1) return o;
   const a = sh.getRange(2, h.indexOf('cardId') + 1, n, 1).getValues(), b = cong ? sh.getRange(2, h.indexOf(cong) + 1, n, 1).getValues() : null;
-  a.forEach((v, i) => o[v[0]] = (o[v[0]] || 0) + (b ? Number(b[i][0]) || 1 : 1)); return o;
+  a.forEach((v, i) => o[v[0]] = (o[v[0]] || 0) + (b ? Number(b[i][0]) || (trong === undefined ? 1 : trong) : 1)); return o;
 }
+/* số câu trả lời theo từng thiệp: đến, không đến, và bao nhiêu khách trong sổ đã trả lời */
+function replyBy() { const sh = sheet('RSVP'), n = sh.getLastRow() - 1, o = {}, ig = COLS.RSVP.indexOf('gid'); if (n < 1) return o; sh.getRange(2, 1, n, ig + 1).getValues().forEach(r => { const t = o[r[0]] = o[r[0]] || { co: 0, ko: 0, so: 0 }; t[r[2] === 'Có' ? 'co' : 'ko']++; if (/^[a-z0-9]{10}$/.test(r[ig])) t.so++; }); return o; }
 /* số người sẽ đến theo từng thiệp */
 function comingBy() { const sh = sheet('RSVP'), n = sh.getLastRow() - 1, o = {}; if (n < 1) return o; sh.getRange(2, 1, n, 4).getValues().forEach(r => { if (r[2] === 'Có') o[r[0]] = (o[r[0]] || 0) + Math.max(1, parseInt(r[3], 10) || 1); }); return o; }
 /* xoá nhiều dòng, dòng liền nhau xoá một lần, từ dưới lên */

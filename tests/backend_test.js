@@ -292,5 +292,42 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Link bản đồ: phải đăng nhập", call("mapCoords", { url: "https://www.google.com/maps/@21.1,105.8,15z" }).code === "AUTH" && call("mapCoords", { token: "K1", url: "https://www.google.com/maps/@21.1,105.8,15z" }).data.lat === 21.1);
 }
 
+
+/* ================= bàn tiệc, check-in, tạm ẩn ================= */
+{
+  const d = { groom: { short: "Quân" }, bride: { short: "Trang" }, show: {} };
+  E.g.append("Users", { email: "ban@gmail.com", name: "Bàn", token: E.g.hash("TB"), tokenExp: far }); E.g.append("Users", { email: "la@gmail.com", name: "Lạ", token: E.g.hash("TL"), tokenExp: far });
+  const id = call("save", { token: "TB", template: "sen-som", data: d }).data.id, C = (a, o, tk) => call(a, Object.assign({ id, token: tk === undefined ? "TB" : tk }, o));
+  const ids = C("guestSave", { guests: [{ title: "Cô", name: "Lan", phone: "0912345678", note: "bí mật", max: 3 }, { name: "Nam" }, { name: "Hoà" }] }).data;
+  let r = C("tableSave", { tables: [{ name: "Bàn 1", seats: 10 }, { name: "Bàn 2", seats: 999 }] }); const T = r.data;
+  check("Tạo bàn, số ghế bị giới hạn", r.ok && T.length === 2 && T[1].seats === 60, r);
+  check("Người lạ không tạo được bàn", C("tableSave", { tables: [{ name: "x" }] }, "TL").code === "FORBIDDEN" && C("tableSave", { tables: [{ name: "x" }] }, "").code === "AUTH");
+  check("Bàn không tên bị từ chối", !C("tableSave", { tables: [{ name: " " }] }).ok);
+  check("Xếp bàn", C("seat", { items: [{ id: ids[0], table: T[0].id }, { id: ids[1], table: T[0].id }] }).data === 2 && C("guestList").data.guests[0].table === T[0].id);
+  check("Xếp vào bàn không có bị từ chối, không ghi gì", C("seat", { items: [{ id: ids[2], table: "khong-co" }] }).code === "NOTFOUND" && !C("guestList").data.guests[2].table);
+  check("Sửa khách không làm mất bàn", C("guestSave", { guests: [{ id: ids[0], title: "Cô", name: "Lan Hương", phone: "0912345678" }] }).ok && C("guestList").data.guests[0].table === T[0].id);
+  C("tableSave", { tables: [{ id: T[0].id, name: "Bàn Hoa Sen", seats: 8 }] }); check("Đổi tên bàn", C("guestList").data.tables[0].name === "Bàn Hoa Sen" && C("guestList").data.tables.length === 2);
+  const ma = C("quetLink", {}).data; check("Tạo link quét 20 ký tự, gọi lại vẫn mã cũ", /^[a-z0-9]{20}$/.test(ma) && C("quetLink", {}).data === ma, ma);
+  check("Người lạ không lấy được mã quét", C("quetLink", {}, "TL").code === "FORBIDDEN");
+  const Q = (a, o) => call(a, Object.assign({ id, ma }, o)); r = Q("quetMo", {});
+  check("Người cầm link thấy danh sách, không thấy số điện thoại, ghi chú", r.ok && r.data.guests.length === 3 && r.data.ten === "Quân & Trang" && !/0912345678|bí mật|gmail/.test(JSON.stringify(r)), r);
+  check("Mã quét sai hoặc thiếu bị từ chối", call("quetMo", { id, ma: "a".repeat(20) }).code === "QUET" && call("quetMo", { id, ma: "x" }).code === "QUET" && call("quetMo", { id }).code === "AUTH");
+  check("Mã quét không dùng được cho việc khác", ["guestList", "guestSave", "seat", "save", "hideCard", "guestDelete"].every(a => ["AUTH", "FORBIDDEN"].includes(Q(a, { guests: [{ name: "x" }], items: [], template: "sen-som", data: d }).code)));
+  const t0 = Date.now() - 6e4; r = Q("quetGhi", { items: [{ g: ids[0], arrived: 2, at: t0 }] }); check("Check-in ghi giờ và số người", r.data[ids[0]][0] === t0 && r.data[ids[0]][1] === 2, r);
+  Q("quetGhi", { items: [{ g: ids[0], arrived: 3, at: Date.now() }] }); let g = C("guestList").data.guests; check("Gửi lại: giữ giờ sớm nhất, sửa số người, không thêm dòng", g.length === 3 && g[0].checkinAt === t0 && g[0].arrived === 3, g[0]);
+  Q("quetGhi", { items: [{ g: ids[0], arrived: 0 }] }); check("Bỏ check-in", C("guestList").data.guests[0].checkinAt === 0);
+  const m1 = "abcde23456"; Q("quetGhi", { items: [{ g: m1, moi: 1, name: "Khách lạ", arrived: 2 }] }); Q("quetGhi", { items: [{ g: m1, moi: 1, name: "Khách lạ", arrived: 2 }] }); g = C("guestList").data.guests; check("Khách ngoài sổ: thêm một dòng dù gửi hai lần", g.length === 4 && g[3].name === "Khách lạ" && g[3].arrived === 2, g[3]);
+  check("Mã khách không có trong sổ thì bỏ qua", JSON.stringify(Q("quetGhi", { items: [{ g: "zzzzz99999", arrived: 1 }] }).data) === "{}");
+  r = call("myCards", { token: "TB" }).data.find(c => c.id === id); check("Thiệp của tôi: đếm người đã tới", r.toi === 2, r.toi);
+  call("rsvp", { id, g: ids[1], name: "x", attend: "Có", count: "2" }); call("rsvp", { id, g: ids[2], name: "x", attend: "Không" }); call("rsvp", { id, name: "Chung", attend: "Có", count: "1", gid: "f".repeat(24) });
+  r = call("myCards", { token: "TB" }).data.find(c => c.id === id); check("Thiệp của tôi: số câu trả lời", r.tl.co === 2 && r.tl.ko === 1 && r.tl.so === 2, r.tl);
+  const m2 = C("quetLink", { doi: 1 }).data; check("Đổi mã: link cũ hết dùng được", m2 !== ma && Q("quetMo", {}).code === "QUET" && call("quetMo", { id, ma: m2 }).ok); C("quetLink", { tat: 1 }); check("Tắt link quét", call("quetMo", { id, ma: m2 }).code === "QUET" && call("quetMo", { id, ma: "" }).code === "AUTH");
+  check("Xoá bàn thì khách trở về chưa xếp", C("tableDelete", { table: T[0].id }).data.length === 1 && C("guestList").data.guests.every(x => !x.table));
+  check("Người lạ không ẩn được thiệp", C("hideCard", { an: 1 }, "TL").code === "FORBIDDEN"); C("hideCard", { an: 1 }); r = call("card", { id });
+  check("Tạm ẩn: khách không nhận được nội dung", r.ok && r.data.an === 1 && r.data.active === false && !/Quân|Trang/.test(JSON.stringify(r)), r);
+  check("Tạm ẩn: không gửi được xác nhận, lời chúc, không đếm lượt", !call("rsvp", { id, name: "a", attend: "Có" }).ok && !call("wish", { id, name: "a", msg: "b" }).ok && call("seen", { id }).data === false);
+  check("Tạm ẩn: chủ thiệp vẫn sửa được", C("card", { fresh: 1 }).data.data.groom.short === "Quân" && C("card", { fresh: 1 }).data.mine === 1); C("hideCard", { an: 0 }); check("Mở lại: khách xem được", call("card", { id }).data.data.groom.short === "Quân" && !call("card", { id }).data.an);
+  C("tableSave", { tables: [{ name: "B" }] }); call("delete", { token: "TB", id }); call("purgeCard", { token: "TB", id }); check("Xoá hẳn thiệp thì xoá cả bàn", !E.g.rows("Tables").some(t => t.cardId === id));
+}
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);
 process.exit(bad ? 1 : 0);
