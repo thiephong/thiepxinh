@@ -1,6 +1,7 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Nhắc khách chưa trả lời, và lời cảm ơn sau cưới kèm ảnh (máy chủ v17: cột `Guests.nhacAt`, `Guests.camAt`; `data.camOn` chỉ gửi cho khách khi đã bật).
 - Tạo thiệp nhanh bốn bước (tên, ngày giờ, địa điểm, ảnh) cho thiệp mới. Trình sửa đầy đủ giữ nguyên, bấm "Tự điền từng mục" để vào thẳng.
 - Sau khi chạy thử trên trang thật (máy chủ v16): số tài khoản mẫu không bao giờ hiện cho khách mời; bấm Xuất bản thì trang chỉ ra phần nào còn chữ mẫu; khách có link riêng thấy mã QR vào tiệc sau khi báo đến; lệnh đọc bị treo thì tự gọi lại; sổ khách mở bằng một lượt gọi; tải ba ảnh cùng lúc; ẩn và xoá thiệp đổi ngay trên màn hình.
 - Bản dùng thử: tối đa 20 khách và 5 ảnh, sửa được trong Quản trị. Thiệp đã trả tiền không giới hạn; thiệp đã vượt sẵn không bị chặn lưu. (máy chủ v15)

@@ -10,7 +10,7 @@ Quy tắc: chỉ thêm cột vào cuối, không đổi tên, không xoá cột 
 | `RSVP` | cardId, name, attend, count, side, at, answers, gid |  |
 | `Wishes` | cardId, name, msg, at, hidden |  |
 | `Music` | title, artist, url |  |
-| `Guests` | id, cardId, group, title, name, phone, max, note, sentAt, created, table, checkinAt, arrived | id = mã trên link riêng của khách (&g=); table = `Tables.id`; arrived = số người thực đến |
+| `Guests` | id, cardId, group, title, name, phone, max, note, sentAt, created, table, checkinAt, arrived, nhacAt, camAt | id = mã trên link riêng của khách (&g=); table = `Tables.id`; arrived = số người thực đến |
 | `Tables` | id, cardId, name, seats, created | bàn tiệc |
 | `Reviews` | id, name, text, date, photo, show, created, by | đánh giá thật do admin nhập; show = 1 thì lên trang chủ |
 | `Assets` | id, name, cat, url, w, h, created, by | kho ảnh trang trí riêng, chỉ dùng trong Studio |
@@ -35,3 +35,5 @@ Chỉ thêm cột vào cuối hoặc trang mới, dữ liệu cũ không đổi:
 
 ## Trong `Cards.data` (JSON)
 Hai khoá tuỳ chọn, không có thì thiệp y như mẫu: `kieu` = `{mau: "#rrggbb", chu: "<mã phông>"}`, `thuTu` = danh sách phần theo thứ tự khách chọn.
+
+- Máy chủ v17: `Guests.nhacAt` (lần nhắc trả lời gần nhất), `Guests.camAt` (lúc gửi lời cảm ơn). Lời cảm ơn nằm trong `Cards.data.camOn = { bat, loi, anh[] }`.

@@ -175,11 +175,11 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n7"></script>
+<script src="assets/engine.js?v=n8"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
-<script src="assets/danh-muc.js?v=d21e8479"></script>
+<script src="assets/danh-muc.js?v=e48b4dde"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
 <script src="assets/app.js?v=n6"></script>
 <script>
@@ -247,7 +247,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
       <div class="two" style="grid-template-columns:110px minmax(0,1fr)"><label class="field"><span>Giờ</span><input type="time" data-p="timeline.${i}.0" value="${e(r[0])}"></label><label class="field"><span>Nội dung</span><input data-p="timeline.${i}.1" value="${e(r[1])}" placeholder="Đón khách"></label></div>
       <span class="lbl">Biểu tượng</span><div class="icp">${Object.keys(TX.H.icons).map(k => `<button type="button" data-icon="${i},${k}" aria-pressed="${r[2] === k}" aria-label="${k}">${TX.H.icons[k]}</button>`).join("")}</div></div>`).join("") + `<button class="addrow" type="button" data-add="timeline">+ Thêm hoạt động</button>`;
   const dressHTML = () => `<p class="note2">Gợi ý trang phục cho khách mời theo màu sắc chủ đạo của tiệc cưới.</p><div class="field"><span>Màu gợi ý</span><div class="colors">${(data.dress || []).map((c, i) => `<span class="cx"><input type="color" value="${e(c)}" data-p="dress.${i}" aria-label="Màu ${i + 1}"><button type="button" data-rm="dress.${i}" aria-label="Bỏ màu">×</button></span>`).join("")}${(data.dress || []).length < 6 ? `<button class="cadd" type="button" data-add="dress" aria-label="Thêm màu">+</button>` : ""}</div></div>` + fArea("dressNote", "Ghi chú", { rows: 2 });
-  const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["", "Theo mẫu"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"], ["strip", "Dải phim"], ["polaroid", "Polaroid"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
+  const albumHTML = () => fSeg("gallery", "Kiểu hiển thị", [["", "Theo mẫu"], ["grid", "Lưới"], ["mosaic", "Ghép ảnh"], ["3d", "3D"], ["strip", "Dải phim"], ["polaroid", "Polaroid"]]) + `<div class="field"><span>Thư viện ảnh · ${data.photos.album.filter(Boolean).length} ảnh</span><div class="pics" id="album" data-alb="photos.album"></div><small>Tối đa 20 ảnh. Ảnh được nén lại trước khi tải lên.</small></div>`;
   const rsvpHTML = () => `<p class="note2 info">Khách mời xác nhận tham dự ngay trên thiệp. Xem câu trả lời ở Thiệp của tôi, mục Sổ khách mời.</p>`
     + fSeg("rsvp.mode", "Kiểu hiển thị", [["button", "Nút bấm"], ["inline", "Hiện trực tiếp"]], { hint: data.rsvp.mode === "inline" ? "Form xác nhận hiện sẵn trên thiệp." : "Khách bấm nút để mở form xác nhận." })
     + fSeg("rsvp.limit", "Số người mỗi thiệp", [[false, "Khách tự chọn"], [true, "Giới hạn"]], { hint: data.rsvp.limit ? "" : "Khách tự chọn 1 đến 5+ người." })
@@ -299,6 +299,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     { k: "wishes", t: "Sổ lưu bút", s: "show.wishes", b: wishHTML },
     { k: "gift", t: "Hộp mừng cưới", s: "show.gift", b: giftHTML },
     { k: "thanks", t: "Lời cảm ơn", s: "show.thanks", b: () => fImg("photos.foot", "Ảnh chân thiệp", { hint: "Ảnh in mờ dưới lời cảm ơn ở cuối thiệp." }) + fArea("thanks", "Lời cảm ơn") },
+    { k: "camOn", t: "Lời cảm ơn sau cưới", s: "camOn.bat", b: () => `<p class="note2 info">Bật sau ngày cưới. Khách mở lại link cũ sẽ thấy lời cảm ơn trước, rồi mới tới thiệp. Phần xác nhận tham dự tự đóng.</p>` + fArea("camOn.loi", "Lời cảm ơn", { rows: 4, hint: "Trên cùng là “Cảm ơn” kèm tên khách, cuối lời là tên hai bạn." }) + `<div class="field"><span>Ảnh ngày cưới</span><div class="pics" data-alb="camOn.anh"></div><small>Tối đa 20 ảnh, ảnh đầu hiện lớn nhất.</small></div>` },
     { k: "thutu", t: "Thứ tự các phần", b: thuTuHTML },
     { k: "music", t: "Nhạc nền", b: musicHTML },
     { k: "env", t: "Phong bì", b: () => fText("invite", "Lời mời", { ph: "Thân mời", hint: "Hiện trước tên khách trên link riêng, ví dụ: \"Thân mời Anh Nam\". Áp dụng cho tất cả khách." }) }
@@ -328,7 +329,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
         <label class="chk"><input type="checkbox" data-q="le"${Q.le ? " checked" : ""}>Có lễ thành hôn ở ngày hoặc giờ khác</label>${Q.le ? `<div class="two">${o("ldate", "Ngày làm lễ", "", "date")}${o("ltime", "Giờ làm lễ", "", "time")}</div>` : ""}`
       : b === 3 ? o("venue", "Nơi đãi tiệc", 'maxlength="120" placeholder="Ví dụ: Nhà hàng Hoa Sen, sảnh 2"') + o("addr", "Địa chỉ", 'maxlength="200" placeholder="Số nhà, đường, phường, tỉnh hoặc thành phố"') + o("map", "Link Google Maps, không bắt buộc", 'inputmode="url" placeholder="https://maps.app.goo.gl/…"')
         + (Q.le ? `<div class="ten2">${o("lvenue", "Nơi làm lễ", 'maxlength="120" placeholder="Ví dụ: Tư gia nhà gái"')}${o("laddr", "Địa chỉ làm lễ", 'maxlength="200"')}</div>` : "")
-      : fImg("photos.cover", "Ảnh đầu thiệp", { hint: "Ảnh dọc, thấy rõ mặt hai bạn thì đẹp nhất." }) + `<div class="field"><span>Album ảnh cưới</span><div class="pics" id="album"></div><small>Chọn được nhiều ảnh một lần.${conThu() ? ` Bản dùng thử có tối đa ${APP.THU_ANH} ảnh.` : ""}</small></div>`;
+      : fImg("photos.cover", "Ảnh đầu thiệp", { hint: "Ảnh dọc, thấy rõ mặt hai bạn thì đẹp nhất." }) + `<div class="field"><span>Album ảnh cưới</span><div class="pics" id="album" data-alb="photos.album"></div><small>Chọn được nhiều ảnh một lần.${conThu() ? ` Bản dùng thử có tối đa ${APP.THU_ANH} ảnh.` : ""}</small></div>`;
     $("#form").innerHTML = `<div class="nh"><ol class="tien" aria-hidden="true">${BUOC.map((x, i) => `<li${i < b ? ' class="on"' : ""}></li>`).join("")}</ol><p class="b">Bước ${b} trên 4</p><h1 tabindex="-1">${BUOC[b - 1][0]}</h1>${BUOC[b - 1][1] ? `<p class="pp">${BUOC[b - 1][1]}</p>` : ""}${than}
       <div class="di">${b > 1 ? `<button class="btn lg" type="button" data-buoc="-1">Quay lại</button>` : ""}<button class="btn lg primary" type="button" data-buoc="1">${b === 4 ? "Xong, xem thiệp" : "Tiếp tục"}</button></div><button class="thoat" type="button" data-buoc="0">Tự điền từng mục</button></div>`;
     after(); amQ();
@@ -362,12 +363,13 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     after(); if (typeof veNut === "function") try { veNut(); } catch (er) {}
   };
   const redraw = k => { const S = SECTIONS.find(x => x.k === k), el = $("#in_" + k); if (S && el) { el.innerHTML = S.b(); after(); } };
-  const after = () => { drawPics(); if ($("#album")) drawAlbum(); };
+  const after = () => { drawPics(); if ($("[data-alb]")) drawAlbum(); };
   const drawPics = () => $$("[data-img]").forEach(el => { const v = get(el.dataset.img); el.style.backgroundImage = v ? `url("${v}")` : ""; el.innerHTML = v ? `<button class="rm" type="button" data-rmimg="${el.dataset.img}" aria-label="Xoá ảnh">×</button>` : ""; });
-  const drawAlbum = () => {
-    const a = data.photos.album = (data.photos.album || []).filter(Boolean);
-    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="background-image:url('${e(src)}')"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-amv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-amv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + choAnh.map(x => `<div class="pic dang" style="background-image:url('${x.tam}')" role="img" aria-label="Đang tải ảnh"></div>`).join("") + (a.length + choAnh.length < 20 ? `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>` : "");
-  };
+  /* mỗi khung [data-alb] là một album: ảnh cưới (photos.album) hoặc ảnh cảm ơn (camOn.anh) */
+  const drawAlbum = () => $$("[data-alb]").forEach(el => {
+    const p = el.dataset.alb, a = (get(p) || []).filter(Boolean), c = choAnh.filter(x => x.p === p); set(p, a);
+    el.innerHTML = a.map((src, i) => `<div class="pic" style="background-image:url('${e(src)}')"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-amv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-amv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + c.map(x => `<div class="pic dang" style="background-image:url('${x.tam}')" role="img" aria-label="Đang tải ảnh"></div>`).join("") + (a.length + c.length < 20 ? `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>` : "");
+  });
   const secOf = el => el.closest("[data-k]")?.dataset.k;
 
   /* ---------- link Google Maps → toạ độ ---------- */
@@ -402,7 +404,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     pvTimer = setTimeout(() => {
       try { keepY = pv.contentWindow ? pv.contentWindow.scrollY : 0; } catch (er) { keepY = 0; }
       const cv = showCover, id0 = tpl; showCover = false;
-      TX.load(id0).then(() => { if (tpl === id0 && $("#form").dataset.mau !== id0 && $("#in_kieu")) { $("#form").dataset.mau = id0; redraw("kieu"); redraw("thutu"); } if (tpl === id0) pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: cv }).replace("</head>", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>");   /* điện thoại thật không có thanh cuộn của Windows */ }, er => U.toast(er.message));
+      TX.load(id0).then(() => { if (tpl === id0 && $("#form").dataset.mau !== id0 && $("#in_kieu")) { $("#form").dataset.mau = id0; redraw("kieu"); redraw("thutu"); } if (tpl === id0) pv.srcdoc = TX.doc(tpl, data, { mode: "preview", cover: cv, camOn: !!$('.grp[data-k="camOn"][open]') }).replace("</head>", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>");   /* điện thoại thật không có thanh cuộn của Windows */ }, er => U.toast(er.message));
     }, now ? 0 : 450);
   };
   pv.addEventListener("load", () => { try { if (keepY) pv.contentWindow.scrollTo(0, keepY); } catch (er) {} });
@@ -520,13 +522,13 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
   };
   /* tải nhiều ảnh cùng lúc (ba ảnh một lượt), ảnh hiện ra ngay và vẫn đúng thứ tự đã chọn */
   let choAnh = [];
-  async function themAlbum(fs) {
+  async function themAlbum(fs, p) {
     if (conThu()) { const con = Math.max(0, APP.THU_ANH - demAnh(data) - choAnh.length); if (fs.length > con) { duAnh() && App.hetHan(`Bản dùng thử có tối đa ${APP.THU_ANH} ảnh, nên chỉ thêm ${con} ảnh đầu. Kích hoạt để thêm ảnh thoải mái.`, card && card.id ? { id: card.id, template: tpl } : null); fs = fs.slice(0, con); } }
     if (!fs.length) return;
-    const viec = fs.map(f => ({ f, tam: URL.createObjectURL(f), u: null, xong: false })), loi = []; choAnh.push(...viec); drawAlbum();
+    const viec = fs.map(f => ({ f, p, tam: URL.createObjectURL(f), u: null, xong: false })), loi = []; choAnh.push(...viec); drawAlbum();
     let k = 0, n = 0; const bao = () => st(`Đang tải ảnh ${Math.min(n + 1, viec.length)}/${viec.length}…`); bao();
     const lam = async () => { while (k < viec.length) { const v = viec[k++]; try { v.u = await API.upload(v.f); } catch (er) { loi.push(er); } v.xong = true; n++; bao();
-      while (choAnh.length && choAnh[0].xong) { const x = choAnh.shift(); URL.revokeObjectURL(x.tam); if (x.u) { data.photos.album.push(x.u); changed(); } } drawAlbum(); } };
+      while (choAnh.length && choAnh[0].xong) { const x = choAnh.shift(); URL.revokeObjectURL(x.tam); if (x.u) { get(x.p).push(x.u); changed(); } } drawAlbum(); } };
     await Promise.all([lam(), lam(), lam()]); if (!dirty) st("");
     if (loi.length) U.toast(loi.length === 1 ? (loi[0].code === undefined ? "Một ảnh chưa tải lên được. Bạn chọn lại nhé." : loi[0].message) : loi.length + " ảnh chưa tải lên được. Bạn chọn lại nhé.");
   }
@@ -561,7 +563,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
       const p = t.dataset.up, o = $(`[data-img="${p}"]`), tam = URL.createObjectURL(t.files[0]); if (o) { o.style.backgroundImage = `url("${tam}")`; o.classList.add("dang"); }   /* hiện ảnh ngay, tải lên sau */
       const u = await up(t.files[0]); URL.revokeObjectURL(tam); if (o) o.classList.remove("dang"); if (u) set(p, u); drawPics(); if (u) changed(); t.value = ""; }
     if (t.dataset.album !== undefined && t.files.length) {
-      await canVao(); await themAlbum([...t.files].slice(0, 20 - data.photos.album.length)); redraw("album");
+      await canVao(); const p = t.closest("[data-alb]").dataset.alb; await themAlbum([...t.files].slice(0, 20 - get(p).length), p); const k = secOf(form.querySelector(`[data-alb="${p}"]`) || t); k ? redraw(k) : drawAlbum();
     }
   });
   const listOf = p => { const ks = p.split("."), i = +ks.pop(); return [get(ks.join(".")), i, ks.join(".")]; };
@@ -577,6 +579,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     const k = secOf(b) || b.closest("[data-gw]")?.dataset.gw;
     if (b.dataset.sw) {
       ev.preventDefault(); const v = get(b.dataset.sw) === false; set(b.dataset.sw, v); b.setAttribute("aria-checked", v);
+      if (b.dataset.sw === "camOn.bat" && v) form.querySelector('.grp[data-k="camOn"]').open = true;
       const l = form.querySelector(`[data-swl="${b.dataset.sw}"]`); if (l) { l.textContent = v ? "Hiện" : "Ẩn"; b.closest(".gw").firstElementChild.classList.toggle("off", !v); }
       return changed();
     }
@@ -601,8 +604,8 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     }
     if (b.dataset.icon) { const [i, n] = b.dataset.icon.split(","); data.timeline[+i][2] = n; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); return changed(); }
     if (b.dataset.rmimg) { set(b.dataset.rmimg, ""); drawPics(); return changed(); }
-    if (b.dataset.rma) { data.photos.album.splice(+b.dataset.rma, 1); redraw("album"); return changed(); }
-    if (b.dataset.amv) { const [i, d] = b.dataset.amv.split(",").map(Number), a = data.photos.album; [a[i], a[i + d]] = [a[i + d], a[i]]; drawAlbum(); return changed(); }
+    if (b.dataset.rma) { get(b.closest("[data-alb]").dataset.alb).splice(+b.dataset.rma, 1); k ? redraw(k) : drawAlbum(); return changed(); }
+    if (b.dataset.amv) { const [i, d] = b.dataset.amv.split(",").map(Number), a = get(b.closest("[data-alb]").dataset.alb); [a[i], a[i + d]] = [a[i + d], a[i]]; drawAlbum(); return changed(); }
     if (b.id === "audRm") { data.music = ""; data.musicTitle = ""; redraw("music"); return changed(); }
     if (b.id === "musicPick") return musicDlg();
     if (b.id === "bankAdd") return bankDlg();
@@ -807,7 +810,9 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     sel.value = tpl;
     renderForm(); refresh(true); veNut(); datMoc();
     if (!id && !resumed && !Q) goiQ();
-    form.addEventListener("toggle", ev => { if (ev.target.dataset.k === "kieu" && ev.target.open) phongMau(); }, true);
+    form.addEventListener("toggle", ev => { if (ev.target.dataset.k === "kieu" && ev.target.open) phongMau(); if (ev.target.dataset.k === "camOn" && data.camOn.bat) refresh(true); }, true);
+    /* link từ Thiệp của tôi: mở thẳng mục cần sửa */
+    { const m = /^#([a-zA-Z]+)$/.exec(location.hash), x = m && !Q && $(`.grp[data-k="${m[1]}"]`); if (x) { $$(".grp[open]").forEach(y => y.open = false); x.open = true; setTimeout(() => x.scrollIntoView({ block: "start" }), 200); } }
     if (resumed) {
       $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="res" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Đang dùng lại nội dung bạn soạn dở trên máy này.</span><button class="btn sm" type="button" style="flex:none">Soạn từ đầu</button></div>`);
       $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = moiTinh(); prep(); if (Q) { Q = Q0(); apQ(); } renderForm(); refresh(true); }; };

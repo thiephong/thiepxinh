@@ -54,11 +54,11 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n7"></script>
+<script src="assets/engine.js?v=n8"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
-<script src="assets/danh-muc.js?v=d21e8479"></script>
+<script src="assets/danh-muc.js?v=e48b4dde"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
 <script src="assets/app.js?v=n6"></script>
 <script>
@@ -83,6 +83,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     if (c.draftAt) return { t: "Xuất bản phần vừa sửa", p: "Bạn có thay đổi khách chưa thấy.", nut: ["Mở để xem và xuất bản", sua(c)] };
     const mau = TX.conMau(c.data); if (mau.length) return { t: "Còn chữ mẫu trên thiệp", p: mau.map((x, i) => i ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]).join(", ") + ". Khách đang thấy những chữ này.", nut: ["Sửa thiệp", sua(c)] };
     if (!tra && con < 864e5) return { t: "Kích hoạt trước khi hết hạn", p: "Còn chưa tới một ngày dùng thử. Hết hạn thì khách không mở được link.", ...kh };
+    if (ng !== null && ng < 0 && !API.demo && c.guestCount) return (c.data.camOn || {}).bat ? { t: "Gửi lời cảm ơn", p: "Lời cảm ơn đã bật. Gửi cho những khách đã đến chung vui.", nut: ["Chọn khách để gửi", soKhach(c) + "#camon"] } : { t: "Cảm ơn khách đã đến", p: "Thêm vài tấm ảnh ngày cưới và lời cảm ơn. Khách mở link cũ là thấy.", nut: ["Soạn lời cảm ơn", sua(c) + "#camOn"] };
     if (ng !== null && ng < 0) return API.demo ? null : { t: "Xem lại lời chúc", p: "Lời chúc của khách được giữ trong sổ.", nut: ["Mở sổ khách mời", soKhach(c)] };
     if (!coAnh) return { t: "Thêm ảnh của hai bạn", p: "Thiệp chưa có ảnh nào của hai bạn.", nut: ["Thêm ảnh", sua(c)] };
     if (!API.demo && !c.guestCount) return { t: "Lập danh sách khách mời", p: "Mỗi khách có link riêng, bạn biết ai đã xem và ai sẽ đến.", nut: ["Thêm khách", soKhach(c)] };

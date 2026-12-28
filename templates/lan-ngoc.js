@@ -30,6 +30,7 @@
       opening: { type: "envelope-pearl" },
       gallery: "stack",
       css: `
+.camon{--ink:#5c5047}
 .ln-rule{display:block;height:1px;margin:3px auto 0;background:linear-gradient(90deg,transparent,${GOLD} 18%,${GOLD} 44%,transparent 44%,transparent 56%,${GOLD} 56%,${GOLD} 82%,transparent)}
 .ln-heart{display:flex;align-items:center;gap:8px;justify-content:center}.ln-heart::before,.ln-heart::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,${GOLD})}.ln-heart::after{transform:scaleX(-1)}
 .ln-heart i{width:13px;height:12px;background:#d48b95;clip-path:path("M6.5 12C2 8.4 0 6.2 0 3.6 0 1.6 1.6 0 3.5 0 4.8 0 5.9.7 6.5 1.8 7.1.7 8.2 0 9.5 0 11.4 0 13 1.6 13 3.6 13 6.2 11 8.4 6.5 12Z")}

@@ -36,6 +36,7 @@
     banks: [{ who: "Chú rể", name: "NGUYEN MINH QUAN", bank: "Vietcombank", bin: "970436", num: "0123456789", qr: "" }, { who: "Cô dâu", name: "LE THU TRANG", bank: "Techcombank", bin: "970407", num: "19034567891", qr: "" }],
     rsvp: { mode: "button", max: 0, questions: [] },
     invite: "Thân mời",
+    camOn: { bat: false, loi: "Cảm ơn tình cảm và lời chúc bạn dành cho hai đứa mình. Ngày vui trọn vẹn hơn nhờ có bạn.", anh: [] },
     show: { note: true, family: true, couple: true, story: true, album: true, sd: true, events: true, timeline: true, dress: false, rsvp: true, wishes: true, gift: true, thanks: true },
     thanks: "Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!",
     sampleWishes: [["Hải Yến", "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui!"], ["Đức Anh", "Mừng cho cặp đôi, nhớ giữ mãi nụ cười của ngày hôm nay nhé."], ["Ngọc Mai", "Đẹp đôi quá! Chúc gia đình nhỏ luôn ấm áp."], ["Tuấn Kiệt", "Cuối cùng cũng đến ngày vui, chúc mừng hai bạn!"]]
@@ -64,6 +65,7 @@
     d.sd = Object.assign(TX.sample().sd, src.sd || {});
     d.rsvp = Object.assign(TX.sample().rsvp, src.rsvp || {});
     d.photos = Object.assign(TX.sample().photos, src.photos || {});
+    d.camOn = Object.assign(TX.sample().camOn, src.camOn || {});
     if (!Array.isArray(src.events) && src.party) {
       const ev = [], p = src.party, c = src.ceremony, p2 = src.party2;
       if (c && c.date) ev.push({ title: "Lễ thành hôn", date: c.date, time: c.time, venue: c.place, address: "", map: "", showMap: false });
@@ -209,6 +211,11 @@
     <button class="box rv" type="button" id="giftBtn" aria-label="Mở hộp quà mừng"><span class="shadow"></span><span class="base"></span><span class="rib"></span><span class="lidgrp"><span class="lid"></span><svg class="bow" viewBox="0 0 70 34"><path d="M35 26C24 8 6 4 4 14s16 14 31 12zM35 26C46 8 64 4 66 14S50 28 35 26z"/><circle cx="35" cy="26" r="6"/></svg></span><i class="spark" style="left:-6px;top:40px"></i><i class="spark" style="right:-4px;top:70px;animation-delay:1s"></i></button>
     <p class="hint">Nhấn để mở</p></section>`;
   sec.thanks = d => { const [a, b] = H.names(d); return `<footer class="thanks">${d.photos.foot ? `<div class="foot rv">${H.ph(d.photos.foot, "Ảnh cưới")}</div>` : ""}<p class="rv">${e(d.thanks)}</p><p class="sig rv">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p></footer>`; };
+
+  sec.camOn = (d, o) => { const [a, b] = H.names(d), im = (d.camOn.anh || []).filter(Boolean), p = U.parts(d.party.date); return `<section class="camon" id="camOn" role="dialog" aria-label="Lời cảm ơn"><div class="camon-in">
+    <h2>Cảm ơn ${e(o.guest || "bạn")}</h2><p class="camon-loi">${e(d.camOn.loi).replace(/\n/g, "<br>")}</p><p class="camon-ten">${e(a.short).replace(/ /g, "&nbsp;")}&nbsp;&amp; ${e(b.short).replace(/ /g, "&nbsp;")}</p>
+    ${im.length ? `<div class="camon-anh">${im.map((x, i) => `<img src="${e(x)}" alt="Ảnh ngày cưới ${i + 1}"${i ? ' loading="lazy"' : ""}>`).join("")}</div>` : ""}
+    <div class="camon-nut"><button class="btn solid" type="button" data-camon>Xem lại thiệp cưới</button>${d.show.wishes ? `<button class="btn line" type="button" data-open="wishM">Gửi lời chúc</button>` : ""}</div></div></section>`; };
 
   const modals = d => `
   ${d.show.rsvp && d.rsvp.mode !== "inline" ? `<div class="modal" id="rsvp" role="dialog" aria-modal="true" aria-label="Xác nhận tham dự"><div class="sheet">${rsvpForm(d)}</div></div>` : ""}
@@ -369,6 +376,14 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .ok{text-align:center;padding:10px 0}.ok svg{width:56px;height:52px;color:var(--accent);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}.ok p{margin-top:8px;color:var(--soft)}
+body.co-camon{overflow:hidden}
+.camon{position:fixed;inset:0;z-index:58;overflow:auto;background:var(--bg);color:var(--ink);-webkit-overflow-scrolling:touch}.camon[hidden]{display:none}
+.camon-in{max-width:460px;margin:0 auto;padding:clamp(48px,12vh,96px) 22px 48px;text-align:center}
+.camon h2{font:600 clamp(28px,8vw,36px)/1.25 var(--serif);color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+.camon-loi{max-width:32ch;margin:18px auto 0;font-size:17.5px;line-height:1.65;text-wrap:pretty}
+.camon-ten{margin-top:18px;font:400 30px/1.3 var(--script,var(--serif,serif));color:var(--ink)}
+.camon-anh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:30px}.camon-anh img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}.camon-anh img:first-child,.camon-anh img:last-child:nth-child(even){grid-column:1/-1;aspect-ratio:auto;height:auto}
+.camon-nut{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}.camon .btn.line{color:var(--ink);border-color:currentColor;background:none}
 .role:empty{display:none!important}
 .ve{margin-top:16px}.ve[hidden],.xemve[hidden]{display:none}.ve img{display:block;width:220px;height:220px;margin:0 auto;padding:16px;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.ve p{max-width:30ch;margin:12px auto 0;font-size:15px}
 .xemve{display:block;min-height:44px;margin:10px auto 0;padding:0 10px;border:0;background:none;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px}
@@ -605,6 +620,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     $$("[data-open]").forEach(b => b.addEventListener("click", () => openM(b.dataset.open)));
     $$(".modal").forEach(m => m.addEventListener("click", ev => { if (ev.target === m || ev.target.closest("[data-close]")) closeM(m); }));
     addEventListener("keydown", ev => { if (ev.key === "Escape") { const m = $(".modal.show"); if (m) closeM(m); } });
+    const co = $("#camOn"); if (co) { document.body.classList.add("co-camon"); co.querySelector("[data-camon]").addEventListener("click", () => { co.hidden = true; document.body.classList.remove("co-camon"); scrollTo(0, 0); }); }
     const rf = $("#rsvpF");
     if (rf) {
       if (o.guest) rf.name.value = o.guest;
@@ -747,7 +763,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
           document.body.classList.remove("locked"); scrollTo(0, 0);
           if (mBtn && au) mBtn.hidden = false;
           start(); cover.classList.add("gone");
-          if (LIVE && !reduce) setTimeout(autoScroll, 3000);
+          if (LIVE && !reduce && !$("#camOn")) setTimeout(autoScroll, 3000);
         });
       });
       // Màn mở nhiều lớp: chạm bất kỳ đâu trên bìa (phong bì, cánh cửa, bông sen…) cũng mở thiệp
@@ -761,7 +777,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
         if (mBtn && au) mBtn.hidden = false;
         if (window.TPL_OPEN) window.TPL_OPEN(cover);
         start(); setTimeout(() => cover.classList.add("gone"), reduce ? 100 : 1900);
-        if (LIVE && !reduce) setTimeout(autoScroll, 3400);
+        if (LIVE && !reduce && !$("#camOn")) setTimeout(autoScroll, 3400);
       });
     } else {
       if (cover) cover.remove();
@@ -830,6 +846,9 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     if (!t) throw new Error("Chưa tải mẫu " + tid + ", hãy gọi TX.load trước");
     const d = TX.norm(data);
     if (data) d.banks = d.banks.filter(b => !TX.laMau(b));
+    /* sau ngày cưới, chủ thiệp bật lời cảm ơn: khách thấy lời cảm ơn trước rồi mới tới thiệp, và không còn hỏi tham dự */
+    const camOn = !!(data && d.camOn.bat && opts.mode !== "thumb" && (opts.mode === "live" || opts.camOn));
+    if (data && d.camOn.bat) d.show = Object.assign({}, d.show, { rsvp: false }); if (!camOn) delete d.camOn;
     /* ảnh mẫu chỉ dùng cho bản xem thử của mẫu (chưa có dữ liệu thật), không bao giờ chen vào thiệp của khách */
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && ((TX.map[tid] || {}).demo || (window.APP && APP.DEMO_PHOTOS))) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
@@ -873,6 +892,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 ${t.cover ? KD.sua(uuTien(t.cover(ctx), "high")) : ""}
 ${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>`}
 <main class="page">${KD.sua(o.cover && t.cover ? uuTien(body, "low") : body)}</main>
+${camOn ? KD.sua(sec.camOn(d, o)) : ""}
 ${o.mode === "thumb" ? "" : KD.sua(modals(d))}
 ${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
 ${d.music && o.mode !== "thumb" && !o.silent ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}

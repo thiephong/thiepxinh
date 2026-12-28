@@ -17,8 +17,8 @@
   const nhan = g => { const t = tt(g);
     if (t === "den") return `<span class="pill ok">Sẽ đến, ${soN(g.rsvp)}${/\+/.test(g.rsvp.count) ? "+" : ""} người</span>`;
     if (t === "ko") return `<span class="pill bad">Không đến được</span>`;
-    if (t === "xem") return `<span class="pill warn">Đã xem</span> ${luc(g.lastView)}`;
-    return t === "gui" ? `<span class="pill">Đã gửi</span> ${luc(g.sentAt)}` : `<span class="pill">Chưa gửi</span>`; };
+    if (t === "xem") return `<span class="pill warn">Đã xem</span> ${g.nhacAt ? "đã nhắc " + luc(g.nhacAt) : luc(g.lastView)}`;
+    return t === "gui" ? `<span class="pill">Đã gửi</span> ${g.nhacAt ? "đã nhắc " + luc(g.nhacAt) : luc(g.sentAt)}` : `<span class="pill">Chưa gửi</span>`; };
   const danh = () => { const tu = bo(tim).split(/\s+/).filter(Boolean); return S.guests.filter(g => {
     if (nhom && (g.group || "") !== (nhom === "-" ? "" : nhom)) return false;
     const t = tt(g); if (loc === "chuatl" ? g.rsvp : loc === "chua" ? g.sentAt || g.views || g.rsvp : loc === "dagui" ? !(g.sentAt || g.views || g.rsvp) : loc === "daxem" ? !(g.views || g.rsvp) : loc && t !== loc) return false;
@@ -50,6 +50,23 @@
   }
   /* tab Bàn tiệc và Check-in nằm trong assets/ban.js */
   const BAN = window.TX_BAN({ e, id, bo, ten, tt, soN, nhoms, luc, baoLoi: er => baoLoi(er), hoi: (...a) => hoi(...a), S: () => S, than: () => $("#than"), dangXem: () => tab, doi: () => doi, tai: im => tai(im) });
+  /* ---------- việc chính theo từng lúc: gửi thiệp, nhắc trả lời, rồi cảm ơn ---------- */
+  const daCuoi = () => { const d = new Date((TX.norm(card.data).party.date || "") + "T23:59:59"); return !isNaN(d) && d < new Date(); };
+  const canGui = () => S.guests.filter(g => tt(g) === "chua"), canNhac = () => S.guests.filter(g => !g.rsvp && (g.sentAt || g.views) && Date.now() - g.nhacAt > 2 * 864e5), canCam = () => S.guests.filter(g => !g.camAt && (g.checkinAt || (g.rsvp && g.rsvp.attend === "Có")));
+  const viec = () => {
+    const nut = (l, chu, chinh) => `<button class="btn${chinh ? " primary" : ""}" type="button" data-l="${l}">${chu}</button>`;
+    if (daCuoi()) return nut("cam", "Gửi lời cảm ơn", true);
+    const n = canNhac().length, g = canGui().length; return (g || !n ? nut("gui", "Gửi thiệp cho khách chưa nhận", true) : "") + (n ? nut("nhac", `Nhắc ${n} khách chưa trả lời`, !g) : "");
+  };
+  function camOn() {
+    const ds = canCam(); if (!ds.length) return U.toast(S.guests.some(g => g.camAt) ? "Đã gửi lời cảm ơn cho mọi khách đến dự" : "Chưa có khách nào báo đến hoặc check-in. Chọn khách trong danh sách rồi bấm Cảm ơn");
+    batRoi(() => gui(ds, "cam"));
+  }
+  /* lời cảm ơn chưa bật mà đã gửi link thì khách chỉ thấy lại thiệp mời */
+  function batRoi(fn) {
+    if ((card.data.camOn || {}).bat) return fn();
+    const d = App.dialog(`<h3>Lời cảm ơn chưa bật</h3><p style="margin-top:8px">Khách bấm link sẽ chỉ thấy lại thiệp mời. Bạn thêm vài tấm ảnh, bật lời cảm ơn và xuất bản trước nhé.</p><div class="cuoid"><button class="btn" type="button" id="vg">Vẫn gửi</button><a class="btn primary" href="editor.html?id=${encodeURIComponent(id)}#camOn">Soạn lời cảm ơn</a></div>`); d.querySelector("#vg").onclick = () => { App.close(d); fn(); };
+  }
   function veKhach() {
     const co = S.guests.length, den = S.guests.filter(g => tt(g) === "den"), kDen = S.khac.filter(r => r.attend === "Có"), nguoi = [...den.map(g => g.rsvp), ...kDen].reduce((s, r) => s + soN(r), 0);
     const da = S.guests.filter(g => g.sentAt || g.views || g.rsvp).length, xem = S.guests.filter(g => g.views || g.rsvp).length;
@@ -58,7 +75,7 @@
       <div class="cc"><div class="tim"><input type="search" id="tim" placeholder="Tìm tên hoặc số điện thoại" aria-label="Tìm khách" value="${e(tim)}" autocomplete="off"></div>
       <select id="lnhom" aria-label="Lọc theo nhóm"><option value="">Mọi nhóm</option>${nhoms().filter(n => S.guests.some(g => g.group === n)).map(n => `<option${n === nhom ? " selected" : ""}>${e(n)}</option>`).join("")}${S.guests.some(g => !g.group) ? `<option value="-"${nhom === "-" ? " selected" : ""}>Chưa xếp nhóm</option>` : ""}</select>
       <select id="lloc" aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option>${Object.entries(TT).map(([k, t]) => `<option value="${k}"${k === loc ? " selected" : ""}>${t}</option>`).join("")}</select></div>` : "")
-      + `<div class="lam">${co ? `<button class="btn primary" type="button" data-l="gui">Gửi thiệp cho khách chưa nhận</button>` : ""}${co ? "" : `<button class="btn primary" type="button" data-l="them">Thêm khách</button>`}<div class="phu">${co ? `<button class="btn" type="button" data-l="them">Thêm khách</button>` : ""}<button class="btn" type="button" data-l="nhap">Nhập từ Excel</button>${co ? `<button class="btn" type="button" data-l="xuat">Xuất Excel</button><button class="btn" type="button" data-l="mqr">Mã QR hàng loạt</button><button class="btn" type="button" data-l="cau">Câu nhắn mẫu</button>` : ""}<button class="btn" type="button" data-l="moi">Tải lại</button></div></div>
+      + `<div class="lam">${co ? viec() : ""}${co ? "" : `<button class="btn primary" type="button" data-l="them">Thêm khách</button>`}<div class="phu">${co ? `<button class="btn" type="button" data-l="them">Thêm khách</button>` : ""}<button class="btn" type="button" data-l="nhap">Nhập từ Excel</button>${co ? `<button class="btn" type="button" data-l="xuat">Xuất Excel</button><button class="btn" type="button" data-l="mqr">Mã QR hàng loạt</button><button class="btn" type="button" data-l="cau">Câu nhắn mẫu</button>` : ""}<button class="btn" type="button" data-l="moi">Tải lại</button></div></div>
       <div id="thanh"></div><div id="ds"></div>`
       + (S.khac.length ? `<section class="khac"><h2>Trả lời qua link chung</h2><p>Những khách này không mở bằng link riêng nên chưa biết là ai trong sổ. Gắn vào đúng khách để không đếm hai lần.</p><ul>${S.khac.map((r, i) => `<li><div><b>${e(r.name)}</b><small>${r.attend === "Có" ? `Sẽ đến, ${e(r.count || 1)} người` : "Không đến được"}, khách ${e(r.side).toLowerCase() || "chưa rõ bên"}${r.answers ? "<br>" + e(r.answers) : ""}</small></div><div class="nut"><button class="btn sm" type="button" data-gan="${i}">Gắn vào khách</button><button class="btn sm" type="button" data-taok="${i}">Thêm vào sổ</button><button class="btn sm danger" type="button" data-xoar="${i}">Xoá</button></div></li>`).join("")}</ul></section>` : "");
     if (S.toiDa) { $("#thanh").insertAdjacentHTML("beforebegin", `<p class="thu"><span>Bản dùng thử: ${co}/${S.toiDa} khách</span><button type="button" id="mothem">Kích hoạt để mời thêm</button></p>`); $("#mothem").onclick = () => App.pay(card, () => tai(1)); }
@@ -75,7 +92,7 @@
     veThanh();
   }
   function veThanh() {
-    const n = chon.size; $("#thanh").innerHTML = n ? `<div class="chon" role="region" aria-label="Việc với khách đã chọn"><span>Đã chọn ${n} khách</span><button class="btn sm" type="button" data-l="cgui">Gửi thiệp</button><button class="btn sm" type="button" data-l="cqr">Mã QR</button><button class="btn sm" type="button" data-l="cdau">Đánh dấu đã gửi</button><button class="btn sm" type="button" data-l="cnhom">Đổi nhóm</button><button class="btn sm" type="button" data-l="cxoa">Xoá</button><button class="btn sm" type="button" data-l="cbo">Bỏ chọn</button></div>` : "";
+    const n = chon.size; $("#thanh").innerHTML = n ? `<div class="chon" role="region" aria-label="Việc với khách đã chọn"><span>Đã chọn ${n} khách</span><button class="btn sm" type="button" data-l="cgui">Gửi thiệp</button>${daCuoi() ? `<button class="btn sm" type="button" data-l="ccam">Cảm ơn</button>` : `<button class="btn sm" type="button" data-l="cnhac">Nhắc trả lời</button>`}<button class="btn sm" type="button" data-l="cqr">Mã QR</button><button class="btn sm" type="button" data-l="cdau">Đánh dấu đã gửi</button><button class="btn sm" type="button" data-l="cnhom">Đổi nhóm</button><button class="btn sm" type="button" data-l="cxoa">Xoá</button><button class="btn sm" type="button" data-l="cbo">Bỏ chọn</button></div>` : "";
   }
   const cacChon = () => S.guests.filter(g => chon.has(g.id));
   function bam(ev) {
@@ -91,8 +108,10 @@
     if (tk) return taoTuTraLoi(S.khac[tk.dataset.taok], tk);
     if (xr) return xoaTraLoi(S.khac[xr.dataset.xoar]);
     if (!L) return;
-    ({ them: () => sua(null), nhap, xuat, cau, moi: async () => { L.disabled = true; await tai(true); U.toast("Đã cập nhật"); }, nua: () => { hien += 120; veDs(); }, boloc: () => { loc = nhom = tim = ""; ve(); },
+    ({ them: () => sua(null), nhap, xuat, cau: () => cau(), moi: async () => { L.disabled = true; await tai(true); U.toast("Đã cập nhật"); }, nua: () => { hien += 120; veDs(); }, boloc: () => { loc = nhom = tim = ""; ve(); },
       gui: () => { const ds = S.guests.filter(x => tt(x) === "chua"); ds.length ? gui(ds) : U.toast("Mọi khách trong sổ đều đã được gửi thiệp"); },
+      nhac: () => gui(canNhac(), "nhac"), cam: camOn, ccam: () => batRoi(() => gui(cacChon(), "cam")),
+      cnhac: () => { const ds = cacChon().filter(g => !g.rsvp); ds.length ? gui(ds, "nhac") : U.toast("Những khách này đều đã trả lời"); },
       cgui: () => gui(cacChon()), cqr: () => qrLoat(cacChon()), mqr: () => qrLoat(danh()), cdau: () => danhDau(cacChon(), true).then(() => { chon.clear(); ve(); }), cnhom: doiNhom, cxoa: () => xoa(cacChon()), cbo: () => { chon.clear(); veDs(); } })[L.dataset.l]();
   }
 
@@ -146,33 +165,43 @@
   const xoaTraLoi = r => hoi(`Xoá câu trả lời của ${e(r.name)}?`, "Dùng khi khách gửi trùng hoặc gửi thử. Không khôi phục được.", "Xoá", async () => { await API.so("rsvpDelete", id, { at: r.at, name: r.name }); S.khac = S.khac.filter(x => x !== r); ve(); });
 
   /* ---------- câu nhắn và gửi ---------- */
-  const MAU = "Thân mời {tên} đến chung vui cùng hai đứa mình trong ngày cưới.\nThiệp và chỉ đường ở đây: {link}";
-  const cauMau = () => nho("tx-cau-" + id) || MAU, link = g => App.linkMa(id, g.id), tin = g => { const c = cauMau(); return (c.includes("{link}") ? c : c + "\n{link}").replace(/\{tên\}|\{ten\}/gi, ten(g)).replace("{link}", link(g)); };
-  function cau(xong) {
-    const d = App.dialog(`<h3>Câu nhắn mẫu</h3><p class="dem2" style="margin-top:6px">{tên} được thay bằng tên khách, {link} thay bằng link riêng. Câu này lưu trên máy đang dùng.</p><textarea id="ct" rows="5" maxlength="600" aria-label="Câu nhắn mẫu" style="width:100%;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:3px;font:16px/1.5 var(--sans)">${e(cauMau())}</textarea><div class="tin" id="cx"></div><div class="cuoid"><button class="btn" type="button" id="cd">Dùng câu gốc</button><button class="btn primary" type="button" id="cl">Lưu</button></div>`), t = d.querySelector("#ct"), g = S.guests[0], x = () => { const c = t.value; d.querySelector("#cx").textContent = (c.includes("{link}") ? c : c + "\n{link}").replace(/\{tên\}|\{ten\}/gi, ten(g)).replace("{link}", link(g)); };
-    x(); t.oninput = x; d.querySelector("#cd").onclick = () => { t.value = MAU; x(); }; d.querySelector("#cl").onclick = () => { nho("tx-cau-" + id, t.value.trim() || MAU); App.close(d); U.toast("Đã lưu câu nhắn"); if (typeof xong === "function") xong(); };
+  /* ba loại tin: moi (gửi thiệp), nhac (nhắc trả lời), cam (cảm ơn). Mỗi loại một câu mẫu và một cột giờ gửi */
+  const COT_GUI = { moi: "sentAt", nhac: "nhacAt", cam: "camAt" }, KHOA = { moi: "tx-cau-", nhac: "tx-cau-nhac-", cam: "tx-cau-cam-" };
+  const goc = loai => { if (loai === "cam") return "Cảm ơn {tên} đã dành tình cảm cho hai đứa mình trong ngày cưới. Gửi {tên} lời cảm ơn và vài tấm ảnh: {link}"; if (loai === "nhac") { const p = U.parts(TX.norm(card.data).party.date); return `Thân gửi {tên}, nhà mình đang chốt số bàn cho ngày cưới${p ? ` ${+p.d}/${+p.m}` : ""}. Nhờ {tên} bấm vào link này báo giúp có đến được không nhé: {link}`; } return "Thân mời {tên} đến chung vui cùng hai đứa mình trong ngày cưới.\nThiệp và chỉ đường ở đây: {link}"; };
+  const cauMau = loai => nho(KHOA[loai] + id) || goc(loai), link = g => App.linkMa(id, g.id), dien = (c, g) => (c.includes("{link}") ? c : c + "\n{link}").replace(/\{tên\}|\{ten\}/gi, ten(g)).replace("{link}", link(g)), tin = (g, loai) => dien(cauMau(loai), g);
+  function cau(xong, loai = "moi") {
+    const d = App.dialog(`<h3>Câu nhắn mẫu</h3><p class="dem2" style="margin-top:6px">{tên} được thay bằng tên khách, {link} thay bằng link riêng. Câu này lưu trên máy đang dùng.</p><div class="nhomn" id="cloai" role="group" aria-label="Loại tin" style="margin-top:12px">${[["moi", "Gửi thiệp"], ["nhac", "Nhắc trả lời"], ["cam", "Cảm ơn"]].map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === loai}">${t}</button>`).join("")}</div><textarea id="ct" rows="5" maxlength="600" aria-label="Câu nhắn mẫu" style="width:100%;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:3px;font:16px/1.5 var(--sans)">${e(cauMau(loai))}</textarea><div class="tin" id="cx"></div><div class="cuoid"><button class="btn" type="button" id="cd">Dùng câu gốc</button><button class="btn primary" type="button" id="cl">Lưu</button></div>`), t = d.querySelector("#ct"), g = S.guests[0], x = () => { d.querySelector("#cx").textContent = dien(t.value, g); };
+    const luu = () => { const v = t.value.trim(); nho(KHOA[loai] + id, v === goc(loai) ? "" : v); };
+    x(); t.oninput = x; d.querySelector("#cd").onclick = () => { t.value = goc(loai); x(); }; d.querySelector("#cl").onclick = () => { luu(); App.close(d); U.toast("Đã lưu câu nhắn"); if (typeof xong === "function") xong(); };
+    d.querySelector("#cloai").onclick = ev => { const b = ev.target.closest("[data-k]"); if (!b || b.dataset.k === loai) return; luu(); loai = b.dataset.k; d.querySelectorAll("#cloai button").forEach(y => y.setAttribute("aria-pressed", y === b)); t.value = cauMau(loai); x(); };
   }
   const chep = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (er) { return false; } };
   /* đánh dấu đã gửi: hiện ngay, ghi lên máy chủ phía sau theo gói, lỗi thì trả lại như cũ */
   let cho = [], dangGhi = false;
-  async function xaDau() { if (dangGhi || !cho.length) return; dangGhi = true; const gs = cho.splice(0); try { await API.so("guestSent", id, { ids: gs.map(g => g.id), sent: true }); } catch (er) { gs.forEach(g => g.sentAt = 0); baoLoi(er); if (!document.querySelector(".dlg")) ve(); } dangGhi = false; xaDau(); }
-  const danhDau = async gs => { gs = gs.filter(g => !g.sentAt); gs.forEach(g => g.sentAt = Date.now()); cho.push(...gs); xaDau(); };
+  async function xaDau() {
+    if (dangGhi || !cho.length) return; dangGhi = true; const loai = cho[0].loai, gs = cho.filter(x => x.loai === loai); cho = cho.filter(x => x.loai !== loai);
+    try { await API.so("guestSent", id, { ids: gs.map(x => x.g.id), sent: true, loai }); } catch (er) { gs.forEach(x => x.g[COT_GUI[loai]] = x.cu); baoLoi(er); if (!document.querySelector(".dlg")) ve(); }
+    dangGhi = false; xaDau();
+  }
+  /* gửi lại thiệp thì giữ giờ gửi đầu; nhắc lại thì ghi giờ nhắc mới nhất */
+  const danhDau = async (gs, loai = "moi") => { const c = COT_GUI[loai]; gs = gs.filter(g => loai === "nhac" || !g[c]).map(g => ({ g, loai, cu: g[c] || 0 })); gs.forEach(x => x.g[c] = Date.now()); cho.push(...gs); xaDau(); };
   addEventListener("beforeunload", ev => { if (cho.length || dangGhi) { ev.preventDefault(); ev.returnValue = ""; } });
   /* gửi lần lượt từng khách: chia sẻ xong tự sang người kế tiếp */
-  function gui(gs) {
+  function gui(gs, loai = "moi") {
+    const VIEC = { moi: "Gửi", nhac: "Nhắc", cam: "Cảm ơn" }[loai];
     let i = 0, n = 0; const d = App.dialog(`<div id="gg"></div>`, () => ve()), H = d.querySelector("#gg"), dt = matchMedia("(pointer:coarse)").matches && !!navigator.share;
-    const tiep = da => { if (da) { danhDau([gs[i]]); n++; } i++; i < gs.length ? buoc() : gs.length > 1 ? (H.innerHTML = `<h3>Xong ${gs.length} khách</h3><p style="margin-top:8px">Đã đánh dấu gửi ${n} khách${n < gs.length ? `, bỏ qua ${gs.length - n}` : ""}. Khi khách mở link, trạng thái tự đổi thành Đã xem.</p><div class="cuoid"><button class="btn primary" type="button" id="dong">Đóng</button></div>`, H.querySelector("#dong").onclick = () => { App.close(d); ve(); }) : (App.close(d), ve()); };
+    const tiep = da => { if (da) { danhDau([gs[i]], loai); n++; } i++; i < gs.length ? buoc() : gs.length > 1 ? (H.innerHTML = `<h3>Xong ${gs.length} khách</h3><p style="margin-top:8px">Đã đánh dấu ${{ moi: "gửi", nhac: "nhắc", cam: "cảm ơn" }[loai]} ${n} khách${n < gs.length ? `, bỏ qua ${gs.length - n}` : ""}.${loai === "moi" ? " Khi khách mở link, trạng thái tự đổi thành Đã xem." : loai === "nhac" ? " Khách vừa nhắc sẽ không hiện lại trong hai ngày." : ""}</p><div class="cuoid"><button class="btn primary" type="button" id="dong">Đóng</button></div>`, H.querySelector("#dong").onclick = () => { App.close(d); ve(); }) : (App.close(d), ve()); };
     const buoc = () => {
       const g = gs[i], so = g.phone.replace(/\D/g, "").replace(/^84/, "0");
-      H.innerHTML = `<h3>Gửi ${e(ten(g))}</h3>${gs.length > 1 ? `<p class="dem2" style="margin-top:4px">Khách ${i + 1} trong ${gs.length}</p>` : ""}<div class="tin">${e(tin(g))}</div>
+      H.innerHTML = `<h3>${VIEC} ${e(ten(g))}</h3>${gs.length > 1 ? `<p class="dem2" style="margin-top:4px">Khách ${i + 1} trong ${gs.length}</p>` : ""}<div class="tin">${e(tin(g, loai))}</div>
         <div class="cuoid"><button class="btn lg primary" type="button" id="b1">${dt ? "Chia sẻ" : "Sao chép tin nhắn"}</button>${so.length >= 9 ? `<button class="btn lg" type="button" id="b2">Mở Zalo</button>` : ""}</div>
         <p class="dem2" id="gd" style="margin-top:12px" role="status">${so.length >= 9 ? `Mở Zalo của số ${e(g.phone)}, tin nhắn được sao chép sẵn để bạn dán vào khung chat.` : dt ? "Chọn Zalo, Messenger hoặc tin nhắn, rồi chọn người nhận." : "Dán vào Zalo hoặc Messenger của khách."}</p>
         <div class="cuoid" style="margin-top:14px"><button class="btn sm" type="button" id="b3">Sửa câu nhắn</button>${dt ? `<button class="btn sm" type="button" id="b4">Sao chép</button>` : ""}<button class="btn sm" type="button" id="b5">${gs.length > 1 ? "Bỏ qua" : "Đóng"}</button></div>`;
       const xong = t => { H.querySelector("#gd").textContent = t; const b = H.querySelector("#b1"); b.textContent = gs.length > 1 && i < gs.length - 1 ? "Đã gửi, sang khách kế tiếp" : "Đã gửi xong"; b.onclick = () => tiep(true); };
-      const sao = async () => (await chep(tin(g))) ? xong("Đã sao chép. Dán vào khung chat của khách rồi bấm nút xanh.") : (H.querySelector("#gd").textContent = "Máy không cho sao chép tự động. Hãy giữ tay lên tin nhắn ở trên để chép.");
-      H.querySelector("#b1").onclick = async () => { if (!dt) return sao(); try { await navigator.share({ text: tin(g) }); tiep(true); } catch (er) { if (er.name !== "AbortError") sao(); } };
-      if (H.querySelector("#b2")) H.querySelector("#b2").onclick = () => { chep(tin(g)); open("https://zalo.me/" + so, "_blank", "noopener"); xong("Tin nhắn đã được sao chép. Dán vào khung chat Zalo rồi quay lại bấm nút xanh."); };
-      H.querySelector("#b3").onclick = () => cau(buoc); if (H.querySelector("#b4")) H.querySelector("#b4").onclick = sao; H.querySelector("#b5").onclick = () => gs.length > 1 ? tiep(false) : (App.close(d), ve());
+      const sao = async () => (await chep(tin(g, loai))) ? xong("Đã sao chép. Dán vào khung chat của khách rồi bấm nút xanh.") : (H.querySelector("#gd").textContent = "Máy không cho sao chép tự động. Hãy giữ tay lên tin nhắn ở trên để chép.");
+      H.querySelector("#b1").onclick = async () => { if (!dt) return sao(); try { await navigator.share({ text: tin(g, loai) }); tiep(true); } catch (er) { if (er.name !== "AbortError") sao(); } };
+      if (H.querySelector("#b2")) H.querySelector("#b2").onclick = () => { chep(tin(g, loai)); open("https://zalo.me/" + so, "_blank", "noopener"); xong("Tin nhắn đã được sao chép. Dán vào khung chat Zalo rồi quay lại bấm nút xanh."); };
+      H.querySelector("#b3").onclick = () => cau(buoc, loai); if (H.querySelector("#b4")) H.querySelector("#b4").onclick = sao; H.querySelector("#b5").onclick = () => gs.length > 1 ? tiep(false) : (App.close(d), ve());
     };
     buoc();
   }
@@ -270,7 +299,7 @@
   App.header("my");
   if (!id) { location.replace("my.html"); return; }
   if (!API.session()) return dangNhap();
-  tai();
+  tai().then(() => { if (location.hash === "#camon" && card) { try { history.replaceState(null, "", location.pathname + location.search); } catch (er) {} camOn(); } });
   /* quay lại tab sau hơn một phút thì cập nhật trạng thái đã xem, đã trả lời */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && moc && Date.now() - moc > 6e4 && !document.querySelector(".dlg") && !cho.length && !dangGhi) tai(true); });
 })();
