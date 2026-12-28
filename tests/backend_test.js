@@ -359,6 +359,16 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Bỏ ảnh khỏi kho", A({ id: as.id, xoa: 1 }).data.length === 0);
 }
 
+/* ================= nhắc trả lời, cảm ơn sau cưới ================= */
+{
+  E.g.append("Users", { email: "co@gmail.com", name: "Cơ", token: E.g.hash("TO"), tokenExp: far }); const C = (a, o) => call(a, Object.assign({ token: "TO" }, o));
+  const d = { groom: { short: "Vũ" }, bride: { short: "Hà" }, show: {}, camOn: { bat: false, loi: "Đang soạn kín", anh: [] } }, id = C("save", { template: "ngoc-trai", data: d }).data.id;
+  check("Lời cảm ơn chưa bật: khách không nhận được", !/Đang soạn kín/.test(JSON.stringify(call("card", { id }))) && C("card", { id, fresh: 1 }).data.data.camOn.loi === "Đang soạn kín");
+  d.camOn.bat = true; C("save", { v: 2, id, template: "ngoc-trai", data: d }); check("Bật lên thì khách nhận được", call("card", { id }).data.data.camOn.loi === "Đang soạn kín");
+  const ids = C("guestSave", { id, guests: [{ name: "A" }, { name: "B" }] }).data; C("guestSent", { id, ids: [ids[0]], loai: "nhac" }); C("guestSent", { id, ids: [ids[1]], loai: "cam" }); let g = C("guestList", { id }).data.guests;
+  check("Giờ nhắc, giờ cảm ơn ghi riêng, không đụng giờ gửi thiệp", g[0].nhacAt > 0 && !g[0].camAt && !g[0].sentAt && g[1].camAt > 0 && !g[1].nhacAt && !g[1].sentAt, g); C("guestSent", { id, ids, loai: "linh tinh" }); g = C("guestList", { id }).data.guests; check("Loại lạ thì tính là gửi thiệp", g[0].sentAt > 0 && g[1].sentAt > 0);
+}
+
 /* ================= rà soát: lệnh nào mở cho người chưa đăng nhập ================= */
 {
   const CONG = ["login", "card", "seen", "rsvp", "wish", "music", "cauHinh", "tplList", "tplGet"];

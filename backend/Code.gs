@@ -21,7 +21,7 @@ const COLS = {
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
-  Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created', 'table', 'checkinAt', 'arrived'],   // id = mã trên link riêng của khách (&g=)
+  Guests: ['id', 'cardId', 'group', 'title', 'name', 'phone', 'max', 'note', 'sentAt', 'created', 'table', 'checkinAt', 'arrived', 'nhacAt', 'camAt'],   // id = mã trên link riêng của khách (&g=)
   Tables: ['id', 'cardId', 'name', 'seats', 'created'],                                              // bàn tiệc; Guests.table = id bàn
   Views: ['cardId', 'gid', 'at', 'n'],                                                              // lượt mở thiệp; mỗi đêm gộp lại theo ngày
   Orders: ['id', 'cardId', 'email', 'kind', 'tier', 'amount', 'status', 'created', 'doneAt', 'by', 'note', 'before'],   // kind: moi | nang | giahan; status: cho | xong | huy
@@ -146,9 +146,10 @@ const ACTIONS = {
       return clean.map(g => g.id);
     });
   },
+  /* loai: moi (gửi thiệp), nhac (nhắc trả lời), cam (gửi lời cảm ơn). Mỗi loại một cột giờ gửi riêng */
   guestSent(b) {
-    const c = mine(b), ids = idSet(b.ids);
-    return withLock(() => { const at = b.sent === false ? '' : Date.now(); pick('Guests', 'cardId', c.id).forEach(g => { if (ids[g.id]) update('Guests', g.row, { sentAt: at }); }); return at; });
+    const c = mine(b), ids = idSet(b.ids), cot = { nhac: 'nhacAt', cam: 'camAt' }[b.loai] || 'sentAt';
+    return withLock(() => { const at = b.sent === false ? '' : Date.now(), o = {}; o[cot] = at; pick('Guests', 'cardId', c.id).forEach(g => { if (ids[g.id]) update('Guests', g.row, o); }); return at; });
   },
   /* gắn một câu trả lời gửi qua link chung vào khách trong sổ */
   rsvpLink(b) {
@@ -829,6 +830,7 @@ function laMau(x) { return ['0123456789', '19034567891'].indexOf(String(x && x.n
 /* khách mở thiệp: bỏ khỏi dữ liệu những mục chủ thiệp đang ẩn, để không ai xem được bằng cách soi mã trang */
 function bocMucAn(d) {
   const s = d.show || {}, an = k => s[k] === false;
+  if (!(d.camOn && d.camOn.bat)) delete d.camOn;   // lời cảm ơn đang soạn, chủ thiệp chưa bật
   if (an('gift')) d.banks = [];
   if (an('story')) d.story = [];
   if (an('timeline')) d.timeline = [];
@@ -979,7 +981,7 @@ function newCard(u, template, json, data) {
   return ownerPub(find('Cards', 'id', id));
 }
 function idSet(a) { const o = {}; (Array.isArray(a) ? a : []).slice(0, 1000).forEach(x => o[String(x)] = 1); return o; }
-function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created), table: String(g.table || ''), checkinAt: Number(g.checkinAt) || 0, arrived: Number(g.arrived) || 0 }; }
+function guestPub(g) { return { id: g.id, group: g.group, title: g.title, name: String(g.name), phone: String(g.phone), max: Number(g.max) || 0, note: g.note, sentAt: Number(g.sentAt) || 0, created: Number(g.created), table: String(g.table || ''), checkinAt: Number(g.checkinAt) || 0, arrived: Number(g.arrived) || 0, nhacAt: Number(g.nhacAt) || 0, camAt: Number(g.camAt) || 0 }; }
 function banCua(id) { return pick('Tables', 'cardId', id).map(t => ({ id: t.id, name: String(t.name), seats: Number(t.seats) || 10 })); }
 function quyenQuet(b) {
   if (!b.ma) return mine(b);
