@@ -40,8 +40,8 @@ with sync_playwright() as p:
         g.goto(W + "khach.html?id=" + id); g.wait_for_timeout(1500); T("sổ khách: thấy đã dùng bao nhiêu", "0/20 khách" in g.inner_text(".thu"))
         g.evaluate("i=>API.so('guestSave',i,{guests:Array.from({length:19},(_,n)=>({name:'Khách '+(n+1)}))})", id); g.reload(); g.wait_for_timeout(1500); T("19/20", "19/20 khách" in g.inner_text(".thu")); shot(g, k + "-so"); sach(g, "sổ khách dùng thử")
         g.click("[data-l=nhap]"); g.wait_for_timeout(500)
-        ta = g.locator(".dlg textarea"); ta.fill("Cô Lan\nChú Hùng\nBác Hoà"); g.locator(".dlg button:has-text('Xem')").first.click(); g.wait_for_timeout(600); g.click("#no"); g.wait_for_timeout(500)
-        T("nhập quá giới hạn: báo còn thêm được mấy dòng, không ghi", "để lại 1 dòng" in g.inner_text(".dlg") and g.evaluate("i=>API.so('guestList',i).then(x=>x.guests.length)", id) == 19, g.inner_text(".dlg")[:300]); g.keyboard.press("Escape"); g.wait_for_timeout(400)
+        ta = g.locator(".dlg textarea"); ta.fill("Cô Lan\nChú Hùng\nBác Hoà"); g.locator(".dlg button:has-text('Xem')").first.click(); g.wait_for_timeout(600)
+        T("nhập quá giới hạn: báo còn thêm được mấy dòng, không ghi", "thêm trước 1 khách đầu" in g.inner_text(".dlg") and g.inner_text("#no") == "Thêm 1 khách đầu" and g.evaluate("i=>API.so('guestList',i).then(x=>x.guests.length)", id) == 19, g.inner_text(".dlg")[:300]); g.keyboard.press("Escape"); g.wait_for_timeout(400)
         # admin
         a = ctx("TA", dev); a.goto(W + "quan-tri.html#mau"); a.wait_for_timeout(1800); T("quản trị: ô giới hạn đúng số đang dùng", [a.input_value(x) for x in ("#t1", "#t2", "#t3")] == ["3", "20", "5"]); shot(a, k + "-qt-goi", False)
         a.fill("#t2", "30"); a.click("#luu"); a.wait_for_timeout(1500); g.reload(); g.wait_for_timeout(1500); T("đổi giới hạn thành 30: khách thấy 19/30", "19/30" in g.inner_text(".thu")); a.fill("#t2", "20"); a.click("#luu"); a.wait_for_timeout(1500)

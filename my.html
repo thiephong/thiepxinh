@@ -8,7 +8,7 @@
 <title>Thiệp của tôi - Thiệp Xinh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=n1">
+<link rel="stylesheet" href="assets/app.css?v=n10">
 <style>
 .dau{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:34px 0 22px;border-bottom:1px solid var(--line)}
 h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
@@ -45,7 +45,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 </head>
 <body>
 <main class="wrap">
-  <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><div class="nutd"><a class="btn" href="quan-tri.html" id="qt" hidden>Trang quản trị</a><a class="btn primary" href="index.html#mau">Tạo thiệp mới</a></div></div>
+  <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><div class="nutd"><a class="btn" href="quan-tri.html" id="qt" hidden>Trang quản trị</a><a class="btn primary" href="index.html#tatca">Tạo thiệp mới</a></div></div>
   <dl class="tong" id="tong" hidden></dl>
   <div id="list" aria-live="polite"><div class="empty">Đang tải…</div></div>
   <section class="rac" id="rac" hidden><button type="button" aria-expanded="false" aria-controls="racds">Thùng rác</button><div id="racds" hidden></div><button type="button" id="thunhac" style="display:block">Email nhắc hạn</button></section>
@@ -60,7 +60,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=e48b4dde"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n6"></script>
+<script src="assets/app.js?v=n10"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -118,7 +118,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     ve();
   }
   function ve() {
-    if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào. Chọn một mẫu, điền tên và ngày cưới là xong bản đầu tiên.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu</a></div>`; return; }
+    if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào. Chọn một mẫu, điền tên và ngày cưới là xong bản đầu tiên.</p><a class="btn primary" href="index.html#tatca" style="margin-top:14px">Chọn mẫu</a></div>`; return; }
     list.innerHTML = "";
     /* có từ hai thiệp thì cộng chung ở đầu trang */
     { const o = document.getElementById("tong"), T = f => cards.reduce((s, c) => s + (f(c) || 0), 0); o.hidden = cards.length < 2 || API.demo;

@@ -11,11 +11,11 @@
       top.className = "top";
       top.innerHTML = `${API.demo ? `<div class="demo-bar">Đang chạy chế độ demo: dữ liệu chỉ lưu trên trình duyệt này. Điền API_URL trong assets/config.js để chạy thật.</div>` : ""}
       <div class="wrap"><a class="logo" href="index.html">${LOGO}<span>${e(A.BRAND)}</span></a>
-      <nav><a class="lnk" href="index.html#mau">Mẫu thiệp</a><a class="lnk" href="my.html">Thiệp của tôi</a><a class="lnk" href="bang-gia.html">Bảng giá</a><span id="who"></span></nav></div>`;
+      <nav><a class="lnk" href="index.html#tatca">Mẫu thiệp</a><a class="lnk" href="my.html">Thiệp của tôi</a><a class="lnk" href="bang-gia.html">Bảng giá</a><span id="who"></span></nav></div>`;
       document.body.prepend(top);
       const tab = document.createElement("nav");
       tab.className = "tabbar";
-      tab.innerHTML = `<a href="index.html#mau" class="${active === "mau" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Mẫu thiệp</a><a href="my.html" class="${active === "my" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Thiệp của tôi</a><a href="bang-gia.html" class="${active === "gia" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12.500 3.500H20.500V11.500L11.500 20.500L3.500 12.500Z"/><circle cx="16" cy="8" r="1.300"/></svg>Bảng giá</a>`;
+      tab.innerHTML = `<a href="index.html#tatca" class="${active === "mau" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Mẫu thiệp</a><a href="my.html" class="${active === "my" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Thiệp của tôi</a><a href="bang-gia.html" class="${active === "gia" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12.500 3.500H20.500V11.500L11.500 20.500L3.500 12.500Z"/><circle cx="16" cy="8" r="1.300"/></svg>Bảng giá</a>`;
       document.body.appendChild(tab);
       document.body.classList.add("has-tab");
       App.drawWho();
@@ -90,10 +90,12 @@
         <p style="margin-top:6px;color:var(--soft)">${upTo ? `Mẫu ${e(name)} thuộc hạng Cao cấp. Bạn chỉ trả thêm phần chênh lệch, sau đó dùng được mọi mẫu.` : `Mẫu ${e(name)} · hạng ${App.tierName(tid)}. ${e(A.PRICE_NOTE)}.`}</p>
         <div class="pay"><img src="${qr}" alt="Mã QR chuyển khoản ${U.money(sum)}"><div>
           <p style="font:700 28px var(--display);color:var(--brand)">${U.money(sum)}</p>
-          <p>Ngân hàng: <b>${e(B.code)}</b></p><p>Số tài khoản: <b>${e(B.account)}</b></p><p>Chủ tài khoản: <b>${e(B.name)}</b></p>
-          <p>Nội dung: <b>${e(info)}</b></p></div></div>
+          <p>Ngân hàng: <b>${e(B.code === "VCB" ? "Vietcombank" : B.code)}</b></p><p>Chủ tài khoản: <b>${e(B.name)}</b></p></div></div>
+        ${[["Số tài khoản", B.account], ["Nội dung chuyển khoản", info], ["Số tiền", String(sum)]].map(x => `<div class="chep"><div><small>${x[0]}</small><b>${e(x[1])}</b></div><button class="btn sm" type="button" data-chep="${e(x[1])}" aria-label="Sao chép ${x[0].toLowerCase()}">Sao chép</button></div>`).join("")}
+        <p class="cam">Dùng app ngân hàng ngay trên điện thoại này: chạm giữ mã để lưu ảnh rồi chọn ảnh đó trong mục quét mã, hoặc sao chép từng dòng ở trên.</p>
         <p style="margin-top:14px" id="payP">${API.demo ? "" : "Chuyển xong thì bấm nút dưới đây để chúng tôi kiểm tra. "}Muốn nhanh hơn, nhắn Zalo <b>${e(A.ZALO)}</b> kèm mã thiệp <b>${e(id)}</b>.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${API.demo ? "" : `<button class="btn primary" type="button" id="daChuyen">Tôi đã chuyển khoản</button>`}<a class="btn" href="https://zalo.me/${e(A.ZALO)}" target="_blank" rel="noopener">Nhắn Zalo</a>${API.demo ? `<button class="btn ghost" type="button" id="fake">Giả lập đã kích hoạt (demo)</button>` : ""}</div>`);
+      d.querySelectorAll("[data-chep]").forEach(b => b.onclick = () => App.copy(b.dataset.chep));
       const dc = d.querySelector("#daChuyen");
       if (dc) dc.onclick = async () => {
         dc.disabled = true; dc.textContent = "Đang báo…";

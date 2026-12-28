@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=n1">
+<link rel="stylesheet" href="assets/app.css?v=n10">
 <style>
 body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -51,7 +51,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-columns:1fr 1fr}
 .nh{max-width:560px;margin:0 auto;padding:10px 6px}
 .nh .tien{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 22px;padding:0;list-style:none}.nh .tien li{height:4px;border-radius:2px;background:var(--line)}.nh .tien li.on{background:var(--brand)}
-.nh .b{color:var(--soft);font-size:15px}.nh h1{font:400 34px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 0}.nh .pp{color:var(--soft);margin-top:8px}
+.nh h1:focus{outline:none}.nh .b{color:var(--soft);font-size:15px}.nh h1{font:400 34px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 0}.nh .pp{color:var(--soft);margin-top:8px}
 .nh .field{margin-top:18px}.nh .loi{margin-top:6px;color:var(--bad);font-size:14.5px}.nh [aria-invalid=true]{border-color:var(--bad)!important}
 .nh .di{display:flex;gap:10px;margin-top:28px}.nh .di .btn.primary{flex:1}
 .nh .thoat{display:block;min-height:44px;margin:14px auto 0;padding:0 10px;border:0;background:none;color:var(--soft);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -181,7 +181,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=e48b4dde"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n6"></script>
+<script src="assets/app.js?v=n10"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -748,12 +748,12 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
     $("#pub").disabled = true;
     const xb = !id || coNhap(), B = $("#pub");
     if (xb) { B.dataset.ban = 1; B.textContent = "Đang lưu…"; for (let i = 0; saving && i < 60; i++) await new Promise(r => setTimeout(r, 250)); }   /* lượt tự lưu đang chạy thì chờ xong */
-    const saved = !xb || await save(true);
+    const lanDau = !id, saved = !xb || await save(true);
     delete B.dataset.ban; B.disabled = false; veNut();
     if (!card || !saved) return;
     if (!q.get("id")) { history.replaceState(null, "", "editor.html?id=" + encodeURIComponent(id)); try { localStorage.removeItem("tx-draft-new"); } catch (er) {} DRAFT = "tx-draft-" + id; }
     const link = App.link(id);
-    const d = App.dialog(`<h3>${xb ? "Khách đã thấy bản mới" : "Gửi thiệp"}</h3>
+    const d = App.dialog(`<h3>${lanDau ? "Thiệp đã sẵn sàng" : xb ? "Khách đã thấy bản mới" : "Gửi thiệp"}</h3>
       <p style="margin-top:6px">${App.status(card)}</p>
       <div class="field"><span>Link thiệp chung</span><div class="copyrow"><input readonly value="${e(link)}" aria-label="Link thiệp"><button class="btn sm primary" type="button" data-cp="${e(link)}">Sao chép</button></div></div>
       <div class="field"><span>Tạo link có tên khách mời</span><div class="copyrow"><input id="gname" placeholder="Ví dụ: Anh Nam và gia đình"><button class="btn sm" type="button" id="gmake">Tạo link</button></div><div id="glink"></div></div>

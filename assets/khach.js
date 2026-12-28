@@ -260,9 +260,16 @@
     function xemTruoc(d, raw) {
       /* tìm dòng tiêu đề trong 10 dòng đầu; không có thì coi cột nhiều chữ nhất là tên */
       let h = -1, cot = {}; const nhanCot = r => { const m = {}; r.forEach((c, i) => { const k = COT.find(x => !(x[0] in m) && x[2].test(bo(c))); if (k) m[k[0]] = i; }); return m; };
-      for (let i = 0; i < Math.min(10, raw.length); i++) { const m = nhanCot(raw[i]); if ("name" in m && (raw[i].filter(Boolean).length > 1 || bo(raw[i][m.name]).length < 14 && /^(ho va ten|ho ten|ten( khach)?|khach moi|name)$/.test(bo(raw[i][m.name])))) { h = i; cot = m; break; } }
+      for (let i = 0; i < Math.min(10, raw.length); i++) { const m = nhanCot(raw[i]), o = "name" in m ? bo(raw[i][m.name]).replace(/\(.*|[*:.]+$/g, "").trim() : "";
+        /* phải chắc là tiêu đề, không thì khách ở dòng đầu bị mất: ô tên đúng là tên cột, hoặc có từ ba tên cột trở lên và không có số */
+        if (o && (/^(ho va ten|ho ten|ten|ten (day du|khach|khach moi|nguoi nhan|goi)|ho ten khach|ho va ten khach|khach|khach moi|name|full ?name|nguoi nhan)$/.test(o) || Object.keys(m).length > 2 && !/\d/.test(raw[i].join("")))) { h = i; cot = m; break; } }
       const nc = Math.max(0, ...raw.map(r => r.length)); if (!nc || !raw.some(r => r.some(Boolean))) return loi("Tệp không có dòng nào.");
-      if (h < 0) { const d2 = Array.from({ length: nc }, (_, i) => raw.filter(r => /[a-zà-ỹđ]{2}/i.test(r[i] || "")).length); cot.name = d2.indexOf(Math.max(...d2)); }
+      /* không có tiêu đề: đoán từng cột theo nội dung. Tên là cột nhiều chữ khác nhau nhất trong những cột còn lại */
+      if (h < 0) {
+        const C = Array.from({ length: nc }, (_, i) => raw.map(r => bo(r[i])).filter(Boolean)), het = (i, r) => C[i].length > 0 && C[i].every(x => r.test(x)), nhan = (k, r) => { const i = C.findIndex((_, j) => !Object.values(cot).includes(j) && het(j, r)); if (i >= 0) cot[k] = i; };
+        if (nc > 1) { nhan("title", /^(anh|chi|co|chu|bac|ong|ba|ban|em|cau|mo|di|duong|thim|gia dinh|anh chi|co chu|ong ba|vo chong)$/); nhan("group", /^(khach |ben )?(nha trai|nha gai|gia dinh|ban be|dong nghiep)$/); nhan("phone", /^\+?[\d\s.\-()]{9,}$/); }
+        const diem = C.map((x, i) => Object.values(cot).includes(i) ? -1 : new Set(x.filter(y => /[a-z]{2}/.test(y))).size); cot.name = diem.indexOf(Math.max(...diem));
+      }
       let boTrung = true, macDinh = "";
       const co = {}; S.guests.forEach(g => co[bo(ten(g))] = 1);
       const doc = () => { const thay = {}; return raw.map((r, i) => ({ r, i })).filter(x => x.i > h && x.r.some(Boolean)).map(({ r, i }) => {
@@ -275,7 +282,7 @@
         return { g, dong: i + 1, bad, canh, trung }; }); };
       const veX = () => {
         const ds = doc(), xau = ds.filter(x => x.bad.length), tr = ds.filter(x => !x.bad.length && x.trung), ok = ds.filter(x => !x.bad.length && !(boTrung && x.trung)), dau = r => [...r].sort((a, b) => (b.bad.length ? 2 : b.trung ? 1 : 0) - (a.bad.length ? 2 : a.trung ? 1 : 0) || a.dong - b.dong).slice(0, 200), dau0 = h >= 0 ? raw[h] : [];
-        d.querySelector("#nb").innerHTML = `<p style="margin-top:8px"><b>${ok.length} khách sẽ được thêm.</b>${xau.length ? ` ${xau.length} dòng có lỗi sẽ bỏ qua.` : ""}${tr.length ? ` ${tr.length} dòng trùng tên.` : ""}</p>
+        d.querySelector("#nb").innerHTML = `<p style="margin-top:8px"><b>${ok.length} khách sẽ được thêm.</b>${xau.length ? ` ${xau.length} dòng có lỗi sẽ bỏ qua.` : ""}${tr.length ? ` ${tr.length} dòng trùng tên.` : ""}${h >= 0 ? ` Dòng ${h + 1} là tiêu đề cột.` : ""}</p>
           ${nc > 1 ? `<div class="hai">${COT.map(c => `<label class="field"><span>${c[1]}</span><select data-c="${c[0]}"><option value="">Không có</option>${Array.from({ length: nc }, (_, i) => `<option value="${i}"${cot[c[0]] === i ? " selected" : ""}>${e("Cột " + (i + 1) + (dau0[i] ? ": " + dau0[i].slice(0, 24) : ""))}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
           <label class="field"><span>Khách chưa ghi nhóm thì xếp vào</span><select id="nmd"><option value="">Để trống</option>${nhoms().map(n => `<option${n === macDinh ? " selected" : ""}>${e(n)}</option>`).join("")}</select></label>
           ${tr.length ? `<label style="display:flex;gap:10px;align-items:center;margin-top:14px;min-height:44px"><input type="checkbox" id="nt" style="width:20px;height:20px"${boTrung ? " checked" : ""}>Bỏ qua ${tr.length} dòng trùng tên</label>` : ""}
@@ -283,8 +290,9 @@
           <p class="err" id="ne" role="alert" hidden style="margin-top:12px"></p><div class="cuoid"><button class="btn" type="button" id="nl">Chọn tệp khác</button><button class="btn primary" type="button" id="no"${ok.length ? "" : " disabled"}>Thêm ${ok.length} khách</button></div>`;
         d.querySelectorAll("[data-c]").forEach(s => s.onchange = () => { s.value === "" ? delete cot[s.dataset.c] : cot[s.dataset.c] = +s.value; veX(); }); d.querySelector("#nmd").onchange = ev => { macDinh = ev.target.value; veX(); }; if (d.querySelector("#nt")) d.querySelector("#nt").onchange = ev => { boTrung = ev.target.checked; veX(); };
         d.querySelector("#nl").onclick = () => { App.close(d); nhap(); };
-        d.querySelector("#no").onclick = async ev => {
-          if (S.toiDa && S.guests.length + ok.length > S.toiDa) return loi(`Bản dùng thử có tối đa ${S.toiDa} khách, sổ đang có ${S.guests.length}. Kích hoạt thiệp rồi nhập cả danh sách, hoặc để lại ${Math.max(0, S.toiDa - S.guests.length)} dòng.`);
+        const du = S.toiDa ? Math.max(0, S.toiDa - S.guests.length) : Infinity, no = d.querySelector("#no");
+        if (ok.length > du) { loi(`Bản dùng thử có tối đa ${S.toiDa} khách, sổ đang có ${S.guests.length}. ${du ? `Bạn thêm trước ${du} khách đầu, kích hoạt xong nhập lại danh sách này, ai có rồi sẽ được bỏ qua.` : "Kích hoạt thiệp để thêm khách."}`); d.querySelector("#ne").removeAttribute("role"); no.textContent = `Thêm ${du} khách đầu`; no.disabled = !du; ok.length = du; }
+        no.onclick = async ev => {
           if (S.guests.length + ok.length > 1000) return loi(`Mỗi thiệp tối đa 1.000 khách. Sổ đang có ${S.guests.length}, bạn chỉ thêm được ${1000 - S.guests.length}.`);
           const b = ev.target; b.disabled = true; b.textContent = "Đang lưu…";
           try { const ds = ok.map(x => x.g), ma = await API.so("guestSave", id, { guests: ds }); ds.forEach((g, i) => S.guests.push(Object.assign({ sentAt: 0, views: 0, firstView: 0, lastView: 0, rsvp: null }, g, { id: ma[i] }))); App.close(d); loc = nhom = tim = ""; ve(); U.toast(`Đã thêm ${ds.length} khách`); }

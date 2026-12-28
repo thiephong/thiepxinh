@@ -78,6 +78,7 @@ img{max-width:100%}
 .pill.ok{background:#e4ecd6;color:var(--ok)}.pill.warn{background:#f8ebc9;color:var(--warn)}.pill.bad{background:#f6ddd3;color:var(--bad)}
 #toast{position:fixed;left:50%;bottom:90px;z-index:99;transform:translate(-50%,20px);background:var(--brand-2);color:#fff;padding:11px 18px;border-radius:var(--r2);font-size:14.5px;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+.chep{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.pay+.chep{margin-top:16px;border-top:1px solid var(--line)}.chep small{display:block;color:var(--soft);font-size:14px}.chep b{overflow-wrap:anywhere}.chep .btn{flex:none;min-height:44px}.cam{display:none;margin-top:12px;color:var(--soft);font-size:15px}@media(pointer:coarse){.cam{display:block}}
 .pay{display:grid;grid-template-columns:160px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px}
 .pay img{width:160px;height:160px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media(max-width:480px){.pay{grid-template-columns:1fr;justify-items:center;text-align:center}}
