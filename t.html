@@ -102,7 +102,7 @@ iframe{display:block;width:100%;height:100%;border:0}
       wishes = c.wishes || [];
       if (!c.data || !c.data.groom || !c.data.bride) {
         /* thiệp làm tay: nội dung nằm ở trang riêng cùng tên miền, địa chỉ là /mã-thiệp/. Có trang đó thì chuyển sang, giữ nguyên tên khách trên link */
-        if (/^[a-z0-9-]{3,80}$/.test(id)) { const r = await fetch("/" + id + "/", { method: "HEAD" }).catch(() => null); if (r && r.ok) { const p = new URLSearchParams(location.search); p.delete("id"); location.replace("/" + id + "/" + (p.size ? "?" + p : "")); return; } }
+        if (/^[a-z0-9-]{3,80}$/.test(id)) { const r = await fetch("/" + id + "/", { method: "HEAD" }).catch(() => null); if (r && r.ok) { const p = new URLSearchParams(location.search); p.delete("id"); location.replace("/" + id + "/" + (String(p) ? "?" + p : "")); return; } }
         msg.textContent = "Thiệp này chưa có nội dung. Cô dâu chú rể hãy mở trình chỉnh sửa để điền thông tin."; return; }
       await TX.load(c.template);
       /* khách có giới hạn số người thì form chỉ cho chọn tới đó */
