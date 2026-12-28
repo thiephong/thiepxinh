@@ -14,7 +14,7 @@
     page: { tex: "van-giay", mep: "song",
       fonts: "family=Unbounded:wght@400;600;700&family=Lexend:wght@300;400;500;600;700&family=Pangolin", bg: { color: KEM },
       theme: { outer: "#d9cdf1", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: TI, "accent-ink": "#fff", hl: "#e6dcfa", gold: HO, petals: "#c9b6ee,#ef9ac0,#ffffff", confetti: "#6a4bb0,#ef9ac0,#c9b6ee", line: "#ddd2f3", block: "#fff", "block-ink": INK, serif: UN, sans: LX },
-      opening: { type: "stage", hold: 1400 }, ambient: { type: "rise" }, gallery: "stack",
+      opening: { type: "stage", hold: 1400, cot: true }, ambient: { type: "rise" }, gallery: "stack",
       css: TXC.baseCss({ font: LX, sans: LX, body: LX, ink: INK, soft: SO, acc: TI, line: "#ddd2f3", mark: "circle" }) + `
 .cv{background-image:radial-gradient(circle at 12% 6%,#e3d3fb 0,transparent 30%),radial-gradient(circle at 92% 28%,#fbdcea 0,transparent 26%),radial-gradient(circle at 6% 56%,#e0d2fa 0,transparent 28%),radial-gradient(circle at 96% 82%,#f9dbe9 0,transparent 26%)!important}
 .gt-the .cv-shape{box-shadow:0 20px 44px -26px rgba(74,48,140,.6)}

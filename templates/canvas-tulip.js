@@ -30,6 +30,7 @@
       icons: { rings: "lib:illustrations/tulip-olive-icon-rings", cheers: "lib:illustrations/tulip-olive-icon-cheers", dinner: "lib:illustrations/tulip-olive-icon-cheers", cake: "lib:illustrations/tulip-olive-icon-cake", camera: "lib:illustrations/tulip-olive-icon-camera", car: "lib:illustrations/tulip-olive-icon-car", dance: "lib:illustrations/tulip-olive-icon-cheers", music: "lib:illustrations/tulip-olive-icon-cheers" },
       /* CSS bổ sung cho các tiện ích chạy theo dòng (admin chỉnh được) */
       css: `
+.tl .ic{width:40px;height:40px;margin-right:12px}.tl .ic .tx-ico{width:40px;height:40px;object-fit:contain}
 .sec>h2,.s-party .block h2{font:400 46px/1.05 var(--script);color:var(--accent);letter-spacing:0;text-transform:none}
 .cv-olive{background:${OL};color:${CREAM}}
 .cv-paper{--block:transparent;--block-ink:${INK};--hl:${OL};--line:#d8cdb8}

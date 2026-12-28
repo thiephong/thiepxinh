@@ -13,7 +13,7 @@
     page: { tex: "van-vai", mep: "song",
       fonts: "family=Bellota:wght@400;700&family=Bellota+Text:ital,wght@0,400;0,700;1,400&family=WindSong:wght@400;500", bg: { color: KEM },
       theme: { outer: "#ecdccb", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: DA, "accent-ink": "#fff", hl: DAO, gold: DA, petals: "#ffffff,#fbeee2,#f3d9c6", confetti: "#ffffff,#f3d9c6,#d9b48f", line: "#eedccb", block: "#fffaf4", "block-ink": INK, serif: BE, sans: BT },
-      opening: { type: "stage", hold: 900 }, ambient: { type: "snow" }, gallery: "coverflow",
+      opening: { type: "stage", hold: 900, cot: true }, ambient: { type: "snow" }, gallery: "coverflow",
       css: TXC.baseCss({ font: BE, sans: BT, body: BT, ink: INK, soft: SO, acc: DA, line: "#eedccb", mark: "heart" }) + `.cv-calh{font-weight:700;font-size:21px}.cv-cal .grid{font-size:15px}.cv-count .count>*{border-radius:50%!important;aspect-ratio:1;background:rgba(255,255,255,.85)!important;display:grid;align-content:center;box-shadow:0 6px 18px -8px rgba(150,110,80,.4)!important}.cv-count .count b{font-weight:700;font-size:25px}.cv-map{border-radius:28px}.cv-sched .row{font-size:16.5px}.cv-sched .row b{font-weight:700}`
     },
     cover: { bg: { color: DAO }, h: 932 },

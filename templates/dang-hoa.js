@@ -14,7 +14,7 @@
     page: { tex: "van-giay", mep: "song",
       fonts: "family=Phudu:wght@500;600;700&family=Charmonman:wght@400;700&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400", bg: TROI,
       theme: { outer: "#0e050c", bg: DEM, bg2: "#2a1022", ink: KEM, soft: "#c79c86", accent: "#d8452c", "accent-ink": "#fff", hl: "#4a1a2c", gold: VA, petals: "#ffcf7a,#ff8a4a,#d8452c", confetti: "#ffcf7a,#d8452c,#fff0cc", line: "#5a2a3a", block: KEM, "block-ink": INK, serif: PH, sans: AL },
-      opening: { type: "stage", hold: 700 }, ambient: { type: "rise" }, gallery: "coverflow",
+      opening: { type: "stage", hold: 700, cot: true }, ambient: { type: "rise" }, gallery: "coverflow",
       css: TXC.baseCss({ font: PH, sans: AL, body: AL, ink: INK, soft: "#b07a5a", acc: DO, line: "#ecd0a0", mark: "circle" }) + `.cv-calh{font-weight:700}.cv-cal .grid{font-size:16px}.cv-count .count>*{border-radius:42% 42% 34% 34%/30% 30% 44% 44%!important;background:radial-gradient(ellipse at 50% 90%,#ffe9a0,#ffb347 45%,#d9602a)!important;padding:14px 0 16px!important}.cv-count .count b{font-weight:700;color:#4a120e;font-size:29px}.cv-count .count span{color:#6d2413;font-size:13.5px}.cv-map{border-radius:14px;box-shadow:0 0 0 3px #ffcf7a}`
     },
     cover: { bg: TROI, h: 932 },

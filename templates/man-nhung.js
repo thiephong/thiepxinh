@@ -14,7 +14,7 @@
     page: {
       fonts: "family=Playfair+Display+SC:wght@400;700&family=Ballet&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400", bg: dem,
       theme: { outer: "#160306", bg: DEEP, bg2: "#3d0a11", ink: KEM, soft: "#c79a80", accent: "#a11d2a", "accent-ink": "#fff", hl: "#5a141c", gold: GOLD, petals: "#c5283a,#e3be72,#8d1420", confetti: "#e3be72,#c5283a,#fbf0d9", line: "#6b2a26", block: KEM, "block-ink": INK, serif: PF, sans: EB },
-      opening: { type: "stage", hold: 900 }, ambient: { type: "dust" }, gallery: "stack",
+      opening: { type: "stage", hold: 900, cot: true }, ambient: { type: "dust" }, gallery: "stack",
       css: TXC.baseCss({ font: PF, sans: EB, body: EB, ink: INK, soft: "#a5735a", acc: RED, line: "#e0c795", mark: "circle" }) + `
 .mn-cat{overflow:hidden}.mn-diem .cv-shape{background:url("assets/lib/img/mn/man.webp") 50% 100%/500px 620px no-repeat!important;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}.cv-calh{font-weight:700;font-size:21px}.cv-cal .grid{font-size:16px}.cv-count .count>*{background:#3d0a11;border:1px solid #8a5a2c;border-radius:50%;aspect-ratio:1;display:grid;align-content:center}.cv-count .count b{font-weight:700;color:${GOLD}}.cv-count .count span{color:#f0d9c0;font-size:13px}.cv-map{border-radius:4px;box-shadow:0 0 0 3px #e3be72}
 @keyframes mn-tim{0%,100%{transform:translate(-70px,-60px)}30%{transform:translate(90px,20px)}60%{transform:translate(-40px,90px)}}.mn-pha .cv-shape{animation:mn-tim 7s ease-in-out infinite;}.st-go .mn-pha .cv-shape{animation:none;transition:transform .8s;transform:none}@media (prefers-reduced-motion:reduce){.mn-pha .cv-shape{animation:none}}`

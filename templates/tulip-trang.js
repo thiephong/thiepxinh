@@ -142,7 +142,7 @@ body{--outer:url('${SILK}') center/cover fixed #e6dbcd;--bg:#f4ecdf;--bg2:#efe6d
 .btn{border-radius:999px}
 .s-album{background:url('${SILK}') center/cover;padding-top:56px;padding-bottom:60px}
 .s-album .tt-pearls{margin:0 auto 18px}.s-album .tt-pearls.b{margin:22px auto 0}
-.tl .ic{width:42px;height:42px;display:grid;place-items:center}.tl .ic .tx-ico{width:42px;height:42px;object-fit:contain}
+.tl .ic{width:42px;height:42px;margin-right:12px;display:inline-grid;place-items:center}.tl .ic .tx-ico{width:42px;height:42px;object-fit:contain}
 .thanks{position:relative;padding-bottom:215px;overflow:hidden}
 .thanks .sig{font:400 48px var(--script);color:var(--accent)}
 .thanks .tt-end{position:absolute;left:-8%;width:116%;bottom:-6%;pointer-events:none}

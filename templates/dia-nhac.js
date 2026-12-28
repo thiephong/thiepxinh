@@ -49,7 +49,7 @@ body{background:${DARK};font-weight:300}
 .btn{border-radius:99px;font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;border:1.5px solid var(--ink);color:var(--ink);min-height:46px;background:transparent}
 .btn.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* ===== bìa: album ===== */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;text-align:center;background:${DARK};overflow:hidden}
+.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;text-align:center;background:radial-gradient(70% 46% at 50% 46%,rgba(226,160,96,.42),rgba(150,88,46,.16) 55%,transparent 78%),${DARK};overflow:hidden}
 .cover.gone{display:none}
 .vn-sleeve{border-radius:4px;overflow:hidden;background:${SUN};box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.15);display:flex;flex-direction:column;justify-content:space-between;padding:18px;text-align:left;color:var(--ink)}
 .vn-sleeve::after{content:"";position:absolute;inset:0;background:${A.grain(.18, "60,30,10")};mix-blend-mode:multiply;pointer-events:none}
@@ -171,7 +171,7 @@ ${TXL.quaCss("qua", "dn")}${TXL.icoCss}
 .thanks::after{content:"";display:block;width:260px;height:120px;margin:22px auto 0;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;opacity:.95}
 .dn-who,.dn-singles b,.dn-tracks b{font-weight:500}.dn-post .dd{font-weight:500}.thanks .sig{font-weight:500!important}
 .dn-post,.cal{${TXL.nen("var(--bg)","van-giay",.3)}}
-.vn-sleeve{background:radial-gradient(90% 70% at 50% 20%,rgba(255,236,205,.35),transparent 70%),linear-gradient(170deg,#c39a72,#a5744f)}.vn-sleeve .ttl{font-weight:500}.vn-sleeve::before{content:"";position:absolute;right:-34px;top:-26px;width:210px;height:210px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(38deg);pointer-events:none}`,
+.vn-sleeve{background:radial-gradient(90% 70% at 40% 10%,rgba(255,250,238,.75),transparent 70%),linear-gradient(165deg,#ecd6b4,#cfa57a)}.vn-sleeve .ttl{font-weight:500}.vn-sleeve::before{content:"";position:absolute;right:-34px;top:-26px;width:210px;height:210px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(38deg);pointer-events:none}`,
     cover: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">

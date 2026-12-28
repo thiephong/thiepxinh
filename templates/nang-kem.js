@@ -13,7 +13,7 @@
     page: {
       fonts: "family=Ephesis&family=Josefin+Sans:wght@300;400;600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: TUONG },
       theme: { outer: "#dcc79d", bg: TUONG, bg2: "#fffaf0", ink: INK, soft: SO, accent: GO, "accent-ink": "#fff", hl: "#f9e7bd", gold: GO, petals: "#fff3cf,#f3d99a,#e9c98a", confetti: "#f3d99a,#ffffff,#bd8c45", line: "#dcc79d", block: "#fffaf0", "block-ink": INK, serif: JO, sans: CR },
-      opening: { type: "stage", hold: 1100 }, ambient: { type: "dust" }, gallery: "strip",
+      opening: { type: "stage", hold: 1100, cot: true }, ambient: { type: "dust" }, gallery: "strip",
       css: TXC.baseCss({ font: JO, sans: CR, body: CR, ink: INK, soft: SO, acc: GO, line: "#dcc79d", mark: "circle" }) + `
 @keyframes nk-n{50%{opacity:.68}}.nk-nang .cv-c{animation:nk-n 9s ease-in-out infinite;mix-blend-mode:screen;filter:saturate(.55)}.nk-mo .cv-shape{filter:blur(9px)}.cv-calh{font-weight:400;font-size:21px}.cv-cal .grid{font-size:16.5px}.cv-count .count b{font-weight:300;font-size:44px;color:${GO}}.cv-count .count span{font-size:15px}.cv-sched .row b{font-weight:400}.cv-map{border-radius:0;box-shadow:0 0 0 8px #fffaf0,14px 18px 24px rgba(120,86,40,.35)}@media (prefers-reduced-motion:reduce){.nk-nang .cv-c{animation:none}}`
     },

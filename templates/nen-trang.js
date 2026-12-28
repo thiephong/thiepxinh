@@ -16,7 +16,7 @@
     page: { mep: "vom",
       fonts: "family=Mea+Culpa&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@400;500;600", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: KEM },
       theme: { outer: "#e4d8c2", bg: KEM, bg2: "#fff", ink: INK, soft: SO, accent: GO, "accent-ink": "#fff", hl: "#f3e4c4", gold: GO, petals: "#ffffff,#f6e8cc,#e9d3a4", confetti: "#ffffff,#f3d99a,#d6b577", line: "#e6d9c0", block: "#fffdf8", "block-ink": INK, serif: CO, sans: SA },
-      opening: { type: "stage", hold: 1300 }, ambient: { type: "rise" }, gallery: "coverflow",
+      opening: { type: "stage", hold: 1300, cot: true }, ambient: { type: "rise" }, gallery: "coverflow",
       css: TXC.baseCss({ font: CO, sans: SA, body: CO, ink: INK, soft: SO, acc: GO, line: "#e6d9c0", mark: "circle" }) + `
 .cv-calh{font-size:23px}.cv-count .count b{font-size:36px}.cv-map{border-radius:16px;box-shadow:0 0 0 6px #fffdf8}
 @keyframes nt-chay{0%,100%{transform:scale(1) skewX(0)}30%{transform:scale(.95,1.06) skewX(2.5deg)}62%{transform:scale(1.04,.95) skewX(-3deg)}}.nt-lua .cv-glassw{transform-origin:50% 100%;animation:nt-chay 1.5s ease-in-out infinite;filter:drop-shadow(0 0 9px rgba(255,170,60,.9))}.nt-l1 .cv-glassw{animation-duration:1.9s}.nt-l2 .cv-glassw{animation-duration:1.3s}.nt-l3 .cv-glassw{animation-duration:1.7s}

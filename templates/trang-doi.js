@@ -11,7 +11,7 @@
     page: { tex: "van-giay",
       fonts: "family=Big+Shoulders+Display:wght@700;900&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500", bg: { color: W },
       theme: { outer: "#d9d6cf", bg: W, bg2: "#eceae4", ink: INK, soft: G, accent: RED, "accent-ink": "#fff", hl: "#f3dcdc", gold: RED, petals: "#cfcbc2", confetti: "#d3222a,#141414,#ffffff", line: "#cfcbc2", block: "#fff", "block-ink": INK, serif: PF, sans: SA },
-      opening: { type: "stage", hold: 100 }, gallery: "strip",
+      opening: { type: "stage", hold: 100, cot: true }, gallery: "strip",
       css: TXC.baseCss({ font: BS, sans: SA, body: SA, ink: INK, soft: G, acc: RED, line: "#cfcbc2", mark: "circle" }) + `
 .td-mq .cv-text{flex-wrap:nowrap;overflow:hidden;justify-content:flex-start}.td-mq span{white-space:nowrap;width:auto;flex:none}.td-mq i{display:inline-block;font-style:normal;animation:td-mq 26s linear infinite}@keyframes td-mq{to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.td-mq i{animation:none}}
 .cv-calh{display:none}.s-time .cv-cal .grid,.s-time .cv-cal .grid .h{color:${W}}.s-time .cv-count .count b{font:900 58px/1 ${BS};color:${W}}.s-time .cv-count .count>*{text-align:left}.cv-sched .row{font:500 14.5px ${SA}}.cv-sched .row b{font:900 26px ${BS}}.cv-map{border-radius:0;filter:grayscale(1) contrast(1.1)}`

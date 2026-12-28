@@ -1,6 +1,8 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Rà soát mẫu, đợt 4: màn mở trên máy tính của 13 mẫu tràn viền nằm trong một cột như tờ thiệp, hết cắt cụt hai bên; tờ thiệp canvas có bóng trên nền ngoài; 11 mẫu ẩn được kiểm cùng tiêu chuẩn; 56 mẫu không lỗi mã, ảnh hỏng hay tràn ngang.
+- Rà soát mẫu, đợt 3 (màn mở): Lavender thành vòm tử đằng vén ra, sương tan lộ ảnh; Đĩa Nhạc sáng hơn, đĩa bay đúng vào mâm đĩa đầu thiệp; Kỷ Niệm mở ra trang dán ảnh; Bưu Ảnh bỏ chữ đè ảnh; Ngà Kim bớt phóng to. Dòng "Chạm để…" không hiện lại sau khi mở.
 - Rà soát mẫu, đợt 2 (bên trong 45 mẫu đang bán): tờ lịch 5 hàng giãn đầy khung; tên người, cha mẹ, địa chỉ co cho vừa một dòng; nút lời chúc bo góc theo mẫu; phong bì mừng khép sát lời ghi; Cuộn Thư Hỷ đổi khung quạt sang khung tròn; Vườn Xuân chú thích nằm trong khung ảnh; Green Love Việt hoá, lời cảm ơn không đè mặt; Lan Ngọc, Lavender đúng phông ở lời chúc; Rượu Vang, Vườn Ô Liu hoa không che ngày cuối tháng.
 - Rà soát mẫu, đợt 1 (màn chờ và hiệu ứng mở của 45 mẫu đang bán): thiệp hé ra từ giữa thay cho mờ chồng hai ảnh, bớt đoạn đứng yên; Ngọc Trai không hiện lại bìa sau khi voan bay; Green Love chờ khách chạm mới mở; Lan Ngọc và Thư Tay có chữ, có chiều sâu ngay khi rút thư; Màn Nhung, Nến Trắng, Sen Sớm chỉnh ánh sáng và chữ; chữ nhắc mở thiệp to và rõ hơn ở 7 mẫu.
 - Mẫu: Hộp Thư Hồng ảnh không thò khỏi đáy phong bì; Rượu Vang hoa không che mặt; Lan Ngọc hộp quà mở không chồng hình, dải ảnh không mất đầu; Sen Sớm khung cánh sen thay mép cọ; Voan Sương đưa voan ra sau ảnh. Khung ảnh ngang ở mọi mẫu không cắt mất đầu người.

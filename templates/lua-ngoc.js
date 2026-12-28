@@ -15,7 +15,7 @@
       fonts: "family=Prata&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Luxurious+Script&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#f4ebe2" },
       theme: { outer: "#e5d8cb", bg: "#f6eee6", bg2: "#efe2d6", ink: INK, soft: "#9c877b", accent: ROSE, "accent-ink": "#fff", hl: "#f3e1d8", gold: GOLD, petals: "#f3e4d8,#fff6ee,#e6cfc0", confetti: "#f7ebe0,#e8d3c0,#d9b9a4", line: "#e2d2c4", block: "#fcf7f2", "block-ink": INK, serif: PF, sans: SA },
-      opening: { type: "stage", hold: 1100 }, ambient: { type: "sparkle" }, gallery: "stack",
+      opening: { type: "stage", hold: 1100, cot: true }, ambient: { type: "sparkle" }, gallery: "stack",
       css: TXC.baseCss({ font: PF, sans: SA, body: CO, ink: INK, soft: "#9c877b", acc: ROSE, line: "#e0cfc1", mark: "circle" }) + `
 .cv-calh{margin-bottom:8px;font-size:17px}.cv-cal .grid{gap:4px 0;font-size:13px}.cv-map{border-radius:26px}.cv-gift .gq{bottom:27%}`
     },

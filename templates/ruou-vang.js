@@ -13,7 +13,7 @@
     page: { tex: "van-giay", mep: "xe",
       fonts: "family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Lovers+Quarrel&family=Lora:ital,wght@0,400;0,500;0,600;1,400", bg: { color: KEM },
       theme: { outer: "#dccabb", bg: KEM, bg2: "#fffaf3", ink: INK, soft: SO, accent: WI, "accent-ink": "#fff", hl: "#eed6cc", gold: GO, petals: "#6d1b2c,#a33a4a,#d9b9a0", confetti: "#6d1b2c,#c9a06a,#f1dccb", line: "#e2cbbb", block: "#fffaf3", "block-ink": INK, serif: FR, sans: LA },
-      opening: { type: "stage", hold: 800 }, ambient: { type: "fall", sprites: [1, 2, 3, 4, 5].map(i => F("burgundy-petal-" + i)) }, gallery: "strip",
+      opening: { type: "stage", hold: 800, cot: true }, ambient: { type: "fall", sprites: [1, 2, 3, 4, 5].map(i => F("burgundy-petal-" + i)) }, gallery: "strip",
       css: TXC.baseCss({ font: FR, sans: LA, body: LA, ink: INK, soft: SO, acc: WI, line: "#e2cbbb", mark: "heart" }) + `.cv-map{border-radius:0}.cv-count .count>*{text-align:left}.cv-count .count b{font-size:42px;color:#f7ece0}.cv-count .count span{color:#d9b9a0}.cv-calh{text-align:left;font-size:24px}`
     },
     cover: { bg: { color: KEM }, h: 932 },

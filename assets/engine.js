@@ -312,7 +312,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .s-dress .t{margin:14px auto 0;color:var(--soft);max-width:30ch}
 .tl{position:relative;max-width:320px;margin:26px auto 0;text-align:left}
 .tl::before{content:"";position:absolute;left:66px;top:6px;bottom:6px;width:2px;background:var(--line2)}
-.tl .fill{position:absolute;left:66px;top:6px;width:2px;height:0;background:var(--accent)}
+.tl .fill{position:absolute;left:66px;top:6px;width:2px;height:0;padding:0;background:var(--accent)}
 .tl ul{margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:54px 24px minmax(0,1fr);align-items:center;padding:12px 0;list-style:none}
 .tl b{font:700 18px var(--serif);color:var(--accent);text-align:right;padding-right:6px}
@@ -470,7 +470,7 @@ body.co-camon{overflow:hidden}
 @keyframes roll{to{transform:translateY(-50%)}}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes shad{50%{transform:scaleX(.8);opacity:.6}}
-@keyframes hintP{50%{opacity:.45}}
+@keyframes hintP{50%{opacity:.68}}.cover.dang-mo .hint,.cover.dang-mo .hint i{animation:none!important;opacity:0!important;transition:opacity .35s}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -497,7 +497,8 @@ body.co-camon{overflow:hidden}
       if (k < 1) els.forEach(x => { if (k < min) x.style.whiteSpace = ""; else x.style.fontSize = Math.floor(x._cs * k * 20) / 20 + "px"; });
     };
     const canTen = () => {
-      document.querySelectorAll(".who,.sec h3.nm").forEach(x => motDong([x], .66));
+      /* hai tên trong cùng một phần luôn cùng cỡ chữ */
+      document.querySelectorAll(".sec").forEach(m => ["[class$=who]", "figcaption b", "figure>b"].forEach(q => motDong(m.querySelectorAll(q), .66)));
       document.querySelectorAll("[class$=fam],[class*='fam ']").forEach(f => { motDong(f.querySelectorAll("b"), .8); motDong(f.querySelectorAll("em"), .86); });
     };
     canTen(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(canTen);
@@ -774,6 +775,7 @@ body.co-camon{overflow:hidden}
       $("#open").addEventListener("click", () => {
         if (busy) return; busy = true;
         if (au) { au.preload = "auto"; play(); }
+        cover.classList.add("dang-mo");
         opener(cover, () => {
           if (AC.burst !== false) petalBurst();
           document.body.classList.remove("locked"); scrollTo(0, 0);

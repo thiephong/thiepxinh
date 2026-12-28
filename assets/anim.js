@@ -97,7 +97,7 @@
 .bk-knot{transition:transform .45s cubic-bezier(.6,-.4,.6,1),opacity .45s}
 .bk-open .bk-cover{transform:rotateY(-168deg)}
 .bk-open .bk{transform:translateX(18%);transition:transform 1.25s cubic-bezier(.55,0,.25,1)}
-.bk-zoom .bk{transform:translateX(18%) scale(2.4);opacity:0;transition:transform .8s cubic-bezier(.6,0,.4,1),opacity .7s .1s}
+.bk-zoom .bk{transform:translateX(6%) scale(1.35);transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
 /* ---- màn mở: thiệp lật (flipcard) ---- */
 .fc{position:relative;width:min(78vw,320px);aspect-ratio:.7;perspective:1600px}
 .fc-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
@@ -106,7 +106,7 @@
 .fc .tx-pearls{transition:transform .8s cubic-bezier(.6,0,.8,.4),opacity .6s .2s}
 .fc-drop .tx-pearls{transform:translateY(120vh) rotate(8deg);opacity:0}
 .fc-flip .fc-in{transform:rotateY(180deg)}
-.fc-go .fc{transform:scale(2.8);opacity:0;transition:transform 1s cubic-bezier(.7,0,.3,1),opacity .8s .15s}
+.fc-go .fc{transform:scale(1.3);transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
 /* ---- màn mở: cuộn thư (scroll) ---- */
 .sc{position:relative;width:min(84vw,340px);height:min(70vh,520px);display:grid;place-items:center}
 .sc-silk{position:absolute;left:6%;right:6%;top:0;bottom:0;clip-path:inset(47% 0 47% 0);transition:clip-path 1.5s cubic-bezier(.6,0,.2,1)}
@@ -128,13 +128,13 @@
 @keyframes txa-plane{0%{opacity:1;transform:translate(-120px,0) rotate(-8deg)}100%{opacity:1;transform:translate(calc(100vw + 40px),-38vh) rotate(-22deg)}}
 /* ---- màn mở: đĩa than (vinyl) ---- */
 .vn:not(p){position:relative;width:min(70vw,290px);aspect-ratio:1;transition:transform 1s cubic-bezier(.6,0,.3,1)}
-.vn-disc{position:absolute;inset:3%;border-radius:50%;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
+.vn-disc{position:absolute;inset:3%;border-radius:50%;transform:translateX(17%);transition:transform 1.1s cubic-bezier(.4,0,.2,1);box-shadow:0 0 0 1px rgba(255,226,186,.28),0 18px 40px -10px rgba(0,0,0,.7)}
 .vn-disc>*{animation:txa-spin 1.8s linear infinite;animation-play-state:paused}
 .vn-sleeve{position:absolute;inset:0;z-index:2;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s}
 .vn-out .vn-disc{transform:translateX(52%)}.vn-out .vn-disc>*{animation-play-state:running}
 .vn-out .vn{transform:translateX(-18%)}
 .vn-go .vn-sleeve{transform:translateX(-140%) rotate(-12deg);opacity:0}
-.vn-go .vn-disc{transform:translateX(52%) scale(2.6);opacity:0;transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s .2s}
+.vn-go .vn{transform:none}.vn-go .vn-disc{transform:translate(var(--vx,0),var(--vy,0)) scale(var(--vs,1.2));transition:transform 1.15s cubic-bezier(.55,0,.2,1)}.vn-go .hint{opacity:0}
 @keyframes txa-spin{to{transform:rotate(360deg)}}
 /* ---- màn mở: rèm sân khấu (curtain) ---- */
 .ct-l,.ct-r{position:absolute;top:0;bottom:0;width:52%;z-index:3;transition:transform 1.7s cubic-bezier(.65,0,.25,1)}
@@ -294,14 +294,14 @@
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("bk-untie"); await wait(lite ? 300 : 800);
       cover.classList.add("bk-open"); await wait(lite ? 700 : 1350);
-      cover.classList.add("bk-zoom"); await wait(500); await fadeOut(cover); done();
+      cover.classList.add("bk-zoom"); await wait(650); TXA.start(); await fadeOut(cover); done();
     };
     /* thiệp lật: ngọc rơi → lật 180° → bước vào */
     TXA.openers.flipcard = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("fc-drop"); await wait(lite ? 200 : 650);
       cover.classList.add("fc-flip"); await wait(lite ? 900 : 1900);
-      cover.classList.add("fc-go"); await wait(650); await fadeOut(cover); done();
+      cover.classList.add("fc-go"); await wait(550); TXA.start(); await fadeOut(cover); done();
     };
     /* cuộn thư: tháo dây → hai trục mở ra, chữ vẽ dần */
     TXA.openers.scroll = async (cover, done) => {
@@ -321,8 +321,18 @@
     /* đĩa than: đĩa trượt khỏi bìa và quay → bìa trượt đi, đĩa phóng to */
     TXA.openers.vinyl = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
-      cover.classList.add("vn-out"); await wait(lite ? 700 : 1700);
-      cover.classList.add("vn-go"); await wait(800); await fadeOut(cover); done();
+      cover.classList.add("vn-out"); await wait(lite ? 900 : 1250);
+      /* đĩa bay đúng vào mâm đĩa ở đầu thiệp rồi lớp phủ mới tan, không có nhịp tối */
+      const mam = document.querySelector(".hero .tx-vinyl"), hop = cover.querySelector(".vn");
+      if (mam && hop) {
+        let x = 0, y = 0, el = mam; for (; el; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+        let hx = 0, hy = 0; for (el = hop; el && el !== cover; el = el.offsetParent) { hx += el.offsetLeft; hy += el.offsetTop; }
+        const cr = cover.getBoundingClientRect();
+        cover.style.setProperty("--vx", (x + mam.offsetWidth / 2 - scrollX - cr.left - hx - hop.offsetWidth / 2) + "px");
+        cover.style.setProperty("--vy", (y + mam.offsetHeight / 2 - scrollY - cr.top - hy - hop.offsetHeight / 2) + "px");
+        cover.style.setProperty("--vs", (mam.offsetWidth / (hop.offsetWidth * .94)).toFixed(3));
+      }
+      cover.classList.add("vn-go"); await wait(950); TXA.start(); await wait(250); await fadeOut(cover); done();
     };
     /* rèm sân khấu: hai cánh rèm kéo sang hai bên, diềm rèm kéo lên */
     TXA.openers.curtain = async (cover, done) => {

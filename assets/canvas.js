@@ -351,7 +351,7 @@
     const c = design.cover;
     if (!c || ctx.o.edit) return "";
     const ls = design.layers.filter(L => L.sec === "cover");
-    return `<div class="cover cv-cover" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
+    return `<div class="cover cv-cover${(design.page.opening || {}).cot ? " khung" : ""}" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
   };
   TXC.body = (design, ctx) => {
     ctx.goc = design; if (!ctx.o.edit) design = TXC.theoMuc(design, ctx);
@@ -461,6 +461,8 @@
 .cv-cover{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
 .cv-cover.gone{display:none}
 .cv-stage{position:relative;width:${W}px;zoom:var(--kc,1);transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .9s ease .2s}
+/* màn hình rộng: màn mở của mẫu tràn viền nằm gọn trong một cột như tờ thiệp, hai bên là nền ngoài */
+@media (min-width:700px){.cv-cover.khung .cv-stage::before,.cv-cover.khung .cv-stage::after{content:"";position:absolute;z-index:999;top:-1500px;bottom:-1500px;width:3000px;background:var(--outer);pointer-events:none}.cv-cover.khung .cv-stage::before{right:calc(100% + 34px);box-shadow:inset -50px 0 50px -40px rgba(0,0,0,.28)}.cv-cover.khung .cv-stage::after{left:calc(100% + 34px);box-shadow:inset 50px 0 50px -40px rgba(0,0,0,.28)}.cv{box-shadow:0 0 60px rgba(0,0,0,.22)}}
 .cv-cover.lift-open .cv-stage{transform:translateY(-38px) scale(1.05);opacity:0}
 /* chế độ chỉnh sửa */
 .cv-edit .lnv-in{opacity:1;transform:none}

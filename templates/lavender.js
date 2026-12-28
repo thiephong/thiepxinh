@@ -24,7 +24,7 @@
       fonts: "family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Tangerine&family=Allura&family=Hurricane&family=Libre+Bodoni&family=Be+Vietnam+Pro:wght@400;500;600;700",
       bg: { image: "lib:backgrounds/lavender-mist", size: "100% 100%", position: "center", color: "#eadcea" },
       theme: { outer: `#e6d6e8 url('${LIB("backgrounds", "lavender-mist")}') center/cover fixed`, bg: "#eee2ee", bg2: "#f4ecf4", ink: INK, soft: "#8a6f93", accent: INK, "accent-ink": "#fff", hl: "#f3e9f3", gold: "#b08fbf", petals: "#c9a9e0,#e3cdf0", confetti: "#a98bdc,#c9a9e0,#f3a6c4,#e9def2", line: "#dccbe0", sans: SANS, serif: LB, block: "rgba(248,244,236,.3)", "block-ink": INK },
-      opening: { type: "fade" },
+      opening: { type: "stage", hold: 300 },
       gallery: "stack",
       giftEnv: { inner: "lib:decorations/lav-env-inner", flap: "lib:decorations/lav-env-flap", front: "lib:decorations/lav-env-front", seal: "lib:decorations/lav-env-seal", tips: "lib:flowers/lavender-tips" },
       css: `
@@ -58,17 +58,26 @@
       { id: "s-thanks", name: "Cảm ơn", type: "free", h: Z(800) }
     ],
     layers: [
-      /* ===== MÀN CHẠM ĐỂ MỞ (đơn giản, mờ dần — mẫu gốc không có màn mở) ===== */
-      dc("c-w1", "cover", "lib:flowers/wisteria-hanging", -60, -40, 230, 360, { name: "Tử đằng rủ", z: 3, eager: true }),
-      dc("c-w2", "cover", "lib:flowers/wisteria-branch", 190, -40, 250, 163, { name: "Cành tử đằng", z: 3, flipX: true, eager: true }),
-      dc("c-pf", "cover", "lib:flowers/purple-flower-cluster", 218, 596, 226, 226, { name: "Cụm hoa tím", z: 3, flipX: true, flipY: true, eager: true }),
-      Object.assign({ id: "c-card", sec: "cover", type: "shape", name: "Thẻ kính" }, box(40, 250, 295, 300), { z: 4, props: Object.assign({ kind: "glass" }, GLASS(.3)) }),
-      tx("c-k", "cover", 60, 290, 255, 30, "TRÂN TRỌNG KÍNH MỜI", { font: PF, size: 18 }, { z: 5 }),
-      bd("c-n1", "cover", "first.short", 50, 340, 275, 56, { font: PF, size: 34, transform: "uppercase" }, { z: 5 }),
-      tx("c-amp", "cover", 140, 392, 95, 50, "&amp;", { font: TG, size: 42 }, { z: 5 }),
-      bd("c-n2", "cover", "second.short", 50, 438, 275, 56, { font: PF, size: 34, transform: "uppercase" }, { z: 5 }),
-      bd("c-d", "cover", "date.dots", 100, 500, 175, 28, { font: LO, size: 20 }, { z: 5 }),
-      Object.assign({ id: "c-open", sec: "cover", type: "widget", name: "Nút Mở thiệp" }, box(97, 640, 181, 44), { z: 8, props: { kind: "open", label: "Mở thiệp", font: PF, size: Z(17), color: "#fff", letterSpacing: .06, bg: INK, radius: 999 } }),
+      /* ===== MÀN MỞ: vòm tử đằng. Ảnh nằm sau lớp sương; chạm thì thẻ kính nhấc lên, ba lớp hoa vén ra với nhịp khác nhau, sương tan, ảnh tiến gần ===== */
+      ...(() => {
+        const di = (o, a) => Object.assign(o, { anim: a }), chu = d => ({ open: { y: -46, o: 0, t: .8, d, to: .5 } });
+        return [
+          di(im("c-anh", "cover", "photo.cover", 47, 118, 281, 560, { radius: Z(140), border: "5px solid rgba(255,255,255,.85)", crop: { fx: 50, fy: 14 } }, { name: "Ảnh sau vòm hoa", z: 1, eager: true }), { pre: { s: .9, o: .9 }, open: { s: 1.06, o: 1, t: 2.2, d: .1, e: "out" } }),
+          di(gl("c-suong", "cover", -40, -60, 460, 960, 0, { name: "Lớp sương", z: 2 }, { fill: "linear-gradient(180deg,rgba(240,229,242,.86),rgba(238,226,240,.9) 34%,rgba(238,226,240,.9) 62%,rgba(240,229,242,.7))", blur: 5, stroke: "none", strokeWidth: 0, shadow: "none" }), { open: { o: 0, t: 1.5, d: .35, to: 1.5 } }),
+          di(dc("c-w3", "cover", "lib:flowers/wisteria-hanging", 226, -60, 206, 322, { name: "Tử đằng phải", z: 3, flipX: true, eager: true }), { open: { x: 96, y: -24, r: -8, t: 2.1, d: .3, o: 1 } }),
+          di(dc("c-w2", "cover", "lib:flowers/wisteria-branch", 150, -52, 270, 176, { name: "Cành tử đằng", z: 4, flipX: true, eager: true }), { open: { x: 60, y: -70, r: 5, t: 1.9, d: .2, o: 1 } }),
+          di(dc("c-w1", "cover", "lib:flowers/wisteria-hanging", -74, -46, 250, 391, { name: "Tử đằng trái", z: 5, eager: true }), { open: { x: -118, y: -24, r: 8, t: 1.8, d: .15, o: 1 } }),
+          di(dc("c-pf", "cover", "lib:flowers/purple-flower-cluster", 212, 606, 236, 236, { name: "Cụm hoa phải", z: 5, flipX: true, flipY: true, eager: true }), { open: { x: 74, y: 40, r: 9, t: 1.8, d: .2, o: 1 } }),
+          di(dc("c-lb", "cover", "lib:flowers/lavender-tips", -30, 676, 150, 163, { name: "Oải hương trái", z: 5, eager: true }), { open: { x: -52, y: 34, r: -9, t: 1.9, d: .25, o: 1 } }),
+          di(gl("c-card", "cover", 40, 250, 295, 300, .5, { name: "Thẻ kính", z: 6 }), chu(.12)),
+          di(tx("c-k", "cover", 60, 290, 255, 30, "TRÂN TRỌNG KÍNH MỜI", { font: PF, size: 18 }, { z: 7 }), chu(0)),
+          di(bd("c-n1", "cover", "first.short", 50, 340, 275, 56, { font: PF, size: 34, transform: "uppercase" }, { z: 7 }), chu(.04)),
+          di(tx("c-amp", "cover", 140, 392, 95, 50, "&amp;", { font: TG, size: 42 }, { z: 7 }), chu(.08)),
+          di(bd("c-n2", "cover", "second.short", 50, 438, 275, 56, { font: PF, size: 34, transform: "uppercase" }, { z: 7 }), chu(.12)),
+          di(bd("c-d", "cover", "date.dots", 100, 500, 175, 28, { font: LO, size: 20 }, { z: 7 }), chu(.16))
+        ];
+      })(),
+      Object.assign({ id: "c-open", sec: "cover", type: "widget", name: "Nút Mở thiệp" }, box(97, 640, 181, 44), { z: 8, anim: { open: { y: 24, o: 0, t: .5 } }, props: { kind: "open", label: "Mở thiệp", font: PF, size: Z(17), color: "#fff", letterSpacing: .06, bg: INK, radius: 999 } }),
 
       /* ===== BÌA ===== */
       dc("h-wbg", "s-hero", "lib:flowers/wisteria-hanging", -262, 205, 417, 428, { name: "Tử đằng mờ (sâu)", z: 11, opacity: .6 }, { blur: 2.5 }),

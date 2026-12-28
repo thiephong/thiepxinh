@@ -80,6 +80,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .cover.gone{display:none}
 .bk-page{background:${A.paper({ tone: P.paper, grain: .07, tint: "90,60,30", vignette: .05 })};box-shadow:0 30px 60px -24px rgba(50,30,10,.6),inset 6px 0 12px -6px rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
 .bk-page .pg{font:600 30px/1.25 var(--script);color:var(--ink);padding:20px}
+.bk-anh{position:relative;width:min(48vw,196px);margin:0 auto 16px;padding:9px 9px 26px;background:#fff;box-shadow:0 12px 22px -12px rgba(50,30,10,.55);transform:rotate(-3deg)}.bk-anh .ph{aspect-ratio:.86;height:auto}
 .bk-page .pg small{display:block;margin-top:8px;font:400 11px var(--mono);letter-spacing:.3em;color:var(--soft)}
 .bk-face{background:${K ? A.paper({ tone: P.kraft, grain: .16, tint: "60,35,10", fibers: .09, vignette: .22 }) : `radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(40,20,5,.28)),url('${L("backgrounds", "kraft-paper")}') center/cover,${P.kraft}`};${!K && M.tint ? "background-blend-mode:normal,luminosity,normal;" : ""}box-shadow:0 30px 60px -24px rgba(50,30,10,.7),inset -2px 0 0 rgba(255,255,255,.15);overflow:hidden}
 .bk-face::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(40,25,10,.38),rgba(40,25,10,.08) 70%,rgba(255,255,255,.1));border-right:1px dashed rgba(255,240,220,.35)}
@@ -220,11 +221,11 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
 .wish{color:var(--ink)}.s-book .btn.solid{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kn-duo .who{color:var(--ink);opacity:1}
 .s-book{${TXL.nen("rgba(255,253,247,.0)","van-giay",0)};background:none}`,
-    cover: ({ e, H, d, guestLine }) => {
+    cover: ({ e, H, d, o, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
         <div class="bk">
-          <div class="bk-page"><div class="pg">Những trang<br>kỷ niệm của<br>chúng mình<small>— mở ra nhé —</small></div></div>
+          <div class="bk-page"><div class="pg"><figure class="bk-anh">${H.ph(d.photos.cover || o.demoPhotos[0] || "", "Ảnh cưới")}${tape(-8, "50%", "0", 0)}</figure>Những trang<br>của chúng mình</div></div>
           <div class="bk-cover"><div class="bk-face">
               <div class="bk-label"><p class="k">SỔ KỶ NIỆM NGÀY CƯỚI</p><p class="nm">${e(a.short)}<em>và</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
               ${deco("goc-duoi", 11, ["pampas", "leaf", "baby", "pampas", "rose", "sprig"], "bkf")}

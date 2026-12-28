@@ -16,7 +16,7 @@
     page: {
       fonts: "family=Cormorant+Upright:wght@400;500;600;700&family=Luxurious+Script&family=Quicksand:wght@400;500;600;700", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#eaf3f9" },
       theme: { outer: "#c6d9e8", bg: "#eaf3f9", bg2: "#ffffff", ink: INK, soft: SO, accent: BL, "accent-ink": "#fff", hl: "#dcebf6", gold: GR, petals: "#ffffff,#cfe6f3,#dfe3f6", confetti: "#ffffff,#aecfe4,#c9c4e6", line: "#cfe0ed", block: "#ffffff", "block-ink": INK, serif: CO, sans: SA },
-      opening: { type: "stage", hold: 1000 }, ambient: { type: "sparkle" }, gallery: "coverflow",
+      opening: { type: "stage", hold: 1000, cot: true }, ambient: { type: "sparkle" }, gallery: "coverflow",
       css: TXC.baseCss({ font: CO, sans: SA, body: SA, ink: INK, soft: SO, acc: BL, line: "#cfe0ed", mark: "circle" }) + `
 .cv-shine::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent)!important}.cv-calh{font-size:24px;font-weight:600}.cv-cal .grid{font-weight:600}.cv-cal .grid .wd::before{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);width:38px;height:40px}.cv-count .count>*{clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%);background:linear-gradient(135deg,#fff,#d5e6f2 60%,#e6e2f3);padding:12px 0}.cv-count .count b{font-weight:700;font-size:32px}.cv-sched .row{font-size:15.5px;font-weight:600}.cv-sched .row b{font-size:24px;font-weight:600}.cv-map{clip-path:polygon(5% 0,95% 0,100% 8%,100% 92%,95% 100%,5% 100%,0 92%,0 8%)}`
     },

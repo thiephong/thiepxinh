@@ -12,7 +12,7 @@
     page: { tex: "van-giay", mep: "xe",
       fonts: "family=Prata&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500", bg: DAY,
       theme: { outer: "#d9d2bf", bg: KEM, bg2: "#fffcf4", ink: INK, soft: "#86937f", accent: OL, "accent-ink": "#fff", hl: "#e6e2c8", gold: GO, petals: "#fffdf5,#c9d2ab,#8fa07c", confetti: "#ffffff,#8fa07c,#d8c48a", line: "#dcd6c0", block: "#fffcf4", "block-ink": INK, serif: GL, sans: NE },
-      opening: { type: "stage", hold: 700 }, ambient: { type: "petals" }, gallery: "coverflow",
+      opening: { type: "stage", hold: 700, cot: true }, ambient: { type: "petals" }, gallery: "coverflow",
       css: TXC.baseCss({ font: GL, sans: NE, body: NE, ink: INK, soft: "#86937f", acc: OL, line: "#dcd6c0", mark: "circle" }) + `.cv-calh{font-size:22px}.cv-cal .grid{font-size:15.5px}.cv-count .count b{color:#eadfbf;font-size:36px}.cv-count .count span{color:#b9c4a4}.s-venue .cv-sched .row{color:${KEM};border-color:#3f5c47}.s-venue .cv-sched .row b{color:#d8c48a}.cv-map{border-radius:2px;box-shadow:0 0 0 7px #f7f1e5}[data-sid=s-two] [style*="#94793a"],[data-sid=s-venue] [style*="#94793a"],[data-sid=s-end] [style*="#94793a"]{color:#d3bd80!important}`
     },
     cover: { bg: DEM, h: 932 },

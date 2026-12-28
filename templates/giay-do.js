@@ -12,7 +12,7 @@
     page: {
       fonts: "family=Philosopher:wght@400;700&family=Mali:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400", bg: { image: S("page"), size: "430px auto", repeat: "repeat-y", color: "#f7ead0" },
       theme: { outer: "#d5c19a", bg: "#f7ead0", bg2: "#faf3e2", ink: INK, soft: "#94805f", accent: SON, "accent-ink": "#fff", hl: "#f3dcb2", gold: HOE, petals: "#b23e26,#e2aa48,#263a58", confetti: "#b23e26,#e2aa48,#263a58,#3f6a4c", line: "#d8c196", block: "#fbf5e6", "block-ink": INK, serif: PH, sans: LO },
-      opening: { type: "stage", hold: 900 }, gallery: "polaroid",
+      opening: { type: "stage", hold: 900, cot: true }, gallery: "polaroid",
       css: TXC.baseCss({ font: PH, sans: LO, body: LO, ink: INK, soft: "#94805f", acc: SON, line: "#d3bb8c", mark: "circle" }) + `.cv-calh{font-weight:700;font-size:23px}.cv-count .count b{font-weight:700;font-size:34px;color:#fbf3e0}.cv-count .count span{color:#e9d3a4}.cv-map{border-radius:3px;box-shadow:0 0 0 6px #fbf5e6}.cv-sched .row b{font-weight:700}`
     },
     cover: { bg: { image: S("giay"), size: "cover", position: "center", color: "#f7ead0" }, h: 932 },
