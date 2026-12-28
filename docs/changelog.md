@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 29/12/2026
+- Trang tạo thiệp: chưa thêm ảnh thì khung xem trước mượn ảnh mẫu (có ghi rõ, không lưu vào thiệp).
+- Bảng giá: thêm bảng so sánh Dùng thử, Tiêu chuẩn, Cao cấp.
+- Dữ liệu cấu trúc cho Google ở trang chủ và trang mẫu; mô tả riêng cho hai trang pháp lý; sửa trợ năng ở studio.
+
 ## 28/12/2026
 - Rà soát mẫu, đợt 4: màn mở trên máy tính của 13 mẫu tràn viền nằm trong một cột như tờ thiệp, hết cắt cụt hai bên; tờ thiệp canvas có bóng trên nền ngoài; 11 mẫu ẩn được kiểm cùng tiêu chuẩn; 56 mẫu không lỗi mã, ảnh hỏng hay tràn ngang.
 - Rà soát mẫu, đợt 3 (màn mở): Lavender thành vòm tử đằng vén ra, sương tan lộ ảnh; Đĩa Nhạc sáng hơn, đĩa bay đúng vào mâm đĩa đầu thiệp; Kỷ Niệm mở ra trang dán ảnh; Bưu Ảnh bỏ chữ đè ảnh; Ngà Kim bớt phóng to. Dòng "Chạm để…" không hiện lại sau khi mở.

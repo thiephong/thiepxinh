@@ -221,7 +221,7 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 </header>
 
 <aside id="left">
-  <nav id="tabs" role="tablist" aria-label="Công cụ">
+  <nav id="tabs" aria-label="Công cụ"><div role="tablist" aria-label="Công cụ" style="display:contents">
     <button role="tab" data-tab="sections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="6" rx="1"/><rect x="4" y="11" width="16" height="10" rx="1"/></svg>Section</button>
     <button role="tab" data-tab="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Văn bản</button>
     <button role="tab" data-tab="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Ảnh</button>
@@ -229,12 +229,12 @@ details.sec2 summary{cursor:pointer;font-weight:600;margin-bottom:8px}
     <button role="tab" data-tab="bg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15 9 9l12 12M14 14l3-3 4 4"/></svg>Nền</button>
     <button role="tab" data-tab="widget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><path d="M17 13v8M13 17h8"/></svg>Tiện ích</button>
     <button role="tab" data-tab="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Thiệp</button>
-    <span id="mNav"><button data-m="props" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Sửa</button><button data-m="layers" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Layer</button></span>
+    </div><span id="mNav"><button data-m="props" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Sửa</button><button data-m="layers" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Layer</button></span>
   </nav>
   <div id="tabBody"></div>
 </aside>
 
-<main id="work" tabindex="-1">
+<main id="work" tabindex="0" aria-label="Vùng thiết kế">
   <div id="canvasWrap">
     <div id="frameBox"><iframe id="frame" title="Khung thiết kế"></iframe></div>
     <div id="overlay"></div>

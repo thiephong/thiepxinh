@@ -72,6 +72,7 @@ with sync_playwright() as p:
 <title>Mẫu thiệp cưới online {ten} – Thiệp Xinh</title>
 <meta name="description" content="{mt}">
 <link rel="canonical" href="{url}">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Mẫu thiệp","item":"{SITE}"}},{{"@type":"ListItem","position":2,"name":"{ten}","item":"{url}"}}]}}</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Mẫu thiệp cưới {ten}"><meta property="og:description" content="{mt}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}assets/og/{t["id"]}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

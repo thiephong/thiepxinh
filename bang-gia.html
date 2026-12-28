@@ -25,6 +25,10 @@
 .plan u{grid-column:1/-1;font-weight:600;font-size:15px;color:var(--brand);text-underline-offset:4px;margin-top:6px}
 @media(max-width:860px){.gia .wrap{grid-template-columns:1fr}}
 
+.ss{padding:0 0 var(--s6)}.ss h2{font:400 clamp(26px,3vw,38px)/1.2 var(--display);margin:0 0 20px}
+.ss table{width:100%;border-collapse:collapse;font-size:16px}.ss th,.ss td{padding:15px 10px;border-bottom:1px solid var(--line);text-align:center;width:22%}
+.ss thead th{font:500 19px/1.3 var(--display);vertical-align:bottom}.ss tbody th{text-align:left;font-weight:500;width:34%;padding-left:0}
+@media(max-width:560px){.ss table{font-size:14.5px}.ss th,.ss td{padding:13px 4px}.ss thead th{font-size:15.5px}}
 .them{margin-top:26px;padding:0 6px;color:var(--soft);max-width:60ch}
 </style>
 </head>
@@ -36,6 +40,7 @@
       <div class="menu"><div id="price"></div><p class="them" id="them"></p></div>
     </div>
   </section>
+  <section class="ss"><div class="wrap"><h2>So sánh các gói</h2><table><thead><tr><td></td><th scope="col">Dùng thử</th><th scope="col">Tiêu chuẩn</th><th scope="col">Cao cấp</th></tr></thead><tbody id="ss"></tbody></table></div></section>
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
@@ -54,6 +59,11 @@
     const cc = TX.list.filter(t => App.premium(t.id)).length;
     $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${TX.list.length - cc} mẫu, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${cc} mẫu có hoạt cảnh nhiều lớp. Dùng được cả mẫu Tiêu chuẩn.`]]
       .map(([n, p, d]) => `<a class="plan" href="index.html?hang=${encodeURIComponent(n)}#tatca"><h2>${n}</h2><strong>${U.money(p)}</strong><span>${e(d)}</span><u>Xem mẫu ${n}</u></a>`).join("");
+    const n = TX.list.length, co = "Có";
+    $("ss").innerHTML = [["Mẫu thiệp", `${n} mẫu`, `${n - cc} mẫu`, `${n} mẫu`], ["Thời gian", `${APP.TRIAL_DAYS} ngày`, "12 tháng", "12 tháng"],
+      ["Khách mời", APP.THU_KHACH ? `${APP.THU_KHACH} khách` : "1.000 khách", "1.000 khách", "1.000 khách"], ["Ảnh cưới", APP.THU_ANH ? `${APP.THU_ANH} ảnh` : "Thoải mái", "Thoải mái", "Thoải mái"],
+      ["Link và mã QR riêng từng khách", co, co, co], ["Xác nhận tham dự, lời chúc", co, co, co], ["Xếp bàn, check-in bằng QR", co, co, co], ["Nhập và xuất Excel", co, co, co]]
+      .map(([t, ...o]) => `<tr><th scope="row">${t}</th>${o.map(x => `<td>${e(x)}</td>`).join("")}</tr>`).join("");
     $("them").textContent = `Đổi mẫu cùng hạng thoải mái. Từ Tiêu chuẩn lên Cao cấp chỉ trả thêm ${U.money(APP.PRICE_PREMIUM - APP.PRICE)}.`;
   };
   ve(); addEventListener("tx-cfg", ve);

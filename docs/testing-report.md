@@ -32,3 +32,13 @@ Chromium giả lập, máy chủ giả lập chạy đúng `backend/Code.gs`. Ch
 
 ## 28/12/2026, chạy thử trên trang thật
 Tài khoản quản trị, một thiệp thử, đã xoá sau khi thử. Tìm ra 4 lỗi (chữ và số tài khoản mẫu lên thiệp công khai, khách không có mã QR, trang đứng khi yêu cầu bị treo, chậm); đã sửa và có bài thử `chu_mau_test.py`.
+
+## 29/12/2026, soát lại theo yêu cầu tổng
+Chromium giả lập. Chưa thử trên iPhone thật.
+
+| Hạng mục | Cách thử | Kết quả |
+|---|---|---|
+| Tràn ngang, lỗi JavaScript, tệp thiếu, ảnh hỏng | 12 trang ở 360, 390, 430, 768, 1024, 1440 | Không có |
+| Trợ năng (axe, WCAG A/AA) | 12 trang ở 390 và 1440 | Đạt, đã sửa 2 lỗi ở studio |
+| 56 mẫu thiệp | mở thật, cuộn hết thiệp | Không lỗi mã, ảnh hỏng hay tràn ngang |
+| Dữ liệu cấu trúc | trang chủ, 45 trang mẫu | JSON hợp lệ; chưa kiểm bằng công cụ của Google |
