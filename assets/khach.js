@@ -6,7 +6,7 @@
   const bo = x => String(x == null ? "" : x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
   const NHOM = ["Nhà trai", "Nhà gái", "Gia đình", "Bạn bè", "Đồng nghiệp"], ten = g => [g.title, g.name].filter(Boolean).join(" ");
   const IC = { gui: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.500l7 2.500 2.500 7z"/><path d="M21 3L10 13"/></svg>', qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v6h-6"/></svg>' };
-  let S = { guests: [], khac: [], wishes: [], views: 0 }, card = null, doi = "", loc = "", nhom = "", tim = "", hien = 60, tab = "k", moc = 0;
+  let S = { guests: [], khac: [], wishes: [], tables: [], views: 0 }, card = null, doi = "", loc = "", nhom = "", tim = "", hien = 60, tab = "k", moc = 0;
   const chon = new Set();
 
   /* ---------- trạng thái ---------- */
@@ -28,7 +28,7 @@
   /* ---------- gọi máy chủ ---------- */
   const baoLoi = er => U.toast(er.code === undefined ? "Mạng yếu, chưa làm được. Bạn thử lại nhé." : er.message);
   async function tai(im) {
-    try { S = Object.assign({ khac: [], wishes: [] }, await API.so("guestList", id)); moc = Date.now(); [...chon].forEach(x => S.guests.some(g => g.id === x) || chon.delete(x)); ve(); }
+    try { S = Object.assign({ khac: [], wishes: [], tables: [] }, await API.so("guestList", id)); moc = Date.now(); [...chon].forEach(x => S.guests.some(g => g.id === x) || chon.delete(x)); ve(); }
     catch (er) { if (er.code === "AUTH") return dangNhap(); if (!im) noi.innerHTML = `<div class="trong"><h2>Chưa mở được sổ khách</h2><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn primary" type="button" onclick="location.reload()">Thử lại</button></div>`; }
   }
   const dangNhap = () => { noi.innerHTML = `<div class="trong"><h2>Đăng nhập để mở sổ khách</h2><p>Chỉ chủ thiệp xem được danh sách khách mời.</p><div id="lg"></div></div>`; mountLogin($("#lg"), () => location.reload()); };
@@ -36,14 +36,16 @@
   /* ---------- vẽ ---------- */
   function ve() {
     noi.innerHTML = `<h1>Sổ khách mời</h1><p class="cap">${e(doi)}${S.views ? ` · ${S.views.toLocaleString("vi-VN")} lượt mở thiệp` : ""}</p>
-      <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="k" aria-selected="${tab === "k"}">Khách mời</button><button type="button" role="tab" data-tab="c" aria-selected="${tab === "c"}">Lời chúc (${S.wishes.length})</button></div><div id="than"></div>`;
+      <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="k" aria-selected="${tab === "k"}">Khách mời</button><button type="button" role="tab" data-tab="b" aria-selected="${tab === "b"}">Bàn tiệc</button><button type="button" role="tab" data-tab="q" aria-selected="${tab === "q"}">Check-in</button><button type="button" role="tab" data-tab="c" aria-selected="${tab === "c"}">Lời chúc (${S.wishes.length})</button></div><div id="than"></div>`;
     noi.querySelector(".tabs").onclick = ev => { const b = ev.target.closest("[data-tab]"); if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; ve(); } };
-    tab === "k" ? veKhach() : veChuc();
+    $("#than").onclick = null; ({ k: veKhach, b: BAN.ban, q: BAN.quet, c: veChuc })[tab]();
   }
   function veChuc() {
     $("#than").innerHTML = S.wishes.length ? `<ul class="chuc">${S.wishes.slice().reverse().map(w => `<li><div><b>${e(w.name)}</b><p>${e(w.msg)}</p></div><button class="btn sm" type="button" data-an="${w.at}">Ẩn khỏi thiệp</button></li>`).join("")}</ul>` : `<div class="trong"><h2>Chưa có lời chúc</h2><p>Lời chúc khách gửi trên thiệp sẽ hiện ở đây.</p></div>`;
     $("#than").onclick = async ev => { const b = ev.target.closest("[data-an]"); if (!b) return; b.disabled = true; try { await API.hideWish(id, b.dataset.an); S.wishes = S.wishes.filter(w => String(w.at) !== b.dataset.an); ve(); U.toast("Đã ẩn lời chúc"); } catch (er) { b.disabled = false; baoLoi(er); } };
   }
+  /* tab Bàn tiệc và Check-in nằm trong assets/ban.js */
+  const BAN = window.TX_BAN({ e, id, bo, ten, tt, soN, nhoms, luc, baoLoi: er => baoLoi(er), hoi: (...a) => hoi(...a), S: () => S, than: () => $("#than"), dangXem: () => tab, doi: () => doi, tai: im => tai(im) });
   function veKhach() {
     const co = S.guests.length, den = S.guests.filter(g => tt(g) === "den"), kDen = S.khac.filter(r => r.attend === "Có"), nguoi = [...den.map(g => g.rsvp), ...kDen].reduce((s, r) => s + soN(r), 0);
     const da = S.guests.filter(g => g.sentAt || g.views || g.rsvp).length, xem = S.guests.filter(g => g.views || g.rsvp).length;
@@ -52,7 +54,7 @@
       <div class="cc"><div class="tim"><input type="search" id="tim" placeholder="Tìm tên hoặc số điện thoại" aria-label="Tìm khách" value="${e(tim)}" autocomplete="off"></div>
       <select id="lnhom" aria-label="Lọc theo nhóm"><option value="">Mọi nhóm</option>${nhoms().filter(n => S.guests.some(g => g.group === n)).map(n => `<option${n === nhom ? " selected" : ""}>${e(n)}</option>`).join("")}${S.guests.some(g => !g.group) ? `<option value="-"${nhom === "-" ? " selected" : ""}>Chưa xếp nhóm</option>` : ""}</select>
       <select id="lloc" aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option>${Object.entries(TT).map(([k, t]) => `<option value="${k}"${k === loc ? " selected" : ""}>${t}</option>`).join("")}</select></div>` : "")
-      + `<div class="lam">${co ? `<button class="btn primary" type="button" data-l="gui">Gửi thiệp cho khách chưa nhận</button>` : ""}${co ? "" : `<button class="btn primary" type="button" data-l="them">Thêm khách</button>`}<div class="phu">${co ? `<button class="btn" type="button" data-l="them">Thêm khách</button>` : ""}<button class="btn" type="button" data-l="nhap">Nhập từ Excel</button>${co ? `<button class="btn" type="button" data-l="xuat">Xuất Excel</button><button class="btn" type="button" data-l="cau">Câu nhắn mẫu</button>` : ""}<button class="btn" type="button" data-l="moi">Tải lại</button></div></div>
+      + `<div class="lam">${co ? `<button class="btn primary" type="button" data-l="gui">Gửi thiệp cho khách chưa nhận</button>` : ""}${co ? "" : `<button class="btn primary" type="button" data-l="them">Thêm khách</button>`}<div class="phu">${co ? `<button class="btn" type="button" data-l="them">Thêm khách</button>` : ""}<button class="btn" type="button" data-l="nhap">Nhập từ Excel</button>${co ? `<button class="btn" type="button" data-l="xuat">Xuất Excel</button><button class="btn" type="button" data-l="mqr">Mã QR hàng loạt</button><button class="btn" type="button" data-l="cau">Câu nhắn mẫu</button>` : ""}<button class="btn" type="button" data-l="moi">Tải lại</button></div></div>
       <div id="thanh"></div><div id="ds"></div>`
       + (S.khac.length ? `<section class="khac"><h2>Trả lời qua link chung</h2><p>Những khách này không mở bằng link riêng nên chưa biết là ai trong sổ. Gắn vào đúng khách để không đếm hai lần.</p><ul>${S.khac.map((r, i) => `<li><div><b>${e(r.name)}</b><small>${r.attend === "Có" ? `Sẽ đến, ${e(r.count || 1)} người` : "Không đến được"}, khách ${e(r.side).toLowerCase() || "chưa rõ bên"}${r.answers ? "<br>" + e(r.answers) : ""}</small></div><div class="nut"><button class="btn sm" type="button" data-gan="${i}">Gắn vào khách</button><button class="btn sm" type="button" data-taok="${i}">Thêm vào sổ</button><button class="btn sm danger" type="button" data-xoar="${i}">Xoá</button></div></li>`).join("")}</ul></section>` : "");
     if (!co) $("#ds").innerHTML = `<div class="trong"><h2>Bắt đầu với danh sách khách</h2><p>Mỗi khách có một link và mã QR riêng, mở ra là thấy tên mình. Bạn sẽ biết ai đã xem và ai sẽ đến.</p><p>Có sẵn danh sách trong Excel hay ghi chú điện thoại? Chọn <b>Nhập từ Excel</b> để đưa vào một lần.</p></div>`;
@@ -68,7 +70,7 @@
     veThanh();
   }
   function veThanh() {
-    const n = chon.size; $("#thanh").innerHTML = n ? `<div class="chon" role="region" aria-label="Việc với khách đã chọn"><span>Đã chọn ${n} khách</span><button class="btn sm" type="button" data-l="cgui">Gửi thiệp</button><button class="btn sm" type="button" data-l="cqr">In mã QR</button><button class="btn sm" type="button" data-l="cdau">Đánh dấu đã gửi</button><button class="btn sm" type="button" data-l="cnhom">Đổi nhóm</button><button class="btn sm" type="button" data-l="cxoa">Xoá</button><button class="btn sm" type="button" data-l="cbo">Bỏ chọn</button></div>` : "";
+    const n = chon.size; $("#thanh").innerHTML = n ? `<div class="chon" role="region" aria-label="Việc với khách đã chọn"><span>Đã chọn ${n} khách</span><button class="btn sm" type="button" data-l="cgui">Gửi thiệp</button><button class="btn sm" type="button" data-l="cqr">Mã QR</button><button class="btn sm" type="button" data-l="cdau">Đánh dấu đã gửi</button><button class="btn sm" type="button" data-l="cnhom">Đổi nhóm</button><button class="btn sm" type="button" data-l="cxoa">Xoá</button><button class="btn sm" type="button" data-l="cbo">Bỏ chọn</button></div>` : "";
   }
   const cacChon = () => S.guests.filter(g => chon.has(g.id));
   function bam(ev) {
@@ -86,7 +88,7 @@
     if (!L) return;
     ({ them: () => sua(null), nhap, xuat, cau, moi: async () => { L.disabled = true; await tai(true); U.toast("Đã cập nhật"); }, nua: () => { hien += 120; veDs(); }, boloc: () => { loc = nhom = tim = ""; ve(); },
       gui: () => { const ds = S.guests.filter(x => tt(x) === "chua"); ds.length ? gui(ds) : U.toast("Mọi khách trong sổ đều đã được gửi thiệp"); },
-      cgui: () => gui(cacChon()), cqr: () => inQR(cacChon()), cdau: () => danhDau(cacChon(), true).then(() => { chon.clear(); ve(); }), cnhom: doiNhom, cxoa: () => xoa(cacChon()), cbo: () => { chon.clear(); veDs(); } })[L.dataset.l]();
+      cgui: () => gui(cacChon()), cqr: () => qrLoat(cacChon()), mqr: () => qrLoat(danh()), cdau: () => danhDau(cacChon(), true).then(() => { chon.clear(); ve(); }), cnhom: doiNhom, cxoa: () => xoa(cacChon()), cbo: () => { chon.clear(); veDs(); } })[L.dataset.l]();
   }
 
   /* ---------- thêm / sửa ---------- */
@@ -177,10 +179,26 @@
     const c = veQR(maQR(link(g)), 720), d = App.dialog(`<h3>Mã QR của ${e(ten(g))}</h3><p class="dem2" style="margin-top:6px">Quét là mở thiệp có tên khách. Dán lên thiệp giấy hoặc gửi ảnh qua tin nhắn.</p><img class="qr" alt="Mã QR mở thiệp của ${e(ten(g))}"><div class="cuoid"><button class="btn primary" type="button" id="qt">Tải ảnh</button><button class="btn" type="button" id="qi">In</button><button class="btn" type="button" id="ql">Sao chép link</button></div>`);
     d.querySelector("img").src = c.toDataURL();
     d.querySelector("#ql").onclick = () => App.copy(link(g)); d.querySelector("#qi").onclick = () => inQR([g]);
-    d.querySelector("#qt").onclick = async () => {
+    d.querySelector("#qt").onclick = async () => XL.tai(await anhQR(g), tepQR(g));
+  }
+  const tepQR = (g, i) => (i ? String(i).padStart(3, "0") + " " : "QR ") + (bo(ten(g)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "khach") + ".png";
+  async function anhQR(g) {
+      const c = veQR(maQR(link(g)), 720);
       await document.fonts.load('500 40px "Noto Serif Display"', ten(g)).catch(() => {});
       const o = document.createElement("canvas"); o.width = 900; o.height = 1120; const x = o.getContext("2d"); x.fillStyle = "#fffefa"; x.fillRect(0, 0, 900, 1120); x.drawImage(c, (900 - c.width) / 2, 60); x.textAlign = "center"; x.fillStyle = "#26281c"; let s = 58; const F = () => x.font = `500 ${s}px "Noto Serif Display",serif`; F(); while (x.measureText(ten(g)).width > 800 && s > 26) { s -= 2; F(); } x.fillText(ten(g), 450, 890); x.fillStyle = "#646350"; x.font = '400 30px "Be Vietnam Pro",sans-serif'; x.fillText("Quét mã để mở thiệp cưới", 450, 960); x.fillText(doi, 450, 1010);
-      o.toBlob(b => XL.tai(b, "QR " + bo(ten(g)).replace(/[^a-z0-9]+/g, "-") + ".png"), "image/png");
+      return new Promise(ok => o.toBlob(ok, "image/png"));
+  }
+  /* nhiều khách một lúc: in ra giấy, hoặc tải một tệp nén chứa ảnh từng người */
+  function qrLoat(gs) {
+    if (!gs.length) return U.toast("Chưa có khách nào để làm mã QR");
+    const d = App.dialog(`<h3>Mã QR của ${gs.length} khách</h3><p class="dem2" style="margin-top:6px">Mỗi khách một mã riêng: quét để mở thiệp, và để check-in ở cửa tiệc.</p><div class="cuoid"><button class="btn primary" type="button" id="qin">In ra giấy A4</button><button class="btn" type="button" id="qzip">Tải ảnh từng khách</button></div><p class="dem2" id="qs" role="status" style="margin-top:12px">Ảnh tải về là một tệp nén .zip, mở ra có đủ ảnh theo tên khách.</p>`);
+    d.querySelector("#qin").onclick = () => inQR(gs);
+    d.querySelector("#qzip").onclick = async ev => {
+      ev.target.disabled = true; const fs = [];
+      try { for (let i = 0; i < gs.length && d.isConnected; i++) { fs.push([tepQR(gs[i], i + 1), new Uint8Array(await (await anhQR(gs[i])).arrayBuffer())]); if (i % 5 === 0) { d.querySelector("#qs").textContent = `Đang làm ${i + 1} trong ${gs.length} ảnh…`; await new Promise(r => setTimeout(r)); } }
+        if (!d.isConnected) return; XL.tai(XL.zip(fs), `Ma QR ${bo(doi).replace(/[^a-z0-9]+/g, "-")}.zip`); d.querySelector("#qs").textContent = `Đã tải ${fs.length} ảnh.`; }
+      catch (er) { d.querySelector("#qs").textContent = "Máy không đủ bộ nhớ. Hãy lọc theo nhóm rồi tải từng phần."; }
+      ev.target.disabled = false;
     };
   }
   function inQR(gs) {
@@ -191,10 +209,11 @@
   /* ---------- Excel ---------- */
   const COT = [["title", "Xưng hô", /^(xung ho|danh xung|vai ve)/], ["name", "Tên khách", /^(ho va ten|ho ten|ten|khach|name|full ?name|nguoi nhan)/], ["group", "Nhóm", /^(nhom|ben|nha|phan loai|quan he|group)/], ["phone", "Số điện thoại", /^(so dien thoai|dien thoai|sdt|so dt|dt|phone|tel|mobile|zalo)/], ["max", "Số người mời", /^(so nguoi|so luong|sl|so khach|toi da|so ghe)/], ["note", "Ghi chú", /^(ghi chu|note|chu thich|dia chi)/]];
   function xuat() {
-    const ds = danh(), rows = [["Xưng hô", "Tên khách", "Nhóm", "Số điện thoại", "Số người mời", "Ghi chú", "Trạng thái", "Số người đến", "Trả lời thêm", "Ngày gửi", "Số lần mở", "Link riêng"]], ng = t => t ? new Date(t).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
-    ds.forEach(g => rows.push([g.title, g.name, g.group, g.phone, g.max || "", g.note, TT[tt(g)], tt(g) === "den" ? soN(g.rsvp) : "", g.rsvp ? g.rsvp.answers : "", ng(g.sentAt), g.views || "", link(g)]));
-    if (!loc && !nhom && !tim) S.khac.forEach(r => rows.push(["", r.name, r.side, "", "", "Trả lời qua link chung", r.attend === "Có" ? TT.den : TT.ko, r.attend === "Có" ? soN(r) : "", r.answers, "", "", ""]));
-    XL.tai(XL.write("Khách mời", rows, [10, 28, 14, 16, 13, 24, 14, 13, 28, 18, 10, 60]), `Khach moi ${bo(doi).replace(/[^a-z0-9]+/g, "-")}.xlsx`); U.toast(`Đã xuất ${rows.length - 1} dòng`);
+    const tenBan = {}; (S.tables || []).forEach(t => tenBan[t.id] = t.name);
+    const ds = danh(), rows = [["Xưng hô", "Tên khách", "Nhóm", "Số điện thoại", "Số người mời", "Ghi chú", "Trạng thái", "Số người đến", "Trả lời thêm", "Ngày gửi", "Số lần mở", "Bàn", "Giờ tới tiệc", "Số người tới", "Link riêng"]], ng = t => t ? new Date(t).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "";
+    ds.forEach(g => rows.push([g.title, g.name, g.group, g.phone, g.max || "", g.note, TT[tt(g)], tt(g) === "den" ? soN(g.rsvp) : "", g.rsvp ? g.rsvp.answers : "", ng(g.sentAt), g.views || "", tenBan[g.table] || "", ng(g.checkinAt), g.arrived || "", link(g)]));
+    if (!loc && !nhom && !tim) S.khac.forEach(r => rows.push(["", r.name, r.side, "", "", "Trả lời qua link chung", r.attend === "Có" ? TT.den : TT.ko, r.attend === "Có" ? soN(r) : "", r.answers, "", "", "", "", "", ""]));
+    XL.tai(XL.write("Khách mời", rows, [10, 28, 14, 16, 13, 24, 14, 13, 28, 18, 10, 14, 18, 12, 60]), `Khach moi ${bo(doi).replace(/[^a-z0-9]+/g, "-")}.xlsx`); U.toast(`Đã xuất ${rows.length - 1} dòng`);
   }
   const sua0 = p => { let x = String(p || "").trim(); const so = x.replace(/[\s.\-()]/g, ""); if (/^[35789]\d{8}$/.test(so)) x = "0" + so; else if (/^84\d{9}$/.test(so)) x = "0" + so.slice(2); return x; };   // Excel hay làm mất số 0 đầu
   function nhap() {

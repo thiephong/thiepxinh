@@ -29,7 +29,7 @@ iframe{display:block;width:100%;height:100%;border:0}
 }
 </script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m6"></script>
+<script src="assets/api.js?v=n4"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/anim.js?v=g3"></script>
@@ -93,6 +93,7 @@ iframe{display:block;width:100%;height:100%;border:0}
     if (!id) { msg.textContent = "Đường link thiệp không đúng."; return; }
     try {
       const c = await layThiep();
+      if (c.an && !c.mine) { document.title = "Thiệp đang tạm ẩn"; msg.innerHTML = "<div><p>Cô dâu chú rể đang tạm ẩn thiệp này.</p><p style=\"margin-top:8px;opacity:.75\">Bạn quay lại sau, hoặc hỏi thẳng hai bạn ấy nhé.</p></div>"; return; }
       wishes = c.wishes || [];
       if (!c.data || !c.data.groom || !c.data.bride) { msg.textContent = "Thiệp này chưa có nội dung. Cô dâu chú rể hãy mở trình chỉnh sửa để điền thông tin."; return; }
       await TX.load(c.template);

@@ -63,7 +63,7 @@ with sync_playwright() as p:
         g.click("#tatca"); g.click("[data-l=cnhom]"); g.fill("#gn", "Cấp ba"); g.click("#ok"); g.wait_for_timeout(900); T("đổi nhóm nhiều khách, giữ nguyên thông tin khác", sum(1 for x in L()["guests"] if x["group"] == "Cấp ba") == 3 and next(x for x in L()["guests"] if x["id"] == ln)["max"] == 4)
         g.select_option("#lnhom", "") ; g.wait_for_timeout(200)
         with g.expect_download() as d: g.click("[data-l=xuat]")
-        pth = os.path.join(tmp, "ra.xlsx"); d.value.save_as(pth); w = [[x.value for x in r] for r in openpyxl.load_workbook(pth).active.rows]; T("xuất Excel mở được, đủ khách và link", len(w) == 7 and w[0][1] == "Tên khách" and any(r[1] == "Gia đình anh Nam" and r[6] == "Sẽ đến" and r[7] == 3 and ln in r[11] for r in w) and d.value.suggested_filename == "Khach moi an-binh.xlsx", [w, d.value.suggested_filename])
+        pth = os.path.join(tmp, "ra.xlsx"); d.value.save_as(pth); w = [[x.value for x in r] for r in openpyxl.load_workbook(pth).active.rows]; T("xuất Excel mở được, đủ khách và link", len(w) == 7 and w[0][1] == "Tên khách" and any(r[1] == "Gia đình anh Nam" and r[6] == "Sẽ đến" and r[7] == 3 and ln in r[-1] for r in w) and d.value.suggested_filename == "Khach moi an-binh.xlsx", [w, d.value.suggested_filename])
         g.click("[data-l=nhap]"); g.set_input_files("#nf", pth); g.wait_for_timeout(500); T("nhập lại chính tệp đã xuất: nhận ra trùng hết", "0 khách sẽ được thêm" in g.inner_text("#nb") and "6 dòng trùng" in g.inner_text("#nb"), g.inner_text("#nb")[:300]); g.keyboard.press("Escape"); g.wait_for_timeout(400)
         # QR
         g.locator(".k", has_text="Bác Hoà").locator("[data-qr]").click(); g.wait_for_timeout(400); src = g.get_attribute(".qr", "src"); shot("qr")

@@ -51,6 +51,7 @@
     async hideWish(id, at) { const d = db(); (d.wishes[id] || []).forEach(w => { if (String(w.at) === String(at)) w.hidden = 1; }); save(d); return true; },
     async deleteCard(id) { const d = db(); d.cards[id].deletedAt = Date.now(); save(d); return true; },
     async restoreCard(id) { const d = db(); delete d.cards[id].deletedAt; save(d); return true; },
+    async hideCard(id, an) { const d = db(); d.cards[id].an = an ? 1 : 0; save(d); return !!an; },
     async purgeCard(id) { const d = db(); delete d.cards[id]; delete d.rsvp[id]; delete d.wishes[id]; save(d); return true; },
     async dropDraft(id) { const d = db(), c = d.cards[id]; c.draft = null; c.draftAt = 0; save(d); return ra(c); },
     async copyCard(id) { const c = db().cards[id], n = c.draft || c; return demo.saveCard({ template: n.template, data: n.data }); },
@@ -106,6 +107,7 @@
     myCards: o => DEMO ? demo.myCards(o) : call("myCards", o),
     saveCard: c => DEMO ? demo.saveCard(c) : call("save", Object.assign({ v: 2 }, c)),                                    /* xuất bản: khách thấy ngay */
     saveDraft: c => DEMO ? demo.saveCard(Object.assign({ nhap: 1 }, c)) : call("saveDraft", c),   /* tự lưu: chỉ vào bản nháp */
+    hideCard: (id, an) => DEMO ? demo.hideCard(id, an) : call("hideCard", { id, an }),
     dropDraft: id => DEMO ? demo.dropDraft(id) : call("dropDraft", { id }),
     copyCard: id => DEMO ? demo.copyCard(id) : call("copyCard", { id }),
     restoreCard: id => DEMO ? demo.restoreCard(id) : call("restoreCard", { id }),

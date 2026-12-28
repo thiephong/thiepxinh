@@ -53,6 +53,23 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 .chon{top:66px}
 .khac li{grid-template-columns:1fr}
 }
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{white-space:nowrap;flex:none}
+/* bàn tiệc */
+.bt{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:22px;margin-top:20px;align-items:start}
+.cx{position:sticky;top:80px;padding:16px;background:var(--beige);max-height:calc(100vh - 100px);overflow:auto}.cx h2{font:500 20px/1.3 var(--display)}.cx input{width:100%;height:44px;margin-top:10px;padding:0 12px;border:1px solid #d6c8a9;border-radius:var(--r1);background:var(--paper);font:16px var(--sans)}
+.ng{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r1);background:var(--paper);color:var(--ink);font:500 15px/1.3 var(--sans);text-align:left}.ng span{flex:1;overflow-wrap:anywhere}.ng small{color:var(--soft);font:400 13.5px var(--sans);white-space:nowrap}.ng.ko span{text-decoration:line-through;color:var(--soft)}
+@media(pointer:fine){.ng{cursor:grab}}.ng.keo{opacity:.4}
+.luoib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.banh{border:1px solid var(--line);background:var(--paper);padding:14px}.banh.tren{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
+.banh .dau{display:flex;gap:12px;align-items:center}.banh .dau svg{width:64px;height:64px;flex:none}.banh h3{font:500 20px/1.25 var(--display);overflow-wrap:anywhere}.banh .dau button{border:0;background:none;padding:4px 0;min-height:44px;text-align:left;color:inherit;flex:1}.banh .sl{display:block;font:400 14.5px var(--sans);color:var(--soft)}.banh .qua{color:var(--bad);font-weight:600}
+.banh .btn{width:100%;margin-top:10px}
+@media(max-width:760px){.bt{grid-template-columns:1fr}.cx{position:static;max-height:none}.cx .dsc{max-height:264px;overflow:auto}}
+.chonk{max-height:46vh;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}.chonk label{display:flex;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}.chonk input{width:20px;height:20px;flex:none}.chonk span{flex:1}.chonk small{color:var(--soft)}
+/* check-in */
+.ci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}.ci .to b{font:400 clamp(44px,7vw,76px)/1 var(--display);display:block}.ci .to{color:var(--soft)}.ci .vach{height:10px;background:#e2d8c3;margin-top:14px;border-radius:2px;overflow:hidden}.ci .vach i{display:block;height:100%;background:#5f7a33;border-radius:2px}
+.ci aside{background:var(--beige);padding:20px}.ci aside h2{font:500 21px/1.3 var(--display)}.ci aside p{color:#57553f;font-size:15px;margin:6px 0 14px}
+.vao{list-style:none;margin:26px 0 0;padding:0}.vao li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}.vao time,.vao small{color:var(--soft);font-size:14.5px}
+@media(max-width:760px){.ci{grid-template-columns:1fr}}
 /* hộp thoại */
 .dlg .hai{clear:both;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .nhomn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.nhomn button{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r1);background:#fff;color:var(--soft);font:500 14.5px var(--sans)}.nhomn button[aria-pressed=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-2)}
@@ -75,14 +92,15 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 <div id="in" aria-hidden="true"></div>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m6"></script>
+<script src="assets/api.js?v=n4"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=m8"></script>
-<script src="assets/excel.js?v=m2"></script>
+<script src="assets/app.js?v=n4"></script>
+<script src="assets/excel.js?v=n4"></script>
 <script src="assets/vendor/qrcode.js?v=2"></script>
-<script src="assets/khach.js?v=m2"></script>
+<script src="assets/ban.js?v=1"></script>
+<script src="assets/khach.js?v=n4"></script>
 </body>
 </html>

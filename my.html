@@ -22,6 +22,11 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 .tt{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .so{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0 clamp(20px,3vw,40px);margin:20px 0 0}
 .so div{display:flex;flex-direction:column-reverse}.so dd{margin:0;font:400 32px/1.1 var(--display)}.so dt{color:var(--soft);font-size:14px}
+/* khách trả lời: một thanh ngang chia ba, số nằm ngay cạnh tên nên không cần nhìn màu vẫn hiểu */
+.tl3{margin-top:16px;max-width:460px}.tl3 .thanh{display:flex;gap:2px;height:10px}.tl3 .thanh i{display:block;min-width:4px;border-radius:2px}.tl3 ul{list-style:none;display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;padding:0;font-size:14px;color:var(--soft)}.tl3 li{display:flex;align-items:center;gap:6px}.tl3 li b{color:var(--ink);font-weight:600}.tl3 li::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--c)}
+.tong{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}.tong div{padding:20px 14px 18px 0;display:flex;flex-direction:column-reverse}.tong dd{margin:0;font:400 clamp(26px,3vw,36px)/1.1 var(--display)}.tong dt{color:var(--soft);font-size:14px}
+@media(max-width:560px){.tong{grid-template-columns:repeat(3,minmax(0,1fr))}.tong div{padding:14px 8px 10px 0}}
+.item.an .mini{opacity:.45}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .viec{align-self:start;padding:18px 20px 20px;background:var(--beige)}
 .viec small{display:block;color:#57553f;font-size:14px}.viec h3{font:500 21px/1.3 var(--display);margin-top:2px}.viec p{color:#57553f;font-size:15px;margin:6px 0 14px}
@@ -41,12 +46,13 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 <body>
 <main class="wrap">
   <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><div class="nutd"><a class="btn" href="quan-tri.html" id="qt" hidden>Trang quản trị</a><a class="btn primary" href="index.html#mau">Tạo thiệp mới</a></div></div>
+  <dl class="tong" id="tong" hidden></dl>
   <div id="list" aria-live="polite"><div class="empty">Đang tải…</div></div>
   <section class="rac" id="rac" hidden><button type="button" aria-expanded="false" aria-controls="racds">Thùng rác</button><div id="racds" hidden></div></section>
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=m6"></script>
+<script src="assets/api.js?v=n4"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/anim.js?v=g3"></script>
@@ -54,7 +60,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=m8"></script>
+<script src="assets/app.js?v=n4"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -68,6 +74,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 
   /* một việc nên làm tiếp, việc gấp đứng trước. nut: [chữ, link] hoặc [chữ, hàm] */
   function viecTiep(c, d) {
+    if (c.an) return { t: "Thiệp đang tạm ẩn", p: "Khách mở link chỉ thấy lời báo tạm ẩn. Dữ liệu còn nguyên.", nut: ["Mở lại cho khách xem", () => anHien(c, false)] };
     if (c.choDuyet) return { t: "Đang chờ xác nhận chuyển khoản", p: "Bạn đã báo chuyển tiền. Cần gấp thì nhắn Zalo kèm mã thiệp " + c.id + ".", nut: ["Nhắn Zalo", "https://zalo.me/" + APP.ZALO] };
     if (c.status === "paid" && c.active === false) return { t: "Gia hạn để mở lại thiệp", p: "Thiệp đã hết 12 tháng, khách đang không xem được.", nut: ["Gia hạn " + U.money(c.paidTier === "premium" ? APP.PRICE_PREMIUM : App.price(c.template)), () => App.pay(c, load)], pay: 1 };
     const con = c.trialEnd - Date.now(), tra = c.status === "paid", ng = conNgay(d), f = (c.data && c.data.photos) || {}, coAnh = !!(f.cover || f.groom || f.bride || (f.album || []).some(Boolean));
@@ -80,6 +87,17 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     if (!API.demo && !c.guestCount) return { t: "Lập danh sách khách mời", p: "Mỗi khách có link riêng, bạn biết ai đã xem và ai sẽ đến.", nut: ["Thêm khách", soKhach(c)] };
     if (!tra) return { t: "Kích hoạt khi đã ưng ý", p: "Thiệp mở lâu dài, không lo hết hạn giữa chừng.", ...kh };
     return { t: "Gửi thiệp cho khách", p: API.demo ? "Chép link và gửi qua Zalo, Messenger." : "Mở sổ khách, bấm Gửi ở từng người.", nut: API.demo ? ["Lấy link", () => links(c)] : ["Mở sổ khách mời", soKhach(c)] };
+  }
+
+  const chuaTL = c => Math.max(0, (c.guestCount || 0) - (c.tl ? c.tl.so : 0));
+  function traLoi(c) {
+    const P = [["Sẽ đến", c.tl ? c.tl.co : 0, "#526b12"], ["Không đến", c.tl ? c.tl.ko : 0, "#cf7a55"], ["Chưa trả lời", chuaTL(c), "#cfc6b0"]], n = P.reduce((s, x) => s + x[1], 0); if (!n) return "";
+    return `<div class="tl3"><div class="thanh" aria-hidden="true">${P.filter(x => x[1]).map(x => `<i style="flex:${x[1]};background:${x[2]}" title="${x[0]}: ${x[1]} khách"></i>`).join("")}</div><ul aria-label="Khách trả lời">${P.map(x => `<li style="--c:${x[2]}">${x[0]} <b>${so(x[1])}</b></li>`).join("")}${c.toi ? `<li style="--c:var(--ink)">Đã tới tiệc <b>${so(c.toi)} người</b></li>` : ""}</ul></div>`;
+  }
+  async function anHien(c, an) { try { await API.hideCard(c.id, an); U.toast(an ? "Đã tạm ẩn thiệp" : "Khách xem lại được rồi"); load(); } catch (er) { U.toast(loi(er)); } }
+  function hoiAn(c, data) {
+    const d = App.dialog(`<h3>Tạm ẩn thiệp?</h3><p style="margin-top:8px">Khách mở link <b>${e(names(data).join(" & "))}</b> sẽ chỉ thấy lời báo tạm ẩn, không gửi được xác nhận. Sổ khách và lời chúc còn nguyên, bạn mở lại lúc nào cũng được.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn primary" type="button" id="ok">Tạm ẩn</button></div>`);
+    d.querySelector("#ok").onclick = ev => { ev.target.disabled = true; App.close(d); anHien(c, true); };
   }
 
   async function load() {
@@ -96,13 +114,16 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     if (!rac.querySelector("#racds").hidden) thungRac();
     if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào. Chọn một mẫu, điền tên và ngày cưới là xong bản đầu tiên.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu</a></div>`; return; }
     list.innerHTML = "";
+    /* có từ hai thiệp thì cộng chung ở đầu trang */
+    { const o = document.getElementById("tong"), T = f => cards.reduce((s, c) => s + (f(c) || 0), 0); o.hidden = cards.length < 2 || API.demo;
+      o.innerHTML = [["thiệp", cards.length], ["lượt mở", T(c => c.views)], ["khách mời", T(c => c.guestCount)], ["người sẽ đến", T(c => c.den)], ["chưa trả lời", T(chuaTL)]].map(x => `<div><dt>${x[0]}</dt><dd>${so(x[1])}</dd></div>`).join(""); }
     cards.forEach(c => {
       const d = TX.norm(c.data), p = U.parts(d.party.date), ng = conNgay(d), v = viecTiep(c, d);
       const el = document.createElement("article"); el.className = "item"; el.dataset.id = c.id;
       const nut = v && (typeof v.nut[1] === "string" ? `<a class="btn primary" href="${e(v.nut[1])}">${e(v.nut[0])}</a>` : `<button class="btn primary" type="button" data-viec${v.pay ? " data-pay" : ""}>${e(v.nut[0])}</button>`);
-      const than = `<dl class="so"><div><dt>lượt mở</dt><dd>${so(c.views)}</dd></div><div><dt>khách mời</dt><dd>${so(API.demo ? c.rsvpCount : c.guestCount)}</dd></div><div><dt>người sẽ đến</dt><dd>${so(c.den)}</dd></div></dl>
+      const than = `<dl class="so"><div><dt>lượt mở</dt><dd>${so(c.views)}</dd></div><div><dt>khách mời</dt><dd>${so(API.demo ? c.rsvpCount : c.guestCount)}</dd></div><div><dt>người sẽ đến</dt><dd>${so(c.den)}</dd></div></dl>${API.demo ? "" : traLoi(c)}
         <div class="acts"><a class="btn sm" href="${e(sua(c))}">Sửa thiệp</a>${API.demo ? `<button class="btn sm" type="button" data-g>Khách mời</button>` : `<a class="btn sm" href="${e(soKhach(c))}">Sổ khách mời</a>`}<button class="btn sm" type="button" data-l>Lấy link</button><a class="btn sm" href="t.html?id=${encodeURIComponent(c.id)}">Xem</a></div>
-        <div class="phu"><button type="button" data-cp2>Nhân bản</button>${c.status !== "paid" && !c.choDuyet && !(v && v.pay) ? `<button type="button" data-pay>Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}<button class="xoa" type="button" data-del>Xoá</button></div>`;
+        <div class="phu"><button type="button" data-cp2>Nhân bản</button>${c.an ? "" : `<button type="button" data-an>Tạm ẩn</button>`}${c.status !== "paid" && !c.choDuyet && !(v && v.pay) ? `<button type="button" data-pay>Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}<button class="xoa" type="button" data-del>Xoá</button></div>`;
       el.innerHTML = `<div class="mini"></div><div><h2>${e(names(d).join(" & "))}</h2>
         <p class="meta">${p && ng !== null ? `${e(p.dow)} ${p.d}/${p.m}/${p.y}, <b>${ng > 0 ? "còn " + so(ng) + " ngày" : ng === 0 ? "hôm nay" : "đã qua"}</b><br>` : ""}Mẫu ${e((TX.info(c.template) || { name: c.template }).name)}${c.owner ? `<br>Của ${e(c.owner)}` : ""}</p>
         <div class="tt">${App.status(c)}${c.draftAt ? `<span class="pill warn">Có bản nháp</span>` : ""}</div><div class="duoi">${than}</div></div>
@@ -113,7 +134,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
       App.mini(el.querySelector(".mini"), c.template, d, { cover: false });
       const on = (s, f) => el.querySelectorAll(s).forEach(x => x.onclick = f);
       on("[data-pay]", () => App.pay(c, load)); if (v && !v.pay && typeof v.nut[1] === "function") on("[data-viec]", v.nut[1]);
-      on("[data-g]", () => guests(c, d)); on("[data-l]", () => links(c)); on("[data-del]", () => del(c, d)); on("[data-cp2]", () => nhanBan(c, d));
+      on("[data-g]", () => guests(c, d)); on("[data-l]", () => links(c)); on("[data-del]", () => del(c, d)); on("[data-cp2]", () => nhanBan(c, d)); on("[data-an]", () => hoiAn(c, d)); el.classList.toggle("an", !!c.an);
     });
   }
 

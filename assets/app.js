@@ -58,6 +58,7 @@
       navigator.clipboard.writeText(text).then(() => { U.toast("Đã sao chép"); }, () => { U.toast("Hãy chọn và sao chép thủ công"); });
     },
     status(c) {
+      if (c.an) return `<span class="pill bad">Đang tạm ẩn</span>`;
       if (c.status === "paid") return c.active === false ? `<span class="pill bad">Hết hạn 12 tháng</span>` : `<span class="pill ok">Đã kích hoạt</span>`;
       const left = c.trialEnd - Date.now();
       if (left > 0) { const h = Math.ceil(left / 3600e3); return `<span class="pill warn">Dùng thử còn ${h > 24 ? Math.ceil(h / 24) + " ngày" : h + " giờ"}</span>`; }

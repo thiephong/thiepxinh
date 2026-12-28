@@ -74,7 +74,7 @@
     const E = new TextEncoder(), ps = [], cs = []; let at = 0;
     const dau = (sig, len) => { const v = new DataView(new ArrayBuffer(len)); v.setUint32(0, sig, true); return v; };
     fs.forEach(([ten, nd]) => {
-      const n = E.encode(ten), d = E.encode(nd), c = crc(d), h = dau(0x04034b50, 30), k = dau(0x02014b50, 46);
+      const n = E.encode(ten), d = typeof nd === "string" ? E.encode(nd) : nd, c = crc(d), h = dau(0x04034b50, 30), k = dau(0x02014b50, 46);
       [[h, 4], [k, 6]].forEach(([v, o]) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, n.length, true); });
       h.setUint16(12, 33, true); h.setUint16(10, 0, true); k.setUint16(14, 33, true); k.setUint16(12, 0, true); k.setUint16(4, 20, true); k.setUint32(42, at, true);
       ps.push(h.buffer, n, d); cs.push(k.buffer, n); at += 30 + n.length + d.length;
@@ -96,5 +96,5 @@
       ["xl/worksheets/sheet1.xml", `${H}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${Array.from({ length: nc }, (_, i) => `<col min="${i + 1}" max="${i + 1}" width="${(rong && rong[i]) || 16}" customWidth="1"/>`).join("")}</cols><sheetData>${dong}</sheetData><autoFilter ref="${vung}"/></worksheet>`]
     ]);
   }
-  window.XL = { read, text, write, tai(blob, ten) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
+  window.XL = { read, text, write, zip: fs => new Blob([zip(fs)], { type: "application/zip" }), tai(blob, ten) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
 })();

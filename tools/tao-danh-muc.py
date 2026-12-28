@@ -11,7 +11,7 @@ SITE = 'https://thiephong.github.io/thiepxinh/'
 LOAI = {}
 for x in open('tools/xep-loai-mau.txt', encoding='utf8'):
     if x[0] != '#' and x.strip(): i, pc, bc, mua = x.strip().split(':'); LOAI[i] = {'pc': pc.split(','), 'bc': bc, **({'mua': mua} if mua else {})}
-VER = 'n2'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
+VER = 'n4'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
