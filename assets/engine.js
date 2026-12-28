@@ -487,6 +487,9 @@ body.co-camon{overflow:hidden}
     const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const reduce = THUMB || matchMedia("(prefers-reduced-motion: reduce)").matches;
     /* thiệp thật: chờ trang ngoài báo máy chủ đã lưu rồi mới cảm ơn khách. Bản xem thử thì không gửi đi đâu */
+    /* khung ảnh chung: ảnh dọc nằm trong ô thấp thì cắt phía trên không quá 3%, để không mất đầu người */
+    const canh = m => { const b = m.parentNode; if (!m.naturalWidth || !b.clientWidth || !b.closest || !b.closest(".ph")) return; const lo = b.clientHeight / (b.clientWidth * m.naturalHeight / m.naturalWidth); m.style.objectPosition = lo < .97 && m.naturalHeight > m.naturalWidth && 14 * (1 - lo) > 3 ? "50% " + (3 / (1 - lo)).toFixed(1) + "%" : ""; };
+    $$(".ph>img").forEach(m => { if (m.complete) canh(m); else m.addEventListener("load", () => canh(m), { once: true }); });
     const waits = {}; let seq = 0;
     const send = (type, payload) => {
       if (o.mode !== "live") { parent.postMessage({ tx: 1, type, payload }, "*"); return Promise.resolve(); }

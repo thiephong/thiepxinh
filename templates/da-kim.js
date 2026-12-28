@@ -69,7 +69,7 @@
       ...pic("a-1", "album.0", 45, 124, 340, 420, "settle", 0, "khung-anh"),
       ...pic("a-2", "album.1", 18, 576, 218, 280, "slide-left"), tx("a-c1", "s-album", 254, 640, 158, 130, "Có những đêm chỉ cần<br>một ánh nhìn<br>là đủ sáng.", Object.assign({}, body, { size: 15, italic: true, align: "left" }), { z: 4, ...A("fade", .3) }),
       ...pic("a-3", "album.2", 194, 808, 218, 280, "slide-right"), tx("a-c2", "s-album", 18, 912, 160, 110, "Và có một người<br>đáng để chờ<br>suốt cả đêm dài.", Object.assign({}, body, { size: 15, italic: true, align: "right" }), { z: 4, ...A("fade", .3) }),
-      im("a-4", "s-album", "album.3", 32, 1124, 180, 124, { mask: NOTCH, crop: { fx: 50, fy: 14 } }, { z: 4, ...A("zoom-in") }), im("a-5", "s-album", "album.4", 218, 1124, 180, 124, { mask: NOTCH, crop: { fx: 50, fy: 14 } }, { z: 4, ...A("zoom-in", .15) }), dc("a-45", "s-album", S("khung-doi"), 20, 1108, 390, 156, { name: "Khung đôi", z: 5, ...A("fade", .2) }, { fit: "fill" }),
+      im("a-4", "s-album", "album.3", 32, 1124, 180, 124, { mask: NOTCH, crop: { fx: 50, fy: 7 } }, { z: 4, ...A("zoom-in") }), im("a-5", "s-album", "album.4", 218, 1124, 180, 124, { mask: NOTCH, crop: { fx: 50, fy: 7 } }, { z: 4, ...A("zoom-in", .15) }), dc("a-45", "s-album", S("khung-doi"), 20, 1108, 390, 156, { name: "Khung đôi", z: 5, ...A("fade", .2) }, { fit: "fill" }),
 
       /* ===== đêm tiệc ===== */
       ...H2("t-t", "s-time", 24, "Đêm tiệc của chúng tôi"),
@@ -98,7 +98,7 @@
       wd("g-w", "s-gift", 290, 168, 108, 38, Object.assign({ kind: "button", action: "giftM", label: "Mở mã" }, btn, { size: 13 }), { z: 5 }),
 
       /* ===== hạ màn ===== */
-      im("e-p", "s-end", "photo.foot", 0, 0, 430, 560, { mask: "fade-edges" }, { z: 1, ...A("fade", 0, 1.6) }),
+      im("e-p", "s-end", "photo.foot", 0, 0, 430, 560, { mask: "fade-edges", crop: { fx: 50, fy: 28 } }, { z: 1, ...A("fade", 0, 1.6) }),
       dc("e-f", "s-end", S("quat"), 90, 470, 250, 125, { name: "Quạt vàng", z: 3, ...A("fade-up") }), tx("e-t", "s-end", 40, 596, 350, 60, "Cảm ơn bạn", { font: GV, size: 50 }, { z: 4, ...A("write", .2, 1.8) }),
       bd("e-b", "s-end", "thanks", 55, 662, 320, 62, Object.assign({}, body, { size: 14.5 }), { z: 4, ...A("fade", .3) }),
       bd("e-n1", "s-end", "first.short", 20, 734, 170, 30, { size: 18, align: "right" }, { z: 4 }), tx("e-a", "s-end", 190, 730, 50, 36, "&amp;", { font: GV, size: 26 }, { z: 4 }), bd("e-n2", "s-end", "second.short", 240, 734, 170, 30, { size: 18, align: "left" }, { z: 4 })

@@ -1,6 +1,8 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Mẫu: Hộp Thư Hồng ảnh không thò khỏi đáy phong bì; Rượu Vang hoa không che mặt; Lan Ngọc hộp quà mở không chồng hình, dải ảnh không mất đầu; Sen Sớm khung cánh sen thay mép cọ; Voan Sương đưa voan ra sau ảnh. Khung ảnh ngang ở mọi mẫu không cắt mất đầu người.
+- Thiệp làm tay: nút Xem mở đúng trang riêng.
 - Đi thử như khách mới trên trang thật, sửa: nhập danh sách không có dòng tiêu đề không còn mất người đầu; bản dùng thử cho thêm phần còn chỗ; hộp chuyển khoản có nút sao chép và cách lưu mã trên điện thoại; nút Tạo thiệp mới tới thẳng kho mẫu.
 - Trang web tự báo lỗi về mục Lỗi trong Quản trị (trang `Errors`, giữ 30 ngày, không có tên, email hay mã thiệp); máy chủ cũng ghi lỗi của chính nó và của việc hằng ngày. (máy chủ v19)
 - Email báo khách khi thiệp được kích hoạt, nâng hạng, gia hạn; admin bỏ chọn được. Email nhắc trước khi hết dùng thử (36 giờ) và hết 12 tháng (14 ngày), mỗi mốc một thư, tắt được trong Thiệp của tôi. (máy chủ v19: `Users.khongNhac`, `Cards.nhacHan`)

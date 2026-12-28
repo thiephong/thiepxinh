@@ -55,7 +55,7 @@
       dc("n-c", "s-note", S("corner"), 250, 490, 220, 220, { name: "Cụm lá phải", z: 5, flipX: true, ...A("zoom-in", .2) }), leaf("n-lf", "s-note", 4, 10, -30, 84, 20, { z: 5, ...A("fall") }),
 
       /* ===== ngày cưới ===== */
-      ...H2("s-time", 20, "Hẹn một ngày thu", "Thời gian"), im("t-p", "s-time", "album.0", 40, 116, 350, 230, { mask: XE, crop: { fx: 50, fy: 22 } }, { z: 2, ...A("settle") }), leaf("t-l1", "s-time", 1, 330, 290, 100, 30, { z: 4, ...A("fall", .2) }), leaf("t-l2", "s-time", 3, 4, 100, 80, -30, { z: 4, ...A("fall", .3) }),
+      ...H2("s-time", 20, "Hẹn một ngày thu", "Thời gian"), im("t-p", "s-time", "album.0", 40, 116, 350, 230, { mask: XE, crop: { fx: 50, fy: 7 } }, { z: 2, ...A("settle") }), leaf("t-l1", "s-time", 1, 330, 290, 100, 30, { z: 4, ...A("fall", .2) }), leaf("t-l2", "s-time", 3, 4, 100, 80, -30, { z: 4, ...A("fall", .3) }),
       bd("t-h", "s-time", "date.time", 115, 366, 200, 56, { size: 48, weight: 600, color: RUST }, { z: 5, ...A("fade-up") }), bd("t-w", "s-time", "date.full", 40, 422, 350, 26, { font: LO, size: 16.5 }, { z: 5, ...A("fade-up", .1) }), bd("t-u", "s-time", "date.lunar", 40, 450, 350, 24, Object.assign({}, body, { size: 14, italic: true }), { z: 5 }),
       wd("t-c", "s-time", 62, 494, 306, 290, { kind: "calendar" }, { name: "Lịch tháng", z: 5, ...A("fade", .2) }), wd("t-cd", "s-time", 30, 806, 370, 64, { kind: "countdown" }, { name: "Đếm ngược", z: 5 }),
 
@@ -63,7 +63,7 @@
       ...H2("s-album", 20, "Những mùa đi qua", "Khoảnh khắc"), im("a-1", "s-album", "album.1", 24, 124, 250, 330, { mask: "arch", crop: { fx: 50, fy: 12 } }, { z: 3, ...A("fade-up", 0, 1.2) }), tx("a-q1", "s-album", 290, 190, 124, 130, "Có những chiều chỉ đi bộ mà nhớ cả năm.", { font: DS, size: 21, color: RUST, lineHeight: 1.4, align: "left" }, { z: 4, ...A("fade", .4) }),
       im("a-2", "s-album", "album.2", 176, 372, 236, 270, { mask: HEX, crop: { fx: 50, fy: 12 } }, { z: 4, ...A("zoom-in", .15, 1.2) }), leaf("a-l1", "s-album", 2, 120, 420, 96, -20, { z: 6, ...A("fall", .4) }),
       im("a-3", "s-album", "album.3", 24, 664, 230, 300, { mask: LEAFY, crop: { fx: 50, fy: 12 } }, { z: 3, ...A("slide-left", 0, 1.2) }), im("a-4", "s-album", "album.4", 232, 780, 172, 206, { border: "9px solid #fffaf0", boxShadow: "0 12px 24px -10px rgba(90,47,28,.5)", crop: { fx: 50, fy: 12 } }, { z: 5, rot: 5, ...A("drop", .2, 1.1) }),
-      im("a-5", "s-album", "photo.foot", 0, 1024, 430, 400, { mask: XE, crop: { fx: 50, fy: 50 } }, { z: 3, ...A("settle") }), dc("a-c", "s-album", S("corner"), -50, 1240, 250, 250, { name: "Cụm lá trái", z: 6, ...A("zoom-in", .2) }), leaf("a-l2", "s-album", 6, 320, 980, 110, 40, { z: 6, anim: { parallax: .08 } }, { blur: 2.5 }),
+      im("a-5", "s-album", "photo.foot", 0, 1024, 430, 400, { mask: XE, crop: { fx: 50, fy: 12 } }, { z: 3, ...A("settle") }), dc("a-c", "s-album", S("corner"), -50, 1240, 250, 250, { name: "Cụm lá trái", z: 6, ...A("zoom-in", .2) }), leaf("a-l2", "s-album", 6, 320, 980, 110, 40, { z: 6, anim: { parallax: .08 } }, { blur: 2.5 }),
 
       /* ===== lịch trình, nơi tiệc ===== */
       ...H2("s-plan", 10, "Trong buổi chiều ấy", "Lịch trình"), wd("p-s", "s-plan", 62, 120, 330, 330, { kind: "schedule" }, { name: "Lịch trình", z: 4, ...A("fade-up") }), dc("p-v", "s-plan", S("vine"), 350, 130, 80, 270, { name: "Nhánh vàng", z: 2, flipX: true, ...A("fade", .2) }),

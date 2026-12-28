@@ -5,7 +5,10 @@
   const sway = (amp, dur) => ({ loop: { type: "sway", amp, dur, origin: "50% 100%" } });
   const cap = { font: PF, size: 14, letterSpacing: .16, transform: "uppercase", color: OLIVE }, body = { font: CO, size: 18, color: "#4d5a45", lineHeight: 1.5 };
   const H2 = (id, sec, y, t) => [tx(id, sec, 30, y, 370, 46, t, { size: 30 }, { z: 6, ...A("fade-up") }), tx(id + "s", sec, 165, y + 48, 100, 16, '<span class="ss-orn"><i></i></span>', { size: 10 }, { name: "Hoạ tiết sen", z: 6, ...A("zoom-in", .2) })];
-  const BRUSH = S("mask-co"), btn = { font: SA, size: 14.5, weight: 600, color: "#fff", bg: "#6f8a62", radius: 999 };
+  /* khung ảnh hình cánh sen: viền giấy ngà và một nét vàng mảnh */
+  const CANH = "M50 0C56 5 70 8 82 13 94 18 100 26 100 36V97Q100 100 96 100H4Q0 100 0 97V36C0 26 6 18 18 13 30 8 44 5 50 0Z";
+  const sen = (id, sec, bind, x, y, w, hh, fy, z, a) => [sh(id + "v", sec, x - 9, y - 11, w + 18, hh + 20, { kind: "glass", path: CANH, fill: "#fffaf0", stroke: "#cfa869", strokeWidth: 1.2, blur: 0 }, { name: "Khung cánh sen", z, ...a }), im(id, sec, bind, x, y, w, hh, { mask: CANH, crop: { fx: 50, fy } }, { z, ...a })];
+  const btn = { font: SA, size: 14.5, weight: 600, color: "#fff", bg: "#6f8a62", radius: 999 };
   /* bông sen nở: 3 lớp nụ → hé → nở, cùng khung */
   const bloom = (id, x, y, w, h, d, ex) => [["bud", { o: 1 }, { o: 0, t: .1, to: .7, od: d + .5 }], ["half", { o: 0 }, { o: 1, t: .1, to: .6, od: d + .15 }], ["bloom", { o: 0, s: .94 }, { o: 1, s: 1, t: 1.6, d: d + 1, to: .9 }]].map(([n, pre, open], i) => Object.assign(dc(`${id}-${n}`, "cover", S(n), x, y, w, h, Object.assign({ name: "Sen " + ["nụ", "hé", "nở"][i], z: 4 + i, eager: true }, ex)), { anim: { pre: Object.assign({ org: "46% 42%" }, pre), open: Object.assign({ org: "46% 42%" }, open) } }));
 
@@ -60,7 +63,7 @@
 
       /* ===== khoảnh khắc ===== */
       ...H2("p-t", "s-photos", 20, "Chuyện của hai người"),
-      im("p-1", "s-photos", "album.0", 0, 110, 270, 380, { mask: BRUSH, crop: { fx: 50, fy: 15 } }, { z: 3, ...A("write", 0, 1.6) }), im("p-2", "s-photos", "album.1", 190, 330, 240, 330, { mask: BRUSH, crop: { fx: 50, fy: 15 } }, { z: 4, flipX: false, ...A("write", .3, 1.6) }),
+      ...sen("p-1", "s-photos", "album.0", 22, 112, 240, 350, 15, 3, A("fade-up", 0, 1.3)), ...sen("p-2", "s-photos", "album.1", 190, 344, 220, 312, 12, 4, A("fade-up", .2, 1.3)),
       tx("p-q", "s-photos", 282, 160, 134, 140, "Sen nở<br>không vội,<br>thương nhau<br>cũng vậy.", { font: SC, size: 24, color: PINK, lineHeight: 1.35 }, { z: 5, ...A("fade", .5) }), dc("p-l", "s-photos", S("corner"), -46, 470, 230, 230, { name: "Cụm sen", z: 5, anim: Object.assign(A("fade-up", .2).anim, sway(1, 7)) }),
 
       /* ===== thời gian ===== */
@@ -86,7 +89,7 @@
       Object.assign(wd("g-b", "s-gift", 75, 96, 280, 300, { kind: "giftbox", closed: S("box-closed"), open: S("box-open") }, { name: "Hộp quà bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 404, 310, 54, "Chạm vào hộp để mở.<br>Bạn đến là chúng mình vui rồi.", Object.assign({}, body, { size: 16.5, lineHeight: 1.4 }), { z: 4 }),
 
       /* ===== cảm ơn ===== */
-      im("e-p", "s-end", "photo.foot", 5, 20, 420, 560, { mask: BRUSH, crop: { fx: 50, fy: 30 } }, { z: 2, ...A("write", 0, 1.8) }),
+      ...sen("e-p", "s-end", "photo.foot", 30, 30, 370, 540, 20, 2, A("fade-up", 0, 1.4)),
       tx("e-t", "s-end", 40, 580, 350, 70, "Cảm ơn bạn", { font: '"Great Vibes",cursive', size: 54, color: PINK }, { z: 5, ...A("write", .2, 1.7) }), bd("e-b", "s-end", "thanks", 60, 654, 310, 70, body, { z: 5, ...A("fade", .3) }),
       dc("e-l", "s-end", S("corner"), -50, 640, 270, 270, { name: "Cụm sen trái", z: 4, anim: sway(1, 7) }), dc("e-r", "s-end", S("corner"), 230, 680, 240, 240, { name: "Cụm sen phải", z: 3, flipX: true, anim: sway(1.2, 6) })
     ]

@@ -57,7 +57,7 @@
       sh("q-o", "s-count", 0, 0, 430, 440, { fill: "linear-gradient(180deg,rgba(13,26,42,.72),rgba(13,26,42,.28) 45%,rgba(13,26,42,.72))" }, { name: "Lớp tối", z: 1 }), tx("q-t", "s-count", 40, 128, 350, 24, "Còn lại tới giờ mở cửa", capL, { z: 3, ...A("fade") }), wd("q-c", "s-count", 50, 172, 330, 80, { kind: "countdown" }, { name: "Đếm ngược", z: 3, ...A("fade-up", .1) }), stroke("q-st", "s-count", 366),
 
       /* ===== phòng 2: tranh treo ===== */
-      ...room("s-gal", 92, "số 2", "Bộ sưu tập"), ...art("g-1", "s-gal", "album.0", "frame-w", 30, 216, 370, 270, 0, { fy: 30 }), ...label("g-l1", "s-gal", 210, 500, 190, "Lần đầu nhìn nhau", "Ảnh trên giấy, không bán"),
+      ...room("s-gal", 92, "số 2", "Bộ sưu tập"), ...art("g-1", "s-gal", "album.0", "frame-w", 30, 216, 370, 270, 0, { fy: 7 }), ...label("g-l1", "s-gal", 210, 500, 190, "Lần đầu nhìn nhau", "Ảnh trên giấy, không bán"),
       ...art("g-2", "s-gal", "photo.groom", "frame-o", 18, 578, 190, 258, 0, { fy: 14 }), ...art("g-3", "s-gal", "photo.bride", "frame-o", 222, 612, 190, 258, .15, { fy: 14 }), bd("g-ng", "s-gal", "groom.short", 18, 844, 190, 28, { size: 17, italic: true }, { z: 5, ...A("fade", .3) }), bd("g-nb", "s-gal", "bride.short", 222, 878, 190, 28, { size: 17, italic: true }, { z: 5, ...A("fade", .3) }),
       ...art("g-4", "s-gal", "album.2", "frame-p", 22, 912, 250, 370, 0, { fy: 20 }), ...label("g-l2", "s-gal", 284, 1080, 136, "Điệu múa chậm", "Hai người, một nhịp", .4),
 

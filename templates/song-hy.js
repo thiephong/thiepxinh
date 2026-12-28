@@ -80,7 +80,7 @@
       ...H2("s-gift", 16, "Hộp hỷ", RED), Object.assign(wd("g-b", "s-gift", 70, 130, 290, 310, { kind: "giftbox", closed: S("box-closed"), open: S("box-open") }, { name: "Hộp quà bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 452, 310, 50, "Chạm vào hộp để mở. Tấm lòng của bạn là lộc quý nhất.", Object.assign({}, body, { size: 15, color: "#8d5a45", lineHeight: 1.45 }), { z: 4 }),
 
       /* ===== cảm tạ ===== */
-      dc("e-m", "s-end", V("may-kem"), 0, -1, 430, 70, { name: "Mây trên", z: 3, flipY: true }), im("e-p", "s-end", "photo.foot", 64, 100, 302, 366, { mask: OCT, crop: { fx: 50, fy: 60 } }, { z: 3, ...A("settle") }), dc("e-pk", "s-end", V("khung"), 55, 90, 320, 384, { name: "Khung bát giác", z: 4 }), lant("e-l", "s-end", 6, 50, 70, 5), lant("e-l2", "s-end", 356, 50, 70, 6),
+      dc("e-m", "s-end", V("may-kem"), 0, -1, 430, 70, { name: "Mây trên", z: 3, flipY: true }), im("e-p", "s-end", "photo.foot", 64, 100, 302, 366, { mask: OCT, crop: { fx: 50, fy: 25 } }, { z: 3, ...A("settle") }), dc("e-pk", "s-end", V("khung"), 55, 90, 320, 384, { name: "Khung bát giác", z: 4 }), lant("e-l", "s-end", 6, 50, 70, 5), lant("e-l2", "s-end", 356, 50, 70, 6),
       tx("e-t", "s-end", 40, 510, 350, 56, "Cảm tạ", { size: 42 }, { z: 5, ...A("converge", 0, 1.6) }), bd("e-b", "s-end", "thanks", 60, 572, 310, 76, Object.assign({}, body, { color: "#f0d5b0" }), { z: 5, ...A("fade", .3) }), dc("e-pe", "s-end", S("peony"), 240, 590, 230, 230, { name: "Mẫu đơn phải", z: 5, ...A("zoom-in", .2) }), dc("e-pe2", "s-end", S("peony"), -50, 610, 210, 210, { name: "Mẫu đơn trái", z: 5, flipX: true, ...A("zoom-in", .3) })
     ]
   };

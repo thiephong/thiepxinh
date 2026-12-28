@@ -101,7 +101,7 @@
       ...torn("s-photo"),
       T("p-h", "s-photo", 30, 40, 370, 56, { html: "Ngày chung đôi", font: SCRIPT, size: 46, color: CREAM, align: "center" }, { name: "Tiêu đề", anim: fadeUp() }),
       T("p-sub", "s-photo", 30, 96, 370, 24, { font: SERIF, size: 17, italic: true, color: "rgba(246,240,228,.8)", align: "center" }, { name: "Thứ · giờ", bind: "date.dowtime" }),
-      I("p-pola", "s-photo", "image", 75, 140, 280, 329, { frame: POLA, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh cưới (polaroid)", bind: "photo.cover", rot: -3, anim: { in: { type: "drop" } } }),
+      I("p-pola", "s-photo", "image", 75, 140, 280, 329, { frame: POLA, crop: { fx: 50, fy: 14 }, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh cưới (polaroid)", bind: "photo.cover", rot: -3, anim: { in: { type: "drop" } } }),
       I("p-seal", "s-photo", "deco", 300, 118, 72, 74, { src: "lib:decorations/seal-olive-tulip", dropShadow: "0 4px 4px rgba(30,30,10,.35)" }, { name: "Dấu sáp", rot: 14 }),
       I("p-spray", "s-photo", "deco", 8, 320, 124, 225, { src: "lib:flowers/tulip-olive-spray" }, { name: "Cành tulip", rot: -14, anim: Object.assign(sway(2), { in: { type: "fade-in", delay: .5 } }) }),
       I("p-count", "s-photo", "widget", 50, 530, 330, 74, { kind: "countdown" }, { name: "Đếm ngược", anim: fadeUp() }),
@@ -112,9 +112,9 @@
 
       /* ---- cô dâu & chú rể ---- */
       T("cp-h", "s-couple", 20, 60, 390, 60, { html: "Cô dâu &amp; Chú rể", font: SCRIPT, size: 46, color: OL, align: "center" }, { name: "Tiêu đề", anim: fadeUp() }),
-      I("cp-g", "s-couple", "image", 22, 150, 186, 219, { frame: POLA, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh chú rể", bind: "photo.groom", rot: -4, anim: { in: { type: "drop" } } }),
+      I("cp-g", "s-couple", "image", 22, 150, 186, 219, { frame: POLA, crop: { fx: 50, fy: 14 }, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh chú rể", bind: "photo.groom", rot: -4, anim: { in: { type: "drop" } } }),
       I("cp-seal", "s-couple", "deco", 160, 128, 50, 52, { src: "lib:decorations/seal-olive-tulip", dropShadow: "0 4px 4px rgba(30,30,10,.35)" }, { name: "Dấu sáp", rot: 14 }),
-      I("cp-b", "s-couple", "image", 222, 192, 186, 219, { frame: POLA, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh cô dâu", bind: "photo.bride", rot: 4, anim: { in: { type: "drop", delay: .26 } } }),
+      I("cp-b", "s-couple", "image", 222, 192, 186, 219, { frame: POLA, crop: { fx: 50, fy: 14 }, dropShadow: "0 14px 16px rgba(40,40,20,.28)" }, { name: "Ảnh cô dâu", bind: "photo.bride", rot: 4, anim: { in: { type: "drop", delay: .26 } } }),
       T("cp-gl", "s-couple", 22, 386, 186, 18, { html: "Chú rể", font: SANS, size: 11, weight: 600, color: "#6d705c", align: "center", letterSpacing: .2, transform: "uppercase" }, { name: "Nhãn chú rể" }),
       T("cp-gn", "s-couple", 12, 404, 206, 72, { font: SCRIPT, size: 30, color: OL, align: "center", lineHeight: 1.1 }, { name: "Tên chú rể", bind: "groom.full", anim: fadeUp(.3) }),
       T("cp-bl", "s-couple", 222, 428, 186, 18, { html: "Cô dâu", font: SANS, size: 11, weight: 600, color: "#6d705c", align: "center", letterSpacing: .2, transform: "uppercase" }, { name: "Nhãn cô dâu" }),

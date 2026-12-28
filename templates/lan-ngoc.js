@@ -45,8 +45,9 @@
 .s-rsvp{padding:0 22px}.s-rsvp form,.s-rsvp .rsvp-card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 10px 30px -18px rgba(120,90,80,.5)}
 .s-rsvp .btn,.s-gift .btn{border-radius:999px}
 .btn.solid{background:#9f666c;border-color:#9f666c}
-.s-gift{padding-top:0}.s-gift .hint{font-size:0!important}.s-gift .hint::after{content:"Hộp mừng cưới · Bấm để mở";font-size:${Z(10.5)}px}.s-gift .hint{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#c89598,#9f666c);color:#fff;font:600 ${Z(10.5)}px ${SANS};letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 18px -8px rgba(91,55,51,.5)}
-.box{width:${Z(250)}px;height:${Z(250)}px;margin:8px auto 0;animation:none;background:url('${LIB("decorations", "pink-gift-closed")}') center/contain no-repeat}
+.s-gift{padding-top:0}.s-gift .hint{font-size:0!important}.s-gift .hint::after{content:"Hộp mừng cưới · Bấm để mở";font-size:${Z(10.5)}px}.s-gift .hint{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#a8696f,#874c53);color:#fff;font:600 ${Z(10.5)}px ${SANS};letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 18px -8px rgba(91,55,51,.5)}
+.box{width:${Z(250)}px;height:${Z(250)}px;margin:8px auto 0;animation:none}
+.box::before{content:"";position:absolute;inset:0;background:url('${LIB("decorations", "pink-gift-closed")}') center/contain no-repeat;transition:opacity .3s ease .12s}.box.opened::before,.box.was::before{opacity:0}
 .box::after{content:"";position:absolute;inset:0;background:url('${LIB("decorations", "pink-gift-open")}') center/contain no-repeat;opacity:0;transition:opacity .45s ease}
 .box.opened::after,.box.was::after{opacity:1}
 .box.was+.hint::after{content:"Xem lại thông tin mừng cưới"}
@@ -62,7 +63,7 @@
       { id: "s-collage", name: "Cắt ghép ảnh", type: "free", h: Z(610) },
       { id: "s-album", name: "Album coverflow", type: "flow", widgets: ["album"], pad: [Z(10), Z(30)] },
       { id: "s-grid", name: "Lưới 4 ảnh", type: "free", h: Z(500) },
-      { id: "s-venue", name: "Địa điểm", type: "free", h: Z(540) },
+      { id: "s-venue", name: "Địa điểm", type: "free", h: Z(596) },
       { id: "s-rsvp", name: "Xác nhận tham dự", type: "free", h: Z(330) },
       { id: "s-gift", name: "Hộp mừng cưới", type: "flow", widgets: ["gift"], pad: [Z(150), Z(40)] },
       { id: "s-thanks", name: "Cảm ơn", type: "free", h: Z(600) }
@@ -126,7 +127,7 @@
       bd("f-ga", "s-family", "groom.addr", 28, 386, 104, 78, { font: PF, size: 13.5, letterSpacing: -.04, align: "left" }, { z: 44, ...B() }),
       bd("f-ba", "s-family", "bride.addr", 246, 386, 104, 78, { font: PF, size: 13.5, letterSpacing: -.04, align: "right" }, { z: 47, ...A() }),
       gl("f-ring", "s-family", 94, 402, 188, 190, { path: "oval", fill: "linear-gradient(160deg,rgba(255,255,255,.8),rgba(250,236,232,.5))", blur: 4, strokeWidth: 1 }, { name: "Viền kính ảnh tròn", z: 48, anim: { in: up(.15).in, loop: { type: "float", amp: 10, dur: 3 } } }),
-      im("f-photo", "s-family", "album.0", 99, 407, 178, 180, { mask: "oval" }, { name: "Ảnh tròn (lơ lửng)", z: 49, anim: { in: up(.15).in, loop: { type: "float", amp: 10, dur: 3 } } }),
+      im("f-photo", "s-family", "album.0", 99, 407, 178, 180, { mask: "oval", crop: { fx: 50, fy: 12 } }, { name: "Ảnh tròn (lơ lửng)", z: 49, anim: { in: up(.15).in, loop: { type: "float", amp: 10, dur: 3 } } }),
 
       /* ===== THỜI GIAN ===== */
       gl("t-arch", "s-time", 52, 13, 272, 445, { path: "arch", fill: "linear-gradient(180deg,rgba(250,246,242,.9),rgba(246,240,235,.8))", blur: 4, stroke: "rgba(255,255,255,.9)", strokeWidth: 1 }, { name: "Tấm vòm", z: 48, ...B() }),
@@ -144,12 +145,12 @@
       /* ===== CẮT GHÉP ẢNH ===== */
       dc("g-band", "s-collage", "lib:decorations/satin-wave-band", -70, 0, 520, 170, { name: "Dải lụa sóng", z: 55, ...B() }),
       gl("g-r1", "s-collage", -13, 61, 231, 221, { path: "wave-frame", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { z: 58, ...A() }),
-      im("g-p1", "s-collage", "album.1", -10, 64, 225, 215, { mask: "wave-frame" }, { name: "Ảnh khung sóng", z: 59, ...A() }),
+      im("g-p1", "s-collage", "album.1", -10, 64, 225, 215, { mask: "wave-frame", crop: { fx: 50, fy: 10 } }, { name: "Ảnh khung sóng", z: 59, ...A() }),
       dc("g-or1", "s-collage", "lib:flowers/pink-orchid-spray", 150, 120, 150, 180, { name: "Lan hồng giữa", z: 60, ...B() }),
       gl("g-r2", "s-collage", 210, 119, 160, 219, { path: "oval", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { z: 62, ...A() }),
       im("g-p2", "s-collage", "album.2", 213, 122, 154, 213, { mask: "oval" }, { name: "Ảnh oval", z: 63, ...A() }),
       gl("g-r3", "s-collage", 25, 285, 273, 242, { path: "wave-frame", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { z: 61, ...B() }),
-      im("g-p3", "s-collage", "album.3", 28, 288, 267, 236, { mask: "wave-frame" }, { name: "Ảnh chữ nhật sóng", z: 62, ...B() }),
+      im("g-p3", "s-collage", "album.3", 28, 288, 267, 236, { mask: "wave-frame", crop: { fx: 50, fy: 8 } }, { name: "Ảnh chữ nhật sóng", z: 62, ...B() }),
       dc("g-or2", "s-collage", "lib:flowers/white-orchid-spray", -70, 230, 160, 230, { name: "Lan trắng trái", z: 64, rot: 70, ...A() }),
       tx("g-more", "s-collage", 300, 503, 80, 88, "VÀ<br>CÒN<br>NHIỀU<br>HƠN<br>THẾ NỮA...", { font: PF, size: 10.4, color: INK2, letterSpacing: .03, align: "left" }, { z: 104, ...A() }),
 
@@ -157,23 +158,23 @@
       dc("q-bg", "s-grid", "lib:flowers/white-orchid-spray", -130, 40, 640, 470, { name: "Lan trắng mờ (nền)", z: 1, opacity: .25 }),
       dc("q-or", "s-grid", "lib:flowers/pink-orchid-stem", 230, -12, 130, 90, { name: "Nhành lan hồng", z: 80, rot: -20, ...A() }),
       gl("q-r1", "s-grid", 11, 52, 174, 224, { path: "wave-frame", fill: PEARL_GLASS, blur: 3, strokeWidth: 1 }, { z: 72 }),
-      im("q-p1", "s-grid", "album.4", 14, 55, 168, 218, { mask: "wave-frame" }, { name: "Ảnh lưới 1", z: 73, ...A() }),
+      im("q-p1", "s-grid", "album.4", 14, 55, 168, 218, { mask: "wave-frame", crop: { fx: 50, fy: 18 } }, { name: "Ảnh lưới 1", z: 73, ...A() }),
       gl("q-r2", "s-grid", 191, 52, 174, 224, { path: "wave-frame", fill: PEARL_GLASS, blur: 3, strokeWidth: 1 }, { z: 75 }),
-      im("q-p2", "s-grid", "album.5", 194, 55, 168, 218, { mask: "wave-frame" }, { name: "Ảnh lưới 2", z: 76, ...B() }),
+      im("q-p2", "s-grid", "album.5", 194, 55, 168, 218, { mask: "wave-frame", crop: { fx: 50, fy: 18 } }, { name: "Ảnh lưới 2", z: 76, ...B() }),
       gl("q-r3", "s-grid", 8, 271, 174, 224, { path: "wave-frame", fill: PEARL_GLASS, blur: 3, strokeWidth: 1 }, { z: 76 }),
-      im("q-p3", "s-grid", "album.6", 11, 274, 168, 218, { mask: "wave-frame" }, { name: "Ảnh lưới 3", z: 77, ...A() }),
+      im("q-p3", "s-grid", "album.6", 11, 274, 168, 218, { mask: "wave-frame", crop: { fx: 50, fy: 18 } }, { name: "Ảnh lưới 3", z: 77, ...A() }),
       gl("q-r4", "s-grid", 191, 284, 174, 224, { path: "wave-frame", fill: PEARL_GLASS, blur: 3, strokeWidth: 1 }, { z: 77 }),
-      im("q-p4", "s-grid", "album.0", 194, 287, 168, 218, { mask: "wave-frame" }, { name: "Ảnh lưới 4", z: 78, ...B() }),
+      im("q-p4", "s-grid", "album.0", 194, 287, 168, 218, { mask: "wave-frame", crop: { fx: 50, fy: 18 } }, { name: "Ảnh lưới 4", z: 78, ...B() }),
 
       /* ===== ĐỊA ĐIỂM ===== */
       dc("v-bg", "s-venue", "lib:flowers/white-orchid-spray", -40, 40, 560, 420, { name: "Lan trắng mờ (nền)", z: 1, opacity: .25 }),
       tx("v-tag", "s-venue", 19, 16, 100, 97, "NƠI<br>TÌNH YÊU<br>BẮT ĐẦU<br>CHƯƠNG MỚI", { font: PF, size: 11.4, color: INK2, letterSpacing: .03, align: "left", lineHeight: 1.6 }, { z: 71, ...A() }),
-      im("v-photo", "s-venue", "album.7", -27, 87, 416, 232, { mask: "wave-band" }, { name: "Ảnh địa điểm (dải sóng)", z: 9, ...B() }),
-      gl("v-card", "s-venue", 13, 300, 235, 200, { path: "rounded", fill: "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,250,246,.45))", blur: 10, stroke: "rgba(255,255,255,.9)", strokeWidth: 1 }, { name: "Thẻ kính địa điểm", z: 78, ...A() }),
-      bd("v-name", "s-venue", "venue", 26, 312, 209, 44, { font: PF, size: 15, weight: 700, color: NAVY, letterSpacing: .02, transform: "uppercase" }, { z: 82, ...A() }),
-      bd("v-addr", "s-venue", "address", 36, 358, 189, 22, { font: PF, size: 10.6, color: INK2, letterSpacing: .03 }, { z: 79, ...B() }),
-      Object.assign({ id: "v-map", sec: "s-venue", type: "widget", name: "Bản đồ" }, box(39, 386, 184, 100), { z: 81, props: { kind: "map" }, ...A() }),
-      tx("v-note", "s-venue", 246, 360, 128, 110, "Nơi chúng ta<br>cùng nhau<br>kỷ niệm một<br>khởi đầu mới", { font: HU, size: 18.2, letterSpacing: .06, lineHeight: 1.25 }, { z: 36, ...B() }),
+      im("v-photo", "s-venue", "album.7", -27, 87, 416, 288, { mask: "wave-band", crop: { fx: 50, fy: 5 } }, { name: "Ảnh địa điểm (dải sóng)", z: 9, ...B() }),
+      gl("v-card", "s-venue", 13, 356, 235, 200, { path: "rounded", fill: "linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,250,246,.45))", blur: 10, stroke: "rgba(255,255,255,.9)", strokeWidth: 1 }, { name: "Thẻ kính địa điểm", z: 78, ...A() }),
+      bd("v-name", "s-venue", "venue", 26, 368, 209, 44, { font: PF, size: 15, weight: 700, color: NAVY, letterSpacing: .02, transform: "uppercase" }, { z: 82, ...A() }),
+      bd("v-addr", "s-venue", "address", 36, 414, 189, 22, { font: PF, size: 10.6, color: INK2, letterSpacing: .03 }, { z: 79, ...B() }),
+      Object.assign({ id: "v-map", sec: "s-venue", type: "widget", name: "Bản đồ" }, box(39, 442, 184, 100), { z: 81, props: { kind: "map" }, ...A() }),
+      tx("v-note", "s-venue", 246, 416, 128, 110, "Nơi chúng ta<br>cùng nhau<br>kỷ niệm một<br>khởi đầu mới", { font: HU, size: 18.2, letterSpacing: .06, lineHeight: 1.25 }, { z: 36, ...B() }),
 
       /* ===== XÁC NHẬN THAM DỰ (flow) ===== */
       dc("r-bg", "s-rsvp", "lib:flowers/white-orchid-spray", -150, 20, 520, 420, { name: "Lan trắng mờ (nền)", z: 1, opacity: .2 }),
