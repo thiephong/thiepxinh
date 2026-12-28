@@ -5,8 +5,8 @@ Trạng thái ngày 28/12/2026. Chi tiết các đợt đã làm: `upgrade-roadm
 | Phase | Đã chạy thật | Còn thiếu |
 |---|---|---|
 | 1. Kiểm tra | Xong | |
-| 2. Bộ thiết kế, trang chủ | Trang chủ mới xong, chờ duyệt để đưa lên | Đánh giá khách hàng và thiệp thật của khách: chờ có nội dung thật được phép dùng |
-| 3. Kho mẫu, xem trước | 45 mẫu, tìm, lọc hạng/phong cách/màu, trang riêng từng mẫu, xem điện thoại và máy tính | Lọc theo mùa và bố cục, nút "Dùng mẫu" ngay trên thẻ |
+| 2. Bộ thiết kế, trang chủ | Trang chủ mới đã lên trang thật | Đánh giá khách hàng và thiệp thật của khách: chờ có nội dung thật được phép dùng |
+| 3. Kho mẫu, xem trước | 45 mẫu, tìm, lọc hạng/phong cách/màu/bố cục/mùa, nút Xem thử và Dùng mẫu trên thẻ, trang riêng từng mẫu, xem điện thoại và máy tính, nhảy tới từng phần | |
 | 4. Trình sửa | Chữ, ảnh, nhạc, ẩn hiện phần, xem trước ngay, tự lưu nháp. Studio kéo thả cho admin đủ lớp, khoá, nhân bản, hoàn tác | Hoàn tác, đổi thứ tự phần, đổi màu và phông cho khách |
 | 5. Bảng điều khiển | Danh sách, lượt mở, khách sẽ đến, nhân bản, thùng rác | Trang tổng quan gộp nhiều thiệp, biểu đồ, tạm ẩn thiệp |
 | 6. Khách mời | Nhập Excel có xem trước, link và QR riêng, in QR, lọc, xuất Excel | Quét QR check-in, xếp bàn, tải QR hàng loạt |

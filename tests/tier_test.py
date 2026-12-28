@@ -34,6 +34,10 @@ with sync_playwright() as p:
     ck('Thẻ mẫu không ghi giá','000đ' not in pg.inner_text('#grid')+pg.inner_text('#rail'))
     pg.locator('#tiers button',has_text='Tiêu chuẩn').click(); pg.wait_for_timeout(500); pg.click('#more'); pg.wait_for_timeout(300)
     ck('Lọc Tiêu chuẩn đúng số mẫu',pg.locator('#grid .tile').count()==n[0]-n[1] and pg.locator('#grid .tier').count()==0)
+    pg.goto(B+'index.html'); pg.wait_for_timeout(900); pg.click('#moLoc'); pg.click('#mua [data-v=xuan]'); pg.wait_for_timeout(300); x1=pg.locator('#grid .tile').count(); pg.click('#bocuc [data-v=dan]'); pg.wait_for_timeout(300); x2=pg.locator('#grid .tile').count()
+    ck('Lọc theo mùa rồi bố cục, giữ trên địa chỉ',0<x2<x1 and 'mua=xuan' in pg.url and 'bocuc=dan' in pg.url,[x1,x2,pg.url])
+    ck('Thẻ mẫu có nút Dùng mẫu đúng địa chỉ',all('editor.html?tpl=' in h for h in pg.eval_on_selector_all('#grid .nutm a:last-child','x=>x.map(a=>a.getAttribute("href"))')))
+    pg.goto(B+'mau/sen-som.html'); pg.wait_for_timeout(2500); pg.click('#phan [data-p=noi]'); pg.wait_for_timeout(2600); ck('Trang mẫu: nhảy tới phần Địa điểm',pg.frames[1].evaluate('scrollY')>500); pg.goto(B+'index.html?hang=Tiêu chuẩn'); pg.wait_for_timeout(900); pg.click('#more'); pg.wait_for_timeout(300)
     a=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400); c1=pg.locator('#grid .tile').count(); pg.locator('#chips button').first.click(); pg.wait_for_timeout(400)
     ck('Lọc thêm phong cách rồi bỏ chọn',0<c1<a and int(pg.inner_text('#cntT').split()[0])==a,[a,c1])
     # tạo thiệp Tiêu chuẩn đã trả tiền

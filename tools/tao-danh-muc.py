@@ -8,7 +8,10 @@ Mỗi tệp mẫu có mã phiên bản tính từ nội dung nên trình duyệt
 import glob, hashlib, html, json, os, re, sys, urllib.parse as U
 from playwright.sync_api import sync_playwright
 SITE = 'https://thiephong.github.io/thiepxinh/'
-VER = 'n1'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
+LOAI = {}
+for x in open('tools/xep-loai-mau.txt', encoding='utf8'):
+    if x[0] != '#' and x.strip(): i, pc, bc, mua = x.strip().split(':'); LOAI[i] = {'pc': pc.split(','), 'bc': bc, **({'mua': mua} if mua else {})}
+VER = 'n2'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
@@ -41,6 +44,8 @@ with sync_playwright() as p:
         for t in g.evaluate("Object.values(TX.map).filter(t=>!__c.has(t.id)).map(t=>({id:t.id,name:t.name,desc:t.desc||'',tags:t.tags||[],color:t.color||'',added:t.added||'',an:!!(t.hidden||TX.AN.includes(t.id))}))"):
             t['file'] = os.path.basename(f)[:-3]; t['v'] = hashlib.sha1(open(f, 'rb').read()).hexdigest()[:8]; t['mau'] = RIENG.get(t['id']) or [NHOM[t['color']]] if t['id'] in RIENG or t['color'] in NHOM else []
             if not t['mau'] and not t['an']: print('! chưa xếp nhóm màu:', t['id'], t['color'])
+            if t['id'] in LOAI: t.update(LOAI[t['id']])
+            elif not t['an']: print('! chưa xếp loại trong tools/xep-loai-mau.txt:', t['id'])
             if not t['an']: del t['an']
             if not t['added']: del t['added']
             ds.append(t)
@@ -83,6 +88,7 @@ with sync_playwright() as p:
   <div class="ct">
     <div class="san" id="san">
       <div class="doi" role="group" aria-label="Xem thử trên"><button type="button" data-k="dt" aria-pressed="true">Điện thoại</button><button type="button" data-k="mt" aria-pressed="false">Máy tính</button></div>
+      <div class="phan" id="phan" role="group" aria-label="Xem từng phần của thiệp" hidden></div>
       <div class="khung dt" id="khung"><img src="assets/thumb/{t["id"]}-c.webp" width="560" height="862" alt="Bìa mẫu thiệp {ten}"></div>
     </div>
     <div class="tin">

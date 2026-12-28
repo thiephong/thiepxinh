@@ -1,0 +1,46 @@
+# id:phong cách (đầu tiên là phong cách chính):bố cục (tran|thu|dan|khung|chuyen):mùa (xuan|he|thu|dong, để trống nếu quanh năm)
+giay-do:Truyền thống,Vintage:dan:
+ruou-vang:Lãng mạn,Sang trọng,Hoa lá:tran:
+giai-dieu-tim:Hiện đại:chuyen:
+trang-doi:Hiện đại,Tối giản:tran:
+vang-bo:Hiện đại:dan:he
+buu-anh:Vintage:thu:
+rap-cu:Vintage:chuyen:
+bang-tinh:Sang trọng:khung:dong
+nen-trang:Lãng mạn,Thanh lịch:khung:dong
+voan-suong:Lãng mạn,Hàn Quốc,Hoa lá:dan:xuan
+lanh-o-liu:Thiên nhiên,Thanh lịch:dan:
+hong-nhung:Vintage,Lãng mạn:thu:
+nang-kem:Tối giản,Hàn Quốc:tran:he
+thien-nga:Lãng mạn,Thiên nhiên:khung:xuan
+man-nhung:Sang trọng:chuyen:
+khu-vuon:Thiên nhiên,Hoa lá:tran:xuan
+dang-hoa:Truyền thống:khung:thu
+vuon-o-liu:Thiên nhiên:chuyen:he
+lua-ngoc:Sang trọng,Thanh lịch,Hàn Quốc:tran:
+phong-tranh:Sang trọng:chuyen:
+phung-kim:Truyền thống:khung:
+ren-hong:Lãng mạn,Vintage:thu:
+suong-cam-tu:Hoa lá,Lãng mạn:dan:he
+da-kim:Sang trọng:khung:
+so-dac-biet:Hiện đại,Hàn Quốc:tran:
+thu-phong:Thiên nhiên,Lãng mạn:thu:thu
+song-hy:Truyền thống:khung:
+hop-thu-hong:Lãng mạn:thu:
+sen-som:Truyền thống,Hoa lá:dan:he
+lavender:Hoa lá,Lãng mạn:thu:he
+lan-ngoc:Thanh lịch,Hoa lá,Sang trọng:thu:
+ngoc-trai:Hàn Quốc,Lãng mạn:khung:
+nhung-do:Lãng mạn,Sang trọng:thu:
+tulip-trang:Hoa lá,Thanh lịch:dan:xuan
+hien-dai:Hiện đại,Tối giản:tran:
+thu-tay:Tối giản,Thanh lịch:thu:
+vuon-xuan:Hoa lá,Lãng mạn:khung:xuan
+thuoc-phim:Hiện đại:tran:
+ky-niem:Vintage:dan:
+nga-kim:Thanh lịch,Tối giản,Sang trọng:khung:
+cuon-hy:Truyền thống:khung:
+chuyen-bay:Hiện đại:chuyen:
+dia-nhac:Vintage,Hiện đại:chuyen:
+rem-nhung:Sang trọng:chuyen:
+green-love:Tối giản,Hiện đại,Thiên nhiên:tran:

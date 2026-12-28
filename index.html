@@ -131,7 +131,7 @@
 .mau9 i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,50,20,.25)}
 .mau9 button[aria-pressed=true]{color:var(--ink);border-color:var(--brand)}
 .trong{padding:40px 0 10px;max-width:46ch}.trong .btn{margin-top:14px}
-@media(max-width:760px){.mau9{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px;max-width:100vw}.mau9::-webkit-scrollbar{display:none}.mau9 button{flex:none}.tim{max-width:none}}
+@media(max-width:760px){.mau9-cu{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px;max-width:100vw}.mau9::-webkit-scrollbar{display:none}.mau9 button{flex:none}.tim{max-width:none}}
 .loc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:var(--s3)}
 .hang{display:flex;gap:22px}
 .hang button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--soft);font:500 16px var(--sans)}
@@ -139,6 +139,11 @@
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r1);background:var(--paper);color:var(--soft);font:500 14.5px var(--sans)}
 .chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+#moLoc{margin-top:14px}
+.locx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 40px;margin-top:14px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.locx[hidden]{display:none}
+.locx h3{font:600 15px var(--sans);margin-bottom:10px}.locx .mau9{margin:0 0 0 -8px;padding:0;flex-wrap:wrap}.locx .chips{flex-wrap:wrap;margin:0;padding:0}
+.pc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;color:var(--soft);font-size:14.500px;min-height:26px}.pc i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,50,20,.25)}.pc span:first-of-type{margin-right:4px}
+.nutm{display:flex;gap:18px;border-top:1px solid var(--line);margin-top:8px}.nutm a{display:flex;align-items:center;min-height:44px;color:var(--soft);font-weight:500;font-size:14.500px;text-decoration:none}.nutm a+a{color:var(--brand);font-weight:600}.nutm a:hover{text-decoration:underline;text-underline-offset:4px}
 .cnt{margin-top:var(--s2);color:var(--soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,232px),1fr));gap:clamp(28px,4vw,52px) clamp(14px,2.400vw,32px);margin-top:var(--s3)}
 .them{display:flex;justify-content:center;margin-top:var(--s4)}
@@ -215,7 +220,12 @@
       <h2 data-nd="mau.h" data-ten="Tiêu đề phần tất cả mẫu" data-dai="60" class="h2">Tất cả mẫu thiệp</h2>
       <div class="tim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg><input id="tim" type="search" placeholder="Tìm mẫu" aria-label="Tìm mẫu thiệp" autocomplete="off" enterkeyhint="search"><button type="button" id="timX" aria-label="Xoá chữ tìm" hidden>×</button></div>
       <div class="loc"><div class="hang" id="tiers" role="group" aria-label="Lọc theo hạng"></div><div class="chips" id="chips" role="group" aria-label="Lọc theo phong cách"></div></div>
-      <div class="mau9" id="colors" role="group" aria-label="Lọc theo màu"></div>
+      <button class="btn sm" type="button" id="moLoc" aria-expanded="false" aria-controls="them">Màu, bố cục, mùa</button>
+      <div class="locx" id="them" hidden>
+        <div><h3>Màu</h3><div class="mau9" id="colors" role="group" aria-label="Lọc theo màu"></div></div>
+        <div><h3>Bố cục</h3><div class="chips" id="bocuc" role="group" aria-label="Lọc theo bố cục"></div></div>
+        <div><h3>Mùa cưới</h3><div class="chips" id="mua" role="group" aria-label="Lọc theo mùa"></div></div>
+      </div>
       <p class="cnt" id="cntT" aria-live="polite"></p>
       <div class="grid" id="grid"></div>
       <div class="them"><button class="btn lg" type="button" id="more"></button></div>
@@ -313,7 +323,7 @@
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
-<script src="assets/danh-muc.js?v=a94a4549"></script>
+<script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
 <script src="assets/app.js?v=m8"></script>
 <script>
@@ -378,7 +388,10 @@
   /* thẻ mẫu */
   const tierTag = t => `<span class="tier ${App.premium(t.id) ? "cc" : "tc"}">${App.tierName(t.id)}</span>`;
   const NEW = new Set(L.filter(t => t.added).slice(0, 6).map(t => t.id));
-  const tile = (t, cap) => `<div class="tile"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b>${cap || !(App.premium(t.id) || NEW.has(t.id)) ? "" : `<span class="row">${App.premium(t.id) ? tierTag(t) : ""}${NEW.has(t.id) ? `<span class="moi">Mới</span>` : ""}</span>`}</a></div>`;
+  const MAUC = { trang: "#f6efe0", hong: "#e8a9b4", do: "#a3202b", nau: "#b5733c", xanhla: "#6c7843", xanhduong: "#4d6f9c", tim: "#8f79b8", den: "#1d1d1b", nhieu: "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)" };
+  /* thẻ trong dải đầu chỉ có tên động tác mở; thẻ trong kho có phong cách, màu, hai nút */
+  const tile = (t, cap) => { const nh = App.premium(t.id) || NEW.has(t.id);
+    return `<div class="tile"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem thử mẫu ${e(t.name)}"><div class="mini"></div><b>${e(cap || t.name)}</b></a>` + (cap ? "" : `<p class="pc">${(t.mau || []).slice(0, 2).map(m => `<i style="background:${MAUC[m]}"></i>`).join("")}<span>${e((t.pc || t.tags)[0] || "")}</span>${nh ? (App.premium(t.id) ? tierTag(t) : "") + (NEW.has(t.id) ? `<span class="moi">Mới</span>` : "") : ""}</p><p class="nutm"><a href="mau/${e(t.id)}.html" data-t="${e(t.id)}" aria-label="Xem thử ${e(t.name)}">Xem thử</a><a href="editor.html?tpl=${e(t.id)}" aria-label="Dùng mẫu ${e(t.name)}">Dùng mẫu</a></p>`) + "</div>"; };
   const fill = (host, list, caps) => { host.innerHTML = list.map((t, i) => tile(t, caps && caps[i])).join(""); [...host.querySelectorAll(".mini")].forEach((m, i) => App.mini(m, list[i].id, null, { cover: true })); host.onclick = ev => { const b = ev.target.closest("[data-t]"); if (!b || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); preview(TX.info(b.dataset.t)); }; };
 
   /* các cách mở thiệp: mỗi mẫu một động tác khác nhau */
@@ -428,16 +441,17 @@
   const TIERS = ["Tất cả", "Nổi bật", "Cao cấp", "Tiêu chuẩn"], NOI = { includes: x => (APP.NOI_BAT || []).includes(x), get length() { return (APP.NOI_BAT || []).length; } };
   const COLORS = [["trang", "Trắng, kem", "#f6efe0"], ["hong", "Hồng", "#e8a9b4"], ["do", "Đỏ", "#a3202b"], ["nau", "Nâu, cam", "#b5733c"], ["xanhla", "Xanh lá", "#6c7843"], ["xanhduong", "Xanh dương", "#4d6f9c"], ["tim", "Tím", "#8f79b8"], ["den", "Đen", "#1d1d1b"], ["nhieu", "Nhiều màu", "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)"]];
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
-  const kho = TX_DM.filter(t => !t.an).map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), t.color, t.desc].join(" ")) }));
+  const kho = TX_DM.filter(t => !t.an).map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), (t.pc || []).join(" "), t.color, t.desc].join(" ")) }));
   const DAU = innerWidth < 760 ? 8 : 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
-  /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
-  const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
-  const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
+  /* phong cách do người xếp trong tools/xep-loai-mau.txt, chỉ hiện nhãn đang có mẫu */
+  const tags = ["Tối giản", "Vintage", "Hoa lá", "Sang trọng", "Hiện đại", "Truyền thống", "Hàn Quốc", "Thiên nhiên", "Lãng mạn", "Thanh lịch"].filter(x => L.some(t => (t.pc || []).includes(x)));
   const q0 = new URLSearchParams(location.search), pick = (v, ds, d) => ds.includes(v) ? v : d;
-  let tim = q0.get("tim") || "", tier = pick(q0.get("hang"), TIERS, TIERS[0]), tag = pick(q0.get("loai"), tags, ""), color = pick(q0.get("mau"), COLORS.map(x => x[0]), ""), het = false;
+  const BC = [["tran", "Ảnh tràn màn hình"], ["khung", "Khung vòm"], ["thu", "Phong bì, lá thư"], ["dan", "Dán ảnh, sổ tay"], ["chuyen", "Kể theo chủ đề"]], MUA = [["xuan", "Xuân"], ["he", "Hạ"], ["thu", "Thu"], ["dong", "Đông"]];
+  let tim = q0.get("tim") || "", tier = pick(q0.get("hang"), TIERS, TIERS[0]), tag = pick(q0.get("loai"), tags, ""), bc = pick(q0.get("bocuc"), BC.map(x => x[0]), ""), mua = pick(q0.get("mua"), MUA.map(x => x[0]), ""), color = pick(q0.get("mau"), COLORS.map(x => x[0]), ""), het = false;
+  if (!tag && q0.get("loai")) tim = q0.get("loai");   /* link cũ dùng nhãn cũ: đổi thành tìm chữ */
   const loc = () => {
     const tu = bo(tim).split(/\s+/).filter(Boolean);
-    let ds = kho.filter(({ t, chu }) => L.includes(t) && (tier === TIERS[0] || (tier === "Nổi bật" ? NOI.includes(t.id) : App.tierName(t.id) === tier)) && (!tag || t.tags.includes(tag)) && (!color || t.mau.includes(color)) && tu.every(w => chu.includes(" " + w)));
+    let ds = kho.filter(({ t, chu }) => L.includes(t) && (tier === TIERS[0] || (tier === "Nổi bật" ? NOI.includes(t.id) : App.tierName(t.id) === tier)) && (!tag || (t.pc || []).includes(tag)) && (!bc || t.bc === bc) && (!mua || t.mua === mua) && (!color || t.mau.includes(color)) && tu.every(w => chu.includes(" " + w)));
     /* tên khớp đứng trước, còn lại giữ thứ tự mới nhất */
     if (tu.length) { const k = x => tu.every(w => (" " + bo(x.t.name)).includes(" " + w)) ? 0 : 1; ds = ds.sort((a, b) => k(a) - k(b)); }
     return ds.map(x => x.t);
@@ -448,8 +462,10 @@
     $("chips").innerHTML = tags.map(x => nut(x, x === tag)).join("");
     if (!$("colors").children.length) $("colors").innerHTML = COLORS.filter(c => L.some(t => t.mau.includes(c[0]))).map(c => nut(c[0], false, `<i style="background:${c[2]}"></i><span class="an">${e(c[1])}</span>`)).join(""), [...$("colors").children].forEach(b => b.title = b.textContent);
     [...$("colors").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === color));
+    $("bocuc").innerHTML = BC.map(x => nut(x[0], x[0] === bc, x[1])).join(""); $("mua").innerHTML = MUA.map(x => nut(x[0], x[0] === mua, x[1])).join("");
+    { const n = [color, bc, mua].filter(Boolean).length; $("moLoc").textContent = "Màu, bố cục, mùa" + (n ? ` (${n})` : ""); }
     $("timX").hidden = !tim;
-    const list = loc(), dang = tim || tag || color || tier !== TIERS[0];
+    const list = loc(), dang = tim || tag || color || bc || mua || tier !== TIERS[0];
     $("cntT").textContent = list.length ? `${list.length} mẫu thiệp` : "";
     if (list.length) {
       const dau = dang ? 12 : DAU, cat = !het && list.length > dau + 3;
@@ -457,12 +473,15 @@
       $("more").style.display = cat ? "" : "none"; $("more").textContent = `Xem cả ${list.length} mẫu`;
     } else {
       $("grid").innerHTML = `<div class="trong" style="grid-column:1/-1"><p>Chưa có mẫu nào hợp${tim ? ` với “${e(tim)}”` : ""}. Thử từ khác hoặc bỏ bớt lựa chọn.</p><button class="btn" type="button" id="boLoc">Bỏ hết lựa chọn</button></div>`;
-      $("more").style.display = "none"; $("boLoc").onclick = () => { tim = tag = color = ""; tier = TIERS[0]; $("tim").value = ""; het = false; drawGrid(); };
+      $("more").style.display = "none"; $("boLoc").onclick = () => { tim = tag = color = bc = mua = ""; tier = TIERS[0]; $("tim").value = ""; het = false; drawGrid(); };
     }
-    if (!giu) { const u = new URLSearchParams(); if (tim) u.set("tim", tim); if (tier !== TIERS[0]) u.set("hang", tier); if (tag) u.set("loai", tag); if (color) u.set("mau", color); try { history.replaceState(null, "", location.pathname + (dang ? "?" + u : "") + (dang ? "#tatca" : "")); } catch (er) {} }
+    if (!giu) { const u = new URLSearchParams(); if (tim) u.set("tim", tim); if (tier !== TIERS[0]) u.set("hang", tier); if (tag) u.set("loai", tag); if (color) u.set("mau", color); if (bc) u.set("bocuc", bc); if (mua) u.set("mua", mua); try { history.replaceState(null, "", location.pathname + (dang ? "?" + u : "") + (dang ? "#tatca" : "")); } catch (er) {} }
   };
   const chon = (host, fn) => host.onclick = ev => { const b = ev.target.closest("[data-v]"); if (b) { fn(b.dataset.v); het = false; drawGrid(); const n = host.querySelector(`[data-v="${CSS.escape(b.dataset.v)}"]`); n && n.focus({ preventScroll: true }); } };
   chon($("tiers"), v => tier = v); chon($("chips"), v => tag = tag === v ? "" : v); chon($("colors"), v => color = color === v ? "" : v);
+  chon($("bocuc"), v => bc = bc === v ? "" : v); chon($("mua"), v => mua = mua === v ? "" : v);
+  const moLoc = m => { $("them").hidden = !m; $("moLoc").setAttribute("aria-expanded", m); };
+  $("moLoc").onclick = () => moLoc($("them").hidden); if (color || bc || mua) moLoc(true);
   let cho = 0;
   $("tim").value = tim;
   $("tim").oninput = () => { clearTimeout(cho); cho = setTimeout(() => { tim = $("tim").value.trim(); het = false; drawGrid(); }, 180); };

@@ -134,3 +134,6 @@ Mẫu mới mặc định là Tiêu chuẩn. Muốn xếp Cao cấp, thêm mã m
 
 Trang chủ hiện ảnh chụp sẵn trong `assets/thumb/`, không chạy thiệp thật, vì nhiều thiệp chạy cùng lúc làm Safari trên iPhone sập trang.
 Thêm mẫu mới hoặc sửa phần bìa thì chạy `python3 tools/chup-anh-bia.py <id>` rồi tăng `THUMB_V` trong `assets/app.js` và `?v=` của `app.js`.
+
+## Xếp loại để lọc
+Thêm một dòng cho mẫu vào `tools/xep-loai-mau.txt` (phong cách, bố cục, mùa) rồi chạy lại `tools/tao-danh-muc.py`. Quên thì công cụ sẽ nhắc.
