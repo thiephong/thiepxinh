@@ -23,6 +23,7 @@ with sync_playwright() as p:
             if net["mode"] == "lost": return r.abort()      # máy chủ đã nhận, câu trả lời bị mất
             r.fulfill(response=res)
         c.route(re.compile(r"https://script\.google\.com/macros/.*"), api)
+        c.add_init_script("try{localStorage.setItem('tx-chi-tiet','1')}catch(e){}")   # các bài này thử trình sửa đầy đủ
         if tok: c.add_init_script(f"localStorage.setItem('tx-session',JSON.stringify({{token:'{tok}',email:'x',name:'x'}}))")
         return c
     G, B = '[data-p="groom.short"]', '[data-p="bride.short"]'

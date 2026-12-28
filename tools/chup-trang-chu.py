@@ -22,6 +22,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     def ctx(w, h, mb):
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=mb, has_touch=mb, reduced_motion='reduce')
+        c.add_init_script("localStorage.setItem('tx-chi-tiet','1')")
         if FD: c.route(re.compile(r'fonts\.(googleapis|gstatic)\.com'), route)
         c.route(re.compile(r'https://script\.google\.com/macros/.*'), lambda r: r.fulfill(response=r.fetch(url=M, method='POST', post_data=r.request.post_data)))
         c.route(re.compile(r'vietqr|accounts\.google|maps\.google'), lambda r: r.abort()); return c

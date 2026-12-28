@@ -20,6 +20,7 @@ with sync_playwright() as p:
             if treo["a"] == a and treo["n"] > 0: treo["n"] -= 1; return   # treo: không bao giờ trả lời
             r.fulfill(response=r.fetch(url=M, method="POST", post_data=r.request.post_data))
         c.route(re.compile(r"https://script\.google\.com/macros/.*"), api)
+        c.add_init_script("try{localStorage.setItem('tx-chi-tiet','1')}catch(e){}")   # các bài này thử trình sửa đầy đủ
         if tok: c.add_init_script("localStorage.setItem('tx-session',JSON.stringify({token:'%s',email:'x',name:'x'}))" % tok)
         g = c.new_page(); g.on("pageerror", lambda e: er.append(str(e))); return g
     def shot(g, n, full=False):

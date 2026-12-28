@@ -47,6 +47,15 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .chk input{width:20px;height:20px;accent-color:var(--brand)}
 .pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pic{position:relative;aspect-ratio:.8;border-radius:10px;overflow:hidden;background:var(--beige) center/cover;border:1px solid var(--line)}
+/* làm nhanh bốn bước: thay cả cột biểu mẫu, bên phải vẫn xem trước như thường */
+body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-columns:1fr 1fr}
+.nh{max-width:560px;margin:0 auto;padding:10px 6px}
+.nh .tien{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 22px;padding:0;list-style:none}.nh .tien li{height:4px;border-radius:2px;background:var(--line)}.nh .tien li.on{background:var(--brand)}
+.nh .b{color:var(--soft);font-size:15px}.nh h1{font:400 34px/1.15 var(--display);letter-spacing:-.01em;margin:2px 0 0}.nh .pp{color:var(--soft);margin-top:8px}
+.nh .field{margin-top:18px}.nh .loi{margin-top:6px;color:var(--bad);font-size:14.5px}.nh [aria-invalid=true]{border-color:var(--bad)!important}
+.nh .di{display:flex;gap:10px;margin-top:28px}.nh .di .btn.primary{flex:1}
+.nh .thoat{display:block;min-height:44px;margin:14px auto 0;padding:0 10px;border:0;background:none;color:var(--soft);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.nh .ten2{margin-top:16px;padding-top:2px;border-top:1px solid var(--line)}
 .pic.dang::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;animation:quay 1s linear infinite}.pic.dang::before{content:"";position:absolute;inset:0;background:rgba(30,28,20,.38)}@keyframes quay{to{transform:rotate(360deg)}}
 .soat{list-style:none;margin:14px 0 0;padding:0}.soat li{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}.soat li:last-child{border-bottom:1px solid var(--line)}.soat b{flex:1;font-weight:500}
 .pic button{position:absolute;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1}
@@ -295,7 +304,60 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     { k: "env", t: "Phong bì", b: () => fText("invite", "Lời mời", { ph: "Thân mời", hint: "Hiện trước tên khách trên link riêng, ví dụ: \"Thân mời Anh Nam\". Áp dụng cho tất cả khách." }) }
   ];
 
+  /* ---------- làm nhanh bốn bước (thiệp mới) ----------
+     Q giữ đúng những gì người dùng gõ; apQ đổ vào data nên phần xem trước, bản nháp và Xuất bản dùng chung một đường với trình sửa đầy đủ.
+     Phần chưa hỏi tới (cha mẹ, câu chuyện, lịch trình) được ẩn, để không chữ mẫu nào lọt ra ngoài */
+  let Q = null;
+  const Q0 = () => ({ b: 1, cf: "", bf: "", cs: "", bs: "", date: "", time: "", le: false, ldate: "", ltime: "", venue: "", addr: "", map: "", lvenue: "", laddr: "" });
+  const tenGon = s => { const w = String(s).trim().split(/\s+/).filter(Boolean); return w.length < 3 || /^(văn|thị)$/i.test(w[w.length - 2]) ? w[w.length - 1] || "" : w.slice(-2).join(" "); };
+  const apQ = xong => {
+    const S = TX.sample(), v = (x, mau, b) => String(x).trim() || (xong || Q.b > b ? "" : mau), t = (x, mau) => String(x).trim() || mau;
+    Object.assign(data.groom, { full: t(Q.cf, S.groom.full), short: t(Q.cs, tenGon(Q.cf) || S.groom.short) }); Object.assign(data.bride, { full: t(Q.bf, S.bride.full), short: t(Q.bs, tenGon(Q.bf) || S.bride.short) });
+    const tiec = { title: "Tiệc cưới", date: Q.date || S.events[1].date, time: v(Q.time, S.events[1].time, 2), welcome: "", venue: t(Q.venue, S.events[1].venue), address: v(Q.addr, S.events[1].address, 3), map: Q.map.trim(), showMap: true };
+    const le = { title: "Lễ thành hôn", date: Q.ldate || Q.date || S.events[0].date, time: v(Q.ltime, S.events[0].time, 2), welcome: "", venue: t(Q.lvenue, S.events[0].venue), address: v(Q.laddr, S.events[0].address, 3), map: "", showMap: false };
+    data.events = Q.le ? [le, tiec] : [tiec]; data.sd.event = data.events.length - 1; data.intro = "Trân trọng báo tin lễ thành hôn của chúng tôi";
+    Object.assign(data.show, { family: false, story: false, timeline: false }); data = TX.norm(data);
+  };
+  const BUOC = [["Hai bạn tên gì?", "Tên này hiện ngay ở màn mở thiệp."], ["Ngày giờ cưới", ""], ["Tổ chức ở đâu?", "Khách bấm một cái là có chỉ đường."], ["Thêm ảnh của hai bạn", "Có thể bỏ qua và thêm sau."]];
+  const veNhanh = () => {
+    document.body.classList.add("nhanh");
+    const o = (k, nhan, them = "", loai = "text") => `<label class="field"><span>${nhan}</span><input type="${loai}" data-q="${k}" value="${e(Q[k])}" ${them}></label>`, b = Q.b;
+    const than = b === 1 ? o("cf", "Họ tên chú rể", 'maxlength="60" placeholder="Ví dụ: Nguyễn Minh Quân"') + o("bf", "Họ tên cô dâu", 'maxlength="60" placeholder="Ví dụ: Lê Thu Trang"')
+        + `<div class="ten2 two">${o("cs", "Tên chú rể trên thiệp", `maxlength="30" placeholder="${e(tenGon(Q.cf) || "Minh Quân")}"`)}${o("bs", "Tên cô dâu trên thiệp", `maxlength="30" placeholder="${e(tenGon(Q.bf) || "Thu Trang")}"`)}</div><p class="pp" style="font-size:14.5px">Để trống thì dùng tên đang gợi ý.</p>`
+      : b === 2 ? `<div class="two">${o("date", "Ngày đãi tiệc", "", "date")}${o("time", "Giờ khai tiệc", "", "time")}</div><p class="pp" id="qAm" style="font-size:15px"></p>
+        <label class="chk"><input type="checkbox" data-q="le"${Q.le ? " checked" : ""}>Có lễ thành hôn ở ngày hoặc giờ khác</label>${Q.le ? `<div class="two">${o("ldate", "Ngày làm lễ", "", "date")}${o("ltime", "Giờ làm lễ", "", "time")}</div>` : ""}`
+      : b === 3 ? o("venue", "Nơi đãi tiệc", 'maxlength="120" placeholder="Ví dụ: Nhà hàng Hoa Sen, sảnh 2"') + o("addr", "Địa chỉ", 'maxlength="200" placeholder="Số nhà, đường, phường, tỉnh hoặc thành phố"') + o("map", "Link Google Maps, không bắt buộc", 'inputmode="url" placeholder="https://maps.app.goo.gl/…"')
+        + (Q.le ? `<div class="ten2">${o("lvenue", "Nơi làm lễ", 'maxlength="120" placeholder="Ví dụ: Tư gia nhà gái"')}${o("laddr", "Địa chỉ làm lễ", 'maxlength="200"')}</div>` : "")
+      : fImg("photos.cover", "Ảnh đầu thiệp", { hint: "Ảnh dọc, thấy rõ mặt hai bạn thì đẹp nhất." }) + `<div class="field"><span>Album ảnh cưới</span><div class="pics" id="album"></div><small>Chọn được nhiều ảnh một lần.${conThu() ? ` Bản dùng thử có tối đa ${APP.THU_ANH} ảnh.` : ""}</small></div>`;
+    $("#form").innerHTML = `<div class="nh"><ol class="tien" aria-hidden="true">${BUOC.map((x, i) => `<li${i < b ? ' class="on"' : ""}></li>`).join("")}</ol><p class="b">Bước ${b} trên 4</p><h1 tabindex="-1">${BUOC[b - 1][0]}</h1>${BUOC[b - 1][1] ? `<p class="pp">${BUOC[b - 1][1]}</p>` : ""}${than}
+      <div class="di">${b > 1 ? `<button class="btn lg" type="button" data-buoc="-1">Quay lại</button>` : ""}<button class="btn lg primary" type="button" data-buoc="1">${b === 4 ? "Xong, xem thiệp" : "Tiếp tục"}</button></div><button class="thoat" type="button" data-buoc="0">Tự điền từng mục</button></div>`;
+    after(); amQ();
+  };
+  const amQ = () => { const x = $("#qAm"); if (!x) return; const n = Q.date && U.parts(Q.date); x.textContent = n ? `${n.dow}, ${U.lunarText(Q.date).replace(/^T/, "t")}.` + (new Date(Q.date + "T23:59:59") < new Date() ? " Ngày này đã qua, bạn xem lại nhé." : "") : ""; };
+  /* ô bắt buộc của từng bước */
+  const thieuQ = () => (Q.b === 1 ? [["cf", "Nhập tên chú rể"], ["bf", "Nhập tên cô dâu"]] : Q.b === 2 ? [["date", "Chọn ngày cưới"], ["time", "Chọn giờ khai tiệc"], ...(Q.le ? [["ldate", "Chọn ngày làm lễ"], ["ltime", "Chọn giờ làm lễ"]] : [])] : Q.b === 3 ? [["venue", "Nhập nơi đãi tiệc"], ...(Q.le ? [["lvenue", "Nhập nơi làm lễ"]] : [])] : []).filter(x => !String(Q[x[0]]).trim());
+  const buocQ = h => {
+    if (h > 0) {
+      $$(".nh .loi").forEach(x => x.remove()); $$(".nh [aria-invalid]").forEach(x => { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); });
+      const t = thieuQ(); t.forEach(([k, c]) => { const i = $(`.nh [data-q="${k}"]`); i.setAttribute("aria-invalid", true); i.setAttribute("aria-describedby", "loi-" + k); i.insertAdjacentHTML("afterend", `<p class="loi" id="loi-${k}">${c}</p>`); });
+      if (t.length) return $(`.nh [data-q="${t[0][0]}"]`).focus();
+      if (Q.b === 4) return xongQ();
+    }
+    Q.b += h; apQ(); veNhanh(); changed(true); $("#form").scrollTop = 0; if (matchMedia("(hover:hover)").matches && Q.b < 4) $(".nh input").focus(); else $(".nh h1").focus({ preventScroll: true });
+  };
+  const thoatQ = () => { Q = null; document.body.classList.remove("nhanh"); };
+  const xongQ = () => {
+    if (choAnh.length) return U.toast("Đang tải ảnh lên, chờ một chút nhé");
+    apQ(true); const ph = data.photos; ph.album = (ph.album || []).filter(Boolean); if (!ph.cover && ph.album[0]) ph.cover = ph.album[0];
+    const map = Q.map.trim(), i = data.events.length - 1; thoatQ(); renderForm(); datMoc(); changed(true); refresh(true); if (map) findCoords("events." + i, map);
+    $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="xongQ" style="margin:0 0 12px"><b>Thiệp đã có đủ phần chính.</b> Muốn thêm tên cha mẹ, câu chuyện, lịch trình hay số tài khoản thì mở từng mục bên dưới. Ưng rồi thì bấm Xuất bản để lấy link.</div>`);
+    if (innerWidth <= 860) view("view"); U.toast("Xem thử thiệp, ưng rồi thì bấm Xuất bản");
+  };
+  const moQ = () => { Q = Q0(); apQ(); veNhanh(); refresh(true); };
+  const goiQ = () => $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="goiQ" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Muốn xong nhanh? Chỉ cần tên, ngày giờ, địa điểm và ảnh.</span><button class="btn sm" type="button" style="flex:none">Làm 4 bước</button></div>`);
+
   const renderForm = () => {
+    if (Q) return veNhanh();
     $("#form").innerHTML = SECTIONS.map(S => `<div class="gw" data-gw="${S.k}"><details class="grp${S.s && get(S.s) === false ? " off" : ""}${S.s ? " cosw" : ""}" data-k="${S.k}" ${S.open ? "open" : ""}><summary><span class="gt">${e(S.t)}</span></summary><div class="in" id="in_${S.k}">${S.b()}</div></details>${S.s ? `<div class="gsw"><span data-swl="${S.s}" aria-hidden="true">${get(S.s) === false ? "Ẩn" : "Hiện"}</span>${sw(S.s, "Hiện mục " + S.t)}</div>` : ""}</div>`).join("");
     after(); if (typeof veNut === "function") try { veNut(); } catch (er) {}
   };
@@ -353,7 +415,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   const clean = () => strip(data);
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* bản nháp trên máy: thiệp mới thì giữ tới lúc xuất bản; thiệp cũ thì giữ phần chưa kịp lưu lên máy chủ */
-  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data: clean(), base })); } catch (er) {} };
+  const draft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ tpl, data: clean(), base, nhanh: Q || undefined })); } catch (er) {} };
   const dropDraft = () => { try { localStorage.removeItem(DRAFT); } catch (er) {} };
   const later = ms => { clearTimeout(saveTimer); saveTimer = setTimeout(save, ms); };
   /* hoàn tác: mỗi bước là cả nội dung thiệp trước lần sửa; gõ liền tay thì gộp một bước */
@@ -363,14 +425,14 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   const datMoc = () => { moc = chup(); lui = []; toi = []; veHL(); };
   const ghiBuoc = () => { const x = chup(); if (moc === null || x === moc) return; if (!lui.length || toi.length || Date.now() - tM > 900) { lui.push(moc); if (lui.length > 60) lui.shift(); } toi = []; tM = Date.now(); moc = x; veHL(); };
   const hoanTac = h => {
-    const tu = h < 0 ? lui : toi; if (!tu.length || asking) return;
+    const tu = h < 0 ? lui : toi; if (!tu.length || asking || Q) return;
     (h < 0 ? toi : lui).push(moc); moc = tu.pop(); tM = 0; const o = JSON.parse(moc);
     if (o.t !== tpl && App.needUpgrade(card, o.t)) o.t = tpl;
     data = o.d; tpl = o.t; redrawAll(); changed(true); veHL();
   };
   $$("[data-hl]").forEach(b => b.onclick = () => hoanTac(+b.dataset.hl));
   addEventListener("keydown", ev => { if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || document.querySelector(".dlg")) return; const k = ev.key.toLowerCase(); if (k === "z" || k === "y") { ev.preventDefault(); hoanTac(k === "y" || ev.shiftKey ? 1 : -1); } });
-  const changed = lt => { if (lt !== true) ghiBuoc(); dirty = true; edits++; tries = 0; draft(); refresh(); veNut(); if (id) { st("Đang lưu nháp…"); later(1500); } else st("Chưa xuất bản"); };
+  const changed = lt => { const gq = $("#goiQ"); if (gq) gq.remove(); if (lt !== true) ghiBuoc(); dirty = true; edits++; tries = 0; draft(); refresh(); veNut(); if (id) { st("Đang lưu nháp…"); later(1500); } else st("Chưa xuất bản"); };
   /* bản mới nhất trên máy chủ (nháp nếu có, không thì bản khách đang xem), đưa về cùng dạng với bản đang sửa để so sánh */
   const moiNhat = c => c.draft || { template: c.template, data: c.data };
   const setBase = c => { const m = moiNhat(c); base = { at: c.moc || c.updated, tpl: m.template, data: strip(TX.norm(m.data)) }; veNut(); };
@@ -473,7 +535,14 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   /* ---------- sự kiện form ---------- */
   const form = $("#form");
   form.addEventListener("input", ev => {
-    const t = ev.target, p = t.dataset.p; if (!p) return;
+    const t = ev.target, p = t.dataset.p;
+    if (t.dataset.q && Q) {
+      const k = t.dataset.q; if (t.type === "checkbox") { Q.le = t.checked; if (Q.le && !Q.ldate) Q.ldate = Q.date; apQ(); veNhanh(); $('.nh [data-q="le"]').focus(); return changed(true); }
+      Q[k] = t.value; if (k === "cf" || k === "bf") $(`.nh [data-q="${k === "cf" ? "cs" : "bs"}"]`).placeholder = tenGon(t.value) || (k === "cf" ? "Minh Quân" : "Thu Trang");
+      if (t.value.trim() && t.getAttribute("aria-invalid")) { t.removeAttribute("aria-invalid"); const l = $("#loi-" + k); if (l) l.remove(); }
+      apQ(); amQ(); return changed(true);
+    }
+    if (!p) return;
     let v = t.value;
     if (t.dataset.num !== undefined) v = Math.max(1, Math.min(20, parseInt(v, 10) || 1));
     if (/^timeline\.\d+\.\d$/.test(p)) { const [, i, j] = p.split("."); data.timeline[+i][+j] = v; }
@@ -483,20 +552,28 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (/^events\.\d+\.title$/.test(p)) { clearTimeout(t._rt); t._rt = setTimeout(() => redraw("sd"), 600); }
     changed();
   });
+  form.addEventListener("keydown", ev => { if (Q && ev.key === "Enter" && ev.target.matches("[data-q]:not([type=checkbox])")) { ev.preventDefault(); buocQ(1); } });
+  const canVao = async () => { if (!API.session()) await App.needLogin("Đăng nhập để tải ảnh lên. Những gì bạn đã điền vẫn còn nguyên."); };
   form.addEventListener("change", async ev => {
     const t = ev.target;
     if (t.dataset.mauk !== undefined) { data.kieu = Object.assign({}, data.kieu, { mau: t.value }); redraw("kieu"); return changed(); }
-    if (t.dataset.up && t.files[0]) { if (!duAnh(t.dataset.up)) { t.value = ""; return; }
+    if (t.dataset.up && t.files[0]) { await canVao(); if (!duAnh(t.dataset.up)) { t.value = ""; return; }
       const p = t.dataset.up, o = $(`[data-img="${p}"]`), tam = URL.createObjectURL(t.files[0]); if (o) { o.style.backgroundImage = `url("${tam}")`; o.classList.add("dang"); }   /* hiện ảnh ngay, tải lên sau */
       const u = await up(t.files[0]); URL.revokeObjectURL(tam); if (o) o.classList.remove("dang"); if (u) set(p, u); drawPics(); if (u) changed(); t.value = ""; }
     if (t.dataset.album !== undefined && t.files.length) {
-      await themAlbum([...t.files].slice(0, 20 - data.photos.album.length)); redraw("album");
+      await canVao(); await themAlbum([...t.files].slice(0, 20 - data.photos.album.length)); redraw("album");
     }
   });
   const listOf = p => { const ks = p.split("."), i = +ks.pop(); return [get(ks.join(".")), i, ks.join(".")]; };
   const NEW = { events: () => ({ title: "", date: data.party.date || "", time: "", venue: "", address: "", map: "", showMap: true }), story: () => ({ when: "", title: "", text: "" }), timeline: () => ["", "", "heart"], "rsvp.questions": () => "", dress: () => "#c59a55" };
   form.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
+    if (b.closest("#goiQ")) { try { localStorage.removeItem("tx-chi-tiet"); } catch (er) {} return moQ(); }
+    if (b.dataset.buoc) {
+      if (b.dataset.buoc !== "0") return buocQ(+b.dataset.buoc);
+      try { localStorage.setItem("tx-chi-tiet", 1); } catch (er) {}
+      const co = Object.keys(Q).some(x => x !== "b" && Q[x]) || data.photos.cover || (data.photos.album || []).some(Boolean); thoatQ(); if (!co) { data = moiTinh(); prep(); dropDraft(); } renderForm(); datMoc(); refresh(true); if (!co) goiQ(); return;
+    }
     const k = secOf(b) || b.closest("[data-gw]")?.dataset.gw;
     if (b.dataset.sw) {
       ev.preventDefault(); const v = get(b.dataset.sw) === false; set(b.dataset.sw, v); b.setAttribute("aria-checked", v);
@@ -717,8 +794,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
         }
       } catch (er) {}
     } else {
-      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && dr.data) { tpl = q.get("tpl") || dr.tpl; data = TX.norm(dr.data); resumed = true; } } catch (er) {}
+      try { const dr = JSON.parse(localStorage.getItem(DRAFT)); if (dr && dr.data) { tpl = q.get("tpl") || dr.tpl; data = TX.norm(dr.data); resumed = true; if (dr.nhanh) Q = Object.assign(Q0(), dr.nhanh); } } catch (er) {}
       st("Chưa xuất bản");
+      /* thiệp mới: vào lối làm nhanh, trừ khi lần trước người dùng chọn tự điền */
+      let ct = false; try { ct = !!localStorage.getItem("tx-chi-tiet"); } catch (er) {}
+      if (!resumed && !ct) { Q = Q0(); apQ(); }
     }
     prep();
     if (!TX.info(tpl)) tpl = TX.list[0].id;
@@ -726,10 +806,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (!TX.list.some(t => t.id === tpl)) sel.insertAdjacentHTML("afterbegin", optg("Mẫu đang dùng", [TX.info(tpl)]));
     sel.value = tpl;
     renderForm(); refresh(true); veNut(); datMoc();
+    if (!id && !resumed && !Q) goiQ();
     form.addEventListener("toggle", ev => { if (ev.target.dataset.k === "kieu" && ev.target.open) phongMau(); }, true);
     if (resumed) {
       $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="res" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Đang dùng lại nội dung bạn soạn dở trên máy này.</span><button class="btn sm" type="button" style="flex:none">Soạn từ đầu</button></div>`);
-      $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = moiTinh(); prep(); renderForm(); refresh(true); }; };
+      $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = moiTinh(); prep(); if (Q) { Q = Q0(); apQ(); } renderForm(); refresh(true); }; };
     }
   })();
 }
