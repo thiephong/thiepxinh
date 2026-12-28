@@ -235,7 +235,7 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   g.append("Users", { email: "vhdvip@gmail.com", name: "Admin", token: g.hash("AD"), tokenExp: far });
   g.append("Users", { email: "k1@gmail.com", name: "K1", token: g.hash("K1"), tokenExp: far }); g.append("Users", { email: "k2@gmail.com", name: "K2", token: g.hash("K2"), tokenExp: far });
   const A = (a, o) => call(a, Object.assign({ token: "AD" }, o)), K = (a, o) => call(a, Object.assign({ token: "K1" }, o)), dt = { groom: { short: "An" }, bride: { short: "Bình" }, events: [{ date: "2027-02-01" }] };
-  const adm = ["adHome", "adCards", "adOrders", "adActivate", "adUndo", "adReject", "adTrial", "adUsers", "adConf", "adMusic", "adLog", "adReviews", "adReview", "adAssets", "adAsset"];
+  const adm = ["adHome", "adCards", "adOrders", "adActivate", "adUndo", "adReject", "adTrial", "adUsers", "adConf", "adMusic", "adLog", "adReviews", "adReview", "adAssets", "adAsset", "adErrors", "adErrorXoa"];
   check("Mọi lệnh quản trị từ chối khách và người chưa đăng nhập", adm.every(a => K(a, { id: "x", conf: {}, url: "https://a.b/c" }).code === "FORBIDDEN" && call(a, {}).code === "AUTH") && adm.every(a => g.ACTIONS[a]) && Object.keys(g.ACTIONS).filter(a => /^ad/.test(a)).length === adm.length);
   const c = K("save", { template: "ngoc-trai", data: dt }).data, the = () => A("adCards").data.find(x => x.id === c.id), don = () => A("adOrders").data;
   check("Khách báo chuyển khoản: có đơn chờ, thiệp chưa mở", K("payReport", { id: c.id, amount: 99000 }).ok && don().length === 1 && don()[0].status === "cho" && the().status === "trial");
@@ -243,10 +243,10 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Người khác không báo hộ được", call("payReport", { token: "K2", id: c.id }).code === "FORBIDDEN");
   check("Thiệp của tôi báo đang chờ duyệt", K("myCards").data[0].choDuyet > 0); check("Admin chỉ thấy thiệp của mình trong Thiệp của tôi", A("myCards").data.length === 0);
   check("Danh sách quản trị có tên, ngày cưới, số phải thu, không kèm nội dung thiệp", the().ten === "An & Bình" && the().cuoi === "2027-02-01" && the().can === 99000 && !("data" in the()), the());
-  const o1 = A("adActivate", { id: c.id, kind: "moi", amount: 99000 }).data;
+  const o1 = A("adActivate", { id: c.id, kind: "moi", amount: 99000 }).data.id;
   check("Xác nhận: thiệp mở, đơn chờ thành đã thu", the().status === "paid" && the().tier === "standard" && don().length === 1 && don()[0].status === "xong" && don()[0].id === o1 && don()[0].amount === 99000);
   check("Bấm hai lần không cộng hai lần", A("adActivate", { id: c.id, kind: "moi", amount: 99000 }).code === "CONFLICT" && don().length === 1);
-  const u0 = the().paidUntil, o2 = A("adActivate", { id: c.id, kind: "nang", amount: 50000 }).data; check("Nâng hạng giữ ngày hết hạn", the().tier === "premium" && the().paidUntil === u0 && the().loai === "giahan" && the().can === 149000);
+  const u0 = the().paidUntil, o2 = A("adActivate", { id: c.id, kind: "nang", amount: 50000 }).data.id; check("Nâng hạng giữ ngày hết hạn", the().tier === "premium" && the().paidUntil === u0 && the().loai === "giahan" && the().can === 149000);
   check("Hoàn tác phải theo thứ tự mới nhất trước", A("adUndo", { order: o1 }).code === "OLD" && A("adUndo", { order: o2 }).ok && the().tier === "standard" && A("adUndo", { order: o1 }).ok && the().status === "trial" && call("card", { id: c.id }).data.status === "trial");
   check("Đơn hoàn tác không tính vào tiền đã thu", Object.keys(A("adHome").data.thang).length === 0);
   A("adActivate", { id: c.id, kind: "moi", amount: 99000 }); const m = Object.values(A("adHome").data.thang); check("Tổng quan cộng đúng", m.length === 1 && m[0].tien === 99000 && m[0].so === 1 && A("adHome").data.kichHoat === 1 && A("adHome").data.khach === 3, A("adHome").data);
@@ -381,9 +381,39 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   M.han = 1; const i3 = tao("Hết"); r = C("payReport", { id: i3, amount: 99000 }); E.g.console.error = log; check("Hết lượt gửi trong ngày: bỏ qua email, đơn vẫn ghi", r.ok && M.thu.length === 1); M.han = 100;
 }
 
+/* ================= email báo kích hoạt, nhắc hạn ================= */
+{
+  const M = E.g.MailApp, g = E.g, A = (a, o) => call(a, Object.assign({ token: "TA" }, o)), H = 36e5; M.thu.length = 0; M.han = 100;
+  const nguoi = (em, tk) => { g.append("Users", { email: em, name: em, token: g.hash(tk), tokenExp: far }); return (a, o) => call(a, Object.assign({ token: tk }, o)); };
+  const P = nguoi("p@gmail.com", "TP"), Q = nguoi("q@gmail.com", "TQ"), tao = (C, ten) => C("save", { template: "ngoc-trai", data: { groom: { short: ten }, bride: { short: "Hà" }, show: {} } }).data.id, dat = (id, o) => { E.moi(); g.update("Cards", g.find("Cards", "id", id).row, o); };
+  g.rows("Cards").forEach(c => g.update("Cards", c.row, { trialEnd: Date.now() + 60 * 24 * H, paidUntil: c.status === "paid" ? Date.now() + 300 * 24 * H : "" }));
+  const i1 = tao(P, "Vũ\nBcc: x@y.vn"), chay = () => { E.moi(); M.thu.length = 0; return g.nhacHan(); };
+  let r = A("adActivate", { id: i1, kind: "moi", amount: 99000 }), t = M.thu[0] || {}; check("Kích hoạt: một email, chỉ tới chủ thiệp, có link và ngày hết hạn", r.data.thu === true && M.thu.length === 1 && t.to === "p@gmail.com" && !t.cc && !t.bcc && !t.htmlBody && t.body.includes("t.html?id=" + i1) && /đến hết ngày/.test(t.body) && t.body.includes("Vũ Bcc: x@y.vn & Hà") && !/Vũ/.test(t.subject), t);
+  A("adActivate", { id: i1, kind: "nang", amount: 50000, thu: 0 }); check("Admin bỏ chọn thì không gửi", M.thu.length === 1);
+  M.loi = true; const log = g.console.error, i2 = tao(P, "Nam"); g.console.error = () => {}; r = A("adActivate", { id: i2, kind: "moi", amount: 99000 }); M.loi = false; g.console.error = log; check("Email hỏng: thiệp vẫn kích hoạt, báo admin biết chưa gửi", r.ok && r.data.thu === false && A("adCards").data.find(c => c.id === i2).status === "paid", r);
+  check("Chưa thiệp nào sắp hết hạn thì không gửi", chay() === 0 && M.thu.length === 0, M.thu);
+  const a = tao(Q, "An"), b = tao(Q, "Bin"), h1 = Date.now() + 20 * H; dat(a, { trialEnd: h1 }); dat(b, { trialEnd: h1 + H }); dat(i1, { paidUntil: Date.now() + 10 * 24 * H });
+  check("Nhắc đúng người, gộp nhiều thiệp vào một thư", chay() === 2 && M.thu.length === 2 && M.thu[0].to === "q@gmail.com" && /2 thiệp/.test(M.thu[0].subject) && /An & Hà/.test(M.thu[0].body) && /Bin & Hà/.test(M.thu[0].body) && M.thu[1].to === "p@gmail.com" && /12 tháng/.test(M.thu[1].subject) && M.thu.every(x => /my\.html#email/.test(x.body)), M.thu);
+  check("Chạy lại không gửi lặp", chay() === 0); dat(a, { trialEnd: Date.now() + 30 * H }); check("Được thêm ngày thì nhắc lại cho mốc mới", chay() === 1 && /dùng thử/.test(M.thu[0].subject));
+  dat(a, { trialEnd: Date.now() + 10 * H }); check("Tắt nhắc: đọc và đổi được", Q("thuNhac").data.bat === true && Q("thuNhac", { bat: false }).data.bat === false && Q("thuNhac").data.bat === false && P("thuNhac").data.bat === true); check("Tắt nhắc rồi thì không gửi", chay() === 0); Q("thuNhac", { bat: true });
+  Q("payReport", { id: a, amount: 99000 }); check("Đang chờ duyệt chuyển khoản thì không nhắc", chay() === 0); dat(b, { trialEnd: Date.now() + 9 * H }); Q("delete", { id: b }); check("Trong thùng rác thì không nhắc", chay() === 0); Q("restoreCard", { id: b });
+  dat(b, { trialEnd: Date.now() - H }); check("Đã hết hạn thì không nhắc", chay() === 0); dat(b, { trialEnd: Date.now() + 5 * H }); M.han = 20; check("Chừa lượt gửi cho email báo đơn, hôm sau vẫn nhắc", chay() === 0 && (M.han = 100, chay() === 1));
+  const q = tao((x, o) => A(x, o), "Admin"); dat(q, { trialEnd: Date.now() + 5 * H }); check("Không nhắc thiệp của admin", chay() === 0);
+}
+/* ================= tự báo lỗi ================= */
+{
+  const g = E.g, A = (a, o) => call(a, Object.assign({ token: "TA" }, o)), L = o => call("loi", Object.assign({ trang: "t.html", ten: "TypeError: x", cho: "assets/engine.js:12", may: "iPhone, Safari 18" }, o)).data, ds = () => A("adErrors").data; A("adErrorXoa");
+  check("Nhận lỗi, gộp theo trang và tên", L() && L({ may: "Android, Chrome 140" }) && ds().length === 1 && ds()[0].so === 2 && ds()[0].may.length === 2 && A("adHome").data.loi === 1, ds());
+  L({ ten: 'SyntaxError: "Nguyễn Văn An và gia đình thân mến" lỗi tại https://a.vn/t.html?id=bao-my-1a&g=abc an@gmail.com 0979992697' }); const x = ds().find(y => /Syntax/.test(y.ten)); check("Bỏ tên, email, số điện thoại, mã thiệp", x && !/Nguyễn|gmail|0979|bao-my|g=abc/.test(x.ten), x);
+  check("Từ chối trang lạ, tên rỗng", !L({ trang: "https://evil.vn/a" }) && !L({ trang: "<b>" }) && !L({ ten: "  " }) && L({ ten: "ô máy lạ", may: "<script>" }) && !JSON.stringify(ds()).includes("<script>"));
+  for (let i = 0; i < 20; i++) L({ ten: "lặp" }); check("Một lỗi lặp nhiều chỉ ghi vài dòng", ds().find(y => y.ten === "lặp").so === 5); for (let i = 0; i < 90; i++) L({ ten: "khác " + "abcdefghij"[i % 10] + "klmnopqrs"[i % 9] }); check("Có trần tổng trong 10 phút", g.rows("Errors").length <= 40, g.rows("Errors").length);
+  const k = ds().find(y => y.ten === "lặp").k; check("Đánh dấu xử lý xong một lỗi, xoá hết", !A("adErrorXoa", { k }).data.some(y => y.k === k) && ds().length > 1 && A("adErrorXoa").data.length === 0);
+  E.moi(); g.append("Errors", { at: Date.now() - 40 * 864e5, trang: "t.html", ten: "cũ" }); g.append("Errors", { at: Date.now(), trang: "t.html", ten: "mới" }); g.donLoi(); check("Tự xoá lỗi quá 30 ngày", ds().length === 1 && ds()[0].ten === "mới"); A("adErrorXoa");
+}
+
 /* ================= rà soát: lệnh nào mở cho người chưa đăng nhập ================= */
 {
-  const CONG = ["login", "card", "seen", "rsvp", "wish", "music", "cauHinh", "tplList", "tplGet"];
+  const CONG = ["login", "card", "seen", "rsvp", "wish", "music", "cauHinh", "tplList", "tplGet", "loi"];
   const ho = Object.keys(E.g.ACTIONS).filter(a => !CONG.includes(a) && call(a, { id: "x", b64: "data:image/png;base64,AA", data: {}, template: "a" }).code !== "AUTH"); check("Ngoài các lệnh dành cho khách mời, mọi lệnh đều đòi đăng nhập", ho.length === 0, ho);
   check("Cấu hình công khai không lộ email hay mã nội bộ", !/@|Sheet|token/i.test(JSON.stringify(call("cauHinh").data)));
 }

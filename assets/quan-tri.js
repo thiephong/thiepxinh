@@ -2,7 +2,7 @@
 (function () {
   const e = U.esc, $ = (s, r) => (r || document).querySelector(s), than = $("#than");
   App.header("qt");
-  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["trang", "Trang chủ"], ["dg", "Đánh giá"], ["nhac", "Nhạc"], ["kho", "Kho ảnh"], ["nk", "Nhật ký"]];
+  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["trang", "Trang chủ"], ["dg", "Đánh giá"], ["nhac", "Nhạc"], ["kho", "Kho ảnh"], ["nk", "Nhật ký"], ["loi", "Lỗi"]];
   const LOAI = { moi: "Kích hoạt", nang: "Nâng hạng", giahan: "Gia hạn" }, HANG = t => t === "premium" ? "Cao cấp" : "Tiêu chuẩn";
   const so = n => (n || 0).toLocaleString("vi-VN"), ngay = (t, gio) => t ? new Date(t).toLocaleString("vi-VN", gio ? { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -18,7 +18,7 @@
       if (er.code === "AUTH") return mo();
       than.innerHTML = `<div class="empty"><p>${e(er.code === "FORBIDDEN" ? "Tài khoản này không có quyền quản trị. Đăng xuất rồi đăng nhập bằng tài khoản quản trị." : loi(er))}</p>${er.code === "FORBIDDEN" ? `<a class="btn" href="my.html" style="margin-top:14px">Về Thiệp của tôi</a>` : `<button class="btn" type="button" style="margin-top:14px" onclick="location.reload()">Thử lại</button>`}</div>`; return;
     }
-    than.innerHTML = `<div class="muc" role="tablist">${MUC.map(([k, n]) => `<button type="button" role="tab" id="t-${k}" aria-controls="o" data-k="${k}">${n}${k === "don" ? `<i id="cho" hidden></i>` : ""}</button>`).join("")}</div><section id="o" role="tabpanel" tabindex="-1"></section>`;
+    than.innerHTML = `<div class="muc" role="tablist">${MUC.map(([k, n]) => `<button type="button" role="tab" id="t-${k}" aria-controls="o" data-k="${k}">${n}${k === "don" ? `<i id="cho" hidden></i>` : k === "loi" ? `<i id="sl" hidden></i>` : ""}</button>`).join("")}</div><section id="o" role="tabpanel" tabindex="-1"></section>`;
     $(".muc").onclick = ev => { const b = ev.target.closest("[data-k]"); if (b && b.dataset.k !== muc) chuyen(b.dataset.k); };
     ve();
   }
@@ -29,11 +29,12 @@
   }
   addEventListener("beforeunload", ev => { if (daSua()) { ev.preventDefault(); ev.returnValue = ""; } });
 
-  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, trang: veTrang, dg: veDg, nhac: veNhac, kho: veKho, nk: veNk };
+  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, trang: veTrang, dg: veDg, nhac: veNhac, kho: veKho, nk: veNk, loi: veLoi };
   async function ve() {
     const m = ++luot;
     document.querySelectorAll(".muc [data-k]").forEach(b => { b.setAttribute("aria-selected", b.dataset.k === muc); if (b.dataset.k === muc) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
     const c = $("#cho"); c.hidden = !D.Home.cho; c.textContent = D.Home.cho; c.setAttribute("aria-label", D.Home.cho + " đơn chờ duyệt");
+    const l = $("#sl"); l.hidden = !D.Home.loi; l.textContent = D.Home.loi || ""; l.setAttribute("aria-label", D.Home.loi + " lỗi trong 7 ngày qua");
     O().setAttribute("aria-labelledby", "t-" + muc); O().onclick = O().oninput = null; O().innerHTML = `<div class="empty">Đang tải…</div>`;
     try { await VE[muc](() => m === luot); } catch (er) { if (m !== luot) return; if (er.code === "AUTH") return mo(); O().innerHTML = `<div class="empty"><p>${e(loi(er))}</p><button class="btn" type="button" style="margin-top:14px">Thử lại</button></div>`; $("button", O()).onclick = ve; }
   }
@@ -60,11 +61,13 @@
       ${don && don.note ? `<p style="margin-top:8px;color:var(--warn)">${e(don.note)}</p>` : ""}
       <label class="field"><span>Số tiền thực nhận (đồng)</span><input id="tien" inputmode="numeric" value="${tien}"></label>
       <label class="field"><span>Ghi chú, không bắt buộc</span><input id="gchu" maxlength="200" placeholder="Ví dụ: chuyển từ tài khoản của mẹ cô dâu"></label>
+      <label class="bat" style="margin-top:12px"><input type="checkbox" id="gthu" checked>Gửi email báo khách</label>
       <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn primary" type="button" id="ok">Đã nhận tiền, ${LOAI[k].toLowerCase()}</button></div>`);
     $("#ok", d).onclick = async ev => {
       const b = ev.currentTarget, n = parseInt($("#tien", d).value.replace(/\D/g, ""), 10); if (!(n >= 0)) return U.toast("Nhập số tiền thực nhận, miễn phí thì nhập 0");
       b.disabled = true;
-      try { await API.ad("Activate", { id: c.id, kind: k, amount: n, note: $("#gchu", d).value }); App.close(d); U.toast("Đã " + LOAI[k].toLowerCase()); await lamMoi(); }
+      const gt = $("#gthu", d).checked;
+      try { const r = await API.ad("Activate", { id: c.id, kind: k, amount: n, note: $("#gchu", d).value, thu: gt ? 1 : 0 }); App.close(d); U.toast("Đã " + LOAI[k].toLowerCase() + (!gt ? "" : r && r.thu ? ", đã gửi email cho khách" : ", nhưng chưa gửi được email. Bạn nhắn khách giúp nhé.")); await lamMoi(); }
       catch (er) { b.disabled = false; U.toast(loi(er)); if (er.code === "CONFLICT") { App.close(d); lamMoi(); } }
     };
   }
@@ -243,6 +246,21 @@
   async function veNk(con) {
     const l = await tai("Log"); if (!con()) return;
     O().innerHTML = `<h2>Nhật ký</h2><p class="gc">300 thao tác gần nhất trong trang quản trị.</p>${l.length ? `<div class="ds" style="margin-top:14px">${l.map(x => `<div class="d" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto"><b>${e(x.what)}</b><div>${e(x.target)}<small>${e(x.detail)}</small></div><small>${ngay(x.at, 1)}<br>${e(x.by)}</small></div>`).join("")}</div>` : `<p style="margin-top:14px">Chưa có thao tác nào.</p>`}`;
+  }
+
+  /* ---------- lỗi trang web gặp trên máy người dùng ---------- */
+  async function veLoi(con) {
+    const l = await tai("Errors"); if (!con()) return;
+    const T = { "may-chu": "Máy chủ", "index.html": "Trang chủ", "t.html": "Thiệp khách xem", "editor.html": "Trình sửa thiệp", "my.html": "Thiệp của tôi", "khach.html": "Sổ khách mời", "quet.html": "Đón khách", "quan-tri.html": "Quản trị", "bang-gia.html": "Bảng giá", "studio.html": "Studio" }, ten = t => T[t] || (/^mau\//.test(t) ? "Trang mẫu " + t.slice(4, -5) : t);
+    O().innerHTML = `<h2>Lỗi gần đây</h2><p class="gc">Trang web tự báo khi gặp lỗi trên máy người dùng, giữ 30 ngày. Không ghi tên khách hay nội dung thiệp. Cần sửa thì sao chép rồi gửi cho người làm web.</p>
+      ${l.length ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="btn sm" type="button" data-chep>Sao chép tất cả</button><button class="btn sm" type="button" data-het>Xoá hết</button></div><div class="ds" style="margin-top:14px">${l.map((x, i) => `<div class="d" data-i="${i}"><div><b>${e(ten(x.trang))}</b><small>${so(x.so)} lần, gần nhất ${ngay(x.cuoi, 1)}</small></div><div>${e(x.ten)}<small>${e(x.cho)}</small></div><small>${e(x.may.join("; "))}</small><div class="nut"><button class="btn sm" type="button" data-xong>Đã xử lý</button></div></div>`).join("")}</div>` : `<p style="margin-top:14px">Chưa ghi nhận lỗi nào.</p>`}`;
+    const xoa = async (b, o) => { b.disabled = true; try { D.Errors = await API.ad("ErrorXoa", o); D.Home.loi = D.Errors.filter(x => x.cuoi > Date.now() - 7 * 864e5).length; await ve(); } catch (er) { b.disabled = false; U.toast(loi(er)); } };
+    O().onclick = ev => {
+      const b = ev.target.closest("button"), r = b && b.closest("[data-i]"); if (!b) return;
+      if (r) xoa(b, { k: l[r.dataset.i].k, toi: l[r.dataset.i].cuoi });
+      else if (b.matches("[data-chep]")) App.copy(l.map(x => [ten(x.trang) + " (" + x.trang + ")", x.ten, x.cho, x.so + " lần, gần nhất " + ngay(x.cuoi, 1), x.may.join("; ")].filter(Boolean).join(" | ")).join("\n"));
+      else if (b.matches("[data-het]")) { const toi = Math.max(...l.map(x => x.cuoi)); hoi("Xoá hết lỗi đã ghi?", "Lỗi nào còn thì trang web sẽ tự báo lại.", "Xoá hết", async () => { D.Errors = await API.ad("ErrorXoa", { toi }); }, 1); }
+    };
   }
   mo();
 })();

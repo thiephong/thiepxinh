@@ -36,4 +36,5 @@ Chỉ thêm cột vào cuối hoặc trang mới, dữ liệu cũ không đổi:
 ## Trong `Cards.data` (JSON)
 Hai khoá tuỳ chọn, không có thì thiệp y như mẫu: `kieu` = `{mau: "#rrggbb", chu: "<mã phông>"}`, `thuTu` = danh sách phần theo thứ tự khách chọn.
 
+- Máy chủ v19: trang `Errors` (at, trang, ten, cho, may), không khoá ngoại, tự xoá sau 30 ngày. `Users.khongNhac` = 1 khi tắt email nhắc. `Cards.nhacHan` = mốc hết hạn đã nhắc.
 - Máy chủ v17: `Guests.nhacAt` (lần nhắc trả lời gần nhất), `Guests.camAt` (lúc gửi lời cảm ơn). Lời cảm ơn nằm trong `Cards.data.camOn = { bat, loi, anh[] }`.

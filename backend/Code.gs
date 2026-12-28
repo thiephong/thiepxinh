@@ -17,8 +17,8 @@ const MAX_UPLOAD_MB = 10;
 const DEFAULT_SHEET_ID = '';   // mã Google Sheet nếu script tạo riêng (không gắn với Sheet)
 
 const COLS = {
-  Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created'],
-  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier', 'draft', 'draftAt', 'deletedAt', 'an', 'maQuet'],   // template + data = bản khách đang xem; draft = bản nháp chưa xuất bản
+  Users: ['email', 'name', 'picture', 'token', 'tokenExp', 'created', 'khongNhac'],   // khongNhac = 1: tài khoản tắt email nhắc hạn
+  Cards: ['id', 'owner', 'template', 'data', 'status', 'trialEnd', 'paidUntil', 'created', 'updated', 'paidTier', 'draft', 'draftAt', 'deletedAt', 'an', 'maQuet', 'nhacHan'],   // template + data = bản khách đang xem; draft = bản nháp chưa xuất bản; nhacHan = mốc hết hạn đã gửi email nhắc
   RSVP: ['cardId', 'name', 'attend', 'count', 'side', 'at', 'answers', 'gid'],
   Wishes: ['cardId', 'name', 'msg', 'at', 'hidden'],
   Music: ['title', 'artist', 'url'],
@@ -30,6 +30,7 @@ const COLS = {
   Files: ['id', 'email', 'size', 'at', 'bo'],   // tệp khách tải lên; bo = lúc thiệp dùng tệp này bị xoá hẳn, chờ dọn
   Reviews: ['id', 'name', 'text', 'date', 'photo', 'show', 'created', 'by'],   // đánh giá thật của khách, admin nhập; show = 1 thì hiện ở trang chủ
   Assets: ['id', 'name', 'cat', 'url', 'w', 'h', 'created', 'by'],             // kho ảnh trang trí riêng, dùng trong Studio
+  Errors: ['at', 'trang', 'ten', 'cho', 'may'],   // lỗi trang web gặp trên máy người dùng; không ghi tên, email hay mã thiệp
   Log: ['at', 'by', 'what', 'target', 'detail'],   // nhật ký thao tác của admin
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
   TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
@@ -47,16 +48,23 @@ const KEEP_BACKUPS = 14;        // số bản sao lưu giữ lại
 const MAX_FILES = 1500, MAX_FILES_DAY = 200;   // số tệp mỗi tài khoản: tổng cộng / mỗi ngày
 const RATE_CARD = 200, RATE_GUEST = 10;   // số lần gửi tối đa trong 10 phút: mỗi thiệp / mỗi khách
 
+const NHAC_THU = 36, NHAC_NAM = 14;   // email nhắc hạn: trước khi hết dùng thử bao nhiêu giờ / trước khi hết 12 tháng bao nhiêu ngày
+const CHUA_LUOT = 20;           // số lượt gửi email mỗi ngày luôn chừa lại cho email báo đơn và báo kích hoạt
+const MAX_LOI = 40, MAX_LOI_MOT = 5, LOI_NGAY = 30, LOI_DONG = 3000;   // lỗi ghi tối đa trong 10 phút: tất cả / mỗi loại; giữ bao nhiêu ngày, bao nhiêu dòng
+
 /* ---------------- cổng vào ---------------- */
 function doGet() { return out({ ok: true, data: 'Thiệp Online API đang chạy' }); }
 
 function doPost(e) {
+  let a = '';
   try {
     const b = JSON.parse(e.postData.contents || '{}');
-    const fn = ACTIONS[b.a];
+    const fn = ACTIONS[b.a]; if (fn) a = b.a;
     if (!fn) throw new Error('Yêu cầu không hợp lệ');
     return out({ ok: true, data: fn(b) });
   } catch (err) {
+    /* lỗi của mã hoặc của Google (không phải lời báo cho người dùng) thì ghi lại để admin thấy */
+    if (a && !err.code && err.name && err.name !== 'Error') ghiLoi('may-chu', err.name + ': ' + (err.message || err), 'lệnh ' + a, '');
     return out({ ok: false, error: String(err.message || err), code: err.code || '', extra: err.extra || null });
   }
 }
@@ -100,6 +108,16 @@ const ACTIONS = {
     c.put(k, String(n + 1), 900);
     append('Views', { cardId: h.c.id, gid: b.g && guestOf(h.c.id, b.g) ? String(b.g) : '', at: Date.now(), n: 1 });
     return true;
+  },
+
+  /* trang web báo lỗi gặp trên máy người dùng. Mở cho mọi người nên giới hạn số lượt và lọc kỹ từng ô */
+  loi(b) { return ghiLoi(b.trang, b.ten, b.cho, b.may); },
+  /* bật tắt email nhắc hạn của chính tài khoản đang đăng nhập; không gửi b.bat thì chỉ đọc */
+  thuNhac(b) {
+    const u = auth(b), x = find('Users', 'email', u.email); if (!x) throw authErr();
+    if (b.bat === undefined) return { bat: !Number(x.khongNhac) };
+    withLock(() => { const y = find('Users', 'email', u.email); if (y) update('Users', y.row, { khongNhac: b.bat ? '' : 1 }); });
+    return { bat: !!b.bat };
   },
 
   /* danh sách cho Thiệp của tôi; b.trash: các thiệp trong thùng rác. Admin cũng chỉ thấy thiệp của mình, thiệp của khách nằm ở trang quản trị */
@@ -396,7 +414,7 @@ const ACTIONS = {
     rows('Views').forEach(v => { const n = Number(v.at) > now - 15 * 864e5 && ngay[vn(v.at)]; if (n) n.xem += Number(v.n) || 1; });
     os.filter(o => o.status === 'xong').forEach(o => { const k = vn(o.doneAt).slice(0, 7), t = thang[k] = thang[k] || { so: 0, tien: 0 }; t.so++; t.tien += Number(o.amount) || 0; });
     return { tong: song.length, kichHoat: song.filter(c => c.status === 'paid' && active(c)).length, dungThu: song.filter(c => c.status !== 'paid' && active(c)).length, hetHan: song.filter(c => !active(c)).length, rac: cs.length - song.length,
-      khach: Math.max(0, sheet('Users').getLastRow() - 1), cho: os.filter(o => o.status === 'cho').length, ngay, thang };
+      khach: Math.max(0, sheet('Users').getLastRow() - 1), cho: os.filter(o => o.status === 'cho').length, loi: gomLoi(now - 7 * 864e5).length, ngay, thang };
   },
   adCards(b) {
     needAdmin(b);
@@ -410,16 +428,17 @@ const ACTIONS = {
   adOrders(b) { needAdmin(b); return rows('Orders').sort((x, y) => (y.status === 'cho') - (x.status === 'cho') || Number(y.doneAt || y.created) - Number(x.doneAt || x.created)).slice(0, 1000).map(orderPub); },
   /* xác nhận đã nhận tiền: kích hoạt, nâng hạng hoặc gia hạn. Ghi lại trạng thái cũ để hoàn tác được */
   adActivate(b) {
-    const u = needAdmin(b);
-    return withLock(() => {
+    const u = needAdmin(b), xong = withLock(() => {
       const c = cardRow(b.id); if (!c) throw codeErr('Không tìm thấy thiệp', 'NOTFOUND');
       const kind = String(b.kind || ''); if (['moi', 'nang', 'giahan'].indexOf(kind) < 0) throw new Error('Thao tác không hợp lệ');
       if (kind !== loaiDon(c)) throw codeErr('Thiệp vừa thay đổi trạng thái, hãy tải lại danh sách', 'CONFLICT');
       const tien = parseInt(b.amount, 10); if (!(tien >= 0 && tien <= 1e8)) throw new Error('Số tiền không hợp lệ');
       const id = ghiDon(c, kind, tien, u.email, clip(b.note, 200)); kichHoatThiep(c, kind);
       ghi(u, { moi: 'Kích hoạt', nang: 'Nâng hạng', giahan: 'Gia hạn' }[kind], c.id, tien + ' đồng');
-      return id;
+      return { id, kind };
     });
+    /* gửi email sau khi đã nhả khoá; gửi không được thì thiệp vẫn kích hoạt */
+    return { id: xong.id, thu: b.thu === 0 ? false : baoKichHoat(cardRow(b.id), xong.kind) };
   },
   /* bấm nhầm: trả thiệp về trạng thái trước lần đó, đơn chuyển thành đã huỷ. Chỉ hoàn tác được lần mới nhất của thiệp */
   adUndo(b) {
@@ -465,6 +484,13 @@ const ACTIONS = {
       else { const o = { title: clip(b.title, 80), artist: clip(b.artist, 80), url }; if (!o.title) throw new Error('Chưa có tên bài'); if (m) putRow('Music', m.row, o); else append('Music', o); }
       ghi(u, b.xoa ? 'Xoá bài nhạc' : 'Lưu bài nhạc', '', clip(b.title || url, 80)); return ACTIONS.music();
     });
+  },
+  /* lỗi gần đây, gộp theo trang và tên lỗi */
+  adErrors(b) { needAdmin(b); return gomLoi(0).slice(0, 200); },
+  adErrorXoa(b) {
+    needAdmin(b); const k = b.k === undefined ? null : String(b.k), toi = Number(b.toi) || Date.now();
+    withLock(() => dropRows('Errors', rows('Errors').filter(x => Number(x.at) <= toi && (k === null || khoaLoi(x) === k)).map(x => x.row)));
+    return gomLoi(0).slice(0, 200);
   },
   /* đánh giá của khách: admin chép lại lời thật, chỉ lưu khi khách đã đồng ý cho đăng */
   adReviews(b) { needAdmin(b); return rows('Reviews').sort((x, y) => Number(y.created) - Number(x.created)).map(reviewPub); },
@@ -724,6 +750,70 @@ function baoDon(o, c) {
     return true;
   } catch (e) { console.error('baoDon', e); return false; }
 }
+function gonChu(x, n) { return String(x || '').replace(/\s+/g, ' ').trim().slice(0, n); }
+function tenDoi(c) { let d = {}; try { d = JSON.parse(c.data || '{}'); } catch (e) {} return [d.groom, d.bride].map(p => gonChu(p && p.short, 40)).filter(String).join(' & ') || c.id; }
+function ngayVN(t, gio) { return Utilities.formatDate(new Date(Number(t)), 'Asia/Ho_Chi_Minh', gio ? "HH:mm 'ngày' dd/MM/yyyy" : 'dd/MM/yyyy'); }
+/* email cho chủ thiệp: chỉ gửi tới email tài khoản đã tạo thiệp, chữ thường, tiêu đề không chứa chữ khách nhập */
+function guiChu(email, subject, dong) { MailApp.sendEmail({ to: email, name: 'Thiệp Xinh', subject, body: dong.concat(['', 'Cần giúp, bạn trả lời thư này hoặc nhắn Zalo 0979992697.', 'Thiệp Xinh']).join('\n') }); }
+function baoKichHoat(c, kind) {
+  try {
+    if (!c || !/^[^\s@,;]+@[^\s@,;]+$/.test(c.owner) || MailApp.getRemainingDailyQuota() < 1) return false;
+    guiChu(c.owner, { moi: 'Thiệp cưới của bạn đã được kích hoạt', nang: 'Thiệp cưới của bạn đã lên hạng Cao cấp', giahan: 'Thiệp cưới của bạn đã được gia hạn' }[kind], [
+      'Chào bạn,', '', { moi: 'Chúng tôi đã nhận được chuyển khoản và kích hoạt thiệp ', nang: 'Chúng tôi đã nhận được chuyển khoản và nâng lên hạng Cao cấp cho thiệp ', giahan: 'Chúng tôi đã nhận được chuyển khoản và gia hạn thiệp ' }[kind] + tenDoi(c) + '.'].concat(
+      Number(c.paidUntil) ? ['Khách xem được thiệp đến hết ngày ' + ngayVN(c.paidUntil) + '.'] : [], ['',
+      'Link thiệp: ' + WEB + 't.html?id=' + encodeURIComponent(c.id), 'Gửi link riêng cho từng khách: ' + WEB + 'khach.html?id=' + encodeURIComponent(c.id)]));
+    return true;
+  } catch (e) { console.error('baoKichHoat', e); return false; }
+}
+/* mỗi đêm: nhắc chủ thiệp sắp hết dùng thử hoặc sắp hết 12 tháng. Mỗi mốc hết hạn nhắc một lần, mỗi người một thư gộp các thiệp.
+   Bỏ qua: thiệp trong thùng rác, thiệp đang chờ duyệt chuyển khoản, thiệp của admin, người đã tắt email nhắc */
+function nhacHan() {
+  const now = Date.now(), tat = {}, cho = {}, by = {};
+  rows('Users').forEach(u => { if (Number(u.khongNhac)) tat[u.email] = 1; }); rows('Orders').forEach(o => { if (o.status === 'cho') cho[o.cardId] = 1; });
+  rows('Cards').forEach(c => {
+    const tra = c.status === 'paid', han = Number(tra ? c.paidUntil : c.trialEnd) || 0;
+    if (!han || han <= now || han > now + (tra ? NHAC_NAM * 24 : NHAC_THU) * 36e5 || Number(c.nhacHan) === han || Number(c.deletedAt) || cho[c.id] || tat[c.owner] || isAdmin({ email: c.owner }) || !/^[^\s@,;]+@[^\s@,;]+$/.test(c.owner)) return;
+    (by[c.owner] = by[c.owner] || []).push({ id: c.id, ten: tenDoi(c), tra, han });
+  });
+  let so = 0;
+  Object.keys(by).sort((a, b) => Math.min.apply(null, by[a].map(x => x.han)) - Math.min.apply(null, by[b].map(x => x.han))).forEach(em => {
+    if (MailApp.getRemainingDailyQuota() <= CHUA_LUOT) return;
+    const ds = by[em], thu = ds.some(x => !x.tra);
+    /* ghi mốc trước rồi mới gửi: lỡ có trục trặc thì thiếu một thư chứ không gửi lặp */
+    withLock(() => ds.forEach(x => { const c = find('Cards', 'id', x.id); if (c) update('Cards', c.row, { nhacHan: x.han }); }));
+    try {
+      guiChu(em, ds.length > 1 ? 'Bạn có ' + ds.length + ' thiệp cưới sắp hết hạn' : thu ? 'Thiệp cưới của bạn sắp hết hạn dùng thử' : 'Thiệp cưới của bạn sắp hết 12 tháng', ['Chào bạn,', ''].concat(
+        ds.map(x => 'Thiệp ' + x.ten + (x.tra ? ' hết 12 tháng vào ' : ' hết hạn dùng thử lúc ') + ngayVN(x.han, !x.tra) + '.'), ['',
+        'Sau thời điểm này khách mời không mở được link. Nội dung, sổ khách và lời chúc vẫn được giữ.', (thu ? 'Muốn khách tiếp tục xem, bạn kích hoạt tại: ' : 'Muốn khách tiếp tục xem, bạn gia hạn tại: ') + WEB + 'my.html', '',
+        'Không muốn nhận thư nhắc hạn nữa: ' + WEB + 'my.html#email']));
+      so++;
+    } catch (e) { console.error('nhacHan', e); }
+  });
+  console.log('Đã gửi ' + so + ' email nhắc hạn');
+  return so;
+}
+/* ---- lỗi trang web ---- */
+/* bỏ mọi thứ có thể là thông tin riêng: đuôi link, email, số dài, đoạn trích dữ liệu */
+function sachLoi(t, n) { return String(t == null ? '' : t).slice(0, 2000).replace(/https?:\/\/[^\s)"']+/g, x => x.split(/[?#]/)[0]).replace(/[?#&][\w-]+=[^\s)"'&]*/g, '').replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, '…').replace(/"[^"]{25,}"?|“[^”]{25,}”?/g, '"…"').replace(/\d{6,}/g, '…').replace(/\s+/g, ' ').trim().slice(0, n); }
+function ghiLoi(trang, ten, cho, may) {
+  try {
+    trang = String(trang || ''); if (!/^(may-chu|(mau\/)?[a-z0-9-]{1,48}\.html)$/.test(trang)) return false;
+    ten = sachLoi(ten, 160); if (!ten) return false;
+    const c = CacheService.getScriptCache(), o = Math.floor(Date.now() / 6e5), k1 = 'le:' + o, k2 = 'le:' + hash(trang + ten).slice(2, 18) + ':' + o, n1 = Number(c.get(k1) || 0), n2 = Number(c.get(k2) || 0);
+    if (n1 >= MAX_LOI || n2 >= MAX_LOI_MOT) return false;
+    c.put(k1, String(n1 + 1), 900); c.put(k2, String(n2 + 1), 900);
+    append('Errors', { at: Date.now(), trang, ten, cho: sachLoi(cho, 90), may: /^[\wÀ-ỹ ,.]{1,40}$/.test(String(may || '')) ? may : '' });
+    return true;
+  } catch (e) { console.error('ghiLoi', e); return false; }
+}
+function khoaLoi(x) { return String(x.trang) + '|' + String(x.ten); }
+function gomLoi(tu) {
+  const by = {}; rows('Errors').forEach(x => {
+    if (Number(x.at) < tu) return; const k = khoaLoi(x), g = by[k] = by[k] || { k, trang: String(x.trang), ten: String(x.ten), so: 0, dau: Number(x.at), cuoi: 0, cho: '', may: [] };
+    g.so++; g.dau = Math.min(g.dau, Number(x.at)); if (Number(x.at) >= g.cuoi) { g.cuoi = Number(x.at); g.cho = String(x.cho || ''); } if (x.may && g.may.indexOf(x.may) < 0 && g.may.length < 6) g.may.push(String(x.may));
+  }); return Object.keys(by).map(k => by[k]).sort((a, b) => b.cuoi - a.cuoi);
+}
+function donLoi() { withLock(() => { const v = rows('Errors'), han = Date.now() - LOI_NGAY * 864e5, bo = v.filter((x, i) => Number(x.at) < han || i < v.length - LOI_DONG).map(x => x.row); if (bo.length) dropRows('Errors', bo); }); }
 /* chạy tay một lần trong trình soạn mã: Google hỏi quyền gửi email, rồi gửi thử một thư tới ADMINS */
 function thuEmail() {
   MailApp.sendEmail({ to: ADMINS.join(','), name: 'Thiệp Xinh', subject: 'Thử email báo đơn', body: 'Email báo đơn của Thiệp Xinh đã hoạt động. Khi khách bấm "Tôi đã chuyển khoản", bạn sẽ nhận thư như thế này.' });
@@ -790,7 +880,10 @@ function nangHang() {
 /* ---------------- VIỆC HẰNG NGÀY ----------------
    Đặt lịch một lần: Trình kích hoạt (biểu tượng đồng hồ) > Thêm > chọn hàm viecHangNgay > Theo thời gian > Hằng ngày > 2–3 giờ sáng.
    Không tự tạo lịch bằng mã, vì như vậy phải xin thêm quyền Google. */
-function viecHangNgay() { saoLuu(); gomLuot(); donThungRac(); donTep(); }
+function viecHangNgay() {
+  /* việc nào hỏng thì ghi lại rồi làm tiếp việc sau */
+  [['saoLuu', saoLuu], ['gomLuot', gomLuot], ['donThungRac', donThungRac], ['donTep', donTep], ['nhacHan', nhacHan], ['donLoi', donLoi]].forEach(([n, f]) => { try { f(); } catch (e) { console.error(n, e); ghiLoi('may-chu', (e.name || 'Lỗi') + ': ' + (e.message || e), 'việc hằng ngày ' + n, ''); } });
+}
 function donThungRac() {
   const han = Date.now() - TRASH_DAYS * 864e5;
   withLock(() => { rows('Cards').filter(c => Number(c.deletedAt) && Number(c.deletedAt) < han).sort((a, b) => b.row - a.row).forEach(purge); });

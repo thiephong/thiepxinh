@@ -32,7 +32,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 .viec small{display:block;color:#57553f;font-size:14px}.viec h3{font:500 21px/1.3 var(--display);margin-top:2px}.viec p{color:#57553f;font-size:15px;margin:6px 0 14px}
 .viec .btn{width:100%}
 .phu{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.phu button{min-height:44px;padding:0;border:0;background:none;color:var(--soft);font:500 14.5px var(--sans);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}.phu button:hover{color:var(--ink)}.phu .xoa{color:var(--bad)}
-.rac{margin:26px 0 60px}.rac>button{min-height:44px;padding:0;border:0;background:none;color:var(--soft);font:500 15.5px var(--sans);text-decoration:underline;text-underline-offset:4px}
+.rac{margin:26px 0 60px}.rac>button{text-align:left;min-height:44px;padding:0;border:0;background:none;color:var(--soft);font:500 15.5px var(--sans);text-decoration:underline;text-underline-offset:4px}
 .rac ul{list-style:none;margin:8px 0 0;padding:0}.rac li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}.rac li div:first-child{flex:1 1 220px}.rac small{display:block;color:var(--soft);font-size:14px}.rac li div:last-child{display:flex;gap:8px}
 @media(max-width:900px){.item{grid-template-columns:120px minmax(0,1fr)}.viec{grid-column:1/-1;margin-top:12px}}
 @media(max-width:560px){.dau{padding-top:24px}.nutd{width:100%}.nutd .btn{flex:1}.item{grid-template-columns:92px minmax(0,1fr);gap:6px 16px;padding:24px 0}
@@ -48,13 +48,13 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
   <div class="dau"><div><h1>Thiệp của tôi</h1><p id="tom">Sửa thiệp, mời khách và xem ai sẽ đến.</p></div><div class="nutd"><a class="btn" href="quan-tri.html" id="qt" hidden>Trang quản trị</a><a class="btn primary" href="index.html#mau">Tạo thiệp mới</a></div></div>
   <dl class="tong" id="tong" hidden></dl>
   <div id="list" aria-live="polite"><div class="empty">Đang tải…</div></div>
-  <section class="rac" id="rac" hidden><button type="button" aria-expanded="false" aria-controls="racds">Thùng rác</button><div id="racds" hidden></div></section>
+  <section class="rac" id="rac" hidden><button type="button" aria-expanded="false" aria-controls="racds">Thùng rác</button><div id="racds" hidden></div><button type="button" id="thunhac" style="display:block">Email nhắc hạn</button></section>
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n6"></script>
+<script src="assets/api.js?v=n9"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n8"></script>
+<script src="assets/engine.js?v=n9"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
@@ -111,7 +111,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
       if (er.code === "AUTH") { localStorage.removeItem("tx-session"); return load(); }
       list.innerHTML = `<div class="empty"><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn" type="button" style="margin-top:14px">Thử lại</button></div>`; list.querySelector("button").onclick = () => { list.innerHTML = `<div class="empty">Đang tải…</div>`; load(); }; return;
     }
-    rac.hidden = false;
+    rac.hidden = false; if (location.hash === "#email") { history.replaceState(null, "", "my.html"); thuNhac(); }
     /* lối vào quản trị chỉ hiện với tài khoản admin; máy chủ vẫn kiểm quyền từng lệnh */
     if (!API.demo) API.whoami().then(w => { document.getElementById("qt").hidden = !w.admin; }, () => {});
     if (!rac.querySelector("#racds").hidden) thungRac();
@@ -164,6 +164,16 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
       };
     });
   }
+  /* bật tắt email nhắc hạn; link trong email mở thẳng hộp này bằng #email */
+  async function thuNhac() {
+    if (API.demo) return U.toast("Chế độ demo không gửi email");
+    const d = App.dialog(`<h3>Email nhắc hạn</h3><p style="margin-top:8px">Chúng tôi gửi thư tới ${e((API.session() || {}).email || "email của bạn")} khi thiệp sắp hết dùng thử hoặc sắp hết 12 tháng. Mỗi lần hết hạn chỉ nhắc một thư.</p>
+      <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px"><input type="checkbox" id="nhac" disabled style="width:20px;height:20px;accent-color:var(--brand)"><span id="nhacchu">Đang tải…</span></label>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn" type="button" data-close>Đóng</button></div>`), o = d.querySelector("#nhac"), t = d.querySelector("#nhacchu");
+    try { o.checked = (await API.thuNhac()).bat; o.disabled = false; t.textContent = "Gửi email nhắc cho tôi"; } catch (er) { t.textContent = loi(er); return; }
+    o.onchange = async () => { const b = o.checked; o.disabled = true; try { await API.thuNhac(b); U.toast(b ? "Đã bật email nhắc hạn" : "Đã tắt email nhắc hạn"); } catch (er) { o.checked = !b; U.toast(loi(er)); } o.disabled = false; };
+  }
+  document.getElementById("thunhac").onclick = thuNhac;
   document.querySelector("#rac>button").onclick = ev => { const o = document.getElementById("racds"); o.hidden = !o.hidden; ev.currentTarget.setAttribute("aria-expanded", !o.hidden); if (!o.hidden) thungRac(); };
 
   function links(c) {

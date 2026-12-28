@@ -897,6 +897,7 @@ ${o.mode === "thumb" ? "" : KD.sua(modals(d))}
 ${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
 ${d.music && o.mode !== "thumb" && !o.silent ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
 ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã hết thời gian dùng thử.<br>Vui lòng liên hệ cô dâu chú rể.</p></div>` : ""}
+<script>addEventListener("error",function(e){try{if(e.message&&!/ResizeObserver loop/.test(e.message)&&!/^https?:/.test(e.filename.replace(parent.location.href.split(/[?#]/)[0],"")))parent.BaoLoi(e.message.replace(/^Uncaught /,""),"thiệp mẫu "+${JSON.stringify(tid)}+", dòng "+e.lineno)}catch(x){}})</script>
 <script>${KD.js}window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;
   };

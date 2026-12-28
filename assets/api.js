@@ -9,7 +9,7 @@
 
   /* Google thỉnh thoảng treo một yêu cầu. Lệnh chỉ đọc: quá 7 giây thì gọi thêm một lượt, lượt nào xong trước dùng lượt đó.
      Lệnh ghi: chỉ gửi một lần để không ghi hai lần, quá hạn thì báo để người dùng bấm lại */
-  const DOC = /^(card|myCards|guestList|guests|cauHinh|whoami|music|quetMo|tplList|tplGet|tplVersions|adHome|adCards|adOrders|adUsers|adLog|adReviews|adAssets)$/;
+  const DOC = /^(card|myCards|guestList|guests|cauHinh|whoami|music|quetMo|tplList|tplGet|tplVersions|adHome|adErrors|adCards|adOrders|adUsers|adLog|adReviews|adAssets)$/;
   const mot = async (body, han) => { const c = new AbortController(), h = setTimeout(() => c.abort(), han); try { return await (await fetch(A.API_URL, { method: "POST", body, signal: c.signal })).json(); } finally { clearTimeout(h); } };
   const gui = (a, body) => !DOC.test(a) ? mot(body, a === "upload" ? 12e4 : 6e4) : new Promise((ok, hong) => {
     let so = 0, dang = 0, het = false, hen = 0;
@@ -23,8 +23,39 @@
     ban();
   });
 
+  /* ---------- tự báo lỗi về trang quản trị ----------
+     Chỉ gửi: tên trang, tên lỗi, tệp và dòng, loại máy. Không gửi link đầy đủ, mã thiệp, tên hay email. Mỗi lượt mở trang báo tối đa 4 lỗi khác nhau */
+  const GOC = new URL(".", (document.currentScript || {}).src || location.href).href.replace(/assets\/$/, ""), daBao = {}; let soBao = 0;
+  const TAT = DEMO || (/^(localhost|127\.|\[::1)/.test(location.hostname) && !window.THU_LOI);
+  const may = () => {
+    const u = navigator.userAgent, v = (r, t) => { const m = r.exec(u); return m ? t + " " + m[1] : ""; };
+    const m = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Máy khác";
+    return m + ", " + (/Zalo/i.test(u) ? "trong Zalo" : /FBAN|FBAV|Messenger/.test(u) ? "trong Facebook" : v(/Edg\/(\d+)/, "Edge") || v(/(?:Chrome|CriOS)\/(\d+)/, "Chrome") || v(/(?:Firefox|FxiOS)\/(\d+)/, "Firefox") || v(/Version\/(\d+)/, "Safari") || "trình duyệt khác");
+  };
+  function baoLoi(ten, cho) {
+    ten = String(ten || "").slice(0, 400); const trang = location.href.split(/[?#]/)[0].replace(GOC, "") || "index.html", k = ten;
+    if (TAT || !ten || daBao[k] || soBao >= 4 || navigator.onLine === false) return; daBao[k] = 1; soBao++;
+    try { fetch(A.API_URL, { method: "POST", keepalive: true, body: JSON.stringify({ a: "loi", trang, ten, cho: String(cho || "").replace(GOC, "").slice(0, 200), may: may() }) }).catch(() => {}); } catch (e) {}
+  }
+  window.BaoLoi = baoLoi;   /* thiệp chạy trong khung riêng, engine.js chuyển lỗi ra đây */
+  const cuaMinh = x => String(x || "").includes(GOC);   /* bỏ lỗi của tiện ích trình duyệt và của trang khác */
+  const viTri = st => (String(st || "").split("\n").find(cuaMinh) || "").replace(/^.*?(https?:)/, "$1").replace(/\?[^:)]*/, "").replace(/\)$/, "");
+  addEventListener("error", ev => {
+    const t = ev.target;
+    if (t && t.tagName === "SCRIPT") { if (cuaMinh(t.src)) setTimeout(() => baoLoi("Không tải được tệp " + t.src.split("?")[0].replace(GOC, "")), 1500); return; }
+    if (!ev.message || /ResizeObserver loop/.test(ev.message) || !cuaMinh(ev.filename)) return;
+    baoLoi(ev.message.replace(/^Uncaught /, ""), ev.filename.split("?")[0] + ":" + ev.lineno);
+  }, true);
+  addEventListener("unhandledrejection", ev => {
+    const r = ev.reason; if (!r || !r.stack || r.code !== undefined || r.name === "AbortError" || r.name === "NotAllowedError" || !cuaMinh(r.stack)) return;
+    if (/Failed to fetch|Load failed|NetworkError|network connection/i.test(r.message)) return;   /* mạng yếu, không phải lỗi web */
+    baoLoi(r.name + ": " + r.message, viTri(r.stack));
+  });
+
   async function call(a, body = {}) {
-    const s = ls.get(SKEY, null), j = await gui(a, JSON.stringify({ a, token: s && s.token, ...body }));
+    const s = ls.get(SKEY, null); let j;
+    try { j = await gui(a, JSON.stringify({ a, token: s && s.token, ...body })); }
+    catch (er) { if (navigator.onLine !== false && (er.name === "AbortError" || er.name === "SyntaxError")) baoLoi(er.name === "AbortError" ? "Máy chủ không trả lời, lệnh " + a : "Máy chủ trả lời sai dạng, lệnh " + a); throw er; }
     if (!j.ok) {
       if (j.code === "AUTH") { localStorage.removeItem(SKEY); }
       const er = new Error(j.error || "Lỗi máy chủ"); er.code = j.code || ""; er.extra = j.extra || null;
@@ -117,6 +148,8 @@
     payReport: (id, amount) => DEMO ? Promise.resolve({}) : call("payReport", { id, amount }),
     /* quản trị: máy chủ kiểm quyền từng lệnh */
     ad: (a, o) => DEMO ? Promise.reject(Object.assign(new Error("Chế độ demo không có trang quản trị"), { code: "DEMO" })) : call("ad" + a, o).then(r => a === "Conf" ? nhanCfg(r) : r),
+    /* email nhắc hạn: không truyền bat thì chỉ đọc */
+    thuNhac: bat => call("thuNhac", bat === undefined ? {} : { bat }),
     seen: (id, g) => DEMO ? Promise.resolve() : call("seen", { id, g }),
     myCards: o => DEMO ? demo.myCards(o) : call("myCards", o),
     saveCard: c => DEMO ? demo.saveCard(c) : call("save", Object.assign({ v: 2 }, c)),                                    /* xuất bản: khách thấy ngay */

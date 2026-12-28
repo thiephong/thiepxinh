@@ -1,6 +1,8 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Trang web tự báo lỗi về mục Lỗi trong Quản trị (trang `Errors`, giữ 30 ngày, không có tên, email hay mã thiệp); máy chủ cũng ghi lỗi của chính nó và của việc hằng ngày. (máy chủ v19)
+- Email báo khách khi thiệp được kích hoạt, nâng hạng, gia hạn; admin bỏ chọn được. Email nhắc trước khi hết dùng thử (36 giờ) và hết 12 tháng (14 ngày), mỗi mốc một thư, tắt được trong Thiệp của tôi. (máy chủ v19: `Users.khongNhac`, `Cards.nhacHan`)
 - Email báo đơn mới tới tài khoản quản trị (máy chủ v18, cần quyền gửi email: chạy `thuEmail` một lần và đồng ý trước khi triển khai).
 - Nhắc khách chưa trả lời, và lời cảm ơn sau cưới kèm ảnh (máy chủ v17: cột `Guests.nhacAt`, `Guests.camAt`; `data.camOn` chỉ gửi cho khách khi đã bật).
 - Tạo thiệp nhanh bốn bước (tên, ngày giờ, địa điểm, ảnh) cho thiệp mới. Trình sửa đầy đủ giữ nguyên, bấm "Tự điền từng mục" để vào thẳng.
