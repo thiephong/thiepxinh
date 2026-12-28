@@ -40,6 +40,7 @@ function makeEnv() {
     Utilities: { DigestAlgorithm: { SHA_256: 1 }, computeDigest: (a, t) => [...require('crypto').createHash('sha256').update(t).digest()].map(x => x > 127 ? x - 256 : x), formatDate: d => d.toISOString(), getUuid: () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2), base64Decode: s => Buffer.from(s, "base64"), newBlob: (bytes, type, name) => ({ bytes, type, name }) },
     ContentService: { createTextOutput: s => ({ s, setMimeType() { return this; } }), MimeType: { JSON: "json" } },
     UrlFetchApp: { fetch: () => { throw new Error("no network in test"); } },
+    MailApp: { thu: [], han: 100, loi: false, getRemainingDailyQuota() { return this.han; }, sendEmail(o) { if (this.loi) throw new Error("Bạn không có quyền gọi MailApp.sendEmail"); this.thu.push(o); this.han -= String(o.to).split(",").length; } },
     Logger: { log() {} }
   };
   vm.createContext(g);

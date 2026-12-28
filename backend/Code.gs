@@ -9,6 +9,7 @@ const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
 const THU_KHACH = 20, THU_ANH = 5;   // bản dùng thử: số khách trong sổ, số ảnh tải lên. 0 là không giới hạn. Trang quản trị đổi được, xem conf()
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
 const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
+const WEB = 'https://thiephong.github.io/thiepxinh/';   // địa chỉ trang, dùng trong email báo đơn
 const PRICE = 99000, PRICE_PREMIUM = 149000;      // giá gốc; trang quản trị đổi được, xem conf()
 /* mã các mẫu hạng Cao cấp — giống APP.PREMIUM trong assets/config.js */
 const PREMIUM = ['lan-ngoc', 'lavender', 'da-kim', 'so-dac-biet', 'thu-phong', 'song-hy', 'hop-thu-hong', 'sen-som', 'suong-cam-tu', 'lua-ngoc', 'phong-tranh', 'phung-kim', 'ren-hong'];
@@ -373,15 +374,17 @@ const ACTIONS = {
   cauHinh() { return Object.assign({}, conf(), { danhGia: danhGia() }); },
   /* khách báo đã chuyển khoản: ghi một đơn chờ duyệt, chưa mở thiệp. Mỗi thiệp chỉ có một đơn chờ */
   payReport(b) {
-    const c = mine(b), u = auth(b);
-    return withLock(() => {
+    const c = mine(b), u = auth(b); let moi = null;
+    const kq = withLock(() => {
       const kind = loaiDon(c), can = canThu(c, kind), noi = Math.max(0, Math.min(1e8, parseInt(b.amount, 10) || 0)) || can;
       const co = pick('Orders', 'cardId', c.id).find(o => o.status === 'cho');
       const o = { cardId: c.id, email: c.owner, kind, tier: kind === 'nang' ? 'premium' : tierOf(c.template), amount: noi, status: 'cho', created: Date.now(), note: noi !== can ? 'Khách thấy giá ' + noi + ', giá hiện tại ' + can : '' };
       if (co) update('Orders', co.row, { kind: o.kind, tier: o.tier, amount: o.amount, note: o.note });
-      else { rateLimit('pay:' + u.email, 'pay'); append('Orders', Object.assign({ id: 'DH' + newCode().slice(0, 7).toUpperCase() }, o)); }
+      else { rateLimit('pay:' + u.email, 'pay'); moi = Object.assign({ id: 'DH' + newCode().slice(0, 7).toUpperCase() }, o); append('Orders', moi); }
       return { amount: noi, kind };
     });
+    if (moi) baoDon(moi, c);   // sau khi đã ghi xong và nhả khoá; khách bấm lại lần nữa thì không gửi thêm
+    return kq;
   },
 
   adHome(b) {
@@ -706,6 +709,26 @@ function ghiDon(c, kind, tien, by, note) {
   const id = 'DH' + newCode().slice(0, 7).toUpperCase(); append('Orders', Object.assign({ id, cardId: c.id, email: c.owner, created: now }, o)); return id;
 }
 function orderPub(o) { return { id: o.id, cardId: o.cardId, email: o.email, kind: o.kind, tier: o.tier, amount: Number(o.amount) || 0, status: o.status, created: Number(o.created), doneAt: Number(o.doneAt) || 0, by: o.by, note: String(o.note || '') }; }
+/* email báo đơn mới: chỉ gửi tới ADMINS, chữ thường, tiêu đề không chứa chữ khách nhập.
+   Gửi không được (hết lượt trong ngày, chưa cấp quyền) thì đơn vẫn được ghi, khách không thấy lỗi */
+function baoDon(o, c) {
+  try {
+    if (MailApp.getRemainingDailyQuota() < ADMINS.length) return false;
+    let d = {}; try { d = JSON.parse(c.data || '{}'); } catch (e) {}
+    const gon = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), tien = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+$)/g, '.') + 'đ', ten = [d.groom, d.bride].map(p => gon(p && p.short, 40)).filter(String).join(' & ');
+    MailApp.sendEmail({ to: ADMINS.join(','), name: 'Thiệp Xinh', subject: 'Đơn mới ' + o.id + ', ' + tien(o.amount), body: [
+      'Khách vừa bấm "Tôi đã chuyển khoản".', '',
+      'Số tiền: ' + tien(o.amount), 'Loại: ' + ({ moi: 'Kích hoạt', nang: 'Nâng hạng', giahan: 'Gia hạn' }[o.kind] || o.kind) + ', hạng ' + (o.tier === 'premium' ? 'Cao cấp' : 'Tiêu chuẩn'),
+      'Thiệp: ' + (ten || o.cardId), 'Nội dung chuyển khoản: ' + (o.kind === 'nang' ? 'NANG ' : 'TX ') + o.cardId, 'Tài khoản khách: ' + gon(o.email, 120)].concat(o.note ? ['Lưu ý: ' + o.note] : [], ['',
+      'Mở app ngân hàng, thấy đúng tiền rồi mới xác nhận tại:', WEB + 'quan-tri.html#don']).join('\n') });
+    return true;
+  } catch (e) { console.error('baoDon', e); return false; }
+}
+/* chạy tay một lần trong trình soạn mã: Google hỏi quyền gửi email, rồi gửi thử một thư tới ADMINS */
+function thuEmail() {
+  MailApp.sendEmail({ to: ADMINS.join(','), name: 'Thiệp Xinh', subject: 'Thử email báo đơn', body: 'Email báo đơn của Thiệp Xinh đã hoạt động. Khi khách bấm "Tôi đã chuyển khoản", bạn sẽ nhận thư như thế này.' });
+  console.log('Đã gửi thư thử. Còn ' + MailApp.getRemainingDailyQuota() + ' lượt gửi hôm nay');
+}
 function ghi(u, what, target, detail) { append('Log', { at: Date.now(), by: u.email, what, target, detail: detail || '' }); }
 /* nhắc đúng số tiền phải nhận trước khi kích hoạt (khách có thể đổi mẫu sau khi quét mã) */
 function askPaid(c) {

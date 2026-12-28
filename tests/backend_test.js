@@ -369,6 +369,18 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Giờ nhắc, giờ cảm ơn ghi riêng, không đụng giờ gửi thiệp", g[0].nhacAt > 0 && !g[0].camAt && !g[0].sentAt && g[1].camAt > 0 && !g[1].nhacAt && !g[1].sentAt, g); C("guestSent", { id, ids, loai: "linh tinh" }); g = C("guestList", { id }).data.guests; check("Loại lạ thì tính là gửi thiệp", g[0].sentAt > 0 && g[1].sentAt > 0);
 }
 
+/* ================= email báo đơn ================= */
+{
+  E.g.append("Users", { email: "mail@gmail.com", name: "M", token: E.g.hash("TM"), tokenExp: far }); const C = (a, o) => call(a, Object.assign({ token: "TM" }, o)), M = E.g.MailApp; M.thu.length = 0; M.han = 100;
+  const tao = g => C("save", { template: "ngoc-trai", data: { groom: { short: g }, bride: { short: "Hà" }, show: {} } }).data.id, id = tao("Vũ\r\nBcc: ke@xau.vn"); C("payReport", { id, amount: 99000 }); const t = M.thu[0] || {};
+  check("Đơn mới: một email, chỉ tới hai tài khoản quản trị", M.thu.length === 1 && t.to === "vhdvip@gmail.com,duongcool.official@gmail.com" && !t.cc && !t.bcc && !t.htmlBody, M.thu);
+  check("Email có số tiền, mã thiệp, người báo, link quản trị", /^Đơn mới DH\w{7}, 99\.000đ$/.test(t.subject) && t.body.includes(id) && t.body.includes("mail@gmail.com") && t.body.includes("quan-tri.html#don"), t);
+  check("Chữ khách nhập không xuống dòng, không lọt vào tiêu đề", t.body.includes("Vũ Bcc: ke@xau.vn & Hà") && !/Vũ/.test(t.subject), t.body);
+  C("payReport", { id, amount: 99000 }); check("Bấm lại không gửi thêm email", M.thu.length === 1);
+  M.loi = true; const i2 = tao("Nam"), log = E.g.console.error; E.g.console.error = () => {}; let r = C("payReport", { id: i2, amount: 99000 }); M.loi = false; check("Email hỏng: đơn vẫn ghi, khách không thấy lỗi", r.ok && call("adOrders", { token: "TA" }).data.some(o => o.cardId === i2 && o.status === "cho"), r);
+  M.han = 1; const i3 = tao("Hết"); r = C("payReport", { id: i3, amount: 99000 }); E.g.console.error = log; check("Hết lượt gửi trong ngày: bỏ qua email, đơn vẫn ghi", r.ok && M.thu.length === 1); M.han = 100;
+}
+
 /* ================= rà soát: lệnh nào mở cho người chưa đăng nhập ================= */
 {
   const CONG = ["login", "card", "seen", "rsvp", "wish", "music", "cauHinh", "tplList", "tplGet"];
