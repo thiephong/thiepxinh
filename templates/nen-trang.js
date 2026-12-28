@@ -25,7 +25,7 @@
     cover: { bg: { color: TOI }, h: 932 },
     sections: [
       { id: "s-hero", name: "Ánh nến", type: "free", h: 1240 }, { id: "s-two", name: "Quyển sách", type: "free", h: 720 }, { id: "s-time", name: "Ngày", type: "free", h: 990 }, { id: "s-toi", name: "Phòng tối", type: "free", h: 640, bg: { color: TOI } }, { id: "s-pics", name: "Ảnh", type: "free", h: 840, mep: "" }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 60] },
-      { id: "s-venue", name: "Địa điểm", type: "free", h: 1080 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 660 }, { id: "s-gift", name: "Quà", type: "free", h: 470 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 980, bg: { color: TOI } }
+      { id: "s-venue", name: "Địa điểm", type: "free", h: 1080 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 660 }, { id: "s-gift", name: "Quà", type: "free", h: 530 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 980, bg: { color: TOI } }
     ],
     layers: [
       im("c-p", "cover", "photo.cover", 65, 96, 300, 430, { mask: "arch", crop: { fx: 50, fy: 10 } }, { z: 2, eager: true, anim: { pre: { o: .05 }, open: { o: 1, t: 1, to: 2, od: 1.1 } } }), sh("c-q", "cover", -60, 200, 550, 732, { fill: "radial-gradient(ellipse 52% 56% at 50% 62%,rgba(255,196,104,.62),rgba(255,170,70,.18) 55%,transparent 76%)" }, { name: "Ánh nến", z: 1, anim: { pre: { o: .12 }, open: { o: 1, to: 2.2, t: 1, od: .5 } } }), dc("c-l1", "cover", S("lan"), -50, 408, 270, 181, { name: "Lan trắng", z: 4, eager: true, anim: { pre: { o: .12 }, open: { o: 1, to: 1.6, od: 1.1, t: 1 } } }), dc("c-l2", "cover", S("lan"), 214, 418, 270, 181, { name: "Lan trắng", z: 4, flipX: true, eager: true, anim: { pre: { o: .12 }, open: { o: 1, to: 1.6, od: 1.1, t: 1 } } }),

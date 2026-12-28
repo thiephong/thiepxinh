@@ -73,7 +73,7 @@ body{font-family:var(--sans)}
 .fr{position:relative;width:min(62%,240px);margin:58px auto 0}
 .fr .arch{position:absolute;left:-30%;top:-16%;width:160%;z-index:2;pointer-events:none;transform-origin:50% 100%;animation:vx-sway 9s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(120,50,60,.22))}
 .fr .ph{aspect-ratio:.74;border-radius:999px 999px 24px 24px;border:6px solid #fff;box-shadow:0 26px 40px -24px rgba(120,50,60,.5)}
-.hero h1{position:relative;z-index:3;margin-top:-34px;font:400 clamp(48px,14vw,60px)/1.02 var(--script);color:var(--ink);text-shadow:0 2px 0 var(--bg),0 0 18px var(--bg);overflow-wrap:anywhere}
+.hero h1{position:relative;z-index:3;margin-top:14px;font:400 clamp(48px,14vw,60px)/1.02 var(--script);color:var(--ink);text-shadow:0 2px 0 var(--bg),0 0 18px var(--bg);overflow-wrap:anywhere}
 .hero h1 i{display:block;font:italic 400 20px var(--serif);color:var(--accent);margin:2px 0}
 .hero .dt{margin-top:14px;font:600 16px var(--sans);letter-spacing:.32em;color:var(--soft)}
 .hero .lun{font:italic 400 15px var(--serif);color:var(--soft);margin-top:4px}
@@ -97,11 +97,11 @@ body{font-family:var(--sans)}
 .vx-info .role{font:600 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
 .vx-info .amp{font:italic 400 24px var(--serif);color:var(--gold);margin:4px 0}
 /* polaroid đôi */
-.pol2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-top:10px}
+.pol2{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-top:10px}
 .pol2 figure{position:relative;margin:0;padding:9px 9px 14px;background:#fff;box-shadow:0 18px 30px -18px rgba(80,30,40,.5)}
 .pol2 figure:nth-child(1){transform:rotate(-4deg)}.pol2 figure:nth-child(2){transform:rotate(3deg);margin-top:30px}
 .pol2 figure::before{content:"";position:absolute;left:50%;top:-12px;width:62px;height:22px;margin-left:-31px;background:rgba(235,163,177,.55);transform:rotate(-4deg)}
-.pol2 .ph{aspect-ratio:.82}
+.pol2 .ph{aspect-ratio:.82;height:auto}
 .pol2 .bow{position:absolute;left:-22px;top:-30px;width:72px;z-index:2;transform:rotate(-18deg);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(120,50,60,.25))}
 .pol2 figure:nth-child(2) .bow{left:auto;right:-20px;transform:scaleX(-1) rotate(-18deg)}
 .pol2 figcaption{margin-top:8px;text-align:center}.pol2 small{display:block;font:700 10.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}

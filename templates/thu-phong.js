@@ -28,7 +28,7 @@
     cover: { bg: { image: "lib:backgrounds/ivory-pearl-paper", size: "430px auto", repeat: "repeat", color: "#efe0c4" }, h: 932 },
     sections: [
       { id: "s-hero", name: "Bìa", type: "free", h: 1090 }, { id: "s-note", name: "Lời ngỏ + hai nhà", type: "free", h: 690 }, { id: "s-time", name: "Ngày cưới", type: "free", h: 890 },
-      { id: "s-album", name: "Những mùa đi qua", type: "free", h: 1500 }, { id: "s-plan", name: "Lịch trình + nơi tiệc", type: "free", h: 960 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 540 }, { id: "s-gift", name: "Mừng cưới", type: "free", h: 580 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 860 }
+      { id: "s-album", name: "Những mùa đi qua", type: "free", h: 1500 }, { id: "s-plan", name: "Lịch trình + nơi tiệc", type: "free", h: 960 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 540 }, { id: "s-gift", name: "Mừng cưới", type: "free", h: 508 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 860 }
     ],
     layers: [
       /* ===== gió thổi lá ===== */
@@ -73,7 +73,7 @@
       dc("r-p", "s-rsvp", S("paper"), 22, 10, 386, 470, { name: "Giấy xé", z: 1, ...A("fade-up", 0, 1.1) }, { fit: "fill" }), tx("r-t", "s-rsvp", 60, 72, 310, 50, "Bạn về dự nhé?", { size: 36, weight: 600 }, { z: 4 }), tx("r-b", "s-rsvp", 74, 132, 282, 80, "Mùa thu ngắn lắm. Nhắn chúng mình một câu để giữ chỗ cho bạn.", body, { z: 4 }), wd("r-1", "s-rsvp", 90, 234, 250, 50, Object.assign({ kind: "button", action: "rsvp", label: "Xác nhận tham dự" }, btn), { z: 5 }), wd("r-2", "s-rsvp", 90, 298, 250, 46, Object.assign({ kind: "button", action: "wishM", label: "Gửi lời chúc" }, btn, { color: RUST, bg: "transparent", border: "1px solid #cf9a6b" }), { z: 5 }), dc("r-c", "s-rsvp", S("corner"), -40, 330, 200, 200, { name: "Cụm lá trái", z: 5, ...A("zoom-in", .2) }), leaf("r-l", "s-rsvp", 5, 340, -10, 90, 30, { z: 5, ...A("fall", .3) }),
 
       /* ===== mừng cưới ===== */
-      ...H2("s-gift", 10, "Lá thư mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 70, 116, 290, 360, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 490, 310, 50, "Lời chúc của bạn là món quà ấm nhất mùa này.", Object.assign({}, body, { size: 15 }), { z: 4 }),
+      ...H2("s-gift", 10, "Lá thư mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 70, 116, 290, 360, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 96, 310, 50, "Lời chúc của bạn là món quà ấm nhất mùa này.", Object.assign({}, body, { size: 15 }), { z: 4 }),
 
       /* ===== cảm ơn ===== */
       dc("e-b", "s-end", S("branch-top"), -40, -10, 510, 180, { name: "Cành phong trên", z: 5, anim: sway(.8, 6) }), im("e-p", "s-end", "album.1", 30, 60, 370, 480, { mask: XE, crop: { fx: 50, fy: 15 } }, { z: 2, ...A("settle") }), tx("e-t", "s-end", 40, 560, 350, 66, "Cảm ơn bạn", { font: DS, size: 48, color: RUST, weight: 600 }, { z: 6, ...A("write", .1, 1.7) }), bd("e-x", "s-end", "thanks", 60, 632, 310, 76, body, { z: 6, ...A("fade", .3) }),

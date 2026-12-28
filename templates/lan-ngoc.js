@@ -26,7 +26,7 @@
     page: {
       fonts: "family=Imperial+Script&family=Playfair+Display:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400&family=Hurricane&family=Cormorant+Garamond:wght@400;500&family=Spectral&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: "#ebe3db" },
-      theme: { outer: `#e8ded6 url('${LIB("backgrounds", "ivory-satin")}') center/cover fixed`, bg: "#ebe3db", bg2: "#f3ede7", ink: INK, soft: "#9a8c80", accent: "#9f666c", "accent-ink": "#fff", hl: "#f6eee9", gold: GOLD, petals: "#f3cfd3,#fbeeea", confetti: "#e7b4ba,#f6dfe0,#e1c285,#ffffff", line: "#e2d6cc", block: "rgba(255,255,255,.5)", "block-ink": INK },
+      theme: { outer: `#e8ded6 url('${LIB("backgrounds", "ivory-satin")}') center/cover fixed`, bg: "#ebe3db", bg2: "#f3ede7", ink: INK, soft: "#9a8c80", accent: "#9f666c", "accent-ink": "#fff", hl: "#f6eee9", gold: GOLD, petals: "#f3cfd3,#fbeeea", confetti: "#e7b4ba,#f6dfe0,#e1c285,#ffffff", line: "#e2d6cc", sans: SANS, serif: PF, block: "rgba(255,255,255,.5)", "block-ink": INK },
       opening: { type: "envelope-pearl" },
       gallery: "stack",
       css: `
@@ -186,7 +186,7 @@
       Object.assign({ id: "r-b2", sec: "s-rsvp", type: "widget", name: "Nút gửi lời chúc" }, box(62, 240, 251, 40), { z: 85, props: { kind: "button", action: "wishM", label: "Gửi lời chúc", font: SANS, size: Z(14), weight: 500, color: "#6e5a5c", bg: "transparent", border: "1px solid #b59599", radius: 999 }, ...B() }),
 
       /* ===== HỘP MỪNG CƯỚI (flow) ===== */
-      tx("m-copy", "s-gift", 19, 0, 96, 170, "Nếu bạn muốn gửi chút yêu thương đến chúng tôi, có thể qua stk sau:", { font: CG, size: 16.9, align: "left", lineHeight: 1.05 }, { anchor: "top", z: 38, ...A() }),
+      tx("m-copy", "s-gift", 19, 0, 96, 170, "Muốn gửi thêm chút yêu thương, bạn mở hộp quà này nhé.", { font: CG, size: 16.9, align: "left", lineHeight: 1.05 }, { anchor: "top", z: 38, ...A() }),
       dc("m-or1", "s-gift", "lib:flowers/white-orchid-spray", -40, 170, 170, 130, { name: "Lan trắng trái hộp", z: 2, rot: -30, ...B() }),
       dc("m-or2", "s-gift", "lib:flowers/white-orchid-spray", 255, 150, 170, 130, { name: "Lan trắng phải hộp", z: 2, flipX: true, rot: 20, ...A() }),
 
@@ -194,7 +194,7 @@
       gl("e-ring", "s-thanks", 112, -6, 300, 402, { path: "arch", fill: PEARL_GLASS, blur: 4, strokeWidth: 1 }, { name: "Viền kính ảnh vòm", z: 20, ...A() }),
       im("e-photo", "s-thanks", "photo.foot", 118, 0, 288, 390, { mask: "arch" }, { name: "Ảnh vòm", z: 21, ...B() }),
       tx("e-k", "s-thanks", 0, 75, 112, 40, "CẢM ƠN", { font: PF, size: 19, weight: 700, color: INK2 }, { z: 101, ...A() }),
-      tx("e-sub", "s-thanks", 8, 132, 108, 50, "VÌ ĐÃ LÀ 1 PHẦN<br>TRONG NGÀY ĐẶC<br>BIỆT CỦA CHÚNG TÔI", { font: SP, size: 8.9, color: INK2, letterSpacing: .04, align: "left", lineHeight: 1.35 }, { z: 102, ...B() }),
+      tx("e-sub", "s-thanks", 12, 132, 100, 74, "VÌ ĐÃ LÀ<br>MỘT PHẦN CỦA<br>NGÀY ĐẶC BIỆT", { font: SP, size: 10.5, color: INK2, letterSpacing: .04, align: "left", lineHeight: 1.35 }, { z: 102, ...B() }),
       dc("e-or", "s-thanks", "lib:flowers/pink-orchid-spray", -70, 300, 170, 220, { name: "Lan hồng trái (mờ)", z: 40, flipY: true }, { blur: 1.5 }),
       gl("e-band", "s-thanks", -10, 360, 395, 250, { path: "wave-top", fill: "linear-gradient(170deg,rgba(255,255,255,.8),rgba(253,246,242,.7) 30%,rgba(248,238,232,.66))", blur: 10, strokeWidth: 1.2 }, { name: "Dải kính kết", z: 30, ...A() }),
       dc("e-satin", "s-thanks", "lib:decorations/satin-wave-band", -40, 520, 460, 120, { name: "Lụa ngà đáy", z: 31, opacity: .8 }),

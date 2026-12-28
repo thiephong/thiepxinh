@@ -25,7 +25,7 @@ img[src*="/ren/band"],img[src*="/ren/bow"],img[src*="/ren/corner"],img[src*="/re
     cover: { bg: { image: S("bg"), size: "cover", position: "center", color: "#f0cdca" }, h: 932 },
     sections: [
       { id: "s-hero", name: "Bìa", type: "free", h: 1230 }, { id: "s-family", name: "Hai gia đình", type: "free", h: 560, bg: IV }, { id: "s-time", name: "Thời gian + lịch", type: "free", h: 830 }, { id: "s-photos", name: "Chuyện bằng ảnh", type: "free", h: 800, bg: IV },
-      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [70, 50] }, { id: "s-venue", name: "Địa điểm + lịch trình", type: "free", h: 1030, bg: IV }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 600 }, { id: "s-gift", name: "Phong bì mừng", type: "free", h: 620, bg: IV }, { id: "s-end", name: "Cảm ơn", type: "free", h: 930 }
+      { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [70, 50] }, { id: "s-venue", name: "Địa điểm + lịch trình", type: "free", h: 1030, bg: IV }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 600 }, { id: "s-gift", name: "Phong bì mừng", type: "free", h: 548, bg: IV }, { id: "s-end", name: "Cảm ơn", type: "free", h: 930 }
     ],
     layers: [
       /* ===== màn mở: thiệp cổng hai cánh ===== */
@@ -63,7 +63,7 @@ img[src*="/ren/band"],img[src*="/ren/bow"],img[src*="/ren/corner"],img[src*="/re
       lace("r-l", "s-rsvp", -8), dc("r-c", "s-rsvp", S("card"), 24, 96, 382, 470, { name: "Thẻ ren", z: 2, ...A("fade-up", 0, 1.2) }, { fit: "fill" }), tx("r-t", "s-rsvp", 60, 178, 310, 62, "Chờ bạn nhé", { fitText: true, font: AB, size: 46, color: ROSE }, { z: 4, ...A("write", .2, 1.6) }), tx("r-b", "s-rsvp", 86, 246, 258, 84, "Nhắn chúng mình một tiếng để bữa tiệc hôm ấy vừa vặn và ấm cúng.", Object.assign({}, body, { size: 18, lineHeight: 1.35 }), { z: 4, ...A("fade", .2) }), wd("r-1", "s-rsvp", 98, 348, 234, 50, Object.assign({ kind: "button", action: "rsvp", label: "Xác nhận tham dự" }, btn), { z: 5 }), wd("r-2", "s-rsvp", 98, 412, 234, 46, Object.assign({ kind: "button", action: "wishM", label: "Gửi lời chúc" }, btn, { color: ROSE, bg: "transparent", border: "1px solid #cf9c9a" }), { z: 5 }),
 
       /* ===== phong bì mừng ===== */
-      lace("g-l", "s-gift", -8), ...H2("s-gift", 106, "Phong bì mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 60, 190, 310, 330, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 536, 310, 56, "Bạn tới là vui rồi.<br>Phần còn lại, tuỳ tấm lòng.", Object.assign({}, body, { size: 17.5, lineHeight: 1.35 }), { z: 4 }),
+      lace("g-l", "s-gift", -8), ...H2("s-gift", 106, "Phong bì mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 60, 190, 310, 330, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 196, 310, 56, "Bạn tới là vui rồi.<br>Phần còn lại, tuỳ tấm lòng.", Object.assign({}, body, { size: 17.5, lineHeight: 1.35 }), { z: 4 }),
 
       /* ===== cảm ơn ===== */
       im("e-p", "s-end", "photo.foot", 0, 64, 430, 546, { crop: { fx: 50, fy: 30 } }, { z: 2, ...A("settle", 0, 1.8) }), lace("e-l", "s-end", -8), lace("e-l2", "s-end", 572), dc("e-b", "s-end", S("bow"), 130, 590, 170, 170, { name: "Nơ voan", z: 7, ...A("zoom-in", .3, 1.2) }),

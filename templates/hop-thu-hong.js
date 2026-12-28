@@ -28,7 +28,7 @@
     sections: [
       { id: "s-hero", name: "Bàn vật dụng", type: "free", h: 1280 }, { id: "s-note", name: "Lời mời", type: "free", h: 520 }, { id: "s-family", name: "Hai gia đình", type: "free", h: 430 },
       { id: "s-time", name: "Thời gian + lịch", type: "free", h: 800 }, { id: "s-story", name: "Chuyện chúng mình", type: "free", h: 640 }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [0, 40] },
-      { id: "s-plan", name: "Lịch trình", type: "free", h: 540 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 560 }, { id: "s-gift", name: "Mừng cưới", type: "free", h: 540 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 800 }
+      { id: "s-plan", name: "Lịch trình", type: "free", h: 540 }, { id: "s-rsvp", name: "Xác nhận", type: "free", h: 560 }, { id: "s-gift", name: "Mừng cưới", type: "free", h: 478 }, { id: "s-end", name: "Cảm ơn", type: "free", h: 800 }
     ],
     layers: [
       /* ===== phong bì nằm giữa trang → mở → thẻ trồi lên → cả bộ trượt về đầu trang ===== */
@@ -78,7 +78,7 @@
       wd("r-1", "s-rsvp", 90, 268, 250, 50, Object.assign({ kind: "button", action: "rsvp", label: "Xác nhận tham dự" }, btn, { bg: WINE }), { z: 5 }), wd("r-2", "s-rsvp", 90, 332, 250, 46, Object.assign({ kind: "button", action: "wishM", label: "Viết lời chúc" }, btn, { color: WINE, bg: "transparent", border: "1px solid #c99aa0" }), { z: 5 }), dc("r-c", "s-rsvp", S("cluster"), 270, 380, 180, 180, { name: "Hoa góc", z: 5, flipX: true, ...A("zoom-in", .3) }),
 
       /* ===== mừng cưới ===== */
-      ...H2("g-t", "s-gift", 10, "Phong bì mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 70, 104, 290, 350, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 464, 310, 48, "Bạn đến là món quà rồi. Phần còn lại, tuỳ tấm lòng.", Object.assign({}, body, { size: 16.5, lineHeight: 1.35 }), { z: 4 }),
+      ...H2("g-t", "s-gift", 10, "Phong bì mừng", "Chạm để mở"), Object.assign(wd("g-b", "s-gift", 70, 104, 290, 350, { kind: "giftbox", closed: S("env-closed"), open: S("env-open") }, { name: "Phong bì bấm mở", z: 4 }), A("fade-up", 0, 1.1)), tx("g-h", "s-gift", 60, 100, 310, 48, "Bạn đến là món quà rồi. Phần còn lại, tuỳ tấm lòng.", Object.assign({}, body, { size: 16.5, lineHeight: 1.35 }), { z: 4 }),
 
       /* ===== cảm ơn ===== */
       im("e-p", "s-end", "photo.foot", 55, 20, 320, 460, { mask: "arch", crop: { fx: 50, fy: 40 } }, { z: 2, ...A("settle") }), dc("e-c1", "s-end", S("cluster"), -20, 340, 200, 200, { name: "Hoa trái", z: 3, ...A("zoom-in", .2) }), dc("e-c2", "s-end", S("cluster"), 250, 340, 200, 200, { name: "Hoa phải", z: 3, flipX: true, ...A("zoom-in", .3) }),

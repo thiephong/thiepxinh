@@ -41,7 +41,7 @@
 
       /* ===== lời dẫn: mảnh xà cừ + ảnh trong vòng ngọc ===== */
       strand("w-s", "s-word", 372, -10, 300), plaque("w-p", "s-word", 14, 30, 330, 230), bd("w-t", "s-word", "coverNote", 52, 68, 254, 154, Object.assign({}, body, { size: 18.5, italic: true, lineHeight: 1.4 }), { z: 4, ...A("fade", .3) }),
-      im("w-i", "s-word", "album.1", 124, 272, 268, 268, { radius: 134, crop: { fx: 50, fy: 18 } }, { z: 3, ...A("zoom-in", .1, 1.3) }), dc("w-r", "s-word", S("ring"), 100, 248, 316, 316, { name: "Vòng ngọc", z: 4, anim: { in: { type: "zoom-in", dur: 1.4, delay: .2 } } }), tx("w-q", "s-word", 8, 470, 170, 110, "Một tình yêu,<br>một đời.", { font: LX, size: 40, lineHeight: 1.05, color: ROSE, align: "left" }, { z: 6, rot: -6, ...A("write", .3, 1.8) }),
+      im("w-i", "s-word", "album.1", 124, 272, 268, 268, { radius: 134, crop: { fx: 50, fy: 18 } }, { z: 3, ...A("zoom-in", .1, 1.3) }), dc("w-r", "s-word", S("ring"), 100, 248, 316, 316, { name: "Vòng ngọc", z: 4, anim: { in: { type: "zoom-in", dur: 1.4, delay: .2 } } }), tx("w-q", "s-word", 30, 574, 370, 54, "Một tình yêu, một đời.", { font: LX, size: 40, lineHeight: 1.1, color: ROSE, align: "center", fitText: true }, { z: 6, ...A("write", .3, 1.8) }),
 
       /* ===== hai gia đình ===== */
       ...H2("f-t", "s-family", 10, "Hai gia đình"), dc("f-r", "s-family", S("ring"), 192, 206, 46, 46, { name: "Hạt nối", z: 5, anim: { in: { type: "zoom-in" }, loop: { type: "spin", dur: 14 } } }),

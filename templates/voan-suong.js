@@ -18,7 +18,7 @@
     },
     cover: { bg: { color: DAO }, h: 932 },
     sections: [
-      { id: "s-hero", name: "Dưới tấm voan", type: "free", h: 1180, bg: { color: DAO } }, { id: "s-note", name: "Lời mời", type: "free", h: 560 }, { id: "s-two", name: "Hai nhà", type: "free", h: 760, mep: "", bg: { color: DAO } }, { id: "s-time", name: "Vòng hoa ngày", type: "free", h: 1040 }, { id: "s-pics", name: "Ảnh thả", type: "free", h: 1000, bg: { color: DAO } }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [40, 60] },
+      { id: "s-hero", name: "Dưới tấm voan", type: "free", h: 1180, bg: { color: DAO } }, { id: "s-note", name: "Lời mời", type: "free", h: 560 }, { id: "s-two", name: "Hai nhà", type: "free", h: 760, mep: "", bg: { color: DAO } }, { id: "s-time", name: "Vòng hoa ngày", type: "free", h: 1090 }, { id: "s-pics", name: "Ảnh thả", type: "free", h: 1000, bg: { color: DAO } }, { id: "s-album", name: "Album", type: "flow", widgets: ["album"], pad: [40, 60] },
       { id: "s-venue", name: "Địa điểm", type: "free", h: 1130, mep: "", bg: { color: DAO } }, { id: "s-rsvp", name: "Trả lời", type: "free", h: 640 }, { id: "s-gift", name: "Quà", type: "free", h: 540, bg: { color: DAO } }, { id: "s-end", name: "Cảm ơn", type: "free", h: 990 }
     ],
     layers: [
@@ -32,7 +32,7 @@
 
       day("w-d", "s-two", -20, 1), ...H2("s-two", 120, "Nhẹ như lời thưa", "Hai gia đình"), pic("w-1", "s-two", "photo.groom", 34, 238, 160, 210, 0, GIOT, { fy: 0 }), pic("w-2", "s-two", "photo.bride", 236, 262, 160, 210, .15, GIOT, { fy: 0 }), ...fam("s-two", { groom: [20, 462, 188], bride: [222, 486, 188] }, { cap: Object.assign({}, h, { size: 21, color: DA }), name: { size: 16, weight: 700 }, addr: Object.assign({}, body, { size: 15.5, italic: true, lineHeight: 1.35 }), z: 6 }),
 
-      ...H2("s-time", 50, "Khi hoa vừa nở", "Ngày của chúng mình"), dc("t-v", "s-time", S("vong"), -42, 130, 514, 507, { name: "Vòng hoa baby", z: 3, ...A("zoom-in", 0, 1.4) }), ...ngay("s-time", 294, { x: 90, w: 250, time: Object.assign({}, h, { size: 58, color: DA }), full: { size: 15.5, weight: 700 }, lunar: Object.assign({}, body, { size: 13.5, italic: true, lineHeight: 1.3 }) }), wd("t-c", "s-time", 64, 636, 302, 300, { kind: "calendar" }, { name: "Lịch tháng", z: 6, ...A("fade", .2) }), wd("t-cd", "s-time", 46, 940, 338, 90, { kind: "countdown" }, { name: "Đếm ngược", z: 6, ...A("fade-up", .1) }),
+      ...H2("s-time", 50, "Khi hoa vừa nở", "Ngày của chúng mình"), dc("t-v", "s-time", S("vong"), -42, 130, 514, 507, { name: "Vòng hoa baby", z: 3, ...A("zoom-in", 0, 1.4) }), ...ngay("s-time", 294, { x: 90, w: 250, time: Object.assign({}, h, { size: 58, color: DA }), full: { size: 15.5, weight: 700 }, lunar: Object.assign({}, body, { size: 13.5, italic: true, lineHeight: 1.3 }) }), wd("t-c", "s-time", 64, 636, 302, 300, { kind: "calendar" }, { name: "Lịch tháng", z: 6, ...A("fade", .2) }), wd("t-cd", "s-time", 46, 956, 338, 90, { kind: "countdown" }, { name: "Đếm ngược", z: 6, ...A("fade-up", .1) }),
 
       ...H2("s-pics", 60, "Thả vào gió", "Những tấm hình bay"), pic("p-1", "s-pics", "album.0", 20, 180, 250, 330, 0, LECH), pic("p-2", "s-pics", "album.1", 252, 300, 160, 210, .15, "oval"), pic("p-3", "s-pics", "album.2", 180, 540, 230, 300, .1, "arch"), pic("p-4", "s-pics", "album.3", 24, 570, 140, 186, .25, GIOT, { fy: 6 }), tham("p-t", "s-pics", 832),
 

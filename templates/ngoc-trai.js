@@ -116,7 +116,7 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
       const pic = k => al[k] || o.demoPhotos[k + 1] || "";
       return `<section class="hero">
         <p class="ey rv">${e(d.title)}</p>
-        <h1 class="rv">${e(a.short)}<i>and</i>${e(b.short)}</h1>
+        <h1 class="rv">${e(a.short)}<i>&amp;</i>${e(b.short)}</h1>
         <p class="when rv">${p.d} . ${p.m} . ${p.y}</p>
         <div class="rv">${PEARLS}</div>
         <div class="archp rv">${img("frames", "pearl-arch", "pa", ' loading="eager"')}${H.ph(pic(0) || d.photos.cover, "Ảnh cưới")}${img("flowers", "blush-peony-pearl", "pk")}<span class="tag">Forever</span></div>

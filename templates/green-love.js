@@ -179,10 +179,8 @@ body{background:#eeeeee;font-family:var(--serif)}
       const Y = y => y + D;
       /* ===== golden hour ===== */
       E.push(box(Y(2700.3), 0, 430, 1485.2, "", "olive"));
-      E.push(box(Y(2740.3), 15, 245.1, 48.2, `<p class="t up w" style="font-size:31.82px;text-align:left">Golden hour</p>`, "", an("up")));
-      E.push(box(Y(2724.3), 225, 103.2, 62.8, `<p style="font:400 42.14px/1.5 'Great Vibes',cursive;color:#fff;text-align:center">of</p>`, "", an("up")));
-      E.push(box(Y(2740.3), 305, 124.7, 48.2, `<p class="t up w" style="font-size:31.82px;text-align:left">Love</p>`, "", an("up")));
-      E.push(box(Y(2794.7), 15, 399.9, 75.7, `<p class="t w" style="font-size:13.76px;line-height:1.8;text-align:justify">${e(d.loveText || "Our wedding story unfolds through soft moments of love — filled with warm smiles, quiet tenderness, and timeless memories that will stay in our hearts forever.")}</p>`, "", an("up")));
+      E.push(box(Y(2734.3), 15, 399.9, 60, `<p style="font:400 42px/1.35 'Great Vibes',cursive;color:#fff;text-align:left">Khoảnh khắc vàng</p>`, "", an("up")));
+      E.push(box(Y(2794.7), 15, 399.9, 75.7, `<p class="t w" style="font-size:13.76px;line-height:1.8;text-align:left">${e(d.loveText || "Chuyện của chúng mình đi qua những ngày rất đỗi dịu dàng: nụ cười ấm, vài phút lặng im bên nhau, và những kỷ niệm sẽ còn ở lại thật lâu.")}</p>`, "", an("up")));
       E.push(box(Y(2890.3), 15, 400.2, 265.2, ph(6), "ft", an("flip")));
       E.push(box(Y(3160.3), 15, 250.3, 389.6, ph(7), "", an("left")));
       E.push(box(Y(3160.3), 275, 147.9, 200, ph(8), "ft", an("up")));
@@ -202,14 +200,14 @@ body{background:#eeeeee;font-family:var(--serif)}
       const inl = d.show.rsvp && d.rsvp.mode === "inline" ? 330 + (d.rsvp.questions || []).filter(Boolean).length * 78 : 0, LC = (d.show.wishes ? 480 : 0) + inl;
       if (d.show.wishes) E.push(box(Y(4529 + inl), 28, 374, 0, `<div class="gl-wish"><h2>Lời chúc của mọi người</h2><div class="wish-list"><div class="wish-roll" id="roll"></div></div><button class="rs-b" type="button" data-open="wishM">Gửi lời chúc</button></div>`, "", an("up")));
       /* ===== đếm ngược ===== */
-      E.push(box(Y(4529 + LC), 0, 430, 72.2, `<p style="font:400 48.16px/1.5 'Monsieur La Doulaise',cursive;color:${OL};text-align:center">Countdown</p>`, "", an("zoom")));
+      E.push(box(Y(4529 + LC), 0, 430, 72.2, `<p style="font:400 42px/1.5 'Great Vibes',cursive;color:${OL};text-align:center">Đếm ngược</p>`, "", an("zoom")));
       E.push(box(Y(4609 + LC), 39.6, 350.5, 79.5, H.count()));
       /* ===== cảm ơn ===== */
-      E.push(box(Y(4721.7 + LC), 0, 430, 312.9, H.ph(d.photos.foot || pic(6), "Ảnh cưới"), "ft"));
-      E.push(box(Y(4820 + LC), 0, 430, 215, "", "grad"));
-      E.push(box(Y(4835.5 + LC), 0, 430, 54.2, `<p style="font:400 36.12px/1.5 'Monsieur La Doulaise',cursive;color:#fff;text-align:center">Thank you</p>`, "", an("up")));
-      E.push(box(Y(4894.5 + LC), 12.5, 405.1, 84.3, `<p class="t w" style="font-size:13.76px">${e(d.thanks || "")}</p>`, "", an("up")));
-      const Htot = Y(5035.3 + LC);
+      E.push(box(Y(4721.7 + LC), 0, 430, 520, H.ph(d.photos.foot || pic(6), "Ảnh cưới"), "ft"));
+      E.push(box(Y(4926.7 + LC), 0, 430, 315, "", "grad"));
+      E.push(box(Y(5092 + LC), 0, 430, 64, `<p style="font:400 46px/1.4 'Great Vibes',cursive;color:#fff;text-align:center">Cảm ơn bạn</p>`, "", an("up")));
+      E.push(box(Y(5162 + LC), 12.5, 405.1, 84.3, `<p class="t w" style="font-size:13.76px">${e(d.thanks || "")}</p>`, "", an("up")));
+      const Htot = Y(5242 + LC);
       const I = {
         wish: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`,
         gift: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1.5"/><path d="M3 12h18M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/></svg>`,

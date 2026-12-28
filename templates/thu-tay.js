@@ -134,7 +134,7 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .tix .btns{margin-top:14px}
 /* section chung */
 .track{padding-inline:20%}.slide .ph,.g-grid .gi .ph{border-radius:2px}
-.g-grid .gi:first-child{grid-column:span 2}.g-grid .gi:first-child .ph{aspect-ratio:1.4}
+.g-grid .gi:first-child{grid-column:span 2}.g-grid .gi:first-child .ph{aspect-ratio:1.4}.g-grid .gi:nth-child(even):last-child{grid-column:span 2}.g-grid .gi:nth-child(even):last-child .ph{aspect-ratio:1.4}
 .tl::before,.tl .fill{left:66px}.tl b{font-family:var(--serif);font-weight:500;color:var(--ink)}.tl .dot{border-color:var(--gold)}.tl .fill{background:var(--gold)}.tl .ic{color:var(--gold)}
 .s-book{background:var(--bg2);color:var(--ink)}.wish{background:var(--paper,#fffdf8);border-color:var(--line2)}.wish b{color:var(--ink)}
 .s-book .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}

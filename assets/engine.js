@@ -321,7 +321,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .s-book{background:var(--block);color:var(--block-ink)}
 .s-book>h2{color:var(--hl)}
 .s-book .btn.solid{background:var(--block-ink);color:var(--block);border-color:var(--block-ink)}
-.wish-list{height:300px;overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.wish-list{height:300px;overflow:hidden;margin-top:22px;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 84%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 84%,transparent)}.wish-list:not(.it){padding-top:14px}
 .wish-list.it{height:auto;-webkit-mask-image:none;mask-image:none}
 .wish-roll{display:flex;flex-direction:column;gap:10px;animation:roll var(--rollT,40s) linear infinite}
 .wish-list:hover .wish-roll{animation-play-state:paused}
@@ -462,8 +462,9 @@ body.co-camon{overflow:hidden}
 .gsi .ph{aspect-ratio:.72;border-radius:6px}
 .g-pola{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;margin-top:26px;padding:0 4px}
 .gp{margin:0;padding:8px 8px 30px;background:#fff;box-shadow:0 14px 26px -16px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}
-.gp .ph{aspect-ratio:.85}
-.gp:nth-child(3n+1){grid-column:span 2;width:78%;justify-self:center}.gp:nth-child(3n+1) .ph{aspect-ratio:1.25}
+.gp .ph{aspect-ratio:.85;height:auto}
+/* tấm cuối lẻ đôi: đặt giữa, không bỏ trống nửa bên */
+.gp:nth-child(3n+2):last-child{grid-column:span 2;width:52%;justify-self:center}.gp:nth-child(3n+1){grid-column:span 2;width:78%;justify-self:center}.gp:nth-child(3n+1) .ph{aspect-ratio:1.25}
 @keyframes pulse{50%{transform:scale(1.045)}}
 @keyframes drop{50%{transform:translateY(-4px)}}
 @keyframes roll{to{transform:translateY(-50%)}}
@@ -488,6 +489,18 @@ body.co-camon{overflow:hidden}
     const reduce = THUMB || matchMedia("(prefers-reduced-motion: reduce)").matches;
     /* thiệp thật: chờ trang ngoài báo máy chủ đã lưu rồi mới cảm ơn khách. Bản xem thử thì không gửi đi đâu */
     /* khung ảnh chung: ảnh dọc nằm trong ô thấp thì cắt phía trên không quá 3%, để không mất đầu người */
+    /* tên người, tên cha mẹ, địa chỉ hai nhà: co nhẹ cho vừa một dòng; quá dài thì xuống dòng như cũ */
+    const motDong = (els, min) => {
+      els = [...els].filter(x => x.clientWidth && !x.closest(".cv-l")); if (!els.length) return;
+      els.forEach(x => { x.style.fontSize = ""; x.style.whiteSpace = "nowrap"; x._cs = x._cs || parseFloat(getComputedStyle(x).fontSize); });
+      const k = Math.min(1, ...els.map(x => x.clientWidth / x.scrollWidth));
+      if (k < 1) els.forEach(x => { if (k < min) x.style.whiteSpace = ""; else x.style.fontSize = Math.floor(x._cs * k * 20) / 20 + "px"; });
+    };
+    const canTen = () => {
+      document.querySelectorAll(".who,.sec h3.nm").forEach(x => motDong([x], .66));
+      document.querySelectorAll("[class$=fam],[class*='fam ']").forEach(f => { motDong(f.querySelectorAll("b"), .8); motDong(f.querySelectorAll("em"), .86); });
+    };
+    canTen(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(canTen);
     const canh = m => { const b = m.parentNode; if (!m.naturalWidth || !b.clientWidth || !b.closest || !b.closest(".ph")) return; const lo = b.clientHeight / (b.clientWidth * m.naturalHeight / m.naturalWidth); m.style.objectPosition = lo < .97 && m.naturalHeight > m.naturalWidth && 14 * (1 - lo) > 3 ? "50% " + (3 / (1 - lo)).toFixed(1) + "%" : ""; };
     $$(".ph>img").forEach(m => { if (m.complete) canh(m); else m.addEventListener("load", () => canh(m), { once: true }); });
     const waits = {}; let seq = 0;

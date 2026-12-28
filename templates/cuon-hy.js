@@ -39,7 +39,6 @@
   const trien = (txt, cls = "") => `<span class="ch-trien ${cls}">${txt}</span>`;
   const head = (t, sub) => `<header class="ch-h">${sub ? `<span class="lbl" data-a="fade">${U.esc(sub)}</span>` : ""}<h2 data-a="fade-up">${U.esc(t)}</h2>${cloud("sm")}</header>`;
   const W = (k, t, sub) => c => { const h = c.sec[k](c.d, c.o); return h ? h.replace(/<h2 class="rv">[\s\S]*?<\/h2>/, head(t, sub)) : ""; };
-  const FAN = `<svg class="ch-fanline" viewBox="0 0 173.2 100" aria-hidden="true" preserveAspectRatio="none"><path d="M.9 50.5A99 99 0 0 1 172.3 50.5L110.8 86A28 28 0 0 0 62.4 86Z" fill="none" stroke="var(--gold)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="M6 53A93 93 0 0 1 167.2 53" fill="none" stroke="var(--gold)" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>`;
 
   TX.add({
     id: v.id,
@@ -95,7 +94,7 @@ body{background:${RED};font-family:var(--body)}
 .hero .tx-fret{position:absolute;color:var(--gold2);opacity:.85}
 .hero .f1{left:16px;top:16px}.hero .f2{right:16px;top:16px;transform:scaleX(-1)}.hero .f3{left:16px;bottom:16px;transform:scaleY(-1)}.hero .f4{right:16px;bottom:16px;transform:scale(-1)}
 .hero .lt{position:absolute;top:-2px;width:46px;z-index:2}.hero .lt.l{left:7%}.hero .lt.r{right:7%;width:40px;top:-14px}
-.hero .bgxi{position:absolute;left:50%;top:150px;width:96%;transform:translateX(-50%);color:var(--gold2);opacity:.08;pointer-events:none}
+.hero .bgxi{position:absolute;left:50%;top:150px;width:96%;transform:translateX(-50%);color:var(--gold2);opacity:.08;pointer-events:none;display:none}
 .hero .lbl{color:var(--gold2);position:relative}
 .ch-moon{position:relative;width:80%;aspect-ratio:742/760;margin:26px auto 0}
 .ch-moon .ph{position:absolute;inset:11.5%;width:auto;height:auto;border-radius:50%}
@@ -125,13 +124,12 @@ body{background:${RED};font-family:var(--body)}
 .ch-role{margin-top:4px;font:400 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft)}
 .ch-mid{width:64px;margin:18px auto 0;color:var(--gold)}
 /* cô dâu chú rể: khung quạt */
-.ch-fans{display:grid;gap:30px}
-.ch-fan{position:relative;width:100%;aspect-ratio:1.732}
-.ch-fan .ph{position:absolute;inset:0;border-radius:0;-webkit-mask:conic-gradient(from -60deg at 50% 100%,#000 120deg,transparent 0);mask:conic-gradient(from -60deg at 50% 100%,#000 120deg,transparent 0)}
-.ch-fan .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,var(--bg) 28%,transparent 28.3%)}
-.ch-fan .ph img{object-position:50% 17%}
-.ch-fan .ch-fanline{position:absolute;inset:0;width:100%;height:100%}
-.ch-fan figcaption{position:absolute;left:0;right:0;bottom:-2px}
+.ch-fans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:12px}
+/* cổng tròn viền vàng đôi: ảnh chân dung nào cũng thấy trọn đầu và vai */
+.ch-fan{position:relative;margin:0}
+.ch-fan .ph{aspect-ratio:1;height:auto;border-radius:50%;box-shadow:0 0 0 1.5px var(--gold),0 0 0 6px var(--bg),0 0 0 7px var(--gold),0 16px 24px -12px rgba(90,20,10,.4)}
+.ch-fan .ph img{object-position:50% 0!important}
+.ch-fan figcaption{margin-top:20px}
 .ch-fan figcaption small{display:block;font:400 10.5px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
 .ch-fan figcaption b{display:block;font:500 19px/1.2 var(--serif);color:var(--accent)}
 /* chuyện tình */
@@ -185,7 +183,7 @@ body{background:${RED};font-family:var(--body)}
 .foot .ph{border-radius:50%}
 .ltim{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(20,0,0,.4))}
 .s-note .drape{display:block;width:86%;max-width:340px;margin:18px auto 0}
-.ch-fans{position:relative}.ch-fans .fsp{position:absolute;z-index:3;width:120px;right:-26px;top:-40px;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(60,20,10,.25))}
+.ch-fans{position:relative}.ch-fans .fsp{position:absolute;z-index:3;width:78px;right:-28px;top:-44px;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(60,20,10,.25))}
 .ch-pl article .psp{position:absolute;z-index:2;width:96px;right:-14px;top:-14px;pointer-events:none}
 .tl .ic{width:44px;height:44px;margin:-8px 8px -8px 0}.tl .ic img{width:44px;height:44px;object-fit:contain}
 .box{width:170px;height:186px;background:url('${L("decorations", "red-gift")}') center 4px/contain no-repeat}.box .base,.box .lid,.box .rib,.box .bow{display:none}.box .shadow{left:32px;right:32px}
@@ -239,7 +237,7 @@ body{background:${RED};font-family:var(--body)}
       },
       couple: ({ e, H, d, o }) => {
         const [a, b] = H.names(d), src = p => (p === d.groom ? d.photos.groom : d.photos.bride) || "";
-        const f = (p, i) => `<figure class="ch-fan" data-a="${i ? "slide-r" : "slide-l"}">${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}${FAN}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.full)}</b></figcaption></figure>`;
+        const f = (p, i) => `<figure class="ch-fan" data-a="${i ? "slide-r" : "slide-l"}">${H.ph(src(p) || o.demoPhotos[9 + i] || "", p.short)}<figcaption><small>${p === d.groom ? "Chú rể" : "Cô dâu"}</small><b>${e(p.full)}</b></figcaption></figure>`;
         return `<section class="sec">${head("Tân lang · Tân nương")}<div class="ch-fans">${img("flowers", M.sp, "fsp")}${f(a, 0)}${f(b, 1)}</div></section>`;
       },
       story: ({ e, d }) => `<section class="sec">${head("Duyên lành")}<ol class="ch-st">${d.story.filter(s => s.title || s.text).map((s, i) => `<li data-a="fade-up" data-d="${i * 80}"><span class="y">${e(s.when)}</span><b>${e(s.title)}</b>${s.text ? `<p>${e(s.text)}</p>` : ""}</li>`).join("")}</ol></section>`,

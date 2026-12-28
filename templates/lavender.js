@@ -23,7 +23,7 @@
     page: {
       fonts: "family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&family=Tangerine&family=Allura&family=Hurricane&family=Libre+Bodoni&family=Be+Vietnam+Pro:wght@400;500;600;700",
       bg: { image: "lib:backgrounds/lavender-mist", size: "100% 100%", position: "center", color: "#eadcea" },
-      theme: { outer: `#e6d6e8 url('${LIB("backgrounds", "lavender-mist")}') center/cover fixed`, bg: "#eee2ee", bg2: "#f4ecf4", ink: INK, soft: "#8a6f93", accent: INK, "accent-ink": "#fff", hl: "#f3e9f3", gold: "#b08fbf", petals: "#c9a9e0,#e3cdf0", confetti: "#a98bdc,#c9a9e0,#f3a6c4,#e9def2", line: "#dccbe0", block: "rgba(248,244,236,.3)", "block-ink": INK },
+      theme: { outer: `#e6d6e8 url('${LIB("backgrounds", "lavender-mist")}') center/cover fixed`, bg: "#eee2ee", bg2: "#f4ecf4", ink: INK, soft: "#8a6f93", accent: INK, "accent-ink": "#fff", hl: "#f3e9f3", gold: "#b08fbf", petals: "#c9a9e0,#e3cdf0", confetti: "#a98bdc,#c9a9e0,#f3a6c4,#e9def2", line: "#dccbe0", sans: SANS, serif: LB, block: "rgba(248,244,236,.3)", "block-ink": INK },
       opening: { type: "fade" },
       gallery: "stack",
       giftEnv: { inner: "lib:decorations/lav-env-inner", flap: "lib:decorations/lav-env-flap", front: "lib:decorations/lav-env-front", seal: "lib:decorations/lav-env-seal", tips: "lib:flowers/lavender-tips" },
