@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<title>Thiệp Xinh – Thiệp cưới online, mời đúng tên từng khách</title>
+<title>Thiệp Xinh – Thiệp cưới online, mỗi khách một lời mời riêng</title>
 <meta name="description" content="Tạo thiệp cưới online có ảnh, nhạc, bản đồ, xác nhận tham dự và sổ lưu bút. Dùng thử miễn phí, ưng mới thanh toán.">
 <link rel="canonical" href="https://thiephong.github.io/thiepxinh/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Thiệp cưới online, mời đúng tên từng khách"><meta property="og:description" content="Chọn mẫu, thêm ảnh, gửi mỗi khách một đường link có tên riêng. Dùng thử miễn phí."><meta property="og:url" content="https://thiephong.github.io/thiepxinh/"><meta property="og:image" content="https://thiephong.github.io/thiepxinh/assets/og/trang-chu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Thiệp Xinh"><meta property="og:locale" content="vi_VN"><meta property="og:title" content="Một đám cưới. Hàng trăm lời mời riêng."><meta property="og:description" content="Chọn mẫu, thêm ảnh, gửi mỗi khách một đường link có tên riêng. Dùng thử miễn phí."><meta property="og:url" content="https://thiephong.github.io/thiepxinh/"><meta property="og:image" content="https://thiephong.github.io/thiepxinh/assets/og/trang-chu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@400;500;600&family=Ephesis&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/app.css?v=m9">
+<link rel="stylesheet" href="assets/app.css?v=n1">
 <style>
 /* Trang chủ: bộ đồ giấy cưới. Điểm nhấn duy nhất là phong bì ở đầu trang, phần còn lại giữ yên */
 .top .wrap,.wrap{max-width:1200px}
@@ -19,10 +19,30 @@
 .lead{font-size:clamp(16px,1.4vw,18.5px);line-height:1.65;color:var(--soft);max-width:52ch;margin-top:var(--s2)}
 
 /* ĐẦU TRANG */
-.hero{padding:clamp(28px,5vw,72px) 0 var(--s6);overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,80px);align-items:center}
-.hero h1{font:400 var(--t1)/1.07 var(--display);letter-spacing:-.022em;text-wrap:balance}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s3)}
+.hero{overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);align-items:stretch;min-height:min(calc(100vh - 67px),800px)}
+.hero .loi{align-self:center;padding:var(--s5) clamp(24px,4vw,64px) var(--s5) 0}
+.hero h1{font:400 clamp(40px,5.300vw,72px)/1.08 var(--display);letter-spacing:-.022em;text-wrap:balance}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s4)}
+/* cảnh chụp: điện thoại nằm trên lụa, ảnh tràn hết mép phải màn hình */
+.canh{position:relative;display:grid;place-items:center;padding:clamp(28px,4vh,48px) 0}
+.canh::before{content:"";position:absolute;inset:0 calc(50% - 50vw) 0 0;right:calc((100vw - min(100vw,1200px))/-2 - 18px);background:url("assets/lib/img/backgrounds/ivory-satin.webp") 50% 30%/cover}
+.canh .hoa{position:absolute;height:auto;pointer-events:none;filter:drop-shadow(6px 14px 12px rgba(70,56,36,.28))}
+.canh .h1a{width:min(46%,290px);right:-3%;top:3%;transform:rotate(24deg);z-index:0}
+.canh .h2a{width:min(54%,350px);left:-1%;bottom:4%;z-index:1}
+.canh .dt{z-index:2;--w:min(326px,calc((min(100vh,867px) - 150px)*.49));filter:drop-shadow(0 26px 30px rgba(60,48,28,.34))}
+
+/* ĐIỆN THOẠI: khung máy dùng chung với trình sửa, mọi số đo theo bề rộng --w */
+.dt{--w:300px;position:relative;width:var(--w);aspect-ratio:430/876;container-type:inline-size}
+.dt .vo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.dt .man{position:absolute;left:4.65%;top:1.83%;width:90.7%;height:96.35%;border-radius:12.8%/5.92%;overflow:hidden;background:var(--nen);transition:background .4s}
+.dt .gio{position:absolute;left:0;right:0;top:0;height:5.92%;display:flex;align-items:center;justify-content:space-between;padding:1% 7.500% 0 9.500%;font:600 3.7cqw/1 var(--sans);color:#1b1c17}
+.dt .gio svg{height:3cqw;width:auto}
+.dt .mini{position:absolute;left:0;right:0;top:5.92%;bottom:0;background:var(--nen)}
+.dt .cham{position:absolute;inset:0;z-index:3;border:0;background:none;border-radius:inherit}
+.dt.mo .cham{display:none}.dt .mini iframe.that{pointer-events:auto;z-index:2}
+.dt .lop img{opacity:0;transition:opacity .45s}.dt .lop img.on{opacity:1}
+
 /* phong bì: ảnh giấy thật tách hai lớp, thiệp nằm giữa. Mọi số đo tính theo bề rộng phong bì (--w) */
 .envl{--w:min(100%,430px);position:relative;width:var(--w);margin:0 auto}
 .envl .khung{position:relative;padding-bottom:127%}
@@ -37,16 +57,20 @@
 .envl.mo .front{transform:translateY(40%);opacity:0}.envl.mo .to,.envl.mo .back,.envl.mo .khung::after{opacity:0}
 .envl.mo .card{transform:translateY(14.5%) scale(1.34)}
 .envl .mini iframe.that{pointer-events:auto;z-index:2;background:#fff}
+/* THIỆP MANG TÊN KHÁCH */
+.rieng{background:var(--rose-soft)}
+.rieng .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
 .ten{margin-top:var(--s4);max-width:470px}
 .ten label{display:block;font-weight:600;font-size:15.500px;margin-bottom:8px}
 .ten>div{display:flex;gap:8px}
 .ten input{flex:1;height:54px;padding:0 16px;border:1px solid var(--champagne);border-radius:var(--r1);background:var(--paper);font:16.500px var(--sans);color:var(--ink)}
 .ten .btn{flex:none}
 @media(max-width:860px){
-.hero .wrap{grid-template-columns:1fr;gap:var(--s4)}
-.hero h1{max-width:13ch}
-.hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0}.hero .wrap>div:first-child{display:contents}.envl{order:2;margin-top:var(--s3)}.hero .acts{order:3}.ten{margin-top:var(--s3);max-width:none}.hero .acts .btn{width:100%}
-.envl{--w:min(92%,350px)}
+.hero .wrap{display:block;min-height:0}
+.hero .loi{padding:28px 0 26px}.hero h1{max-width:12ch}.hero .acts{margin-top:var(--s3);gap:10px}.hero .acts .btn{flex:1 1 auto;padding:0 12px;font-size:16px}
+.canh{padding:34px 0 40px;margin:0 -18px}.canh::before{inset:0}.canh .dt{--w:min(66vw,276px)}
+.canh .h1a{width:38%;right:-7%;top:5%}.canh .h2a{width:52%;left:-9%;bottom:3%}
+.rieng .wrap{grid-template-columns:1fr}.ten{max-width:none}.envl{--w:min(92%,350px)}
 }
 
 /* MẪU THIỆP */
@@ -70,13 +94,23 @@
 
 /* TÍNH NĂNG: ảnh lớn một bên, danh sách một bên */
 .lo{background:var(--beige)}
-.lo .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start}
-.lo figure{margin:0;position:sticky;top:96px}
-.lo figure img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+.lo .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:clamp(28px,6vw,96px)}
+.lo .wrap{align-items:center}
+.lo .sk{display:grid;place-items:center}.lo .dt{--w:min(300px,72vw);filter:drop-shadow(0 18px 22px rgba(60,48,28,.26))}
 .ds{list-style:none;margin:var(--s4) 0 0;padding:0}
-.ds li{padding:18px 0;border-top:1px solid #d6c8a9}
-.ds h3{font:500 var(--t3)/1.3 var(--display)}
-@media(max-width:860px){.lo .wrap{grid-template-columns:1fr}.lo figure{position:static}.lo figure img{aspect-ratio:5/4;object-position:50% 20%}}
+.ds li{border-top:1px solid #d6c8a9}.ds li:last-child{border-bottom:1px solid #d6c8a9}
+.ds button{display:block;width:100%;min-height:58px;padding:12px 0;border:0;background:none;text-align:left;color:#6a6448;font:500 var(--t3)/1.3 var(--display);transition:color .25s,padding .25s}
+.ds button[aria-pressed=true]{color:var(--brand);padding-left:18px;box-shadow:inset 2px 0 var(--brand)}
+@media(hover:hover){.ds button:hover{color:var(--brand)}}
+@media(max-width:860px){.lo .wrap{grid-template-columns:1fr;gap:var(--s4)}.lo .sk{order:2}.ds{display:grid;grid-template-columns:1fr 1fr;margin-top:var(--s3)}.ds li,.ds li:last-child{border:0;border-top:1px solid #d6c8a9}.ds button{font-size:17px;min-height:52px;padding:8px 8px 8px 0}.ds button[aria-pressed=true]{padding-left:10px}}
+
+/* SỔ KHÁCH + GIÁ */
+.sokh .dd{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end;justify-content:space-between}
+.ss{display:block;margin-top:var(--s4);border:1px solid var(--line);overflow:hidden;background:var(--bg)}.ss img{display:block;width:100%;height:auto}
+@media(max-width:760px){.ss{max-width:330px;margin-left:auto;margin-right:auto}}
+.gb .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+.gb .wrap::before,.gb .wrap::after{content:"";flex:0 0 100%;height:1px;background:var(--champagne)}
+.gb p{font:400 clamp(24px,2.800vw,34px)/1.25 var(--display);margin:8px 0}
 
 /* BA BƯỚC */
 .buoc{list-style:none;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin:var(--s4) 0 0;padding:0}
@@ -151,22 +185,18 @@
 <p class="tbao" id="tbao" hidden></p>
   <section class="hero">
     <div class="wrap">
-      <div>
-        <h1 data-nd="dau.h" data-ten="Tiêu đề lớn đầu trang" data-dai="80">Thiệp cưới online, mời đúng tên từng người</h1>
-        <p data-nd="dau.p" data-ten="Đoạn giới thiệu đầu trang" data-dai="260" class="lead">Chọn mẫu, thêm ảnh, gửi link qua Zalo.</p>
-        <form class="ten" id="tenF" onsubmit="return false">
-          <label for="tenI">Thử tên một người khách</label>
-          <div><input id="tenI" maxlength="40" placeholder="Cô Lan, chú Hùng" autocomplete="off" enterkeyhint="go"><button class="btn lg primary" type="submit" id="tenB">Mở thiệp</button></div>
-        </form>
-        <div class="acts"><a class="btn lg" href="#tatca">Xem các mẫu thiệp</a></div>
+      <div class="loi">
+        <h1 data-nd="dau.h" data-ten="Tiêu đề lớn đầu trang" data-dai="80">Một đám cưới. Hàng trăm lời mời riêng.</h1>
+        <p data-nd="dau.p" data-ten="Đoạn giới thiệu đầu trang" data-dai="260" class="lead">Mỗi vị khách nhận một tấm thiệp mang tên mình. Đẹp, tinh tế và đầy đủ mọi thông tin cho ngày vui của hai bạn.</p>
+        <div class="acts"><a class="btn lg primary" href="editor.html">Tạo thiệp ngay</a><a class="btn lg" href="#tatca">Khám phá mẫu thiệp</a></div>
       </div>
-      <div class="envl hero-card" id="envl">
-        <div class="khung">
-          <img class="back" src="assets/img-trang-chu/pb-sau.webp" width="760" height="854" alt="">
-          <div class="card"><div class="mini"></div></div>
-          <img class="front" src="assets/img-trang-chu/pb-truoc.webp" width="760" height="854" alt="">
-          <p class="to" id="to">Cô Lan, chú Hùng</p>
+      <div class="canh hero-card">
+        <img class="hoa h1a" src="assets/lib/img/flowers/tulip-olive-bouquet.webp" width="700" height="820" alt="">
+        <div class="dt" id="dtDau" style="--nen:#e6dad6">
+          <div class="man"><div class="gio" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 74 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.500" width="3" height="7.500" rx="1"/><rect x="10" y="2.800" width="3" height="10.200" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M33 2.600c2.600 0 5 1 6.800 2.700l1.300-1.400A11.800 11.800 0 0 0 33 .7a11.800 11.800 0 0 0-8.100 3.200l1.300 1.400A9.900 9.900 0 0 1 33 2.600zm0 3.900c1.500 0 2.900.6 4 1.600l1.300-1.400A7.800 7.800 0 0 0 33 4.600a7.800 7.800 0 0 0-5.300 2.100L29 8.100a5.900 5.900 0 0 1 4-1.600zm2.700 3A3.900 3.900 0 0 0 33 8.500a3.900 3.900 0 0 0-2.700 1L33 12.400z"/><rect x="47.500" y=".6" width="22" height="11.800" rx="3.500" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="49.300" y="2.400" width="16" height="8.200" rx="2"/><path d="M71 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><div class="mini" data-tid="ngoc-trai"><img src="assets/img-trang-chu/dau.webp" width="640" height="1303" alt="Thiệp cưới mẫu Ngọc Trai trên điện thoại" fetchpriority="high"></div><button type="button" class="cham" id="chamDau" aria-label="Mở thử thiệp mẫu Ngọc Trai"></button></div>
+          <img class="vo" src="assets/img-trang-chu/khung-may.svg" width="430" height="876" alt="">
         </div>
+        <img class="hoa h2a" src="assets/lib/img/flowers/blush-peony-pearl.webp" width="520" height="466" alt="">
       </div>
     </div>
   </section>
@@ -194,16 +224,21 @@
 
   <section class="sec lo">
     <div class="wrap">
-      <figure><img data-nd="link.anh" data-ten="Ảnh phần tính năng" data-dai="0" src="assets/demo/vo-3.webp" width="860" height="1290" loading="lazy" decoding="async" alt="Cô dâu chú rể ngồi bên bàn tiệc ngoài vườn"></figure>
+      <div class="sk">
+        <div class="dt" id="dtTn" style="--nen:#f6ebdf">
+          <div class="man"><div class="gio" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 74 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.500" width="3" height="7.500" rx="1"/><rect x="10" y="2.800" width="3" height="10.200" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M33 2.600c2.600 0 5 1 6.800 2.700l1.300-1.400A11.800 11.800 0 0 0 33 .7a11.800 11.800 0 0 0-8.100 3.200l1.300 1.400A9.900 9.900 0 0 1 33 2.600zm0 3.900c1.500 0 2.900.6 4 1.600l1.300-1.400A7.800 7.800 0 0 0 33 4.600a7.800 7.800 0 0 0-5.300 2.100L29 8.100a5.900 5.900 0 0 1 4-1.600zm2.700 3A3.900 3.900 0 0 0 33 8.500a3.900 3.900 0 0 0-2.700 1L33 12.400z"/><rect x="47.500" y=".6" width="22" height="11.800" rx="3.500" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="49.300" y="2.400" width="16" height="8.200" rx="2"/><path d="M71 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2z" opacity=".5"/></svg></div><div class="mini lop"><img src="assets/img-trang-chu/tn1.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Ảnh cưới và nhạc" class=on data-nen="#f6ebdf"><img src="assets/img-trang-chu/tn2.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Giờ giấc và đường đi" data-nen="#d8cfac"><img src="assets/img-trang-chu/tn3.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Xác nhận tham dự" data-nen="#6d6a64"><img src="assets/img-trang-chu/tn4.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Lời chúc" data-nen="#f8ead1"><img src="assets/img-trang-chu/tn5.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Hộp mừng cưới" data-nen="#f3e2e2"><img src="assets/img-trang-chu/tn6.webp" width="640" height="1303" loading="lazy" decoding="async" alt="Sửa sau khi đã gửi" data-nen="#fffefa"></div></div>
+          <img class="vo" src="assets/img-trang-chu/khung-may.svg" width="430" height="876" alt="">
+        </div>
+      </div>
       <div>
         <h2 data-nd="link.h" data-ten="Tiêu đề phần tính năng" data-dai="80" class="h2">Mọi thứ khách cần, nằm trong một đường link</h2>
-        <ul class="ds">
-          <li><h3 data-nd="tn1.h" data-ten="Tính năng 1: tên" data-dai="50">Ảnh cưới và nhạc</h3></li>
-          <li><h3 data-nd="tn2.h" data-ten="Tính năng 2: tên" data-dai="50">Giờ giấc và đường đi</h3></li>
-          <li><h3 data-nd="tn3.h" data-ten="Tính năng 3: tên" data-dai="50">Xác nhận tham dự</h3></li>
-          <li><h3 data-nd="tn4.h" data-ten="Tính năng 4: tên" data-dai="50">Lời chúc</h3></li>
-          <li><h3 data-nd="tn5.h" data-ten="Tính năng 5: tên" data-dai="50">Hộp mừng cưới</h3></li>
-          <li><h3 data-nd="tn6.h" data-ten="Tính năng 6: tên" data-dai="50">Sửa sau khi đã gửi</h3></li>
+        <ul class="ds" id="tnang">
+          <li><button type="button" aria-pressed="true"><span data-nd="tn1.h" data-ten="Tính năng 1: tên" data-dai="50">Ảnh cưới và nhạc</span></button></li>
+          <li><button type="button" aria-pressed="false"><span data-nd="tn2.h" data-ten="Tính năng 2: tên" data-dai="50">Giờ giấc và đường đi</span></button></li>
+          <li><button type="button" aria-pressed="false"><span data-nd="tn3.h" data-ten="Tính năng 3: tên" data-dai="50">Xác nhận tham dự</span></button></li>
+          <li><button type="button" aria-pressed="false"><span data-nd="tn4.h" data-ten="Tính năng 4: tên" data-dai="50">Lời chúc</span></button></li>
+          <li><button type="button" aria-pressed="false"><span data-nd="tn5.h" data-ten="Tính năng 5: tên" data-dai="50">Hộp mừng cưới</span></button></li>
+          <li><button type="button" aria-pressed="false"><span data-nd="tn6.h" data-ten="Tính năng 6: tên" data-dai="50">Sửa sau khi đã gửi</span></button></li>
         </ul>
       </div>
     </div>
@@ -220,12 +255,43 @@
     </div>
   </section>
 
-  <section class="sec hoi" id="hoidap" style="padding-top:0">
+  <section class="sec rieng">
+    <div class="wrap">
+      <div>
+        <h2 data-nd="rieng.h" data-ten="Tiêu đề phần thiệp mang tên khách" data-dai="70" class="h2">Phong bì nào cũng có tên người nhận</h2>
+        <form class="ten" id="tenF" onsubmit="return false">
+          <label for="tenI">Thử tên một người khách</label>
+          <div><input id="tenI" maxlength="40" placeholder="Cô Lan, chú Hùng" autocomplete="off" enterkeyhint="go"><button class="btn lg primary" type="submit" id="tenB">Mở thiệp</button></div>
+        </form>
+      </div>
+      <div class="envl hero-card" id="envl">
+        <div class="khung">
+          <img class="back" src="assets/img-trang-chu/pb-sau.webp" width="760" height="854" alt="">
+          <div class="card"><div class="mini"></div></div>
+          <img class="front" src="assets/img-trang-chu/pb-truoc.webp" width="760" height="854" alt="">
+          <p class="to" id="to">Cô Lan, chú Hùng</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sokh">
+    <div class="wrap">
+      <div class="dd"><h2 data-nd="so.h" data-ten="Tiêu đề phần sổ khách" data-dai="70" class="h2">Biết trước ai sẽ đến</h2><a class="btn lg" href="my.html">Mở sổ khách của tôi</a></div>
+      <a class="ss" href="my.html" aria-label="Mở sổ khách của tôi"><picture><source media="(max-width:760px)" srcset="assets/img-trang-chu/so-dien-thoai.webp" width="640" height="1303"><img src="assets/img-trang-chu/so-may-tinh.webp" width="1500" height="966" loading="lazy" decoding="async" alt="Sổ khách mời với dữ liệu ví dụ: 7 khách, 5 người đã xem, 11 người sẽ đến"></picture></a>
+    </div>
+  </section>
+
+  <section class="gb">
+    <div class="wrap"><p data-nd="gb.h" data-ten="Câu dẫn sang bảng giá" data-dai="90">Trả một lần cho một tấm thiệp.</p><a class="btn lg" href="bang-gia.html">Xem bảng giá</a></div>
+  </section>
+
+  <section class="sec hoi" id="hoidap">
     <div class="wrap"><h2 data-nd="hoi.h" data-ten="Tiêu đề phần hỏi đáp" data-dai="60" class="h2">Câu hỏi thường gặp</h2><div class="faq" id="faq"></div></div>
   </section>
 
   <section class="cuoi">
-    <div><h2 data-nd="cuoi.h" data-ten="Tiêu đề cuối trang" data-dai="70" class="h2">Bắt đầu bằng tên của hai bạn</h2><a class="btn lg light" href="#tatca">Chọn mẫu thiệp</a></div>
+    <div><h2 data-nd="cuoi.h" data-ten="Tiêu đề cuối trang" data-dai="70" class="h2">Bắt đầu bằng tên của hai bạn</h2><a class="btn lg light" href="editor.html">Tạo thiệp ngay</a></div>
     <img data-nd="cuoi.anh" data-ten="Ảnh cuối trang" data-dai="0" src="assets/demo/vo-1.webp" width="860" height="1290" loading="lazy" decoding="async" alt="Cô dâu chú rể trong vườn ô liu">
   </section>
 </main>
@@ -267,7 +333,27 @@
   $("zalo").href = "https://zalo.me/" + APP.ZALO;
   $("copy").textContent = `© ${new Date().getFullYear()} ${APP.BRAND}`;
 
-  /* phong bì đầu trang: gõ tên khách, bấm mở là thiệp thật chạy ngay trong khung */
+  /* điện thoại đầu trang: chạm vào là thiệp thật mở ra trong máy, cuộn và bấm được. Ra khỏi màn hình thì cất đi cho nhẹ máy */
+  {
+    const dt = $("dtDau"), m = dt.querySelector(".mini"), TID = "ngoc-trai";
+    const cat = () => { const f = m.querySelector(".that"); if (!f) return; f.remove(); dt.classList.remove("mo"); m.dataset.tid = TID; };
+    $("chamDau").onclick = async () => {
+      if (dt.classList.contains("mo")) return; dt.classList.add("mo"); delete m.dataset.tid; m.classList.add("wait");
+      try { await TX.load(TID); } catch (er) { m.classList.remove("wait"); dt.classList.remove("mo"); m.dataset.tid = TID; return U.toast(er.message); }
+      const f = document.createElement("iframe"), k = m.clientWidth / 390; f.className = "that"; f.title = "Thiệp mẫu Ngọc Trai"; f.style.cssText = `transform:scale(${k});height:${Math.ceil(m.clientHeight / k)}px`;
+      f.srcdoc = TX.doc(TID, null, { mode: "preview", cover: true, guest: "Cô Lan, chú Hùng" }).replace("</head>", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>"); f.style.opacity = 0; m.appendChild(f);
+      await App.hienDuoc(f); m.classList.remove("wait"); f.style.opacity = 1; if (!f.isConnected) return;
+      const b = f.contentDocument.getElementById("open"); if (b) setTimeout(() => b.click(), 250);
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(x => { if (!x[0].isIntersecting) cat(); }, { rootMargin: "200px" }).observe(dt);
+  }
+  /* tính năng: chọn mục nào, điện thoại hiện màn hình đó */
+  {
+    const bs = [...$("tnang").querySelectorAll("button")], is = [...$("dtTn").querySelectorAll(".lop img")];
+    bs.forEach((b, i) => { b.onclick = () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i)); is.forEach((x, j) => x.classList.toggle("on", j === i)); $("dtTn").style.setProperty("--nen", is[i].dataset.nen); }; });
+  }
+
+  /* phong bì mang tên khách: gõ tên khách, bấm mở là thiệp thật chạy ngay trong khung */
   const HERO = "tulip-trang", env = $("envl"), hm = env.querySelector(".mini"), ten = () => $("tenI").value.trim() || $("tenI").placeholder;
   App.mini(hm, HERO, null, { cover: true });
   const ghiTen = () => { const t = ten(); $("to").textContent = t; $("to").classList.toggle("dai", t.length > 20); };
@@ -343,7 +429,7 @@
   const COLORS = [["trang", "Trắng, kem", "#f6efe0"], ["hong", "Hồng", "#e8a9b4"], ["do", "Đỏ", "#a3202b"], ["nau", "Nâu, cam", "#b5733c"], ["xanhla", "Xanh lá", "#6c7843"], ["xanhduong", "Xanh dương", "#4d6f9c"], ["tim", "Tím", "#8f79b8"], ["den", "Đen", "#1d1d1b"], ["nhieu", "Nhiều màu", "conic-gradient(#e2674f 0 25%,#f0c24b 0 50%,#4c8a66 0 75%,#2f4d73 0)"]];
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
   const kho = TX_DM.filter(t => !t.an).map(t => ({ t, chu: " " + bo([t.name, t.tags.join(" "), t.color, t.desc].join(" ")) }));
-  const DAU = 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
+  const DAU = innerWidth < 760 ? 8 : 12;   /* số mẫu hiện lúc đầu, bấm nút để xem hết */
   /* phong cách: chỉ hiện nhãn có từ 3 mẫu trở lên, nhiều mẫu đứng trước, tối đa 8 nhãn; bấm lại để bỏ chọn */
   const cntOf = {}; L.forEach(t => t.tags.forEach(x => cntOf[x] = (cntOf[x] || 0) + 1));
   const tags = Object.keys(cntOf).filter(x => cntOf[x] >= 3).sort((a, b) => cntOf[b] - cntOf[a]).slice(0, 8);
@@ -366,8 +452,8 @@
     const list = loc(), dang = tim || tag || color || tier !== TIERS[0];
     $("cntT").textContent = list.length ? `${list.length} mẫu thiệp` : "";
     if (list.length) {
-      const cat = !het && list.length > DAU + 3;
-      fill($("grid"), cat ? list.slice(0, DAU) : list);
+      const dau = dang ? 12 : DAU, cat = !het && list.length > dau + 3;
+      fill($("grid"), cat ? list.slice(0, dau) : list);
       $("more").style.display = cat ? "" : "none"; $("more").textContent = `Xem cả ${list.length} mẫu`;
     } else {
       $("grid").innerHTML = `<div class="trong" style="grid-column:1/-1"><p>Chưa có mẫu nào hợp${tim ? ` với “${e(tim)}”` : ""}. Thử từ khác hoặc bỏ bớt lựa chọn.</p><button class="btn" type="button" id="boLoc">Bỏ hết lựa chọn</button></div>`;

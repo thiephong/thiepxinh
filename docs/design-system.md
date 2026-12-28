@@ -11,6 +11,7 @@ Nguồn: `assets/app.css` (biến ở `:root`). Trang chủ, trình sửa và Th
 | `--paper` | `#fffefa` | Thẻ, hộp thoại, ô nhập |
 | `--beige` | `#f0e8d8` | Dải nền xen kẽ, nền phụ |
 | `--champagne` | `#cdb27c` | Đường chỉ, viền nhấn. Không dùng cho chữ |
+| `--rose`, `--rose-soft` | `#b98079`, `#f3e4de` | Hồng khô: nền một dải duy nhất mỗi trang, chỗ nói về cảm xúc. Không dùng cho nút |
 | `--brand`, `--brand-2` | `#535f2e`, `#3a4420` | Ô liu: nút chính, liên kết, dải tối |
 | `--ink`, `--soft` | `#26281c`, `#646350` | Chữ chính, chữ phụ |
 | `--gold` | `#8b6a2b` | Chữ nhấn, viền khi chọn bằng bàn phím |
@@ -37,6 +38,11 @@ Mọi cặp chữ và nền phải đạt tương phản WCAG AA.
 | `U.toast()` | Báo ngắn |
 | `.skel` · `.empty` · `.err` | Đang tải · trống · lỗi. Lỗi luôn nói cách xử lý |
 | `.top`, `.tabbar` | Thanh trên; thanh dưới cho điện thoại |
+
+| `.dt` | Khung điện thoại, đo theo `--w`; `--nen` là màu thanh giờ. Khung: `assets/img-trang-chu/khung-may.svg` |
+
+## Hình ảnh
+Hoa, giấy, lụa, dấu sáp phải là ảnh có chất liệu thật, không vẽ mảng phẳng. Minh hoạ tính năng dùng màn hình chụp từ sản phẩm (`tools/chup-trang-chu.py`), không dựng giả.
 
 ## Chuyển động
 Chỉ có khi trả lời thao tác (mở thiệp, mở hộp thoại) và thiệp mẫu tự phát, mỗi lúc một thiệp. Tôn trọng Giảm chuyển động.

@@ -8,7 +8,7 @@ Mỗi tệp mẫu có mã phiên bản tính từ nội dung nên trình duyệt
 import glob, hashlib, html, json, os, re, sys, urllib.parse as U
 from playwright.sync_api import sync_playwright
 SITE = 'https://thiephong.github.io/thiepxinh/'
-VER = 'm9'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
+VER = 'n1'   # ?v= của các tệp dùng chung trong trang mau/*.html, tăng khi sửa một tệp trong số đó
 FD = os.path.join(sys.argv[sys.argv.index('--fonts') + 1], 'node_modules', '@fontsource') if '--fonts' in sys.argv else None
 # màu tự do trong tệp mẫu -> nhóm màu của bộ lọc
 NHOM = {'Trắng': 'trang', 'Kem': 'trang', 'Ngà': 'trang', 'Hồng': 'hong', 'Đỏ': 'do', 'Đỏ son': 'do', 'Đỏ nhung': 'do', 'Nâu': 'nau', 'Kraft': 'nau', 'Cam': 'nau', 'Cam đất': 'nau',
@@ -107,6 +107,6 @@ with sync_playwright() as p:
             d = t['desc']; d = d if len(d) < 105 else d[:100].rsplit(' ', 1)[0].rstrip(',;:') + '…'
             box[0] = S + f'<div><h1>{esc(t["name"])}</h1><p>{esc(d)}</p><b>Thiệp Xinh</b></div><img src="assets/thumb/{t["id"]}-c.webp">'
             g.goto('http://localhost:8801/_og.html', wait_until='load'); g.evaluate('document.fonts.ready'); g.screenshot(path=f'assets/og/{t["id"]}.jpg', type='jpeg', quality=82)
-        box[0] = S.replace('grid-template-columns:1fr 470px', 'grid-template-columns:1fr 560px') + '<div><h1 style="font-size:70px">Thiệp cưới online, mời đúng tên từng người</h1><b>Thiệp Xinh</b></div><section style="position:relative">' + ''.join(f'<img src="assets/thumb/{i}-c.webp" style="position:absolute;height:{h}px;left:{x}px;top:{y}px;margin:0">' for i, h, x, y in (('khu-vuon', 440, 250, 20), ('vuon-o-liu', 520, 0, 130))) + '</section>'
+        box[0] = S.replace('grid-template-columns:1fr 470px', 'grid-template-columns:1fr 560px') + '<div><h1 style="font-size:70px">Một đám cưới. Hàng trăm lời mời riêng.</h1><b>Thiệp Xinh</b></div><section style="position:relative">' + ''.join(f'<img src="assets/thumb/{i}-c.webp" style="position:absolute;height:{h}px;left:{x}px;top:{y}px;margin:0">' for i, h, x, y in (('khu-vuon', 440, 250, 20), ('vuon-o-liu', 520, 0, 130))) + '</section>'
         g.goto('http://localhost:8801/_og.html', wait_until='load'); g.evaluate('document.fonts.ready'); g.screenshot(path='assets/og/trang-chu.jpg', type='jpeg', quality=84)
     print(len(ds), 'mẫu,', len(ban), 'đang mở bán'); b.close()
