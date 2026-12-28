@@ -137,3 +137,6 @@ Thêm mẫu mới hoặc sửa phần bìa thì chạy `python3 tools/chup-anh-b
 
 ## Xếp loại để lọc
 Thêm một dòng cho mẫu vào `tools/xep-loai-mau.txt` (phong cách, bố cục, mùa) rồi chạy lại `tools/tao-danh-muc.py`. Quên thì công cụ sẽ nhắc.
+
+## Màu và phông khách tự đổi
+Màu nhấn lấy từ `accent` trong bảng màu của mẫu. Chạy `tools/do-phong.py` để ghi bề rộng phông của tên, rồi `python3 tests/kieu_test.py --phong chi=<id>` để chắc tên không tràn khung.

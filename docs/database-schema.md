@@ -30,3 +30,6 @@ Quy tắc: chỉ thêm cột vào cuối, không đổi tên, không xoá cột 
 - `Tables`: `id, cardId, name, seats, order`.
 
 Hai thay đổi này chỉ thêm mới, dữ liệu cũ giữ nguyên.
+
+## Trong `Cards.data` (JSON)
+Hai khoá tuỳ chọn, không có thì thiệp y như mẫu: `kieu` = `{mau: "#rrggbb", chu: "<mã phông>"}`, `thuTu` = danh sách phần theo thứ tự khách chọn.

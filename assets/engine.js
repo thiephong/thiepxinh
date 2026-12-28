@@ -740,6 +740,59 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     }
   };
 
+  /* ---------- màu nhấn, phông tên, thứ tự phần do khách chọn (d.kieu, d.thuTu). Không chọn thì thiệp giữ nguyên như mẫu ---------- */
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), sangRgb = c => { const f = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  TX.mauGoc = t => { const m = /^#([0-9a-f]{6})$/i.exec((t.palette || {}).accent || "") || /--accent:\s*#([0-9a-f]{6})\b/i.exec(t.css || ""); return m ? "#" + m[1].toLowerCase() : ""; };
+  /* giữ sắc màu khách chọn nhưng chỉnh đậm nhạt cho sáng bằng màu gốc của mẫu, nhờ vậy chữ và nút luôn đọc được như mẫu */
+  TX.hopMau = (mau, goc) => {
+    if (!/^#[0-9a-f]{6}$/i.test(mau || "")) return goc;
+    const [r, g, b] = rgb(mau).map(v => v / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), l0 = (M + m) / 2, D = M - m, S = D ? D / (1 - Math.abs(2 * l0 - 1)) : 0, H = !D ? 0 : M === r ? ((g - b) / D + 6) % 6 : M === g ? (b - r) / D + 2 : (r - g) / D + 4;
+    const tu = l => { const c = (1 - Math.abs(2 * l - 1)) * S, x = c * (1 - Math.abs(H % 2 - 1)), k = l - c / 2, v = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(H) % 6]; return v.map(z => Math.round(Math.max(0, Math.min(1, z + k)) * 255)); };
+    const dich = sangRgb(rgb(goc)); let a = 0, z = 1; for (let i = 0; i < 18; i++) { const l = (a + z) / 2; if (sangRgb(tu(l)) < dich) a = l; else z = l; }
+    return "#" + tu(z).map(v => v.toString(16).padStart(2, "0")).join("");
+  };
+  /* phông tên: chỉ đổi ở những chỗ ghi tên hai người (từ 20px trở lên), chỉnh cỡ để rộng bằng phông cũ nên không tràn khung */
+  TX.phongChon = tid => { const P = window.TX_PHONG; return P ? P.ds.filter(x => x.n !== P.mau[tid]) : []; };
+  const DOI_TEN = function (T) {
+    const kh = s => s.replace(/\s+/g, " ").trim().toLowerCase(), ten = T.ten.filter(Boolean), nho = ten.map(kh);
+    const w = document.createTreeWalker(document.body, 4), ds = []; let n;
+    while ((n = w.nextNode())) { const s = kh(n.data), p = n.parentElement; if (!s || !p || p.closest("script,style,.tx-bar,.modal")) continue; if (nho.includes(s) || (nho.some(x => s.includes(x)) && nho.reduce((r, x) => r.split(x).join(""), s).replace(/&|và|and|\s|[+·.,|–-]/g, "") === "")) ds.push([n, p]); }
+    ds.map(([n, p]) => { const c = getComputedStyle(p); return [n, p, parseFloat(c.fontSize), c.fontFamily.split(",")[0].replace(/["']/g, "").trim(), c.textTransform === "uppercase", c.lineHeight, parseFloat(c.letterSpacing) || 0]; }).forEach(([n, p, z, fam, tt, lh, ls]) => {
+      if (z < 20) return;
+      let hoa = tt || (n.data === n.data.toUpperCase() && /[A-ZĐ]{2}/.test(n.data));
+      const cu = T.rong[fam], w0 = cu ? cu[hoa ? 1 : 0] : 0;
+      if (T.tay) { if (hoa) { p.style.textTransform = "none"; n.data = ten.slice().sort((a, b) => b.length - a.length).reduce((s, x) => s.replace(new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), x), n.data); hoa = false; } if (ls > 0) p.style.letterSpacing = "0"; }
+      const r = w0 ? Math.max(.62, Math.min(1.45, w0 / T.moi[hoa ? 1 : 0])) : 1;
+      let B = p; while (B.parentElement && getComputedStyle(B).display.startsWith("inline")) B = B.parentElement;
+      p.style.fontFamily = '"TX Ten",' + (T.tay ? "cursive" : "serif"); p.style.fontSize = (z * r).toFixed(1) + "px"; p.style.lineHeight = lh === "normal" ? (z * 1.25).toFixed(1) + "px" : lh; if (T.tay) p.style.fontStyle = "normal";
+      /* phông mới làm tên rớt thêm một dòng thì thu nhỏ dần */
+      const vua = () => {
+        const f1 = p.style.fontFamily, z1 = p.style.fontSize; p.style.fontFamily = '"' + fam + '",serif'; p.style.fontSize = z + "px"; const h0 = B.offsetHeight; p.style.fontFamily = f1; p.style.fontSize = z1;
+        for (let i = 0; i < 12 && h0 && B.offsetHeight > h0 * 1.4; i++) p.style.fontSize = (parseFloat(p.style.fontSize) * .95).toFixed(1) + "px";
+      };
+      Promise.all(['"TX Ten"', '"' + fam + '"'].map(x => document.fonts.load("20px " + x, n.data))).then(vua, vua);
+    });
+  };
+  const kieuDo = (t, tid, d) => {
+    const K = d.kieu || {}, goc = K.mau && TX.mauGoc(t), moi = goc && TX.hopMau(K.mau, goc), P = window.TX_PHONG, f = K.chu && P && P.ds.find(x => x.k === K.chu); let css = "", js = "";
+    if (f) {
+      const VN = "U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB";
+      css = (f.tay ? [400] : [400, 700]).map(w => [["vietnamese", VN], ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122"]].map(([s, u]) => `@font-face{font-family:"TX Ten";src:url(assets/phong/${f.k}-${s}-${w}.woff2) format("woff2");font-weight:${f.tay ? "100 900" : w === 400 ? "100 550" : "551 900"};font-display:swap;unicode-range:${u}}`).join("")).join("");
+      js = `(${DOI_TEN.toString()})(${JSON.stringify({ ten: [d.groom.full, d.bride.full, d.groom.short, d.bride.short], rong: P.rong, moi: P.rong[f.n], tay: f.tay }).replace(/</g, "\\u003c")});`;
+    }
+    return { css, js, sua: h => moi && moi !== goc ? String(h).replace(new RegExp(goc + "\\b", "gi"), moi) : String(h) };
+  };
+  /* các phần đổi chỗ được; phần đầu và lời cảm ơn đứng yên. Mẫu kể theo mạch riêng (canvas) không đổi được */
+  TX.PHAN = { couple: "Ảnh đôi", story: "Câu chuyện tình yêu", party: "Save the date", venue: "Các buổi tiệc", album: "Thư viện ảnh", timeline: "Lịch trình ngày cưới", dress: "Dress code", rsvp: "Xác nhận tham dự", wishes: "Sổ lưu bút", gift: "Hộp mừng cưới" };
+  TX.thuTu = (t, chon) => {
+    const o = t.order || [], cu = o.filter(k => TX.PHAN[k]); if (cu.length < 4) return o;
+    const moi = [...new Set((Array.isArray(chon) ? chon : []).filter(k => cu.includes(k)))];
+    if (!moi.length) return o;
+    /* phần chưa có trong danh sách khách xếp (mẫu khác, bản cũ) chen vào sau phần đứng trước nó trong mẫu */
+    cu.forEach((k, i) => { if (!moi.includes(k)) { const tr = cu.slice(0, i).reverse().find(x => moi.includes(x)); moi.splice(tr ? moi.indexOf(tr) + 1 : 0, 0, k); } });
+    let n = 0; return o.map(k => TX.PHAN[k] ? moi[n++] : k);
+  };
+
   /* màn mở hiện trước: ảnh của bìa tải ưu tiên, ảnh bên dưới nhường đường truyền */
   const uuTien = (h, muc) => String(h).replace(/<img (?![^>]*fetchpriority)/g, `<img fetchpriority="${muc}" `);
   TX.doc = function (tid, data, opts = {}) {
@@ -762,7 +815,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
         rsvp: () => S.rsvp && d.rsvp.mode === "inline", wishes: () => S.wishes, gift: () => S.gift && d.banks.some(b => b.num), thanks: () => S.thanks
       };
       const run = k => { const f = (t.sections && t.sections[k]) || (k === "hero" ? t.hero : sec[k]); if (!f || (WHEN[k] && !WHEN[k]())) return ""; return f.length > 1 ? f(d, o) : f(k === "hero" || (t.sections && t.sections[k]) ? ctx : d); };
-      var body = t.order.map(k => { try { return run(k); } catch (er) { console.error("section " + k, er); return ""; } }).join("\n");
+      var body = TX.thuTu(t, d.thuTu).map(k => { try { return run(k); } catch (er) { console.error("section " + k, er); return ""; } }).join("\n");
     } else var body = [
       t.hero(ctx),
       S.note && d.coverNote ? sec.note(d) : "",
@@ -779,21 +832,21 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       S.gift && d.banks.some(b => b.num) ? sec.gift(d, o) : "",
       S.thanks ? sec.thanks(d) : ""
     ].join("\n");
-    const [a, b] = H.names(d);
+    const [a, b] = H.names(d), KD = kieuDo(t, tid, d);
     const C = JSON.stringify({ data: d, anim: t.anim || null, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes } }).replace(/</g, "\\u003c");
     return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thiệp cưới ${e(a.short)} & ${e(b.short)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">
-<style>${BASE_CSS}\n${t.palette ? ":root{" + Object.entries(t.palette).map(([k, v]) => `--${k}:${v}`).join(";") + "}" : ""}\n${t.anim && window.TXA_SRC ? TXA_SRC.css : ""}\n${t.css}</style></head>
+<style>${KD.css}${KD.sua(`${BASE_CSS}\n${t.palette ? ":root{" + Object.entries(t.palette).map(([k, v]) => `--${k}:${v}`).join(";") + "}" : ""}\n${t.anim && window.TXA_SRC ? TXA_SRC.css : ""}\n${t.css}`)}</style></head>
 <body class="${o.mode === "thumb" ? "thumb" : ""}${d.sd.countdown === false ? " nocd" : ""}">
-${t.cover ? uuTien(t.cover(ctx), "high") : ""}
+${t.cover ? KD.sua(uuTien(t.cover(ctx), "high")) : ""}
 ${t.anim ? "" : `<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30"></canvas>`}
-<main class="page">${o.cover && t.cover ? uuTien(body, "low") : body}</main>
-${o.mode === "thumb" ? "" : modals(d)}
+<main class="page">${KD.sua(o.cover && t.cover ? uuTien(body, "low") : body)}</main>
+${o.mode === "thumb" ? "" : KD.sua(modals(d))}
 ${o.mode === "thumb" || t.ownBar ? "" : quickBar(d)}
 ${d.music && o.mode !== "thumb" && !o.silent ? `<button class="music" id="music" type="button" aria-label="Bật nhạc nền" aria-pressed="false" hidden><span class="disc"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button><audio id="bgm" src="${e(d.music)}" preload="none" loop></audio>` : ""}
 ${o.expired ? `<div class="expired"><p>Thiệp này đang tạm khoá vì đã hết thời gian dùng thử.<br>Vui lòng liên hệ cô dâu chú rể.</p></div>` : ""}
-<script>window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
+<script>${KD.js}window.CARD=${C};${t.anim && window.TXA_SRC ? "\n(" + TXA_SRC.js + ")();" : ""}${t.script || ""}\n(${RUNTIME.toString()})();</script>
 </body></html>`;
   };
   /* ngữ cảnh hiển thị (dùng cho trình thiết kế canvas: dựng lại từng layer mà không dựng cả thiệp) */
