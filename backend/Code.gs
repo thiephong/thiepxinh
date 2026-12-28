@@ -6,6 +6,7 @@
  */
 const CLIENT_ID = '1085532673245-89i2eco44eqvo94c4rna8221o6bj3im1.apps.googleusercontent.com';          // giống APP.CLIENT_ID trong assets/config.js
 const TRIAL_DAYS = 3;          // giống APP.TRIAL_DAYS
+const THU_KHACH = 20, THU_ANH = 5;   // bản dùng thử: số khách trong sổ, số ảnh tải lên. 0 là không giới hạn. Trang quản trị đổi được, xem conf()
 const PAID_DAYS = 365;         // thiệp đã kích hoạt hoạt động bao nhiêu ngày
 const ADMINS = ['vhdvip@gmail.com', 'duongcool.official@gmail.com'];   // email admin: sửa mọi thiệp, thiết kế & xuất bản mẫu (so sánh không phân biệt hoa thường)
 const PRICE = 99000, PRICE_PREMIUM = 149000;      // giá gốc; trang quản trị đổi được, xem conf()
@@ -26,10 +27,14 @@ const COLS = {
   Orders: ['id', 'cardId', 'email', 'kind', 'tier', 'amount', 'status', 'created', 'doneAt', 'by', 'note', 'before'],   // kind: moi | nang | giahan; status: cho | xong | huy
   Settings: ['key', 'value', 'updated', 'by'],
   Files: ['id', 'email', 'size', 'at', 'bo'],   // tệp khách tải lên; bo = lúc thiệp dùng tệp này bị xoá hẳn, chờ dọn
+  Reviews: ['id', 'name', 'text', 'date', 'photo', 'show', 'created', 'by'],   // đánh giá thật của khách, admin nhập; show = 1 thì hiện ở trang chủ
+  Assets: ['id', 'name', 'cat', 'url', 'w', 'h', 'created', 'by'],             // kho ảnh trang trí riêng, dùng trong Studio
   Log: ['at', 'by', 'what', 'target', 'detail'],   // nhật ký thao tác của admin
   Templates: ['id', 'name', 'category', 'status', 'currentVersion', 'draftFileId', 'draftRev', 'thumb', 'desc', 'tags', 'created', 'updated', 'updatedBy'],
   TemplateVersions: ['templateId', 'version', 'fileId', 'note', 'created', 'by']
 };
+const MAX_REVIEWS = 60, REVIEWS_HOME = 6;   // số đánh giá lưu tối đa / hiện ở trang chủ
+const MAX_ASSETS = 500;
 const MAX_DESIGN_KB = 600;      // giới hạn 1 thiết kế
 const MAX_LAYERS = 600;
 const MAX_GUEST_ROWS = 3000;    // số dòng xác nhận (và số lời chúc) tối đa mỗi thiệp
@@ -116,11 +121,11 @@ const ACTIONS = {
       const n = Number(v.n) || 1, at = Number(v.at); tong += n; if (!v.gid) return;
       const o = vs[v.gid] = vs[v.gid] || { n: 0, first: at, last: at }; o.n += n; o.first = Math.min(o.first, at); o.last = Math.max(o.last, at);
     });
-    return { views: tong, khac, tables: banCua(c.id), maQuet: String(c.maQuet || ''), wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
+    return { views: tong, khac, tables: banCua(c.id), maQuet: String(c.maQuet || ''), toiDa: hanKhach(c, auth(b)), wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
   },
   /* thêm hoặc sửa nhiều khách một lần: khách có id thì sửa, chưa có thì thêm. Có một dòng sai thì không ghi dòng nào */
   guestSave(b) {
-    const c = mine(b), list = Array.isArray(b.guests) ? b.guests : [];
+    const c = mine(b), toiDa = hanKhach(c, auth(b)), list = Array.isArray(b.guests) ? b.guests : [];
     if (!list.length || list.length > 1000) throw new Error('Danh sách khách không hợp lệ');
     const clean = list.map((g, i) => {
       const o = { group: clip(g.group, 40), title: clip(g.title, 30), name: clip(g.name, 60), phone: clip(g.phone, 20), max: Math.max(0, Math.min(20, parseInt(g.max, 10) || 0)) || '', note: clip(g.note, 200) };
@@ -131,6 +136,8 @@ const ACTIONS = {
       const co = pick('Guests', 'cardId', c.id), by = {}; co.forEach(g => by[g.id] = g);
       const moi = clean.filter(g => !g.id), sua = clean.filter(g => g.id);
       sua.forEach(g => { if (!by[g.id]) throw codeErr('Khách "' + g.name + '" không còn trong sổ, hãy tải lại trang', 'NOTFOUND'); });
+      /* bản dùng thử: chỉ chặn thêm mới. Sổ đã vượt sẵn thì khách cũ vẫn sửa, gửi, xếp bàn như thường */
+      if (moi.length && toiDa && co.length + moi.length > toiDa) throw codeErr('Bản dùng thử có tối đa ' + toiDa + ' khách mời, sổ đang có ' + co.length + '. Kích hoạt thiệp để thêm khách.', 'LIMIT');
       if (co.length + moi.length > MAX_GUESTS) throw codeErr('Mỗi thiệp tối đa ' + MAX_GUESTS + ' khách mời', 'FULL');
       const now = Date.now();
       moi.forEach(g => Object.assign(g, { id: newCode(), cardId: c.id, created: now }));
@@ -222,11 +229,12 @@ const ACTIONS = {
       if (b.id) {
         /* v: trang sửa có hiểu bản nháp. Tab mở từ trước khi nâng cấp thì không, để nó tải lại thay vì ghi đè nháp */
         const cu = cardRow(b.id); if (!b.v && cu && cu.owner === u.email && Number(cu.draftAt)) throw codeErr('Thiệp đang có bản nháp mới hơn. Hãy tải lại trang này rồi sửa tiếp.', 'RELOAD');
-        const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1);
+        const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1); xetAnh(u, c, b.data);
         update('Cards', c.row, { template: b.template, data: json, updated: now, draft: '', draftAt: '' });
         touch(c.id);
         return ownerPub(find('Cards', 'id', c.id));
       }
+      xetAnh(u, null, b.data);
       return newCard(u, b.template, json, b.data);
     });
   },
@@ -234,7 +242,7 @@ const ACTIONS = {
   saveDraft(b) {
     const u = auth(b), json = checkCard(b);
     return withLock(() => {
-      const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1);
+      const c = canEdit(u, b), now = Math.max(Date.now(), mark(c) + 1); xetAnh(u, c, b.data);
       if (json === c.data && b.template === c.template) update('Cards', c.row, { draft: '', draftAt: '' });   // sửa rồi trả lại như cũ: coi như không có nháp
       else update('Cards', c.row, { draft: JSON.stringify({ template: b.template, data: b.data }), draftAt: now });
       return ownerPub(find('Cards', 'id', c.id));
@@ -361,7 +369,7 @@ const ACTIONS = {
      - Admin (ADMINS): xem bản nháp, lưu nháp, xuất bản, xem lịch sử, khôi phục, đổi trạng thái, nhân bản, tạo mẫu. */
   /* ================= ĐƠN HÀNG, CẤU HÌNH, QUẢN TRỊ ================= */
   /* giá, hạng mẫu, mẫu tạm ẩn, dòng thông báo: ai cũng đọc được */
-  cauHinh() { return conf(); },
+  cauHinh() { return Object.assign({}, conf(), { danhGia: danhGia() }); },
   /* khách báo đã chuyển khoản: ghi một đơn chờ duyệt, chưa mở thiệp. Mỗi thiệp chỉ có một đơn chờ */
   payReport(b) {
     const c = mine(b), u = auth(b);
@@ -432,16 +440,17 @@ const ACTIONS = {
   },
   adConf(b) {
     const u = needAdmin(b), g = b.conf || {}, gia = x => { const n = parseInt(x, 10); if (!(n >= 1000 && n <= 1e7)) throw new Error('Giá từ 1.000 đến 10.000.000 đồng'); return n; };
+    const so = (x, a, z, ten) => { const n = Number(x); if (!(Math.floor(n) === n && n >= a && n <= z)) throw new Error(ten + ' từ ' + a + ' đến ' + z); return n; };
     const ma = (a, ten) => { if (!Array.isArray(a) || a.length > 300) throw new Error(ten + ' không hợp lệ'); return a.map(cleanId).filter((x, i, l) => l.indexOf(x) === i); };
     /* mục nào không gửi lên thì giữ nguyên */
-    const co = k => g[k] !== undefined, cu0 = conf(), o = { price: co('price') ? gia(g.price) : cu0.price, pricePremium: co('pricePremium') ? gia(g.pricePremium) : cu0.pricePremium, premium: co('premium') ? ma(g.premium, 'Danh sách mẫu Cao cấp') : cu0.premium, an: co('an') ? ma(g.an, 'Danh sách mẫu ẩn') : cu0.an, noiBat: co('noiBat') ? ma(g.noiBat, 'Danh sách nổi bật') : cu0.noiBat, thongBao: co('thongBao') ? clip(g.thongBao, 160) : cu0.thongBao, trang: co('trang') ? trangSach(g.trang) : cu0.trang, hoi: co('hoi') ? hoiSach(g.hoi) : cu0.hoi };
+    const co = k => g[k] !== undefined, cu0 = conf(), o = { price: co('price') ? gia(g.price) : cu0.price, pricePremium: co('pricePremium') ? gia(g.pricePremium) : cu0.pricePremium, premium: co('premium') ? ma(g.premium, 'Danh sách mẫu Cao cấp') : cu0.premium, trialDays: co('trialDays') ? so(g.trialDays, 1, 60, 'Số ngày dùng thử') : cu0.trialDays, thuKhach: co('thuKhach') ? so(g.thuKhach, 0, MAX_GUESTS, 'Số khách dùng thử') : cu0.thuKhach, thuAnh: co('thuAnh') ? so(g.thuAnh, 0, 20, 'Số ảnh dùng thử') : cu0.thuAnh, an: co('an') ? ma(g.an, 'Danh sách mẫu ẩn') : cu0.an, noiBat: co('noiBat') ? ma(g.noiBat, 'Danh sách nổi bật') : cu0.noiBat, thongBao: co('thongBao') ? clip(g.thongBao, 160) : cu0.thongBao, trang: co('trang') ? trangSach(g.trang) : cu0.trang, hoi: co('hoi') ? hoiSach(g.hoi) : cu0.hoi };
     if (o.pricePremium < o.price) throw new Error('Giá Cao cấp phải bằng hoặc cao hơn giá Tiêu chuẩn');
     return withLock(() => {
       const c = find('Settings', 'key', 'cauHinh'), cu = conf(), now = Date.now(), v = Object.assign(o, { ban: now });
       if (b.ban !== undefined && Number(b.ban) !== Number(cu.ban || 0)) throw codeErr('Cấu hình vừa được sửa ở nơi khác, hãy tải lại trang', 'CONFLICT');
       if (c) update('Settings', c.row, { value: JSON.stringify(v), updated: now, by: u.email }); else append('Settings', { key: 'cauHinh', value: JSON.stringify(v), updated: now, by: u.email });
       delete MEMO.conf; CacheService.getScriptCache().remove('cfg');
-      ghi(u, co('trang') ? 'Sửa trang chủ' : 'Sửa mẫu và giá', '', ['price', 'pricePremium', 'premium', 'an', 'noiBat', 'thongBao', 'trang', 'hoi'].filter(k => JSON.stringify(cu[k]) !== JSON.stringify(v[k])).join(', ')); return conf();
+      ghi(u, co('trang') ? 'Sửa trang chủ' : 'Sửa mẫu và giá', '', ['price', 'pricePremium', 'trialDays', 'thuKhach', 'thuAnh', 'premium', 'an', 'noiBat', 'thongBao', 'trang', 'hoi'].filter(k => JSON.stringify(cu[k]) !== JSON.stringify(v[k])).join(', ')); return ACTIONS.cauHinh();
     });
   },
   adMusic(b) {
@@ -451,6 +460,44 @@ const ACTIONS = {
       if (b.xoa) { if (m) dropRows('Music', [m.row]); }
       else { const o = { title: clip(b.title, 80), artist: clip(b.artist, 80), url }; if (!o.title) throw new Error('Chưa có tên bài'); if (m) putRow('Music', m.row, o); else append('Music', o); }
       ghi(u, b.xoa ? 'Xoá bài nhạc' : 'Lưu bài nhạc', '', clip(b.title || url, 80)); return ACTIONS.music();
+    });
+  },
+  /* đánh giá của khách: admin chép lại lời thật, chỉ lưu khi khách đã đồng ý cho đăng */
+  adReviews(b) { needAdmin(b); return rows('Reviews').sort((x, y) => Number(y.created) - Number(x.created)).map(reviewPub); },
+  adReview(b) {
+    const u = needAdmin(b), id = String(b.id || '');
+    return withLock(() => {
+      const cu = id ? find('Reviews', 'id', id) : null; if (id && !cu) throw codeErr('Đánh giá này không còn, hãy tải lại trang', 'NOTFOUND');
+      if (b.xoa) { if (cu) dropRows('Reviews', [cu.row]); }
+      else {
+        const o = { name: clip(b.name, 60), text: clip(b.text, 400), date: clip(b.date, 40), photo: clip(b.photo, 300), show: b.show ? 1 : '' };
+        if (!o.name || !o.text) throw new Error('Cần có tên và lời đánh giá');
+        if (o.photo && !/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]{20,}=w\d+$/.test(o.photo)) throw new Error('Ảnh phải được tải lên trong trang quản trị');
+        if (!cu && !b.dongY) throw new Error('Chỉ đăng khi khách đã đồng ý');
+        if (cu) update('Reviews', cu.row, o);
+        else { if (sheet('Reviews').getLastRow() > MAX_REVIEWS) throw codeErr('Đã đủ ' + MAX_REVIEWS + ' đánh giá, hãy xoá bớt', 'FULL'); append('Reviews', Object.assign(o, { id: newCode(), created: Date.now(), by: u.email })); }
+      }
+      SpreadsheetApp.flush(); CacheService.getScriptCache().remove('dg');
+      ghi(u, b.xoa ? 'Xoá đánh giá' : cu ? 'Sửa đánh giá' : 'Thêm đánh giá', '', clip(b.name || cu && cu.name, 60)); return ACTIONS.adReviews(b);
+    });
+  },
+  /* kho ảnh trang trí riêng, chỉ dùng trong Studio. Xoá khỏi kho thì mẫu đang dùng ảnh vẫn giữ ảnh */
+  adAssets(b) { needAdmin(b); return rows('Assets').sort((x, y) => Number(y.created) - Number(x.created)).map(a => ({ id: a.id, name: String(a.name), cat: a.cat, url: a.url, w: Number(a.w) || 1, h: Number(a.h) || 1, created: Number(a.created) })); },
+  adAsset(b) {
+    const u = needAdmin(b), id = String(b.id || '');
+    return withLock(() => {
+      const cu = id ? find('Assets', 'id', id) : null; if (id && !cu) throw codeErr('Ảnh này không còn trong kho, hãy tải lại trang', 'NOTFOUND');
+      if (b.xoa) { if (cu) dropRows('Assets', [cu.row]); }
+      else {
+        const o = { name: clip(b.name, 60) || 'Ảnh', cat: ['hoa', 'khung', 'phukien', 'nen', 'khac'].indexOf(b.cat) >= 0 ? b.cat : 'khac' };
+        if (cu) update('Assets', cu.row, o);
+        else {
+          const url = clip(b.url, 300), so = x => Math.max(1, Math.min(4000, Math.round(Number(x)) || 1)); if (!/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]{20,}=w\d+$/.test(url)) throw new Error('Ảnh phải được tải lên trong trang quản trị');
+          if (sheet('Assets').getLastRow() > MAX_ASSETS) throw codeErr('Kho đã đủ ' + MAX_ASSETS + ' ảnh', 'FULL');
+          append('Assets', Object.assign(o, { id: newCode(), url, w: so(b.w), h: so(b.h), created: Date.now(), by: u.email }));
+        }
+      }
+      ghi(u, b.xoa ? 'Bỏ ảnh khỏi kho' : cu ? 'Sửa ảnh trong kho' : 'Thêm ảnh vào kho', '', clip(b.name || cu && cu.name, 60)); return ACTIONS.adAssets(b);
     });
   },
   adLog(b) { needAdmin(b); return rows('Log').slice(-300).reverse().map(x => ({ at: Number(x.at), by: x.by, what: x.what, target: String(x.target), detail: String(x.detail) })); },
@@ -621,10 +668,17 @@ function priceOf(tid) { return tierOf(tid) === 'premium' ? conf().pricePremium :
 /* cấu hình đổi được trong trang quản trị, chưa đổi gì thì dùng các hằng số đầu tệp */
 function conf() {
   if (MEMO.conf) return MEMO.conf;
-  const k = CacheService.getScriptCache(), goc = { price: PRICE, pricePremium: PRICE_PREMIUM, premium: PREMIUM, an: [], noiBat: null, thongBao: '', trang: {}, hoi: [], ban: 0 };
+  const k = CacheService.getScriptCache(), goc = { price: PRICE, pricePremium: PRICE_PREMIUM, premium: PREMIUM, trialDays: TRIAL_DAYS, thuKhach: THU_KHACH, thuAnh: THU_ANH, an: [], noiBat: null, thongBao: '', trang: {}, hoi: [], ban: 0 };
   let v = null; try { v = JSON.parse(k.get('cfg')); } catch (e) {}
   if (!v) { const c = find('Settings', 'key', 'cauHinh'); try { v = c ? JSON.parse(c.value) : {}; } catch (e) { v = {}; } k.put('cfg', JSON.stringify(v), 600); }
   return MEMO.conf = Object.assign(goc, v);
+}
+function reviewPub(x) { return { id: x.id, name: String(x.name), text: String(x.text), date: String(x.date || ''), photo: x.photo || '', show: Number(x.show) ? 1 : 0, created: Number(x.created) }; }
+/* đánh giá đang bật hiện, mới nhất trước, kèm trong cauHinh() */
+function danhGia() {
+  const k = CacheService.getScriptCache(); try { const v = JSON.parse(k.get('dg')); if (v) return v; } catch (e) {}
+  const v = rows('Reviews').map(reviewPub).filter(x => x.show).sort((x, y) => y.created - x.created).slice(0, REVIEWS_HOME).map(x => ({ name: x.name, text: x.text, date: x.date, photo: x.photo }));
+  k.put('dg', JSON.stringify(v), 600); return v;
 }
 /* chữ và ảnh trang chủ: chỉ nhận chữ thường và ảnh đã tải lên Drive */
 function trangSach(t) {
@@ -721,7 +775,7 @@ function donThungRac() {
    Chỉ bỏ tệp do chính chủ thiệp tải lên và không còn thiệp, bài nhạc hay mẫu nào dùng tới (thiệp nhân bản dùng chung ảnh) */
 function donTep() {
   const cho = rows('Files').filter(x => Number(x.bo)).slice(0, 200); if (!cho.length) return;
-  const con = {}; rows('Cards').forEach(c => tepTrong(c.data + ' ' + c.draft).forEach(i => con[i] = 1)); rows('Music').forEach(m => tepTrong(m.url).forEach(i => con[i] = 1)); rows('Templates').forEach(t => tepTrong(t.thumb).forEach(i => con[i] = 1));
+  const con = {}; rows('Cards').forEach(c => tepTrong(c.data + ' ' + c.draft).forEach(i => con[i] = 1)); rows('Music').forEach(m => tepTrong(m.url).forEach(i => con[i] = 1)); rows('Templates').forEach(t => tepTrong(t.thumb).forEach(i => con[i] = 1)); rows('Reviews').forEach(x => tepTrong(x.photo).forEach(i => con[i] = 1)); rows('Assets').forEach(x => tepTrong(x.url).forEach(i => con[i] = 1));
   const xong = [];
   cho.forEach(x => {
     if (con[x.id]) { xong.push([x, 0]); return; }
@@ -903,12 +957,23 @@ function canEdit(u, b) {
   if (b.base && Number(b.base) !== mark(c)) throw codeErr('Thiệp vừa được sửa ở nơi khác', 'CONFLICT');
   return c;
 }
+/* giới hạn của bản dùng thử. Thiệp đã trả tiền và admin không bị giới hạn */
+function hanKhach(c, u) { return c.status === 'paid' || isAdmin(u) ? 0 : conf().thuKhach; }
+/* số ảnh khách tải lên trong thiệp, không tính ảnh mã QR ngân hàng. Giống U.demAnh ở trình sửa */
+function demAnh(d) { const o = {}, re = /googleusercontent\.com\/d\/([\w-]{20,})/g, t = JSON.stringify(Object.assign({}, d, { banks: [] })); let m; while ((m = re.exec(t))) o[m[1]] = 1; return Object.keys(o).length; }
+/* thiệp dùng thử đã vượt sẵn (làm trước khi có giới hạn, hoặc nhân bản) thì vẫn lưu được, chỉ không thêm được nữa */
+function xetAnh(u, c, data) {
+  const han = conf().thuAnh; if (!han || isAdmin(u) || (c && c.status === 'paid')) return;
+  const n = demAnh(data); if (n <= han) return;
+  let cu = 0; if (c) { const d = readDraft(c); try { cu = demAnh(JSON.parse(c.data || '{}')); } catch (e) {} if (d) cu = Math.max(cu, demAnh(d.data)); }
+  if (n > cu) throw codeErr('Bản dùng thử có tối đa ' + han + ' ảnh. Bỏ bớt ảnh hoặc kích hoạt thiệp để thêm.', 'LIMIT');
+}
 function newCard(u, template, json, data) {
   const now = Date.now(), thu = pick('Cards', 'owner', u.email).filter(c => c.status !== 'paid' && !Number(c.deletedAt) && now < Number(c.trialEnd));
   if (thu.length >= 3) throw codeErr('Bạn đang có 3 thiệp dùng thử. Hãy kích hoạt hoặc xoá bớt.', 'TRIAL');
   let id = (slug(data.groom && data.groom.short) + '-' + slug(data.bride && data.bride.short)).replace(/^-|-$/g, '') || 'thiep';
   id += '-' + newCode().slice(0, 8);
-  append('Cards', { id, owner: u.email, template, data: json, status: 'trial', trialEnd: now + TRIAL_DAYS * 864e5, paidUntil: '', created: now, updated: now });
+  append('Cards', { id, owner: u.email, template, data: json, status: 'trial', trialEnd: now + conf().trialDays * 864e5, paidUntil: '', created: now, updated: now });
   return ownerPub(find('Cards', 'id', id));
 }
 function idSet(a) { const o = {}; (Array.isArray(a) ? a : []).slice(0, 1000).forEach(x => o[String(x)] = 1); return o; }

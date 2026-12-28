@@ -235,7 +235,7 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   g.append("Users", { email: "vhdvip@gmail.com", name: "Admin", token: g.hash("AD"), tokenExp: far });
   g.append("Users", { email: "k1@gmail.com", name: "K1", token: g.hash("K1"), tokenExp: far }); g.append("Users", { email: "k2@gmail.com", name: "K2", token: g.hash("K2"), tokenExp: far });
   const A = (a, o) => call(a, Object.assign({ token: "AD" }, o)), K = (a, o) => call(a, Object.assign({ token: "K1" }, o)), dt = { groom: { short: "An" }, bride: { short: "Bình" }, events: [{ date: "2027-02-01" }] };
-  const adm = ["adHome", "adCards", "adOrders", "adActivate", "adUndo", "adReject", "adTrial", "adUsers", "adConf", "adMusic", "adLog"];
+  const adm = ["adHome", "adCards", "adOrders", "adActivate", "adUndo", "adReject", "adTrial", "adUsers", "adConf", "adMusic", "adLog", "adReviews", "adReview", "adAssets", "adAsset"];
   check("Mọi lệnh quản trị từ chối khách và người chưa đăng nhập", adm.every(a => K(a, { id: "x", conf: {}, url: "https://a.b/c" }).code === "FORBIDDEN" && call(a, {}).code === "AUTH") && adm.every(a => g.ACTIONS[a]) && Object.keys(g.ACTIONS).filter(a => /^ad/.test(a)).length === adm.length);
   const c = K("save", { template: "ngoc-trai", data: dt }).data, the = () => A("adCards").data.find(x => x.id === c.id), don = () => A("adOrders").data;
   check("Khách báo chuyển khoản: có đơn chờ, thiệp chưa mở", K("payReport", { id: c.id, amount: 99000 }).ok && don().length === 1 && don()[0].status === "cho" && the().status === "trial");
@@ -328,6 +328,42 @@ check("Chức năng cũ (myCards) vẫn chạy", call("myCards", { token: "TK" }
   check("Tạm ẩn: không gửi được xác nhận, lời chúc, không đếm lượt", !call("rsvp", { id, name: "a", attend: "Có" }).ok && !call("wish", { id, name: "a", msg: "b" }).ok && call("seen", { id }).data === false);
   check("Tạm ẩn: chủ thiệp vẫn sửa được", C("card", { fresh: 1 }).data.data.groom.short === "Quân" && C("card", { fresh: 1 }).data.mine === 1); C("hideCard", { an: 0 }); check("Mở lại: khách xem được", call("card", { id }).data.data.groom.short === "Quân" && !call("card", { id }).data.an);
   C("tableSave", { tables: [{ name: "B" }] }); call("delete", { token: "TB", id }); call("purgeCard", { token: "TB", id }); check("Xoá hẳn thiệp thì xoá cả bàn", !E.g.rows("Tables").some(t => t.cardId === id));
+}
+
+/* ================= giới hạn dùng thử, đánh giá, kho ảnh ================= */
+{
+  E.g.append("Users", { email: "thu@gmail.com", name: "Thử", token: E.g.hash("TT"), tokenExp: far });
+  const link = k => "https://lh3.googleusercontent.com/d/" + ("ANH" + k).padEnd(28, "b") + "=w1600", D = (n, x) => Object.assign({ groom: { short: "Vũ" }, bride: { short: "Hà" }, show: {}, photos: { cover: link(0), album: Array.from({ length: n - 1 }, (_, i) => link(i + 1)) } }, x);
+  const S = (id, d, a) => call(a || "save", { v: 2, token: "TT", id, template: "ngoc-trai", data: d });
+  check("Dùng thử: tạo thiệp 6 ảnh bị chặn", S(undefined, D(6)).code === "LIMIT"); let r = S(undefined, D(5)); const id = r.data.id; check("Dùng thử: 5 ảnh thì được", r.ok, r);
+  check("Ảnh mã QR ngân hàng không tính", S(id, D(5, { banks: [{ qr: link(99) }] })).ok); check("Thêm ảnh thứ 6: chặn cả xuất bản lẫn nháp, thiệp giữ nguyên", S(id, D(6)).code === "LIMIT" && S(id, D(6), "saveDraft").code === "LIMIT" && call("card", { id }).data.data.photos.album.length === 4);
+  /* thiệp làm trước khi có giới hạn */
+  const c0 = E.g.find("Cards", "id", id); E.g.update("Cards", c0.row, { data: JSON.stringify(D(9)) });
+  check("Đã vượt sẵn: sửa chữ, đổi ảnh vẫn lưu được", S(id, D(9, { thanks: "Cảm ơn" })).ok && S(id, D(8), "saveDraft").ok); check("Đã vượt sẵn: không thêm được nữa", S(id, D(10)).code === "LIMIT");
+  r = call("copyCard", { token: "TT", id }); check("Nhân bản thiệp nhiều ảnh vẫn được", r.ok, r);
+  const G = n => call("guestSave", { token: "TT", id, guests: Array.from({ length: n }, (_, i) => ({ name: "K" + i })) }); check("Dùng thử: 21 khách bị chặn, không ghi dòng nào", G(21).code === "LIMIT" && call("guestList", { token: "TT", id }).data.guests.length === 0);
+  const gs = G(20).data; check("20 khách thì được, khách thứ 21 bị chặn", gs.length === 20 && G(1).code === "LIMIT" && call("guestList", { token: "TT", id }).data.toiDa === 20);
+  check("Đủ 20 khách vẫn sửa, đánh dấu đã gửi được", call("guestSave", { token: "TT", id, guests: [{ id: gs[0], name: "Đổi tên" }] }).ok && call("guestSent", { token: "TT", id, ids: gs }).ok);
+  call("adActivate", { token: "TA", id, kind: "moi", amount: 99000 }); check("Kích hoạt rồi: hết giới hạn khách và ảnh", G(30).ok && S(id, D(15)).ok && call("guestList", { token: "TT", id }).data.toiDa === 0);
+  const cf = o => call("adConf", { token: "TA", conf: o }); check("Giới hạn ngoài khoảng cho phép bị từ chối", !cf({ trialDays: 0 }).ok && !cf({ thuAnh: 21 }).ok && !cf({ thuKhach: -1 }).ok && !cf({ thuKhach: "abc" }).ok && !cf({ thuKhach: 1.5 }).ok);
+  r = cf({ trialDays: 7, thuKhach: 0, thuAnh: 8 }); check("Admin đổi giới hạn, không đụng giá", r.ok && r.data.thuAnh === 8 && r.data.price === 99000 && Array.isArray(r.data.danhGia), r);
+  r = S(undefined, D(8)); check("Giới hạn mới có hiệu lực: 7 ngày, 8 ảnh, không giới hạn khách", r.ok && r.data.trialEnd - Date.now() > 6.9 * 864e5 && call("guestList", { token: "TT", id: r.data.id }).data.toiDa === 0, r); cf({ trialDays: 3, thuKhach: 20, thuAnh: 5 });
+  /* đánh giá */
+  const R = o => call("adReview", Object.assign({ token: "TA" }, o)); check("Đánh giá: phải xác nhận khách đồng ý, phải có tên và lời", !R({ name: "An", text: "Đẹp" }).ok && !R({ name: "An", dongY: 1 }).ok && !R({ name: "An", text: "x", dongY: 1, photo: "https://evil.vn/a.jpg" }).ok);
+  r = R({ name: "An & Bình", text: "Thiệp <b>đẹp</b>", date: "12/2026", dongY: 1 }); const rv = r.data && r.data[0]; check("Thêm đánh giá, chưa bật thì trang chủ không có", r.ok && rv.date === "12/2026" && call("cauHinh").data.danhGia.length === 0, r);
+  R(Object.assign({}, rv, { show: 1 })); r = call("cauHinh").data.danhGia; check("Bật hiện: trang chủ nhận ngay, không lộ mã và email", r.length === 1 && r[0].name === "An & Bình" && !/@|"id"/.test(JSON.stringify(r)), r);
+  check("Khách không xem, không thêm được", call("adReviews", { token: "TT" }).code === "FORBIDDEN" && call("adReview", { token: "TT", name: "a", text: "b", dongY: 1 }).code === "FORBIDDEN"); R({ id: rv.id, xoa: 1 }); check("Xoá đánh giá", call("cauHinh").data.danhGia.length === 0 && R({ id: rv.id, name: "a", text: "b" }).code === "NOTFOUND");
+  /* kho ảnh */
+  const A = o => call("adAsset", Object.assign({ token: "TA" }, o)); r = A({ name: "Hoa hồng", cat: "hoa", url: link(70), w: 800.4, h: 600 }); const as = r.data && r.data[0]; check("Thêm ảnh vào kho", r.ok && as.w === 800 && as.cat === "hoa", r);
+  check("Ảnh ngoài Drive, nhóm lạ", !A({ name: "x", url: "https://evil.vn/a.png" }).ok && A({ id: as.id, name: "Hồng", cat: "la" }).data[0].cat === "khac"); check("Khách không xem được kho", call("adAssets", { token: "TT" }).code === "FORBIDDEN" && call("adAsset", { token: "TT", url: link(71) }).code === "FORBIDDEN");
+  check("Bỏ ảnh khỏi kho", A({ id: as.id, xoa: 1 }).data.length === 0);
+}
+
+/* ================= rà soát: lệnh nào mở cho người chưa đăng nhập ================= */
+{
+  const CONG = ["login", "card", "seen", "rsvp", "wish", "music", "cauHinh", "tplList", "tplGet"];
+  const ho = Object.keys(E.g.ACTIONS).filter(a => !CONG.includes(a) && call(a, { id: "x", b64: "data:image/png;base64,AA", data: {}, template: "a" }).code !== "AUTH"); check("Ngoài các lệnh dành cho khách mời, mọi lệnh đều đòi đăng nhập", ho.length === 0, ho);
+  check("Cấu hình công khai không lộ email hay mã nội bộ", !/@|Sheet|token/i.test(JSON.stringify(call("cauHinh").data)));
 }
 console.log(`\nKẾT QUẢ BACKEND: ${ok} đạt, ${bad} lỗi`);
 process.exit(bad ? 1 : 0);

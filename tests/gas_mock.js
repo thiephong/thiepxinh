@@ -27,7 +27,7 @@ function makeEnv() {
     return sh;
   };
   const SS = { getId: () => "ss1", getSheetByName: n => sheets[n] || null, insertSheet: n => (sheets[n] = mkSheet(n)) };
-  const mkFile = (name, content) => { const id = "f" + (++fid); const f = { id, name, content: String(content), desc: "", getId: () => id, setContent(c) { f.content = String(c); }, getBlob: () => ({ getDataAsString: () => f.content }), setDescription(d) { f.desc = d; }, setSharing() {}, getName: () => name, setTrashed(x) { f.trash = x; }, makeCopy(n, d) { const x = mkFile(n, 'copy'); (d.ds = d.ds || []).push(x); return x; } }; files[id] = f; return f; };
+  const mkFile = (name, content) => { const id = ("tep-gia-lap-" + (++fid) + "-").padEnd(33, "x"); const f = { id, name, content: String(content), desc: "", getId: () => id, setContent(c) { f.content = String(c); }, getBlob: () => ({ getDataAsString: () => f.content }), setDescription(d) { f.desc = d; }, setSharing() {}, getName: () => name, setTrashed(x) { f.trash = x; }, makeCopy(n, d) { const x = mkFile(n, 'copy'); (d.ds = d.ds || []).push(x); return x; } }; files[id] = f; return f; };
   const folder = { getId: () => "fold", createFile(a, b) { return typeof a === "string" ? mkFile(a, b) : mkFile(a.name, a.bytes); }, getFiles() { const l = (folder.ds || []).filter(x => !x.trash); let i = 0; return { hasNext: () => i < l.length, next: () => l[i++] }; } };
   files.ss1 = mkFile('sheet', '');
   const g = {
