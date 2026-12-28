@@ -41,9 +41,24 @@
     sampleWishes: [["Hải Yến", "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui!"], ["Đức Anh", "Mừng cho cặp đôi, nhớ giữ mãi nụ cười của ngày hôm nay nhé."], ["Ngọc Mai", "Đẹp đôi quá! Chúc gia đình nhỏ luôn ấm áp."], ["Tuấn Kiệt", "Cuối cùng cũng đến ngày vui, chúc mừng hai bạn!"]]
   });
 
+  /* Số tài khoản mẫu không bao giờ được hiện trên thiệp của khách: người mời có thể chuyển tiền nhầm. Giống laMau trong Code.gs */
+  const SO_MAU = ["0123456789", "19034567891"];
+  TX.laMau = b => !!b && SO_MAU.includes(String(b.num || "").replace(/\D/g, ""));
+  /* những phần còn nguyên chữ mẫu: [mã mục trong trình sửa, tên, công tắc ẩn được (trống nếu là phần bắt buộc)] */
+  TX.conMau = raw => {
+    const d = raw || {}, S = TX.sample(), hien = k => (d.show || {})[k] !== false, ra = [], P = ["groom", "bride"], co = (ks) => P.some(p => ks.some(k => (d[p] || {})[k] && d[p][k] === S[p][k]));
+    if (co(["full", "short"])) ra.push(["basic", "Tên cô dâu chú rể", ""]);
+    if (hien("events") && (d.events || []).some(x => S.events.some(y => x.venue && x.venue === y.venue && x.address === y.address))) ra.push(["events", "Ngày giờ và địa điểm", ""]);
+    if (hien("family") && co(["father", "mother"])) ra.push(["family", "Tên cha mẹ hai bên", "family"]);
+    if (hien("story") && (d.story || []).some(x => S.story.some(y => x.text && x.text === y.text))) ra.push(["story", "Câu chuyện tình yêu", "story"]);
+    if (hien("timeline") && JSON.stringify((d.timeline || []).map(r => r.slice(0, 2))) === JSON.stringify(S.timeline.map(r => r.slice(0, 2)))) ra.push(["timeline", "Lịch trình ngày cưới", "timeline"]);
+    if (hien("gift") && (d.banks || []).some(TX.laMau)) ra.push(["gift", "Số tài khoản mừng cưới", "gift"]);
+    return ra;
+  };
+
   /* Chuẩn hoá dữ liệu: ghép với mẫu và chuyển thiệp kiểu cũ (ceremony / party / party2) sang danh sách buổi tiệc */
   TX.norm = raw => {
-    const src = raw || {}, S = TX.sample();
+    const src = raw || {}, S = TX.sample(), S0 = TX.sample();
     const d = Object.assign(S, src);
     d.show = Object.assign(TX.sample().show, src.show || {});
     d.sd = Object.assign(TX.sample().sd, src.sd || {});
@@ -59,6 +74,8 @@
     }
     if (raw) {
       if (!Array.isArray(src.story)) d.story = [];
+      if (!Array.isArray(src.banks)) d.banks = [];
+      d.banks = d.banks.filter(b => !S0.banks.some(m => b && b.num === m.num && b.name === m.name));
       if (!("coverNote" in src)) d.coverNote = "";
       if (!(src.show && "couple" in src.show) && !d.photos.groom && !d.photos.bride) d.show.couple = false;
     }
@@ -173,8 +190,9 @@
       <label>Bạn là khách của<select name="side"><option>Nhà trai</option><option>Nhà gái</option></select></label>
       ${(d.rsvp.questions || []).filter(Boolean).map((q, i) => `<label>${e(q)}<input name="q${i}" maxlength="200"></label>`).join("")}
       <div class="row">${d.rsvp.mode === "inline" ? "" : `<button class="btn line" type="button" data-close>Để sau</button>`}<button class="btn solid" type="submit">Gửi xác nhận</button></div>
+      <button class="xemve" type="button" hidden>Đã trả lời rồi? Xem mã vào tiệc</button>
     </form>
-    <div class="ok" hidden>${H.heart()}<h3>Cảm ơn bạn!</h3><p id="rsvpMsg"></p>${d.rsvp.mode === "inline" ? "" : `<div class="row"><button class="btn solid" type="button" data-close>Đóng</button></div>`}</div>`;
+    <div class="ok" hidden>${H.heart()}<h3>Cảm ơn bạn!</h3><p id="rsvpMsg"></p><div class="ve" hidden><img alt="Mã QR vào tiệc của bạn" width="200" height="200"><p>Đưa mã này cho người đón khách ở cửa tiệc. Bạn nên chụp màn hình để dành.</p></div><button class="xemve" type="button" data-sualai hidden>Sửa câu trả lời</button>${d.rsvp.mode === "inline" ? "" : `<div class="row"><button class="btn solid" type="button" data-close>Đóng</button></div>`}</div>`;
   };
   sec.rsvp = d => `<section class="sec s-rsvp" id="rsvpSec"><div class="sheet inline rv" id="rsvp">${rsvpForm(d)}</div></section>`;
   sec.wishes = () => `<section class="sec s-book"><h2 class="rv">Sổ lưu bút</h2><div class="wish-list rv"><div class="wish-roll" id="roll"></div></div><div class="btns rv"><button class="btn solid" type="button" data-open="wishM">Gửi lời chúc</button></div></section>`;
@@ -351,6 +369,8 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .ok{text-align:center;padding:10px 0}.ok svg{width:56px;height:52px;color:var(--accent);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}.ok p{margin-top:8px;color:var(--soft)}
+.ve{margin-top:16px}.ve[hidden],.xemve[hidden]{display:none}.ve img{display:block;width:200px;height:200px;margin:0 auto;padding:12px;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.ve p{max-width:30ch;margin:12px auto 0;font-size:15px}
+.xemve{display:block;min-height:44px;margin:10px auto 0;padding:0 10px;border:0;background:none;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .banks{display:grid;gap:14px;margin-top:18px}
 .bank{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:1px solid var(--line2);border-radius:12px;background:#fff;color:#222;animation:pop .6s both;text-align:left}
 .bank img,.bank .noqr{width:96px;height:96px;object-fit:contain;border-radius:8px}
@@ -591,8 +611,17 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
         ev.preventDefault(); const f = Object.fromEntries(new FormData(rf));
         const qs = (d.rsvp && d.rsvp.questions || []).filter(Boolean); if (qs.length) { f.answers = qs.map((q, i) => q + ": " + (f["q" + i] || "")).join(" | "); qs.forEach((_, i) => delete f["q" + i]); }
         $("#rsvpMsg").textContent = f.attend === "Có" ? `Hẹn gặp ${f.name} trong ngày vui nhé.` : `Cảm ơn ${f.name} đã báo, gia đình rất tiếc vì không gặp được bạn.`;
-        sendForm(rf, "rsvp", f, () => { rf.hidden = true; $("#rsvp .ok").hidden = false; });
+        sendForm(rf, "rsvp", f, () => { xong(f.attend === "Có"); });
       });
+      /* khách có link riêng: báo đến rồi thì thấy mã QR để đưa ở cửa tiệc; mở lại thiệp vẫn xem được */
+      const ok = $("#rsvp .ok"), ve = $("#rsvp .ve"), sl = $("#rsvp [data-sualai]"), xv = rf.querySelector(".xemve");
+      const xong = den => { rf.hidden = true; ok.hidden = false; if (o.ve) { ve.hidden = !den; sl.hidden = false; } };
+      if (o.ve) {
+        ve.querySelector("img").src = o.ve.qr; xv.hidden = false;
+        const lai = () => { $("#rsvpMsg").textContent = `Hẹn gặp ${o.guest || "bạn"} trong ngày vui nhé.`; xong(true); };
+        xv.addEventListener("click", lai); sl.addEventListener("click", () => { ok.hidden = true; rf.hidden = false; });
+        if (o.ve.da) lai();
+      }
     }
     const wf = $("#wishF");
     if (wf) {
@@ -799,6 +828,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
     const t = TX.map[tid] || TX.map[(TX.list[0] || {}).id];
     if (!t) throw new Error("Chưa tải mẫu " + tid + ", hãy gọi TX.load trước");
     const d = TX.norm(data);
+    if (data) d.banks = d.banks.filter(b => !TX.laMau(b));
     /* ảnh mẫu chỉ dùng cho bản xem thử của mẫu (chưa có dữ liệu thật), không bao giờ chen vào thiệp của khách */
     const o = Object.assign({ mode: "preview", cover: false, guest: "", wishes: [], demoPhotos: (!data && ((TX.map[tid] || {}).demo || (window.APP && APP.DEMO_PHOTOS))) || [] }, opts);
     if (!d.photos.cover && o.demoPhotos.length) d.photos = Object.assign({}, d.photos, { cover: o.demoPhotos[0] });
@@ -833,7 +863,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
       S.thanks ? sec.thanks(d) : ""
     ].join("\n");
     const [a, b] = H.names(d), KD = kieuDo(t, tid, d);
-    const C = JSON.stringify({ data: d, anim: t.anim || null, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes } }).replace(/</g, "\\u003c");
+    const C = JSON.stringify({ data: d, anim: t.anim || null, opts: { mode: o.mode, cover: o.cover, guest: o.guest, wishes: o.wishes, ve: o.ve } }).replace(/</g, "\\u003c");
     return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thiệp cưới ${e(a.short)} & ${e(b.short)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${t.fonts}&display=swap">

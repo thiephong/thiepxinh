@@ -47,6 +47,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .chk input{width:20px;height:20px;accent-color:var(--brand)}
 .pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .pic{position:relative;aspect-ratio:.8;border-radius:10px;overflow:hidden;background:var(--beige) center/cover;border:1px solid var(--line)}
+.pic.dang::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.45);border-top-color:#fff;animation:quay 1s linear infinite}.pic.dang::before{content:"";position:absolute;inset:0;background:rgba(30,28,20,.38)}@keyframes quay{to{transform:rotate(360deg)}}
+.soat{list-style:none;margin:14px 0 0;padding:0}.soat li{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}.soat li:last-child{border-bottom:1px solid var(--line)}.soat b{flex:1;font-weight:500}
 .pic button{position:absolute;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1}
 .pic .rm{top:4px;right:4px}.pic .ml{bottom:4px;left:4px}.pic .mr{bottom:4px;right:4px}
 .add{display:grid;place-items:center;aspect-ratio:.8;border:1.5px dashed var(--champagne);border-radius:10px;color:var(--brand);font-weight:600;font-size:14px;cursor:pointer;text-align:center;padding:6px}
@@ -162,21 +164,21 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n5"></script>
+<script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n3"></script>
+<script src="assets/engine.js?v=n6"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n5"></script>
+<script src="assets/app.js?v=n6"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   document.title = document.title.replace("Thiệp Xinh", APP.BRAND);
   const q = new URLSearchParams(location.search || location.hash.slice(1));
-  let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null, data = TX.norm(null), wishCount = null;
+  let id = q.get("id") || "", tpl = q.get("tpl") || TX.list[0].id, card = null, data = Object.assign(TX.norm(null), { banks: [] }), wishCount = null;
   let DRAFT = "tx-draft-" + (id || "new");
 
   /* ngân hàng hỗ trợ VietQR: tên ngắn, tên đầy đủ, mã BIN, mã logo */
@@ -202,6 +204,8 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   const logo = b => { const k = bankBy(b); return `<span class="logo">${k ? `<img src="https://api.vietqr.io/img/${k[3]}.png" alt="" onerror="this.replaceWith(document.createTextNode('${k[3]}'))">` : e(String(b.bank || "?").slice(0, 4))}</span>`; };
 
   /* ---------- đọc / ghi theo đường dẫn "events.0.title" ---------- */
+  /* thiệp mới: chữ mẫu để hình dung, riêng số tài khoản thì để trống */
+  const moiTinh = () => Object.assign(TX.norm(null), { banks: [] });
   const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], data);
   const set = (p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((o, k) => o[k] = o[k] || {}, data)[last] = v; };
 
@@ -300,7 +304,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   const drawPics = () => $$("[data-img]").forEach(el => { const v = get(el.dataset.img); el.style.backgroundImage = v ? `url("${v}")` : ""; el.innerHTML = v ? `<button class="rm" type="button" data-rmimg="${el.dataset.img}" aria-label="Xoá ảnh">×</button>` : ""; });
   const drawAlbum = () => {
     const a = data.photos.album = (data.photos.album || []).filter(Boolean);
-    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="background-image:url('${e(src)}')"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-amv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-amv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + (a.length < 20 ? `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>` : "");
+    $("#album").innerHTML = a.map((src, i) => `<div class="pic" style="background-image:url('${e(src)}')"><button class="rm" type="button" data-rma="${i}" aria-label="Xoá ảnh ${i + 1}">×</button>${i ? `<button class="ml" type="button" data-amv="${i},-1" aria-label="Đưa ảnh lên trước">‹</button>` : ""}${i < a.length - 1 ? `<button class="mr" type="button" data-amv="${i},1" aria-label="Đưa ảnh ra sau">›</button>` : ""}</div>`).join("") + choAnh.map(x => `<div class="pic dang" style="background-image:url('${x.tam}')" role="img" aria-label="Đang tải ảnh"></div>`).join("") + (a.length + choAnh.length < 20 ? `<label class="add">+ Thêm ảnh<input type="file" accept="image/*" multiple data-album></label>` : "");
   };
   const secOf = el => el.closest("[data-k]")?.dataset.k;
 
@@ -452,6 +456,18 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     if (!conThu() || /^banks\./.test(p || "") || (p && /googleusercontent/.test(get(p) || "")) || demAnh(data) < APP.THU_ANH) return true;
     App.hetHan(`Bản dùng thử có tối đa ${APP.THU_ANH} ảnh. Kích hoạt để thêm ảnh thoải mái, những gì đã làm được giữ nguyên.`, card && card.id ? { id: card.id, template: tpl } : null); return false;
   };
+  /* tải nhiều ảnh cùng lúc (ba ảnh một lượt), ảnh hiện ra ngay và vẫn đúng thứ tự đã chọn */
+  let choAnh = [];
+  async function themAlbum(fs) {
+    if (conThu()) { const con = Math.max(0, APP.THU_ANH - demAnh(data) - choAnh.length); if (fs.length > con) { duAnh() && App.hetHan(`Bản dùng thử có tối đa ${APP.THU_ANH} ảnh, nên chỉ thêm ${con} ảnh đầu. Kích hoạt để thêm ảnh thoải mái.`, card && card.id ? { id: card.id, template: tpl } : null); fs = fs.slice(0, con); } }
+    if (!fs.length) return;
+    const viec = fs.map(f => ({ f, tam: URL.createObjectURL(f), u: null, xong: false })), loi = []; choAnh.push(...viec); drawAlbum();
+    let k = 0, n = 0; const bao = () => st(`Đang tải ảnh ${Math.min(n + 1, viec.length)}/${viec.length}…`); bao();
+    const lam = async () => { while (k < viec.length) { const v = viec[k++]; try { v.u = await API.upload(v.f); } catch (er) { loi.push(er); } v.xong = true; n++; bao();
+      while (choAnh.length && choAnh[0].xong) { const x = choAnh.shift(); URL.revokeObjectURL(x.tam); if (x.u) { data.photos.album.push(x.u); changed(); } } drawAlbum(); } };
+    await Promise.all([lam(), lam(), lam()]); if (!dirty) st("");
+    if (loi.length) U.toast(loi.length === 1 ? (loi[0].code === undefined ? "Một ảnh chưa tải lên được. Bạn chọn lại nhé." : loi[0].message) : loi.length + " ảnh chưa tải lên được. Bạn chọn lại nhé.");
+  }
   const up = async (file, kind) => { st("Đang tải lên…"); try { const u = await API.upload(file, kind); st(""); return u; } catch (er) { U.toast(er.message); st(""); return null; } };
 
   /* ---------- sự kiện form ---------- */
@@ -470,10 +486,11 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   form.addEventListener("change", async ev => {
     const t = ev.target;
     if (t.dataset.mauk !== undefined) { data.kieu = Object.assign({}, data.kieu, { mau: t.value }); redraw("kieu"); return changed(); }
-    if (t.dataset.up && t.files[0]) { if (!duAnh(t.dataset.up)) { t.value = ""; return; } const u = await up(t.files[0]); if (u) { set(t.dataset.up, u); drawPics(); changed(); } t.value = ""; }
+    if (t.dataset.up && t.files[0]) { if (!duAnh(t.dataset.up)) { t.value = ""; return; }
+      const p = t.dataset.up, o = $(`[data-img="${p}"]`), tam = URL.createObjectURL(t.files[0]); if (o) { o.style.backgroundImage = `url("${tam}")`; o.classList.add("dang"); }   /* hiện ảnh ngay, tải lên sau */
+      const u = await up(t.files[0]); URL.revokeObjectURL(tam); if (o) o.classList.remove("dang"); if (u) set(p, u); drawPics(); if (u) changed(); t.value = ""; }
     if (t.dataset.album !== undefined && t.files.length) {
-      for (const f of [...t.files].slice(0, 20 - data.photos.album.length)) { if (!duAnh()) break; const u = await up(f); if (u) { data.photos.album.push(u); drawAlbum(); changed(); } }
-      redraw("album");
+      await themAlbum([...t.files].slice(0, 20 - data.photos.album.length)); redraw("album");
     }
   });
   const listOf = p => { const ks = p.split("."), i = +ks.pop(); return [get(ks.join(".")), i, ks.join(".")]; };
@@ -627,8 +644,27 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   };
 
   /* ---------- xuất bản ---------- */
+  /* trước khi khách thấy: chỉ ra phần nào còn nguyên chữ mẫu. Trả về false nếu người dùng muốn quay lại sửa */
+  const soat = () => new Promise(ok => {
+    const ds = () => TX.conMau(clean()); if (!ds().length) return ok(true);
+    let xong = false; const d = App.dialog(`<h3></h3><p style="margin-top:8px">Khách sẽ thấy đúng những chữ mẫu này nếu bạn không sửa hoặc ẩn đi.</p><ul class="soat"></ul><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn primary" type="button" id="sSua"></button><button class="btn" type="button" id="sCu"></button></div>`, () => { if (!xong) ok(false); });
+    const dong = v => { xong = true; App.close(d); ok(v); };
+    const toi = k => { dong(false); if (innerWidth <= 860) view("form"); const g = $(`.grp[data-k="${k}"]`); if (!g) return; g.open = true; setTimeout(() => { g.scrollIntoView({ block: "start", behavior: "smooth" }); const i = g.querySelector("input:not([type=file]),textarea"); if (i) i.focus({ preventScroll: true }); }, 120); };
+    const ve = () => {
+      const l = ds(); if (!l.length) return dong(true);
+      d.querySelector("h3").textContent = `Còn ${l.length} phần đang để chữ mẫu`;
+      d.querySelector(".soat").innerHTML = l.map(([k, t, s]) => `<li><b>${e(t)}</b>${s ? `<button class="btn sm" type="button" data-an="${s}" aria-label="Ẩn ${e(t)}">Ẩn</button>` : ""}<button class="btn sm" type="button" data-toi="${k}" aria-label="Sửa ${e(t)}">Sửa</button></li>`).join("");
+      d.querySelector("#sSua").textContent = "Sửa " + l[0][1].charAt(0).toLowerCase() + l[0][1].slice(1); d.querySelector("#sSua").onclick = () => toi(l[0][0]);
+      const an = l.filter(x => x[2]); d.querySelector("#sCu").textContent = an.length === l.length ? "Ẩn hết rồi xuất bản" : "Vẫn xuất bản";
+      d.querySelector("#sCu").onclick = () => { if (an.length === l.length) { an.forEach(x => set("show." + x[2], false)); renderForm(); changed(); } dong(true); };
+    };
+    d.addEventListener("click", ev => { const b = ev.target.closest("[data-toi],[data-an]"); if (!b) return; if (b.dataset.toi) return toi(b.dataset.toi); set("show." + b.dataset.an, false); renderForm(); changed(); ve(); });
+    ve();
+  });
   $("#pub").onclick = async () => {
     await App.needLogin("Đăng nhập để lưu và xuất bản thiệp.");
+    if (choAnh.length) return U.toast("Đang tải ảnh lên, chờ xong rồi xuất bản nhé");
+    if ((!id || coNhap()) && !await soat()) return;
     $("#pub").disabled = true;
     const xb = !id || coNhap(), B = $("#pub");
     if (xb) { B.dataset.ban = 1; B.textContent = "Đang lưu…"; for (let i = 0; saving && i < 60; i++) await new Promise(r => setTimeout(r, 250)); }   /* lượt tự lưu đang chạy thì chờ xong */
@@ -664,12 +700,12 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   };
   (async () => {
     if (id) {
-      st("Đang tải…");
+      st("Đang tải…"); $("#pub").disabled = true;
       if (!API.session()) await App.needLogin("Đăng nhập để sửa thiệp của bạn.");
       try {
         let c = await API.getCard(id, { fresh: 1 });
         if (!c.mine) { localStorage.removeItem("tx-session"); await App.needLogin("Đăng nhập bằng tài khoản đã tạo thiệp này để sửa."); c = await API.getCard(id, { fresh: 1 }); if (!c.mine) { const er = new Error("Thiệp này thuộc tài khoản khác nên không sửa được."); er.code = "FORBIDDEN"; throw er; } }
-        card = c; const m = moiNhat(c); tpl = m.template; data = TX.norm(m.data); setBase(c); wishCount = (c.wishes || []).length; st(""); }
+        card = c; const m = moiNhat(c); tpl = m.template; data = TX.norm(m.data); setBase(c); wishCount = (c.wishes || []).length; st(""); $("#pub").disabled = false; }
       catch (er) { return failOpen(er); }
       /* phần gõ dở lần trước chưa kịp lưu lên máy chủ */
       try {
@@ -693,7 +729,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
     form.addEventListener("toggle", ev => { if (ev.target.dataset.k === "kieu" && ev.target.open) phongMau(); }, true);
     if (resumed) {
       $("#form").insertAdjacentHTML("afterbegin", `<div class="note2 info" id="res" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Đang dùng lại nội dung bạn soạn dở trên máy này.</span><button class="btn sm" type="button" style="flex:none">Soạn từ đầu</button></div>`);
-      $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = TX.norm(null); prep(); renderForm(); refresh(true); }; };
+      $("#res button").onclick = () => { const d = App.dialog(`<h3>Soạn từ đầu?</h3><p style="margin-top:8px">Nội dung soạn dở chưa xuất bản sẽ bị xoá.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Giữ lại</button><button class="btn danger" type="button" id="rok">Xoá và soạn mới</button></div>`); d.querySelector("#rok").onclick = () => { App.close(d); dropDraft(); data = moiTinh(); prep(); renderForm(); refresh(true); }; };
     }
   })();
 }

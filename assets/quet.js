@@ -81,7 +81,7 @@
   function nhan(s) {
     let g = "", t = ""; try { const u = new URL(s), p = u.searchParams; g = p.get("g") || ""; t = p.get("id") || ""; } catch (er) {}
     const bao = (h, p) => { mo = 1; if (navigator.vibrate) navigator.vibrate([80, 60, 80]); hienThe(`<h2>${h}</h2><p>${p}</p><div class="nutc"><button class="btn primary" type="button" data-dong>Quét tiếp</button></div>`, "loi"); };
-    if (!t) return bao("Mã này không phải thiệp mời", "Khách mở thiệp trên điện thoại rồi đưa đúng mã QR, hoặc bạn tìm theo tên.");
+    if (!t) return bao("Mã này không phải thiệp mời", "Nhờ khách mở thiệp, bấm Tham dự để hiện mã, hoặc bạn tìm theo tên.");
     if (t !== id) return bao("Mã của đám cưới khác", "Mã đúng là thiệp mời nhưng không phải của tiệc này.");
     const k = D.guests.find(y => y.id === g); if (!k) return bao(g ? "Khách không còn trong danh sách" : "Mã chung, không có tên khách", "Hỏi tên rồi tìm ở ô bên dưới nhé.");
     if (navigator.vibrate) navigator.vibrate(40); the(k);

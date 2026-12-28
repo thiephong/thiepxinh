@@ -18,7 +18,7 @@ with sync_playwright() as p:
         c.add_init_script("localStorage.setItem('tx-session',JSON.stringify({token:'TK',email:'x',name:'x'}))")
         g = c.new_page(); g.on("pageerror", lambda e: er.append(str(e)))
         g.goto(W + "my.html"); g.wait_for_timeout(900); T("chưa có thiệp: có lối chọn mẫu", "chưa có thiệp" in g.inner_text("#list") and g.locator("#list a.btn").count() == 1)
-        mk = "([t,a,b,ph,ngay])=>{const n=new Date(Date.now()+ngay*864e5),z=x=>String(x).padStart(2,'0'),d=TX.norm({groom:{short:a},bride:{short:b}});d.party.date=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate());(d.events||[]).forEach(x=>x.date=d.party.date);if(ph)d.photos.cover='assets/demo/'+ph;return API.saveCard({template:t,data:d}).then(c=>c.id)}"
+        mk = "([t,a,b,ph,ngay])=>{const n=new Date(Date.now()+ngay*864e5),z=x=>String(x).padStart(2,'0'),d=TX.norm({groom:{short:a},bride:{short:b}});d.party.date=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate());(d.events||[]).forEach(x=>{x.date=d.party.date;x.venue='Nhà hàng thử'});d.timeline=[];if(ph)d.photos.cover='assets/demo/'+ph;return API.saveCard({template:t,data:d}).then(c=>c.id)}"
         import os; anh = sorted(x for x in os.listdir("assets/demo") if x.endswith((".jpg", ".webp")))[0]
         i1 = g.evaluate(mk, ["lavender", "Minh Khang", "Thảo Vy", "", 42]); i2 = g.evaluate(mk, ["sen-som", "Đức Anh", "Ngọc Mai", anh, 12])
         call = "o=>fetch(APP.API_URL,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json())"
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         g.goto(W + "my.html"); g.wait_for_timeout(1200); it(i1).locator("[data-cp2]").click(); g.click("#ok"); g.wait_for_timeout(900)
         T("quá 3 thiệp dùng thử: nói rõ lý do, bấm lại được", "3 thiệp dùng thử" in g.inner_text("body") and g.is_enabled("#ok")); g.keyboard.press("Escape"); g.wait_for_timeout(500)
         net["cut"] = True; it(i3).locator("[data-del]").click(); g.click("#ok"); g.wait_for_timeout(700); T("xoá lúc mất mạng: báo lỗi, thiệp còn nguyên", it(i3).count() == 1 and "Mạng yếu" in g.inner_text("body")); net["cut"] = False
-        g.click("#ok"); g.wait_for_timeout(1300); T("bỏ vào thùng rác: hết trong danh sách, link đóng", it(i3).count() == 0 and g.evaluate("i=>API.getCard(i).then(()=>0,()=>1)", i3) == 1)
+        it(i3).locator("[data-del]").click(); g.click("#ok"); g.wait_for_timeout(1300); T("bỏ vào thùng rác: hết trong danh sách, link đóng", it(i3).count() == 0 and g.evaluate("i=>API.getCard(i).then(()=>0,()=>1)", i3) == 1)
         g.click("#rac>button"); g.wait_for_timeout(700); T("thùng rác hiện thiệp và số ngày còn lại", "sau 30 ngày" in g.inner_text("#racds"), g.inner_text("#racds"))
         if OUT: g.locator("#racds").scroll_into_view_if_needed(); g.wait_for_timeout(500); g.screenshot(path=f"{OUT}/{'dt' if dev else 'mt'}-rac.png")
         g.click("[data-lai]"); g.wait_for_timeout(1300); T("khôi phục được", it(i3).count() == 1 and "trống" in g.inner_text("#racds"))

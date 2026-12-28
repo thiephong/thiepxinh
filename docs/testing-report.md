@@ -29,3 +29,6 @@ Chromium giả lập, máy chủ giả lập chạy đúng `backend/Code.gs`. Ch
 | Chèn mã HTML | `chen_ma_test.py`: mọi ô khách nhập, 21 màn hình | Không trang nào chạy mã |
 | Quyền | mọi lệnh ngoài nhóm dành cho khách mời đều đòi đăng nhập | Đạt |
 | Tải lần đầu trên điện thoại (chưa tính phông) | trang chủ 245 KB, thiệp mẫu 145 KB | |
+
+## 28/12/2026, chạy thử trên trang thật
+Tài khoản quản trị, một thiệp thử, đã xoá sau khi thử. Tìm ra 4 lỗi (chữ và số tài khoản mẫu lên thiệp công khai, khách không có mã QR, trang đứng khi yêu cầu bị treo, chậm); đã sửa và có bài thử `chu_mau_test.py`.

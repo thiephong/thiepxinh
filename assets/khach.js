@@ -28,8 +28,12 @@
   /* ---------- gọi máy chủ ---------- */
   const baoLoi = er => er.code === "LIMIT" ? App.hetHan(er.message, card, () => tai(1)) : U.toast(er.code === undefined ? "Mạng yếu, chưa làm được. Bạn thử lại nhé." : er.message);
   async function tai(im) {
-    try { S = Object.assign({ khac: [], wishes: [], tables: [] }, await API.so("guestList", id)); moc = Date.now(); [...chon].forEach(x => S.guests.some(g => g.id === x) || chon.delete(x)); ve(); }
+    try { S = Object.assign({ khac: [], wishes: [], tables: [] }, await API.so("guestList", id, card ? {} : { kem: 1 })); if (!card) nhanThe(S.card || await API.getCard(id, { fresh: 1 })); delete S.card; moc = Date.now(); [...chon].forEach(x => S.guests.some(g => g.id === x) || chon.delete(x)); ve(); }
     catch (er) { if (er.code === "AUTH") return dangNhap(); if (!im) noi.innerHTML = `<div class="trong"><h2>Chưa mở được sổ khách</h2><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn primary" type="button" onclick="location.reload()">Thử lại</button></div>`; }
+  }
+  function nhanThe(c) {
+    card = c; const D = card.data = card.data || {}, a = D.groom && D.groom.short, b = D.bride && D.bride.short;
+    doi = (D.brideFirst ? [b, a] : [a, b]).filter(Boolean).join(" & ") || id; document.title = "Sổ khách mời " + doi;
   }
   const dangNhap = () => { noi.innerHTML = `<div class="trong"><h2>Đăng nhập để mở sổ khách</h2><p>Chỉ chủ thiệp xem được danh sách khách mời.</p><div id="lg"></div></div>`; mountLogin($("#lg"), () => location.reload()); };
 
@@ -266,11 +270,7 @@
   App.header("my");
   if (!id) { location.replace("my.html"); return; }
   if (!API.session()) return dangNhap();
-  (async () => {
-    try { card = await API.getCard(id, { fresh: 1 }); } catch (er) { noi.innerHTML = `<div class="trong"><h2>Chưa mở được sổ khách</h2><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được." : er.message)}</p><button class="btn primary" type="button" onclick="location.reload()">Thử lại</button></div>`; return; }
-    const D = card.data || {}, a = D.groom && D.groom.short, b = D.bride && D.bride.short; doi = (D.brideFirst ? [b, a] : [a, b]).filter(Boolean).join(" & ") || id; document.title = "Sổ khách mời " + doi; card.data = D;
-    await tai();
-  })();
+  tai();
   /* quay lại tab sau hơn một phút thì cập nhật trạng thái đã xem, đã trả lời */
   document.addEventListener("visibilitychange", () => { if (!document.hidden && moc && Date.now() - moc > 6e4 && !document.querySelector(".dlg") && !cho.length && !dangGhi) tai(true); });
 })();

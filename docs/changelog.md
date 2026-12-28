@@ -1,6 +1,7 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Sau khi chạy thử trên trang thật (máy chủ v16): số tài khoản mẫu không bao giờ hiện cho khách mời; bấm Xuất bản thì trang chỉ ra phần nào còn chữ mẫu; khách có link riêng thấy mã QR vào tiệc sau khi báo đến; lệnh đọc bị treo thì tự gọi lại; sổ khách mở bằng một lượt gọi; tải ba ảnh cùng lúc; ẩn và xoá thiệp đổi ngay trên màn hình.
 - Bản dùng thử: tối đa 20 khách và 5 ảnh, sửa được trong Quản trị. Thiệp đã trả tiền không giới hạn; thiệp đã vượt sẵn không bị chặn lưu. (máy chủ v15)
 - Quản trị: nhập đánh giá thật của khách (phải xác nhận khách đồng ý), kho ảnh trang trí dùng trong Studio.
 - Sổ khách: xếp bàn tiệc, check-in bằng QR cả khi mất mạng, link nhờ người đón khách, QR hàng loạt, Excel có bàn và giờ tới. (máy chủ v14)

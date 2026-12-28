@@ -39,7 +39,8 @@ with sync_playwright() as p:
     if "--phong" in sys.argv: sys.exit(bool(bad))
     for dev in (None, "iPhone 13"):
         o = dict(p.devices[dev]) if dev else {"viewport": {"width": 1280, "height": 860}}; k = b.new_context(**o); k.route(re.compile(r".*(fonts\.g|googleapis|gstatic|vietqr|script\.google|accounts\.google|maps\.google).*"), lambda r: r.abort())
-        g = k.new_page(); er = []; g.on("pageerror", lambda e: er.append(str(e))); g.goto(W + "editor.html?tpl=ngoc-trai"); g.wait_for_timeout(2000); n = dev or "máy tính"; print("==", n)
+        g = k.new_page(); er = []; g.on("pageerror", lambda e: er.append(str(e))); g.goto(W + "editor.html?tpl=ngoc-trai"); g.wait_for_timeout(900)
+        g.evaluate("()=>{const d=TX.sample();d.banks=[{who:'Chú rể',name:'THU',bank:'Vietcombank',bin:'970436',num:'555666777'}];localStorage.setItem('tx-draft-new',JSON.stringify({tpl:'ngoc-trai',data:d}))}"); g.reload(); g.wait_for_timeout(2000); n = dev or "máy tính"; print("==", n)
         nut = lambda h: g.locator(f'[data-hl="{h}"]:visible')
         T("chưa sửa gì: nút hoàn tác mờ", nut(-1).is_disabled() and nut(1).is_disabled())
         g.fill('[data-p="groom.short"]', "Hoàng"); g.wait_for_timeout(1000); g.fill('[data-p="bride.short"]', "Ngọc Ánh"); g.wait_for_timeout(200)

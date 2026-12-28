@@ -52,15 +52,15 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n5"></script>
+<script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n3"></script>
+<script src="assets/engine.js?v=n6"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n5"></script>
+<script src="assets/app.js?v=n6"></script>
 <script>
 {
   const e = U.esc, list = document.getElementById("list");
@@ -81,6 +81,7 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     const kh = { nut: ["Kích hoạt " + U.money(App.price(c.template)), () => App.pay(c, load)], pay: 1 };
     if (!tra && con <= 0) return { t: "Kích hoạt để mở lại thiệp", p: "Đã hết hạn dùng thử, khách đang không xem được.", ...kh };
     if (c.draftAt) return { t: "Xuất bản phần vừa sửa", p: "Bạn có thay đổi khách chưa thấy.", nut: ["Mở để xem và xuất bản", sua(c)] };
+    const mau = TX.conMau(c.data); if (mau.length) return { t: "Còn chữ mẫu trên thiệp", p: mau.map((x, i) => i ? x[1].charAt(0).toLowerCase() + x[1].slice(1) : x[1]).join(", ") + ". Khách đang thấy những chữ này.", nut: ["Sửa thiệp", sua(c)] };
     if (!tra && con < 864e5) return { t: "Kích hoạt trước khi hết hạn", p: "Còn chưa tới một ngày dùng thử. Hết hạn thì khách không mở được link.", ...kh };
     if (ng !== null && ng < 0) return API.demo ? null : { t: "Xem lại lời chúc", p: "Lời chúc của khách được giữ trong sổ.", nut: ["Mở sổ khách mời", soKhach(c)] };
     if (!coAnh) return { t: "Thêm ảnh của hai bạn", p: "Thiệp chưa có ảnh nào của hai bạn.", nut: ["Thêm ảnh", sua(c)] };
@@ -94,16 +95,17 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     const P = [["Sẽ đến", c.tl ? c.tl.co : 0, "#526b12"], ["Không đến", c.tl ? c.tl.ko : 0, "#cf7a55"], ["Chưa trả lời", chuaTL(c), "#cfc6b0"]], n = P.reduce((s, x) => s + x[1], 0); if (!n) return "";
     return `<div class="tl3"><div class="thanh" aria-hidden="true">${P.filter(x => x[1]).map(x => `<i style="flex:${x[1]};background:${x[2]}" title="${x[0]}: ${x[1]} khách"></i>`).join("")}</div><ul aria-label="Khách trả lời">${P.map(x => `<li style="--c:${x[2]}">${x[0]} <b>${so(x[1])}</b></li>`).join("")}${c.toi ? `<li style="--c:var(--ink)">Đã tới tiệc <b>${so(c.toi)} người</b></li>` : ""}</ul></div>`;
   }
-  async function anHien(c, an) { try { await API.hideCard(c.id, an); U.toast(an ? "Đã tạm ẩn thiệp" : "Khách xem lại được rồi"); load(); } catch (er) { U.toast(loi(er)); } }
+  /* đổi ngay trên màn hình rồi mới báo máy chủ; không được thì trả về như cũ */
+  async function anHien(c, an) { const cu = c.an; c.an = an ? 1 : 0; ve(); try { await API.hideCard(c.id, an); U.toast(an ? "Đã tạm ẩn thiệp" : "Khách xem lại được rồi"); } catch (er) { c.an = cu; ve(); U.toast(loi(er)); } }
   function hoiAn(c, data) {
     const d = App.dialog(`<h3>Tạm ẩn thiệp?</h3><p style="margin-top:8px">Khách mở link <b>${e(names(data).join(" & "))}</b> sẽ chỉ thấy lời báo tạm ẩn, không gửi được xác nhận. Sổ khách và lời chúc còn nguyên, bạn mở lại lúc nào cũng được.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn primary" type="button" id="ok">Tạm ẩn</button></div>`);
     d.querySelector("#ok").onclick = ev => { ev.target.disabled = true; App.close(d); anHien(c, true); };
   }
 
+  let cards = [];
   async function load() {
     const rac = document.getElementById("rac");
     if (!API.session()) { rac.hidden = true; list.innerHTML = `<div class="empty"><p>Đăng nhập để xem thiệp của bạn.</p><div id="lg" style="display:flex;justify-content:center;margin-top:14px"></div></div>`; mountLogin(document.getElementById("lg"), () => location.reload()); return; }
-    let cards = [];
     try { cards = await API.myCards(); } catch (er) {
       if (er.code === "AUTH") { localStorage.removeItem("tx-session"); return load(); }
       list.innerHTML = `<div class="empty"><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn" type="button" style="margin-top:14px">Thử lại</button></div>`; list.querySelector("button").onclick = () => { list.innerHTML = `<div class="empty">Đang tải…</div>`; load(); }; return;
@@ -112,6 +114,9 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
     /* lối vào quản trị chỉ hiện với tài khoản admin; máy chủ vẫn kiểm quyền từng lệnh */
     if (!API.demo) API.whoami().then(w => { document.getElementById("qt").hidden = !w.admin; }, () => {});
     if (!rac.querySelector("#racds").hidden) thungRac();
+    ve();
+  }
+  function ve() {
     if (!cards.length) { list.innerHTML = `<div class="empty"><p>Bạn chưa có thiệp nào. Chọn một mẫu, điền tên và ngày cưới là xong bản đầu tiên.</p><a class="btn primary" href="index.html#mau" style="margin-top:14px">Chọn mẫu</a></div>`; return; }
     list.innerHTML = "";
     /* có từ hai thiệp thì cộng chung ở đầu trang */
@@ -196,7 +201,10 @@ h1{font:400 clamp(32px,4.4vw,48px)/1.12 var(--display);letter-spacing:-.015em}
   function del(c, data) {
     const d = App.dialog(`<h3>Bỏ thiệp vào thùng rác?</h3><p style="margin-top:8px">Khách sẽ không mở được link thiệp <b>${e(names(data).join(" & "))}</b> nữa. Trong 30 ngày bạn khôi phục được đầy đủ, kể cả sổ khách và lời chúc.</p>
       <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn danger" type="button" id="ok">Bỏ vào thùng rác</button></div>`);
-    d.querySelector("#ok").onclick = async ev => { ev.target.disabled = true; try { await API.deleteCard(c.id); App.close(d); U.toast("Đã bỏ vào thùng rác"); load(); } catch (er) { ev.target.disabled = false; U.toast(loi(er)); } };
+    d.querySelector("#ok").onclick = async () => {
+      App.close(d); const cu = cards; cards = cards.filter(x => x !== c); ve();
+      try { await API.deleteCard(c.id); U.toast("Đã bỏ vào thùng rác"); if (!document.getElementById("racds").hidden) thungRac(); } catch (er) { cards = cu; ve(); U.toast(loi(er)); }
+    };
   }
   load();
 }

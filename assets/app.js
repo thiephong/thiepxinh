@@ -209,7 +209,7 @@
         const on = es[es.length - 1].isIntersecting;
         if (on && !f) {
           const g = f = document.createElement("iframe"); f.title = name; f.setAttribute("tabindex", "-1"); el.appendChild(f); fit();
-          TX.load(tid).then(() => { if (f === g) f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts)); }, () => {});
+          TX.load(tid).then(() => { if (f === g) f.srcdoc = TX.doc(tid, data, Object.assign({ mode: "thumb" }, opts)).replace("</head>", "<style>html{scrollbar-width:none}::-webkit-scrollbar{display:none}</style></head>"); }, () => {});
         } else if (!on && f) { f.remove(); f = null; }
       }, { rootMargin: "150px" }).observe(el);
     }

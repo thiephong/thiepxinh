@@ -26,12 +26,14 @@ iframe{display:block;width:100%;height:100%;border:0}
 {
   const q = new URLSearchParams(location.search || location.hash.slice(1)), id = q.get("id");
   if (id && !q.get("demo") && window.APP && APP.API_URL) { window.__card = fetch(APP.API_URL, { method: "POST", body: JSON.stringify({ a: "card", id, g: q.get("g") || undefined }) }).then(r => r.json()); window.__card.catch(() => {}); }
+  /* khách có link riêng: tải sẵn bộ vẽ mã QR vào tiệc, không chặn việc mở thiệp */
+  if (id && q.get("g") && !q.get("demo")) window.__qr = new Promise(ok => { const s = document.createElement("script"); s.src = "assets/vendor/qrcode.js?v=2"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });
 }
 </script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n5"></script>
+<script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n3"></script>
+<script src="assets/engine.js?v=n6"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
@@ -46,7 +48,10 @@ iframe{display:block;width:100%;height:100%;border:0}
   if (guest && !demo) msg.firstChild.lastChild.textContent = "Đang mở thiệp mời " + guest + "…";
   /* dùng câu trả lời đã gọi sớm; lỗi mạng thì gọi lại một lần */
   const layThiep = async () => {
-    try { const j = await window.__card; if (j && j.ok) return j.data; if (j) { const er = new Error(j.error || "Không mở được thiệp."); er.code = j.code || ""; throw er; } } catch (er) { if (er.code !== undefined) throw er; }
+    const som = window.__card || Promise.reject(new Error("")), cho = ms => new Promise(r => setTimeout(r, ms));
+    /* quá 7 giây chưa thấy trả lời thì gọi thêm một lần nữa, bên nào xong trước dùng bên đó */
+    if (await Promise.race([som.then(() => 1, () => 1), cho(7000)]) === undefined) { const lai = API.getCard(id, { g: code || undefined }); lai.catch(() => {}); const j = await Promise.race([som.catch(() => lai.then(() => null)), lai.then(() => null)]); if (!j) return lai; }
+    try { const j = await som; if (j && j.ok) return j.data; if (j) { const er = new Error(j.error || "Không mở được thiệp."); er.code = j.code || ""; throw er; } } catch (er) { if (er.code !== undefined) throw er; }
     return API.getCard(id, { g: code || undefined });
   };
 
@@ -78,7 +83,7 @@ iframe{display:block;width:100%;height:100%;border:0}
     const say = o => frame.contentWindow.postMessage(Object.assign({ tx: 1 }, o), "*");
     try {
       const p = Object.assign({}, m.payload, { gid: gid(), g: code || undefined });
-      if (m.type === "rsvp") await API.rsvp(id, p);
+      if (m.type === "rsvp") { await API.rsvp(id, p); if (code) try { p.attend === "Không" ? localStorage.removeItem("tx-ve-" + code) : localStorage.setItem("tx-ve-" + code, 1); } catch (e) {} }
       else say({ type: "wishes", payload: await API.wish(id, p) });
       say({ type: "ack", n: m.n, ok: true });
     } catch (err) {
@@ -100,7 +105,12 @@ iframe{display:block;width:100%;height:100%;border:0}
       /* khách có giới hạn số người thì form chỉ cho chọn tới đó */
       if (c.guest && c.guest.max) c.data.rsvp = Object.assign({}, c.data.rsvp, { limit: true, max: c.guest.max });
       const ten = c.guest ? [c.guest.title, c.guest.name].filter(Boolean).join(" ") : guest;
-      mount(c.template, c.data, { wishes, expired: !c.active, guest: ten });
+      let ve; if (c.guest && window.__qr && await Promise.race([window.__qr, new Promise(r => setTimeout(r, 2500))])) try {
+        const m = qrcode(0, "M"); m.addData(new URL("t.html?id=" + encodeURIComponent(id) + "&g=" + code, location.href).href, "Byte"); m.make();
+        let da = false; try { da = !!localStorage.getItem("tx-ve-" + code); } catch (e) {}
+        ve = { qr: m.createDataURL(8, 0), da };
+      } catch (e) {}
+      mount(c.template, c.data, { ve, wishes, expired: !c.active, guest: ten });
       /* đếm lượt mở: mỗi lần khách mở tab tính một lượt, không tính chủ thiệp đang đăng nhập */
       let xem = false; try { xem = !!API.session() || sessionStorage.getItem("tx-xem-" + id + code); sessionStorage.setItem("tx-xem-" + id + code, 1); } catch (e) {}
       if (!xem && c.active) setTimeout(() => API.seen(id, code || undefined).catch(() => {}), 1500);

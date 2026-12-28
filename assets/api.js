@@ -7,10 +7,24 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
 
+  /* Google thỉnh thoảng treo một yêu cầu. Lệnh chỉ đọc: quá 7 giây thì gọi thêm một lượt, lượt nào xong trước dùng lượt đó.
+     Lệnh ghi: chỉ gửi một lần để không ghi hai lần, quá hạn thì báo để người dùng bấm lại */
+  const DOC = /^(card|myCards|guestList|guests|cauHinh|whoami|music|quetMo|tplList|tplGet|tplVersions|adHome|adCards|adOrders|adUsers|adLog|adReviews|adAssets)$/;
+  const mot = async (body, han) => { const c = new AbortController(), h = setTimeout(() => c.abort(), han); try { return await (await fetch(A.API_URL, { method: "POST", body, signal: c.signal })).json(); } finally { clearTimeout(h); } };
+  const gui = (a, body) => !DOC.test(a) ? mot(body, a === "upload" ? 12e4 : 6e4) : new Promise((ok, hong) => {
+    let so = 0, dang = 0, het = false, hen = 0;
+    const ban = () => {
+      clearTimeout(hen); if (het) return; so++; dang++; if (so < 3) hen = setTimeout(ban, so === 1 ? 7000 : 9000);
+      mot(body, 25000).then(j => { if (!het) { het = true; clearTimeout(hen); ok(j); } }, er => {
+        dang--; if (het) return;
+        if (so < 3 && navigator.onLine !== false) { clearTimeout(hen); hen = setTimeout(ban, 300 * so); } else if (!dang) { het = true; clearTimeout(hen); hong(er); }
+      });
+    };
+    ban();
+  });
+
   async function call(a, body = {}) {
-    const s = ls.get(SKEY, null);
-    const res = await fetch(A.API_URL, { method: "POST", body: JSON.stringify({ a, token: s && s.token, ...body }) });
-    const j = await res.json();
+    const s = ls.get(SKEY, null), j = await gui(a, JSON.stringify({ a, token: s && s.token, ...body }));
     if (!j.ok) {
       if (j.code === "AUTH") { localStorage.removeItem(SKEY); }
       const er = new Error(j.error || "Lỗi máy chủ"); er.code = j.code || ""; er.extra = j.extra || null;
