@@ -86,7 +86,7 @@ body{background:${RED};font-family:var(--body)}
 .sc-tie .ch-trien{position:relative;width:64px;height:64px;font-size:22px;animation:chP 2.4s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px rgba(248,236,210,.75),0 6px 12px rgba(20,0,0,.4)}
 .sc-tie::after{content:"";position:absolute;inset:-4px;border:1.5px solid var(--gold2);border-radius:6px;animation:chR 2.4s ease-out infinite}
 @keyframes chP{50%{transform:rotate(-4deg) scale(1.07)}}@keyframes chR{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-.cover .hint{position:relative;z-index:3;font:400 11px var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);transition:opacity .4s}
+.cover .hint{position:relative;z-index:3;font:500 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f3d9a4;transition:opacity .4s}
 .cover .guest{position:relative;z-index:3;margin:0;color:var(--accent-ink);font-family:var(--body)}.cover .guest b{color:var(--gold2)}
 .sc-untie .hint,.sc-untie .guest{opacity:0}
 /* ===== hero: nền đỏ, cổng trăng ===== */

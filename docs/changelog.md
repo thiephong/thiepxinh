@@ -1,6 +1,7 @@
 # Nhật ký thay đổi
 
 ## 28/12/2026
+- Rà soát mẫu, đợt 1 (màn chờ và hiệu ứng mở của 45 mẫu đang bán): thiệp hé ra từ giữa thay cho mờ chồng hai ảnh, bớt đoạn đứng yên; Ngọc Trai không hiện lại bìa sau khi voan bay; Green Love chờ khách chạm mới mở; Lan Ngọc và Thư Tay có chữ, có chiều sâu ngay khi rút thư; Màn Nhung, Nến Trắng, Sen Sớm chỉnh ánh sáng và chữ; chữ nhắc mở thiệp to và rõ hơn ở 7 mẫu.
 - Mẫu: Hộp Thư Hồng ảnh không thò khỏi đáy phong bì; Rượu Vang hoa không che mặt; Lan Ngọc hộp quà mở không chồng hình, dải ảnh không mất đầu; Sen Sớm khung cánh sen thay mép cọ; Voan Sương đưa voan ra sau ảnh. Khung ảnh ngang ở mọi mẫu không cắt mất đầu người.
 - Thiệp làm tay: nút Xem mở đúng trang riêng.
 - Đi thử như khách mới trên trang thật, sửa: nhập danh sách không có dòng tiêu đề không còn mất người đầu; bản dùng thử cho thêm phần còn chỗ; hộp chuyển khoản có nút sao chép và cách lưu mã trên điện thoại; nút Tạo thiệp mới tới thẳng kho mẫu.

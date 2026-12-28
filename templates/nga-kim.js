@@ -78,7 +78,7 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .fc-hit .clasp::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--gold);animation:ngR 2.4s ease-out infinite}
 @keyframes ngP{50%{transform:translate(-50%,-50%) scale(1.08)}}@keyframes ngR{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 .fc-drop .fc-hit .clasp{opacity:0;transition:opacity .3s}
-.cover .hint{font:300 10.5px var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--soft);transition:opacity .4s}
+.cover .hint{font:500 12.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#6b5a40;transition:opacity .4s}
 .cover .guest{margin:0;font-family:var(--serif)}.cover .guest b{color:var(--accent)}
 .fc-drop .hint,.fc-drop .guest{opacity:0}
 /* ===== hero ===== */

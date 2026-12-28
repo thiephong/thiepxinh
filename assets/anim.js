@@ -13,6 +13,8 @@
    ============================================================ */
 (function () {
   const css = `
+@property --mo{syntax:"<percentage>";inherits:false;initial-value:0%}
+.mo-he{-webkit-mask-image:radial-gradient(ellipse 100% 78% at 50% 42%,transparent calc(var(--mo) - 34%),#000 var(--mo));mask-image:radial-gradient(ellipse 100% 78% at 50% 42%,transparent calc(var(--mo) - 34%),#000 var(--mo));transition:--mo 1.15s cubic-bezier(.5,.05,.4,1)!important}
 [data-a]{--t:1150ms;--d:0ms;transition:opacity var(--t) cubic-bezier(.33,.2,.3,1) var(--d),transform calc(var(--t) * 1.15) cubic-bezier(.22,.61,.24,1) var(--d),filter var(--t) ease var(--d),clip-path calc(var(--t) * 1.2) cubic-bezier(.7,0,.2,1) var(--d)}
 .a-pre[data-a=fade]{opacity:0}
 .a-pre[data-a=fade-up]{opacity:0;transform:translateY(18px)}
@@ -43,8 +45,8 @@
 /* ---- màn mở: phong bì ---- */
 .env-wrap{position:relative;width:min(84vw,340px);aspect-ratio:1.42;perspective:1200px}
 .env-back,.env-front,.env-flap,.env-letter{position:absolute;left:0;right:0}
-.env-back{inset:0;background:var(--env2,#e9dfcf);border-radius:6px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
-.env-letter{left:6%;right:6%;top:8%;height:86%;background:var(--paper,#fffdf8);border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform 1s cubic-bezier(.3,.7,.2,1);z-index:1;display:grid;place-items:center;text-align:center;padding:10%}
+.env-back{inset:0;background:var(--env2,#e9dfcf);filter:brightness(.88);border-radius:6px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.env-letter{left:6%;right:6%;top:8%;height:86%;background:var(--paper,#fffdf8);border-radius:4px;box-shadow:0 3px 14px rgba(60,45,30,.28);transition:transform 1s cubic-bezier(.3,.7,.2,1);z-index:1;display:grid;place-items:center;text-align:center;padding:10%}
 .env-front{inset:0;z-index:2;background:var(--env,#f1e8da);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:6px}
 .env-flap{top:0;height:58%;z-index:3;background:var(--env3,#e6dac6);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .8s cubic-bezier(.5,0,.3,1),z-index 0s .4s;border-radius:6px 6px 0 0}
 .seal{position:absolute;left:50%;top:52%;z-index:4;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 38% 32%,var(--seal2,#a5404d),var(--seal,#7d2430) 62%);box-shadow:0 6px 14px rgba(60,10,15,.45),inset 0 -4px 8px rgba(0,0,0,.25);color:#f3dfc6;font:400 30px/72px var(--script,serif);cursor:pointer;animation:txa-pulse 2.2s ease-in-out infinite}
@@ -260,9 +262,14 @@
     };
 
     /* ---------- màn mở thiệp ---------- */
-    const fadeOut = async cover => { cover.style.transition = "opacity .7s ease"; cover.style.opacity = "0"; await wait(700); };
+    /* bìa hé ra từ giữa với mép tan mềm, không mờ chồng hai ảnh lên nhau. Máy cũ không hỗ trợ thì mờ dần như trước */
+    const HE = !RM && window.CSS && CSS.registerProperty && CSS.supports("mask-image", "radial-gradient(#000,#000)");
+    const fadeOut = async cover => {
+      if (HE) { cover.classList.add("mo-he"); void cover.offsetWidth; cover.style.setProperty("--mo", "185%"); await wait(1150); return; }
+      cover.style.transition = "opacity .7s ease"; cover.style.opacity = "0"; await wait(700);
+    };
     /* mờ dần nhẹ: không có cánh hoa hay hiệu ứng thừa */
-    TXA.openers.fade = async (cover, done) => { TXA.start(); cover.style.transition = "opacity .9s ease"; cover.style.opacity = "0"; cover.style.pointerEvents = "none"; await wait(RM ? 60 : 900); done(); };
+    TXA.openers.fade = async (cover, done) => { TXA.start(); cover.style.pointerEvents = "none"; if (RM) { cover.style.opacity = "0"; await wait(60); } else await fadeOut(cover); done(); };
     TXA.openers.envelope = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
       cover.classList.add("env-go"); await wait(2150);
@@ -270,7 +277,7 @@
     };
     TXA.openers.gate = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
-      cover.classList.add("gate-go"); await wait(1200); await fadeOut(cover); done();
+      cover.classList.add("gate-go"); await wait(620); await fadeOut(cover); done();
     };
     TXA.openers.film = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
@@ -320,7 +327,7 @@
     /* rèm sân khấu: hai cánh rèm kéo sang hai bên, diềm rèm kéo lên */
     TXA.openers.curtain = async (cover, done) => {
       if (RM) { await fadeOut(cover); return done(); }
-      cover.classList.add("ct-open"); await wait(lite ? 1000 : 1800); await fadeOut(cover); done();
+      cover.classList.add("ct-open"); await wait(1050); await fadeOut(cover); done();
     };
 
     /* cửa trượt: hai cánh trượt ra hai bên (cánh và dấu sáp do mẫu vẽ: .dr-l/.dr-r) */
@@ -335,9 +342,8 @@
       if (RM) { await fadeOut(cover); return done(); }
       const k = 1;   /* giữ đúng nhịp mẫu (không rút ngắn trên máy yếu) */
       cover.classList.add("lnv-go"); await wait(400 * k);
-      cover.classList.add("lnv-flip"); await wait(1100 * k);
-      cover.classList.add("lnv-up"); await wait(1800 * k);
-      cover.classList.add("lnv-txt"); await wait(2700 * k);
+      cover.classList.add("lnv-flip"); await wait(1000 * k);
+      cover.classList.add("lnv-up", "lnv-txt"); await wait(3300 * k);
       TXA.start(); cover.classList.add("lnv-end"); await wait(1200);
       cover.style.pointerEvents = "none"; done();
     };
@@ -357,7 +363,7 @@
         if (o.z != null) setTimeout(() => { el.closest(".cv-l").style.zIndex = o.z; }, (d + t * .42) * 1000);
       });
       cover.classList.add("st-go");
-      await wait(max * 1000 + (+cover.dataset.hold || 0)); TXA.start(); cover.style.pointerEvents = "none"; await fadeOut(cover); done();
+      await wait(max * 880 + Math.min(450, +cover.dataset.hold || 0)); TXA.start(); cover.style.pointerEvents = "none"; await fadeOut(cover); done();
     };
     /* thẻ nâng lên: mẫu tự định nghĩa .lift-open (thẻ bay lên, phụ kiện tản ra), nền mờ dần lộ thiệp */
     TXA.openers.lift = async (cover, done) => {

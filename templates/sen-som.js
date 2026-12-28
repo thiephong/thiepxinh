@@ -42,7 +42,7 @@
       bd("c-n1", "cover", "first.short", 6, 92, 190, 66, { font: '"Great Vibes",cursive', size: 45, align: "right" }, { z: 9 }), tx("c-na", "cover", 198, 104, 34, 44, "&amp;", { font: '"Great Vibes",cursive', size: 30, color: PINK }, { z: 9 }), bd("c-n2", "cover", "second.short", 234, 92, 190, 66, { font: '"Great Vibes",cursive', size: 45, align: "left", color: PINK }, { z: 9 }),
       bd("c-d", "cover", "date.dots", 60, 166, 310, 26, { font: PF, size: 17, letterSpacing: .1, color: OLIVE }, { z: 9 }),
       ...bloom("c1", -100, 236, 460, 690, 0), ...bloom("c2", 150, 452, 330, 495, .45),
-      tx("c-x", "cover", 318, 276, 96, 96, "囍", { font: "serif", size: 62, color: GOLD }, { z: 9, anim: { pre: { o: 0, s: .6 }, open: { t: 1, d: 1.5 } } }),
+      tx("c-x", "cover", 175, 196, 80, 60, "囍", { font: "serif", size: 40, color: GOLD }, { z: 9, anim: { pre: { o: 0, s: .6 }, open: { t: 1, d: 1.5 } } }),
       dc("c-lf", "cover", S("leaf"), -120, 690, 320, 320, { name: "Lá sen trái", z: 8, eager: true, anim: sway(1.2, 6) }),
       dc("c-lr", "cover", S("leaf"), 268, 770, 260, 260, { name: "Lá sen phải", z: 8, flipX: true, eager: true, anim: sway(1, 7) }),
       dc("c-cn", "cover", S("corner"), -112, 706, 290, 290, { name: "Cụm sen góc", z: 9, eager: true }),

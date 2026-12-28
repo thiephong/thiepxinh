@@ -75,7 +75,7 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
 .tk-stub .tear{position:absolute;right:16px;top:-14px;padding:3px 9px;border-radius:99px;background:var(--accent);color:#fff;font:600 9.5px var(--mono);letter-spacing:.16em;animation:cbP 1.6s ease-in-out infinite}
 @keyframes cbP{50%{transform:translateY(-3px)}}
 .tk-plane{color:var(--ink)}
-.cover .hint{font:500 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);opacity:.7;transition:opacity .4s}
+.cover .hint{font:500 12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.9;transition:opacity .4s}
 .tk-tear .hint{opacity:0}
 /* ===== hero ===== */
 .hero{position:relative;padding:54px 22px 50px;text-align:center;background:${SKY};overflow:clip}

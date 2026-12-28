@@ -45,7 +45,7 @@ body{--outer:linear-gradient(180deg,#f3ece9,#e8dedb) fixed #eee6e3;--bg:#fbf8f6;
 .veil{position:absolute;inset:-6% -10%;z-index:5;background:url('${L("decorations", "blush-tulle")}') center top/100% 100% no-repeat,linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35) 70%,rgba(255,255,255,0));transform:translateY(100%);pointer-events:none}
 .cover .cv-sw{position:absolute;left:-4%;right:-4%;top:-8px;width:108%;z-index:3;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
 .cover.go .veil{animation:veil 1.5s cubic-bezier(.6,0,.3,1) forwards}
-.cover.go{animation:fadeC .6s 1.3s forwards;pointer-events:none}
+.cover.go{pointer-events:none;animation:nt-trong .3s .68s forwards}.cover.go .ph,.cover.go .in,.cover.go .cv-sw,.cover.go::after{animation:nt-an .3s .68s forwards}@keyframes nt-an{to{opacity:0;visibility:hidden}}@keyframes nt-trong{to{background:transparent}}
 .cover.gone{display:none}
 @keyframes veil{55%{transform:translateY(0)}100%{transform:translateY(-110%)}}
 @keyframes fadeC{to{opacity:0}}

@@ -61,7 +61,7 @@ body{background:${DARK};font-weight:300}
 .vn-disc .tx-vinyl{width:100%;--vl:${P.accent}}
 .vn-disc .tx-vl{color:var(--accent-ink);font:italic 700 11px/1.2 var(--serif);padding:8%}
 .dn-hit{position:absolute;inset:0;z-index:3;border:0;background:transparent;padding:0}
-.cover .hint{font:500 10.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--gold2);transition:opacity .4s}
+.cover .hint{font:500 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#ecd3a8;transition:opacity .4s}
 .cover .hint i{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--accent);animation:dnB 1.2s ease-in-out infinite}
 @keyframes dnB{50%{opacity:.25}}
 .cover .guest{margin:0;color:var(--bg);font-family:var(--serif)}.cover .guest b{color:var(--gold2)}

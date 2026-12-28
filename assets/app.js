@@ -2,7 +2,7 @@
 (function () {
   const A = window.APP, e = U.esc;
   const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h32v21H4z" fill="#fffefa" stroke="#535f2e" stroke-width="1.6"/><path d="M4 12l16 12 16-12" fill="#ebedda" stroke="#535f2e" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="23.5" r="4.6" fill="#535f2e"/><path d="M20 26s-2.6-1.6-2.6-3.3a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5c0 1.700-2.600 3.300-2.600 3.300z" fill="#fffefa"/></svg>`;
-  const THUMB_V = 10;   /* tăng số này mỗi khi chụp lại ảnh bìa */
+  const THUMB_V = 11;   /* tăng số này mỗi khi chụp lại ảnh bìa */
   window.App = {
     LOGO,
     header(active) {

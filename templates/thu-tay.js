@@ -49,7 +49,7 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 /* bìa: phong bì */
 .cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;background:#ebe4d8 url('${L("backgrounds", "ivory-linen-table")}') center/cover;text-align:center;padding:24px}
 .env-back,.env-front,.env-flap{background-image:url('${L("backgrounds", "ivory-cotton-paper")}');background-size:cover;background-position:center}
-.env-letter{background:#fffdf8 url('${L("backgrounds", "ivory-cotton-paper")}') center/cover}
+.env-letter{background:linear-gradient(rgba(255,254,250,.78),rgba(255,254,250,.78)),url('${L("backgrounds", "ivory-cotton-paper")}') center/cover}
 .cover .seal{width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:0;background:url('${L("decorations", "seal-olive-leaf")}') center/contain no-repeat;box-shadow:none;color:transparent;filter:drop-shadow(0 6px 8px rgba(40,50,30,.4))}.cover .seal::after{border-color:#6b7a55;border-radius:50%}
 .tt-stamp{width:58px;right:7%;top:6%;z-index:4;transform:rotate(6deg)}
 .tt-bundle{width:130px;left:-40px;bottom:-26px;z-index:5;transform:rotate(-8deg)}
@@ -61,7 +61,7 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .env-letter .lt{font:400 13px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
 .env-letter .nm{font:400 34px/1.15 var(--script);color:var(--ink);margin:6px 0}
 .env-letter .dt{font:500 14px var(--serif);letter-spacing:.3em;color:var(--gold)}
-.cover .hint{position:relative;z-index:6;font:400 12px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--soft);animation:hintP 2.2s ease-in-out infinite}
+.cover .hint{position:relative;z-index:6;font:500 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#6a5d47;animation:hintP 2.2s ease-in-out infinite}
 .cover .guest{margin-top:-6px}
 .cover .to,.cover .hint,.cover .guest{transition:opacity .4s}.env-go .to,.env-go .hint,.env-go .guest{opacity:0}
 /* hero */

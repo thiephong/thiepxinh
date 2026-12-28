@@ -408,13 +408,13 @@
 /* phong bì ngọc (màn mở envelope-pearl) */
 .lnv{position:relative;width:100%;height:100%;perspective:1400px;color:var(--lnv-ink)}
 .lnv-back,.lnv-front,.lnv-flap,.lnv-card{position:absolute;left:0;right:0;background-color:#f4efe7;background-repeat:repeat}
-.lnv-back{top:0;bottom:0;box-shadow:0 18px 40px -18px rgba(90,60,40,.45);border-radius:3px}
+.lnv-back{top:0;bottom:0;filter:brightness(.9);box-shadow:0 18px 40px -18px rgba(90,60,40,.45);border-radius:3px}
 .lnv-front{bottom:0;height:100%;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);filter:brightness(1.02);box-shadow:inset 0 0 0 1px rgba(182,146,87,.35);z-index:3}
 .lnv-flap{top:0;height:58%;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform 1.1s cubic-bezier(.5,0,.3,1),filter 1.1s;z-index:4;filter:brightness(1.04) drop-shadow(0 3px 4px rgba(90,60,40,.18))}
 .lnv-front svg,.lnv-flap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lnv-front path,.lnv-flap path{fill:none;stroke:var(--lnv-gold);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.8}.lnv-front path{opacity:.45}
 .lnv-clasp{position:absolute;left:50%;top:58%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:5;transition:top 1.1s cubic-bezier(.5,0,.3,1),opacity .6s;filter:drop-shadow(0 3px 4px rgba(90,60,40,.35))}
 .lnv-cardw{position:absolute;left:0;right:0;top:-220%;bottom:0;overflow:hidden;z-index:2;pointer-events:none}
-.lnv-card{left:6%;right:6%;top:70.6%;height:46.9%;border-radius:999px 999px 4px 4px/150px 150px 4px 4px;box-shadow:inset 0 0 0 1px rgba(182,146,87,.8),inset 0 0 0 6px rgba(255,255,255,.55),inset 0 0 0 7px rgba(182,146,87,.45),0 10px 30px -12px rgba(90,60,40,.4);z-index:2;transition:transform 2s cubic-bezier(.3,.7,.2,1)}
+.lnv-card{background-color:#fffdf8;left:6%;right:6%;top:70.6%;height:46.9%;border-radius:999px 999px 4px 4px/150px 150px 4px 4px;box-shadow:inset 0 0 0 1px rgba(182,146,87,.8),inset 0 0 0 6px rgba(255,255,255,.55),inset 0 0 0 7px rgba(182,146,87,.45),0 10px 30px -12px rgba(90,60,40,.4);z-index:2;transition:transform 2s cubic-bezier(.3,.7,.2,1)}
 .lnv-in{position:absolute;left:0;right:0;top:13%;text-align:center;padding:0 9%;opacity:0;transform:translateY(18px) scale(.985);transition:opacity .75s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
 .lnv-in p{margin:0}
 .lnv-k,.lnv-copy{font:400 13px/1.35 "Playfair Display",Georgia,serif;letter-spacing:.14em;text-transform:uppercase}

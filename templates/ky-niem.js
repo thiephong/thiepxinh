@@ -95,7 +95,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 .bk-knot{position:absolute;left:50%;top:62.5%;z-index:4;width:76px;height:76px;margin:-38px 0 0 -38px;border:0;padding:0;background:none;filter:drop-shadow(0 6px 8px rgba(40,10,5,.35));animation:knP 2.4s ease-in-out infinite}
 .bk-knot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(255,245,230,.8);animation:knR 2.4s ease-out infinite}
 @keyframes knP{50%{transform:scale(1.06)}}@keyframes knR{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.5);opacity:0}}
-.cover .hint{font:400 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#5b4430;transition:opacity .4s}
+.cover .hint{font:500 12.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#5b4430;transition:opacity .4s}
 .cover .guest{margin:0;color:#4a3626}.cover .guest b{color:var(--accent)}
 .bk-untie .hint,.bk-untie .guest{opacity:0}
 /* ===== hero: trang sổ ===== */
