@@ -369,6 +369,7 @@ body.locked .tx-bar,body.locked .tx-play,body.locked .tx-toast{opacity:0;pointer
 .seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .row{display:flex;gap:10px;margin-top:20px}.row .btn{flex:1}
 .ok{text-align:center;padding:10px 0}.ok svg{width:56px;height:52px;color:var(--accent);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}.ok p{margin-top:8px;color:var(--soft)}
+.role:empty{display:none!important}
 .ve{margin-top:16px}.ve[hidden],.xemve[hidden]{display:none}.ve img{display:block;width:220px;height:220px;margin:0 auto;padding:16px;background:#fff;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.ve p{max-width:30ch;margin:12px auto 0;font-size:15px}
 .xemve{display:block;min-height:44px;margin:10px auto 0;padding:0 10px;border:0;background:none;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .banks{display:grid;gap:14px;margin-top:18px}

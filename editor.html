@@ -175,7 +175,7 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
 <script src="assets/util.js"></script>
 <script src="assets/api.js?v=n6"></script>
 <script src="assets/phong.js?v=1"></script>
-<script src="assets/engine.js?v=n6"></script>
+<script src="assets/engine.js?v=n7"></script>
 <script src="assets/anim.js?v=g3"></script>
 <script src="assets/lib.js?v=m7"></script>
 <script src="assets/canvas.js?v=m7"></script>
@@ -306,13 +306,13 @@ body.nhanh .hl,body.nhanh #pub{display:none}body.nhanh .mtabs{grid-template-colu
 
   /* ---------- làm nhanh bốn bước (thiệp mới) ----------
      Q giữ đúng những gì người dùng gõ; apQ đổ vào data nên phần xem trước, bản nháp và Xuất bản dùng chung một đường với trình sửa đầy đủ.
-     Phần chưa hỏi tới (cha mẹ, câu chuyện, lịch trình) được ẩn, để không chữ mẫu nào lọt ra ngoài */
+     Phần chưa hỏi tới (danh xưng, cha mẹ, câu chuyện, lịch trình) được ẩn, để không chữ mẫu nào lọt ra ngoài */
   let Q = null;
   const Q0 = () => ({ b: 1, cf: "", bf: "", cs: "", bs: "", date: "", time: "", le: false, ldate: "", ltime: "", venue: "", addr: "", map: "", lvenue: "", laddr: "" });
   const tenGon = s => { const w = String(s).trim().split(/\s+/).filter(Boolean); return w.length < 3 || /^(văn|thị)$/i.test(w[w.length - 2]) ? w[w.length - 1] || "" : w.slice(-2).join(" "); };
   const apQ = xong => {
     const S = TX.sample(), v = (x, mau, b) => String(x).trim() || (xong || Q.b > b ? "" : mau), t = (x, mau) => String(x).trim() || mau;
-    Object.assign(data.groom, { full: t(Q.cf, S.groom.full), short: t(Q.cs, tenGon(Q.cf) || S.groom.short) }); Object.assign(data.bride, { full: t(Q.bf, S.bride.full), short: t(Q.bs, tenGon(Q.bf) || S.bride.short) });
+    Object.assign(data.groom, { full: t(Q.cf, S.groom.full), short: t(Q.cs, tenGon(Q.cf) || S.groom.short), role: "" }); Object.assign(data.bride, { full: t(Q.bf, S.bride.full), short: t(Q.bs, tenGon(Q.bf) || S.bride.short), role: "" });
     const tiec = { title: "Tiệc cưới", date: Q.date || S.events[1].date, time: v(Q.time, S.events[1].time, 2), welcome: "", venue: t(Q.venue, S.events[1].venue), address: v(Q.addr, S.events[1].address, 3), map: Q.map.trim(), showMap: true };
     const le = { title: "Lễ thành hôn", date: Q.ldate || Q.date || S.events[0].date, time: v(Q.ltime, S.events[0].time, 2), welcome: "", venue: t(Q.lvenue, S.events[0].venue), address: v(Q.laddr, S.events[0].address, 3), map: "", showMap: false };
     data.events = Q.le ? [le, tiec] : [tiec]; data.sd.event = data.events.length - 1; data.intro = "Trân trọng báo tin lễ thành hôn của chúng tôi";
