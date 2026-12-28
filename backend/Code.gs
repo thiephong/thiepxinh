@@ -86,7 +86,7 @@ const ACTIONS = {
     const g = b.g ? guestOf(h.c.id, b.g) : null;
     const u = b.fresh && optAuth(b), chu = u && h.x && (h.x.owner === u.email || isAdmin(u)) ? ownerPart(h.x) : {};   // chỉ chủ thiệp nhận bản nháp
     const o = pub(h.c, Object.assign({ wishes: h.wishes }, chu, g ? { guest: { title: g.title, name: g.name, max: g.max } } : {}));
-    if (!chu.mine) { bocMucAn(o.data); if (o.data.show && o.data.show.wishes === false) o.wishes = []; }
+    if (!chu.mine) { o.data.banks = (o.data.banks || []).filter(x => !laMau(x)); bocMucAn(o.data); if (o.data.show && o.data.show.wishes === false) o.wishes = []; }
     return o;
   },
 
@@ -121,7 +121,7 @@ const ACTIONS = {
       const n = Number(v.n) || 1, at = Number(v.at); tong += n; if (!v.gid) return;
       const o = vs[v.gid] = vs[v.gid] || { n: 0, first: at, last: at }; o.n += n; o.first = Math.min(o.first, at); o.last = Math.max(o.last, at);
     });
-    return { views: tong, khac, tables: banCua(c.id), maQuet: String(c.maQuet || ''), toiDa: hanKhach(c, auth(b)), wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
+    return { card: b.kem ? pub(c) : undefined, views: tong, khac, tables: banCua(c.id), maQuet: String(c.maQuet || ''), toiDa: hanKhach(c, auth(b)), wishes: pick('Wishes', 'cardId', c.id).filter(w => !w.hidden).map(w => ({ name: String(w.name), msg: String(w.msg), at: Number(w.at) })), guests: gs.map(g => Object.assign(guestPub(g), { rsvp: rs[g.id] || null, views: vs[g.id] ? vs[g.id].n : 0, firstView: vs[g.id] ? vs[g.id].first : 0, lastView: vs[g.id] ? vs[g.id].last : 0 })) };
   },
   /* thêm hoặc sửa nhiều khách một lần: khách có id thì sửa, chưa có thì thêm. Có một dòng sai thì không ghi dòng nào */
   guestSave(b) {
@@ -824,6 +824,8 @@ function active(c) {
   if (c.status === 'paid') return !c.paidUntil || Date.now() < Number(c.paidUntil);
   return Date.now() < Number(c.trialEnd);
 }
+/* số tài khoản mẫu của trình sửa: không bao giờ gửi cho khách mời. Giống TX.laMau trong engine.js */
+function laMau(x) { return ['0123456789', '19034567891'].indexOf(String(x && x.num || '').replace(/\D/g, '')) >= 0; }
 /* khách mở thiệp: bỏ khỏi dữ liệu những mục chủ thiệp đang ẩn, để không ai xem được bằng cách soi mã trang */
 function bocMucAn(d) {
   const s = d.show || {}, an = k => s[k] === false;
