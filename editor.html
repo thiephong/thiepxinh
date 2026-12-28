@@ -162,7 +162,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n4"></script>
+<script src="assets/api.js?v=n5"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/anim.js?v=g3"></script>
@@ -170,7 +170,7 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n4"></script>
+<script src="assets/app.js?v=n5"></script>
 <script>
 {
   const e = U.esc, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -445,6 +445,13 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   addEventListener("online", () => { if (dirty && id) { tries = 0; save(); } });
 
   /* ---------- tải lên ---------- */
+  /* bản dùng thử có giới hạn ảnh (máy chủ cũng kiểm). Thay ảnh cũ không tính là thêm; ảnh mã QR ngân hàng không tính */
+  const demAnh = d => new Set([...JSON.stringify(Object.assign({}, d, { banks: [] })).matchAll(/googleusercontent\.com\/d\/([\w-]{20,})/g)].map(x => x[1])).size;
+  const conThu = () => !API.demo && APP.THU_ANH && !(card && card.status === "paid") && !(API.session() || {}).admin;
+  const duAnh = p => {
+    if (!conThu() || /^banks\./.test(p || "") || (p && /googleusercontent/.test(get(p) || "")) || demAnh(data) < APP.THU_ANH) return true;
+    App.hetHan(`Bản dùng thử có tối đa ${APP.THU_ANH} ảnh. Kích hoạt để thêm ảnh thoải mái, những gì đã làm được giữ nguyên.`, card && card.id ? { id: card.id, template: tpl } : null); return false;
+  };
   const up = async (file, kind) => { st("Đang tải lên…"); try { const u = await API.upload(file, kind); st(""); return u; } catch (er) { U.toast(er.message); st(""); return null; } };
 
   /* ---------- sự kiện form ---------- */
@@ -463,9 +470,9 @@ body{height:100vh;display:flex;flex-direction:column;overflow:hidden}
   form.addEventListener("change", async ev => {
     const t = ev.target;
     if (t.dataset.mauk !== undefined) { data.kieu = Object.assign({}, data.kieu, { mau: t.value }); redraw("kieu"); return changed(); }
-    if (t.dataset.up && t.files[0]) { const u = await up(t.files[0]); if (u) { set(t.dataset.up, u); drawPics(); changed(); } t.value = ""; }
+    if (t.dataset.up && t.files[0]) { if (!duAnh(t.dataset.up)) { t.value = ""; return; } const u = await up(t.files[0]); if (u) { set(t.dataset.up, u); drawPics(); changed(); } t.value = ""; }
     if (t.dataset.album !== undefined && t.files.length) {
-      for (const f of [...t.files].slice(0, 20 - data.photos.album.length)) { const u = await up(f); if (u) { data.photos.album.push(u); drawAlbum(); changed(); } }
+      for (const f of [...t.files].slice(0, 20 - data.photos.album.length)) { if (!duAnh()) break; const u = await up(f); if (u) { data.photos.album.push(u); drawAlbum(); changed(); } }
       redraw("album");
     }
   });

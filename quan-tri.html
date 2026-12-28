@@ -38,6 +38,12 @@ h2{font:500 26px/1.25 var(--display);margin:38px 0 4px}h2:first-child{margin-top
 .mau{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:6px 20px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .mau img{width:52px;height:68px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:2px;display:block}.mau.an img{opacity:.4}.mau small{display:block;color:var(--soft);font-size:14px}
 .mau label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.mau input{width:20px;height:20px;accent-color:var(--brand)}
+.o.ba{grid-template-columns:repeat(3,minmax(0,150px))}
+.bat{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15.5px}.bat input{width:20px;height:20px;accent-color:var(--brand)}
+.d.dgd{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) auto auto}.dgd .loi{white-space:pre-line}
+.khoa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(44%,190px),1fr));gap:26px 18px}.khoa figure{margin:0;min-width:0}
+.khoa img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);background:#fff conic-gradient(#eee9dd 25%,#fff 0 50%,#eee9dd 0 75%,#fff 0) 0 0/20px 20px}
+.khoa input,.khoa select{width:100%;min-width:0;height:44px;padding:0 10px;border:1px solid transparent;background:none;color:var(--ink);font:500 15px var(--sans)}.khoa select{color:var(--soft);font-weight:400}.khoa input:hover,.khoa input:focus{border-color:var(--line);background:var(--paper)}.khoa figure div{display:flex;gap:6px;align-items:center}.khoa .btn{min-height:44px;flex:none}
 .luu{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 0;background:var(--bg);border-top:1px solid var(--line)}.luu span{margin-right:auto;color:var(--soft)}
 .nd{max-width:760px;padding:14px 0;border-bottom:1px solid var(--line)}.nd label:not(.btn),.nd>b{display:block;font-size:14.5px;font-weight:600}.nd label+label:not(.btn){margin-top:12px}
 .nd textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r1);background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);resize:vertical;field-sizing:content}
@@ -45,6 +51,7 @@ h2{font:500 26px/1.25 var(--display);margin:38px 0 4px}h2:first-child{margin-top
 .nda{display:flex;gap:16px;margin-top:8px}.nda img{object-fit:cover;border:1px solid var(--line)}.nda div{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 main{padding-bottom:80px}
 @media(max-width:760px){
+.o.ba{grid-template-columns:repeat(3,1fr)}.d.dgd{grid-template-columns:minmax(0,1fr) auto}.dgd .loi,.dgd .nut{grid-column:1/-1}
 .so{grid-template-columns:repeat(6,1fr)}.so>*{grid-column:span 2;padding:12px 11px!important;font-size:14px!important}.so>:nth-child(n+4){grid-column:span 3}
 .bd{grid-template-columns:1fr}.muc{gap:22px;margin-inline:-18px;padding:0 18px}
 .d{grid-template-columns:minmax(0,1fr)}.d .nut{justify-content:flex-start;margin-top:4px}.d .btn{min-height:44px}
@@ -60,12 +67,12 @@ main{padding-bottom:80px}
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n4"></script>
+<script src="assets/api.js?v=n5"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n4"></script>
-<script src="assets/quan-tri.js?v=m8"></script>
+<script src="assets/app.js?v=n5"></script>
+<script src="assets/quan-tri.js?v=n5"></script>
 </body>
 </html>

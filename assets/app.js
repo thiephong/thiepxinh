@@ -73,6 +73,13 @@
     tierName: tid => App.premium(tid) ? "Cao cấp" : "Tiêu chuẩn",
     /* thiệp đã kích hoạt hạng Tiêu chuẩn muốn dùng mẫu Cao cấp thì phải nâng hạng (thiệp kích hoạt trước khi có hạng: paidTier trống, dùng mẫu nào cũng được) */
     needUpgrade: (c, tid) => !!c && c.status === "paid" && c.paidTier === "standard" && App.premium(tid),
+    /* bản dùng thử có tối đa bao nhiêu: "20 khách và 5 ảnh", trống nếu không giới hạn */
+    hanThu: () => [A.THU_KHACH && A.THU_KHACH + " khách mời", A.THU_ANH && A.THU_ANH + " ảnh"].filter(Boolean).join(" và "),
+    /* vượt giới hạn dùng thử: nói rõ và đưa thẳng nút kích hoạt. c = thiệp {id, template}, chưa có thì chỉ báo */
+    hetHan(p, c, onDone) {
+      const d = App.dialog(`<h3>Đã hết phần dùng thử</h3><p style="margin-top:8px">${e(p)}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">${c && c.id ? `<button class="btn primary" type="button" id="kh">Kích hoạt ${U.money(App.price(c.template))}</button>` : ""}<button class="btn" type="button" data-close>Để sau</button></div>`), b = d.querySelector("#kh");
+      if (b) b.onclick = () => { App.close(d); App.pay(c, onDone); };
+    },
     /* hộp thoại kích hoạt / nâng hạng: hiện QR chuyển khoản đúng số tiền và nội dung. c = thiệp {id, template} */
     async pay(c, onDone, upTo) {
       await Promise.race([API.cauHinh(), new Promise(r => setTimeout(r, 4000))]);   /* giá trên mã QR phải là giá mới nhất */

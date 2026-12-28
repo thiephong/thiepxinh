@@ -39,18 +39,18 @@
 </main>
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n4"></script>
+<script src="assets/api.js?v=n5"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n4"></script>
+<script src="assets/app.js?v=n5"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s), h1 = document.querySelector("h1"), goc = h1.textContent;
   App.header("gia");
   const ve = () => {
     h1.textContent = (APP.TRANG || {})["gia.h"] || goc;
-    $("pp").textContent = `Dùng thử miễn phí ${APP.TRIAL_DAYS} ngày. ${APP.PRICE_NOTE}.`;
+    $("pp").textContent = `Dùng thử miễn phí ${APP.TRIAL_DAYS} ngày${App.hanThu() ? ", tối đa " + App.hanThu() : ""}. ${APP.PRICE_NOTE}.`;
     const cc = TX.list.filter(t => App.premium(t.id)).length;
     $("price").innerHTML = [["Tiêu chuẩn", APP.PRICE, `${TX.list.length - cc} mẫu, đủ mọi chức năng.`], ["Cao cấp", APP.PRICE_PREMIUM, `${cc} mẫu có hoạt cảnh nhiều lớp. Dùng được cả mẫu Tiêu chuẩn.`]]
       .map(([n, p, d]) => `<a class="plan" href="index.html?hang=${encodeURIComponent(n)}#tatca"><h2>${n}</h2><strong>${U.money(p)}</strong><span>${e(d)}</span><u>Xem mẫu ${n}</u></a>`).join("");

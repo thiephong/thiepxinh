@@ -651,22 +651,25 @@
   /* thư viện ảnh trang trí / nền */
   async function renderLib(T, target) {
     if (!S.lib) { T.innerHTML = `<p class="empty">Đang tải thư viện…</p>`; try { S.lib = await fetch("assets/lib/img/index.json").then(r => r.json()); } catch (er) { T.innerHTML = `<p class="empty">Không tải được thư viện ảnh.</p>`; return; } }
+    /* kho ảnh riêng của admin (trang Quản trị, mục Kho ảnh); không tải được thì vẫn dùng thư viện có sẵn */
+    if (!S.kho) { S.kho = []; if (!API.demo) API.ad("Assets").then(r => { S.kho = r; if (r.length && /^(bg|deco)$/.test(S.tab)) renderTab(); }, () => {}); }
     const isBg = S.tab === "bg";
     const groups = Object.entries(S.lib).filter(([g]) => isBg ? /backgrounds|textures/.test(g) : !/backgrounds|textures/.test(g));
+    const rieng = S.kho.filter(a => (a.cat === "nen") === isBg); if (rieng.length) groups.push(["kho-rieng", { label: "Kho của tôi", items: rieng.map(a => ({ n: a.name, w: a.w, h: a.h, u: a.url })) }]);
     if (!S.libTab || !groups.some(([g]) => g === S.libTab)) S.libTab = groups[0] && groups[0][0];
-    const items = (S.lib[S.libTab] || { items: [] }).items;
+    const items = ((groups.find(([g]) => g === S.libTab) || [])[1] || { items: [] }).items;
     const L = S.sel && S.sel.k === "layer" ? layer(S.sel.id) : null;
     const tgt = isBg ? (curSec() || "page") : null;
     T.innerHTML = `<p class="ph">${isBg ? "Nền" : "Trang trí"}</p>
       ${isBg ? `<p class="note">Áp nền cho: <b>${esc(tgt === "page" ? "toàn thiệp" : tgt === "cover" ? "Bìa" : (section(tgt) || {}).name)}</b>. Chỉnh màu, kích thước, vị trí nền ở bảng bên phải.</p>` : (L && L.type === "deco" ? `<p class="note">Đang chọn <b>${esc(L.name)}</b>: bấm hình để <b>thay</b>, giữ Shift để thêm mới.</p>` : target)}
       ${!isBg ? `<div class="btnRow" style="margin-bottom:8px"><button class="pill" data-sh="rect">▭ Chữ nhật</button><button class="pill" data-sh="ellipse">◯ Tròn</button><button class="pill" data-sh="line">― Đường kẻ</button><button class="pill" data-sh="glass">◇ Tấm kính</button></div>` : `<label class="pill big" style="text-align:center;cursor:pointer"><b>⬆ Tải ảnh nền</b><input type="file" id="fBg" accept="image/*" hidden></label>`}
       <div class="chips">${groups.map(([g, v]) => `<button data-g="${esc(g)}" aria-pressed="${g === S.libTab}">${esc(v.label)}</button>`).join("")}</div>
-      <div class="lib">${items.map(it => `<button data-n="${esc(it.n)}" data-w="${it.w}" data-h="${it.h}" title="${esc(it.n)}" style="background-image:url('${esc(TXL.lib(S.libTab, it.n))}')"></button>`).join("")}</div>`;
+      <div class="lib">${items.map(it => `<button data-n="${esc(it.n)}"${it.u ? ` data-u="${esc(it.u)}"` : ""} data-w="${it.w}" data-h="${it.h}" title="${esc(it.n)}" style="background-image:url('${esc(it.u ? it.u.replace(/=w\d+$/, "=w300") : TXL.lib(S.libTab, it.n))}')"></button>`).join("")}</div>`;
     T.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { S.libTab = b.dataset.g; renderTab(); });
     T.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const k = b.dataset.sh; addLayer(k === "glass" ? { type: "shape", name: "Tấm kính", w: 240, h: 300, props: { kind: "glass", path: "wave-top", blur: 8, strokeWidth: 1.2 } } : { type: "shape", name: { rect: "Hình chữ nhật", ellipse: "Hình tròn", line: "Đường kẻ" }[k], w: k === "line" ? 240 : 160, h: k === "line" ? 10 : 160, props: { kind: k, fill: k === "line" ? "" : "#e9e1d3", stroke: k === "line" ? "#b49a62" : "", strokeWidth: 1 } }); });
     if ($("fBg")) $("fBg").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; applyBg(await shrink(f, 1400), "cover"); };
     T.querySelectorAll("[data-n]").forEach(b => b.onclick = ev => {
-      const src = `lib:${S.libTab}/${b.dataset.n}`, w = +b.dataset.w, h = +b.dataset.h;
+      const src = b.dataset.u || `lib:${S.libTab}/${b.dataset.n}`, w = +b.dataset.w, h = +b.dataset.h;
       if (isBg) return applyBg(src, /paper|texture/.test(b.dataset.n) ? "480px" : "cover");
       if (L && L.type === "deco" && !ev.shiftKey) return setLayer(L.id, X => { X.props.src = src; X.h = r1(X.w * h / w); X.name = b.dataset.n; });
       const ww = Math.min(220, w); addLayer({ type: "deco", name: b.dataset.n, w: ww, h: r1(ww * h / w), props: { src } });

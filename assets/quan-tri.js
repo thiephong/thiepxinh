@@ -2,7 +2,7 @@
 (function () {
   const e = U.esc, $ = (s, r) => (r || document).querySelector(s), than = $("#than");
   App.header("qt");
-  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["trang", "Trang chủ"], ["nhac", "Nhạc"], ["nk", "Nhật ký"]];
+  const MUC = [["tq", "Tổng quan"], ["don", "Đơn hàng"], ["thiep", "Thiệp"], ["khach", "Khách hàng"], ["mau", "Mẫu và giá"], ["trang", "Trang chủ"], ["dg", "Đánh giá"], ["nhac", "Nhạc"], ["kho", "Kho ảnh"], ["nk", "Nhật ký"]];
   const LOAI = { moi: "Kích hoạt", nang: "Nâng hạng", giahan: "Gia hạn" }, HANG = t => t === "premium" ? "Cao cấp" : "Tiêu chuẩn";
   const so = n => (n || 0).toLocaleString("vi-VN"), ngay = (t, gio) => t ? new Date(t).toLocaleString("vi-VN", gio ? { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" } : { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
   const bo = x => String(x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
@@ -29,7 +29,7 @@
   }
   addEventListener("beforeunload", ev => { if (daSua()) { ev.preventDefault(); ev.returnValue = ""; } });
 
-  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, trang: veTrang, nhac: veNhac, nk: veNk };
+  const VE = { tq: veTq, don: veDon, thiep: veThiep, khach: veKhach, mau: veMau, trang: veTrang, dg: veDg, nhac: veNhac, kho: veKho, nk: veNk };
   async function ve() {
     const m = ++luot;
     document.querySelectorAll(".muc [data-k]").forEach(b => { b.setAttribute("aria-selected", b.dataset.k === muc); if (b.dataset.k === muc) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
@@ -125,16 +125,18 @@
   /* ---------- mẫu và giá ---------- */
   async function veMau(con) {
     const c = await API.cauHinh(1); if (!con()) return; if (!c) { const er = new Error(); throw er; }
-    const ds = TX_DM.filter(t => !t.an); sua = { price: c.price, pricePremium: c.pricePremium, premium: c.premium.slice().sort(), an: c.an.slice().sort(), noiBat: (c.noiBat || APP.NOI_BAT || []).slice() }; banDau = JSON.stringify(sua);
+    const ds = TX_DM.filter(t => !t.an); sua = { price: c.price, pricePremium: c.pricePremium, trialDays: c.trialDays, thuKhach: c.thuKhach, thuAnh: c.thuAnh, premium: c.premium.slice().sort(), an: c.an.slice().sort(), noiBat: (c.noiBat || APP.NOI_BAT || []).slice() }; banDau = JSON.stringify(sua);
     O().innerHTML = `<h2>Giá</h2><p class="gc">Đổi giá có hiệu lực với lần kích hoạt sau. Khách đang mở trang có thể còn thấy giá cũ trong khoảng 5 phút.</p>
       <div class="o"><label>Tiêu chuẩn (đồng)<input id="g1" inputmode="numeric" value="${so(sua.price)}"></label><label>Cao cấp (đồng)<input id="g2" inputmode="numeric" value="${so(sua.pricePremium)}"></label></div>
+      <h2>Bản dùng thử</h2><p class="gc">Nhập 0 ở số khách hoặc số ảnh nếu không muốn giới hạn. Thiệp đã trả tiền không bị giới hạn. Thiệp dùng thử đã vượt sẵn vẫn giữ nguyên, chỉ không thêm được nữa.</p>
+      <div class="o ba"><label>Số ngày<input id="t1" inputmode="numeric" value="${sua.trialDays}"></label><label>Số khách mời<input id="t2" inputmode="numeric" value="${sua.thuKhach}"></label><label>Số ảnh<input id="t3" inputmode="numeric" value="${sua.thuAnh}"></label></div>
       <h2>${ds.length} mẫu thiệp</h2><p class="gc">Bỏ chọn “Đang bán” thì mẫu biến khỏi trang chủ, thiệp khách đã làm bằng mẫu đó vẫn chạy bình thường. Khách đã kích hoạt không bị ảnh hưởng khi bạn đổi hạng.</p>
       <div class="ds" id="dm" style="margin-top:14px">${ds.map(t => `<div class="mau${sua.an.includes(t.id) ? " an" : ""}" data-m="${e(t.id)}"><img src="assets/thumb/${e(t.id)}-c.webp" alt="" loading="lazy" width="52" height="68"><div><b>${e(t.name)}</b><small>${e(t.tags.slice(0, 3).join(", "))}</small></div><div class="chn">${[["ban", "Đang bán", !sua.an.includes(t.id)], ["premium", "Cao cấp", sua.premium.includes(t.id)], ["noiBat", "Nổi bật", sua.noiBat.includes(t.id)]].map(([k, n, on]) => `<label><input type="checkbox" data-k="${k}"${on ? " checked" : ""} aria-label="${n}: ${e(t.name)}">${n}</label>`).join("")}</div></div>`).join("")}</div>
       <div class="luu"><span id="tt" role="status">Chưa có thay đổi</span><button class="btn primary" type="button" id="luu" disabled>Lưu thay đổi</button></div>`;
     const kt = () => { const x = daSua(); $("#luu").disabled = !x; $("#tt").textContent = x ? "Có thay đổi chưa lưu" : "Chưa có thay đổi"; }, tien = i => parseInt(i.value.replace(/\D/g, ""), 10) || 0;
     const bat = (k, id, on) => { sua[k] = on ? sua[k].concat(id) : sua[k].filter(x => x !== id); if (k !== "noiBat") sua[k].sort(); };
     O().oninput = ev => {
-      const x = ev.target; if (x.id === "g1") sua.price = tien(x); if (x.id === "g2") sua.pricePremium = tien(x);
+      const x = ev.target; if (x.id === "g1") sua.price = tien(x); if (x.id === "g2") sua.pricePremium = tien(x); if (x.id === "t1") sua.trialDays = tien(x); if (x.id === "t2") sua.thuKhach = tien(x); if (x.id === "t3") sua.thuAnh = tien(x);
       if (x.dataset.k) { const r = x.closest("[data-m]"), id = r.dataset.m; if (x.dataset.k === "ban") { bat("an", id, !x.checked); r.classList.toggle("an", !x.checked); } else bat(x.dataset.k, id, x.checked); }
       kt();
     };
@@ -181,6 +183,59 @@
       $("#nfi").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; U.toast("Đang tải lên…"); try { $("#nu").value = await API.upload(f, "audio"); if (!$("#nt").value) $("#nt").value = f.name.replace(/\.\w+$/, ""); U.toast("Đã tải lên, bấm Thêm bài để lưu"); } catch (er) { U.toast(loi(er)); } };
       $("#nf").onsubmit = async ev => { ev.preventDefault(); const b = $("#nf button"); b.disabled = true; try { ds = await API.ad("Music", { title: $("#nt").value, artist: $("#na").value, url: $("#nu").value.trim() }); delete D.Log; U.toast("Đã thêm bài"); v(); } catch (er) { b.disabled = false; U.toast(loi(er)); } };
       O().onclick = ev => { const b = ev.target.closest("[data-x]"); if (!b) return; const m = ds[b.dataset.x]; hoi("Xoá bài nhạc?", `<b>${e(m.title)}</b> không còn trong thư viện. Thiệp đang dùng bài này vẫn phát bình thường.`, "Xoá", async () => { await API.ad("Music", { url: m.url, title: m.title, xoa: 1 }); }, 1); };
+    };
+    v();
+  }
+
+  /* ---------- đánh giá của khách ---------- */
+  async function veDg(con) {
+    let ds = await tai("Reviews"); if (!con()) return;
+    const v = () => {
+      const n = ds.filter(x => x.show).length;
+      O().innerHTML = `<h2>Đánh giá của khách</h2><p class="gc">Chép lại lời khách nhắn cho bạn và chỉ đăng khi khách đồng ý. Trang chủ hiện 6 lời mới nhất đang bật; chưa có lời nào thì phần này tự ẩn.</p>
+        <button class="btn primary" type="button" data-moi style="margin-top:14px">Thêm đánh giá</button>
+        ${ds.length ? `<p class="gc" style="margin-top:22px">${so(ds.length)} đánh giá, ${so(n)} đang bật</p><div class="ds" style="margin-top:8px">${ds.map(x => `<div class="d dgd" data-i="${e(x.id)}"><div><b>${e(x.name)}</b><small>${e(x.date)}</small></div><div class="loi">${e(x.text)}</div><label class="bat"><input type="checkbox" data-bat${x.show ? " checked" : ""} aria-label="Hiện trên trang chủ: ${e(x.name)}">Hiện</label><div class="nut"><button class="btn sm" type="button" data-sua>Sửa</button><button class="btn sm danger" type="button" data-xoa>Xoá</button></div></div>`).join("")}</div>` : `<p style="margin-top:22px">Chưa có đánh giá nào.</p>`}`;
+      O().onclick = ev => { const r = ev.target.closest("[data-i]"), x = r && ds.find(y => y.id === r.dataset.i); if (ev.target.closest("[data-moi]")) form(); if (ev.target.closest("[data-sua]")) form(x); if (ev.target.closest("[data-xoa]")) hoi("Xoá đánh giá?", `Lời của <b>${e(x.name)}</b> biến khỏi trang chủ và không khôi phục được.`, "Xoá", async () => { D.Reviews = await API.ad("Review", { id: x.id, xoa: 1 }); }, 1); };
+      O().onchange = async ev => { const t = ev.target; if (t.dataset.bat === undefined) return; const x = ds.find(y => y.id === t.closest("[data-i]").dataset.i); t.disabled = true; try { ds = D.Reviews = await API.ad("Review", Object.assign({}, x, { show: t.checked ? 1 : 0 })); delete D.Log; U.toast(t.checked ? "Đã bật. Khách thấy trong khoảng 5 phút" : "Đã tắt"); v(); } catch (er) { t.checked = !t.checked; t.disabled = false; U.toast(loi(er)); } };
+    };
+    const form = x => {
+      const g = x || { name: "", text: "", date: "", photo: "", show: 1 }; let anh = g.photo;
+      const d = App.dialog(`<h3>${x ? "Sửa đánh giá" : "Thêm đánh giá"}</h3><form id="rf"><label class="field"><span>Tên hiển thị</span><input id="rn" maxlength="60" value="${e(g.name)}" placeholder="Ví dụ: Minh Anh &amp; Quang Huy"></label>
+        <label class="field"><span>Lời của khách</span><textarea id="rt" rows="5" maxlength="400">${e(g.text)}</textarea></label><label class="field"><span>Ngày cưới hoặc nơi cưới, không bắt buộc</span><input id="rd" maxlength="40" value="${e(g.date)}" placeholder="Ví dụ: Cưới tháng 11/2026, Hà Nội"></label>
+        <div class="nda" style="margin-top:14px;align-items:center"><img id="ra" alt="" width="64" height="64"${anh ? ` src="${e(anh)}"` : " hidden"}><label class="btn sm">Chọn ảnh<input type="file" accept="image/*" hidden id="rfi"></label><button class="btn sm" type="button" id="rb"${anh ? "" : " hidden"}>Bỏ ảnh</button></div>
+        ${x ? "" : `<label class="bat" style="margin-top:14px"><input type="checkbox" id="ry">Khách đã đồng ý cho đăng lời và ảnh này</label>`}
+        <p class="err" id="re" role="alert" hidden style="margin-top:10px"></p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn" type="button" data-close>Huỷ</button><button class="btn primary" id="rl">Lưu</button></div></form>`);
+      const xau = t => { const p = $("#re", d); p.textContent = t; p.hidden = !t; }, dat = u => { anh = u; $("#ra", d).hidden = $("#rb", d).hidden = !u; if (u) $("#ra", d).src = u; };
+      $("#rb", d).onclick = () => dat(""); $("#rfi", d).onchange = async ev => { const f = ev.target.files[0]; if (!f) return; const b = $("#rl", d); b.disabled = true; b.textContent = "Đang tải ảnh…"; try { dat(await API.upload(f)); } catch (er) { xau(loi(er)); } b.disabled = false; b.textContent = "Lưu"; ev.target.value = ""; };
+      $("#rf", d).onsubmit = async ev => {
+        ev.preventDefault(); const o = { id: g.id, name: $("#rn", d).value.trim(), text: $("#rt", d).value.trim(), date: $("#rd", d).value.trim(), photo: anh, show: g.show, dongY: x || $("#ry", d).checked ? 1 : 0 };
+        if (!o.name || !o.text) return xau("Cần có tên và lời của khách."); if (!o.dongY) return xau("Hỏi khách trước, được đồng ý thì đánh dấu vào ô phía trên.");
+        const b = $("#rl", d); b.disabled = true; try { ds = D.Reviews = await API.ad("Review", o); delete D.Log; App.close(d); U.toast(x ? "Đã lưu" : "Đã thêm. Khách thấy trong khoảng 5 phút"); v(); } catch (er) { b.disabled = false; xau(loi(er)); }
+      };
+    };
+    v();
+  }
+
+  /* ---------- kho ảnh trang trí riêng, dùng trong Studio ---------- */
+  const NHOMA = [["hoa", "Hoa"], ["khung", "Khung"], ["phukien", "Phụ kiện"], ["nen", "Nền"], ["khac", "Khác"]];
+  async function veKho(con) {
+    let ds = await tai("Assets"); if (!con()) return; let nh = "hoa";
+    const thu = f => new Promise((ok, hong) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => { const k = Math.min(1, 1600 / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k)); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok([c.toDataURL("image/webp", .88), c.width, c.height]); }; i.onerror = () => { URL.revokeObjectURL(u); hong(Object.assign(new Error("Tệp này không phải ảnh"), { code: "FILE" })); }; i.src = u; });
+    const v = () => {
+      const l = ds.filter(x => !loc || x.cat === loc);
+      O().innerHTML = `<h2>Kho ảnh trang trí</h2><p class="gc">Hoa, khung, phụ kiện của riêng bạn. Trong Studio, mở Trang trí hoặc Nền rồi chọn nhóm “Kho của tôi”. Ảnh PNG hoặc WebP nền trong suốt giữ nguyên độ trong. Chỉ dùng ảnh bạn có quyền sử dụng.</p>
+        <div class="tk" style="margin-top:14px"><select id="kn" aria-label="Nhóm cho ảnh sắp thêm">${NHOMA.map(([k, t]) => `<option value="${k}"${k === nh ? " selected" : ""}>${t}</option>`).join("")}</select><label class="btn primary">Thêm ảnh<input type="file" id="kf" accept="image/*" multiple hidden></label></div>
+        <p class="gc" id="kt" role="status"></p>
+        ${ds.length ? `<div class="tk" style="margin-top:20px"><select id="kl" aria-label="Lọc theo nhóm"><option value="">Tất cả, ${so(ds.length)} ảnh</option>${NHOMA.map(([k, t]) => [k, t, ds.filter(x => x.cat === k).length]).filter(x => x[2]).map(([k, t, n]) => `<option value="${k}"${k === loc ? " selected" : ""}>${t}, ${n} ảnh</option>`).join("")}</select></div>
+        <div class="khoa">${l.map(x => `<figure data-i="${e(x.id)}"><img src="${e(x.url.replace(/=w\d+$/, "=w400"))}" alt="" loading="lazy"><input value="${e(x.name)}" maxlength="60" aria-label="Tên ảnh" data-ten><div><select data-cat aria-label="Nhóm của ${e(x.name)}">${NHOMA.map(([k, t]) => `<option value="${k}"${k === x.cat ? " selected" : ""}>${t}</option>`).join("")}</select><button class="btn sm" type="button" data-xoa aria-label="Bỏ ${e(x.name)} khỏi kho">Bỏ</button></div></figure>`).join("")}</div>` : `<p style="margin-top:20px">Kho đang trống.</p>`}`;
+      $("#kn").onchange = ev => { nh = ev.target.value; }; if ($("#kl")) $("#kl").onchange = ev => { loc = ev.target.value; v(); };
+      $("#kf").onchange = async ev => {
+        const fs = [...ev.target.files]; if (!fs.length) return; let n = 0; const hong = []; ev.target.disabled = true;
+        for (const f of fs) { $("#kt").textContent = `Đang thêm ${n + hong.length + 1}/${fs.length}…`; try { const [b64, w, h] = await thu(f); const url = await API.uploadDataURL(b64, f.name.replace(/\.\w+$/, "") + ".webp"); ds = D.Assets = await API.ad("Asset", { name: f.name.replace(/\.\w+$/, ""), cat: nh, url, w, h }); n++; } catch (er) { hong.push(f.name + ": " + loi(er)); } if (muc !== "kho") return; }
+        delete D.Log; loc = ""; v(); $("#kt").textContent = (n ? `Đã thêm ${n} ảnh. ` : "") + (hong.length ? "Chưa thêm được " + hong.join("; ") : "");
+      };
+      O().onchange = async ev => { const t = ev.target, r = t.closest("[data-i]"); if (!r) return; const x = ds.find(y => y.id === r.dataset.i); t.disabled = true; try { ds = D.Assets = await API.ad("Asset", { id: x.id, name: $("[data-ten]", r).value, cat: $("[data-cat]", r).value }); delete D.Log; U.toast("Đã lưu"); v(); } catch (er) { t.disabled = false; U.toast(loi(er)); } };
+      O().onclick = ev => { const b = ev.target.closest("[data-xoa]"); if (!b) return; const x = ds.find(y => y.id === b.closest("[data-i]").dataset.i); hoi("Bỏ ảnh khỏi kho?", `<b>${e(x.name)}</b> không còn trong Studio. Mẫu đang dùng ảnh này vẫn giữ nguyên.`, "Bỏ khỏi kho", async () => { D.Assets = await API.ad("Asset", { id: x.id, xoa: 1 }); }, 1); };
     };
     v();
   }

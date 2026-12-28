@@ -112,6 +112,15 @@
 .gb .wrap::before,.gb .wrap::after{content:"";flex:0 0 100%;height:1px;background:var(--champagne)}
 .gb p{font:400 clamp(24px,2.800vw,34px)/1.25 var(--display);margin:8px 0}
 
+/* ĐÁNH GIÁ: chỉ hiện khi có lời thật nhập trong trang quản trị */
+.dg{background:var(--rose-soft)}.dg[hidden]{display:none}
+.dgs{columns:2;column-gap:clamp(28px,6vw,96px);margin-top:var(--s4)}.dgs.mot{columns:1;max-width:760px}
+.dgs figure{break-inside:avoid;margin:0;padding:24px 0 28px;border-top:1px solid var(--champagne)}
+.dgs blockquote{margin:0;font:400 clamp(20px,2vw,25px)/1.45 var(--display);text-wrap:pretty;white-space:pre-line;overflow-wrap:anywhere}
+.dgs figcaption{display:flex;align-items:center;gap:14px;margin-top:18px;font-weight:600}.dgs figcaption small{display:block;color:var(--soft);font-size:14.5px;font-weight:400}
+.dgs figcaption img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+@media(max-width:860px){.dgs{columns:1}}
+
 /* BA BƯỚC */
 .buoc{list-style:none;counter-reset:b;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin:var(--s4) 0 0;padding:0}
 .buoc li{counter-increment:b;border-top:1px solid var(--champagne);padding-top:18px}
@@ -292,6 +301,10 @@
     </div>
   </section>
 
+  <section class="sec dg" id="danhgia" hidden>
+    <div class="wrap"><h2 class="h2">Lời từ cô dâu chú rể</h2><div class="dgs" id="dgs"></div></div>
+  </section>
+
   <section class="gb">
     <div class="wrap"><p data-nd="gb.h" data-ten="Câu dẫn sang bảng giá" data-dai="90">Trả một lần cho một tấm thiệp.</p><a class="btn lg" href="bang-gia.html">Xem bảng giá</a></div>
   </section>
@@ -318,7 +331,7 @@
 
 <script src="assets/config.js?v=k1"></script>
 <script src="assets/util.js"></script>
-<script src="assets/api.js?v=n4"></script>
+<script src="assets/api.js?v=n5"></script>
 <script src="assets/phong.js?v=1"></script>
 <script src="assets/engine.js?v=n3"></script>
 <script src="assets/anim.js?v=g3"></script>
@@ -326,7 +339,7 @@
 <script src="assets/canvas.js?v=m7"></script>
 <script src="assets/danh-muc.js?v=d21e8479"></script>
 <script src="assets/tai-mau.js?v=m4"></script>
-<script src="assets/app.js?v=n4"></script>
+<script src="assets/app.js?v=n5"></script>
 <script>
 {
   const e = U.esc, $ = s => document.getElementById(s);
@@ -336,6 +349,8 @@
   $("flogo").innerHTML = App.LOGO + e(APP.BRAND);
   const veBao = () => { const b = $("tbao"); b.hidden = !APP.THONG_BAO; b.textContent = APP.THONG_BAO; };
   veBao();
+  const veDg = () => { const ds = APP.DANH_GIA || []; $("danhgia").hidden = !ds.length; $("dgs").className = "dgs" + (ds.length < 2 ? " mot" : ""); $("dgs").innerHTML = ds.map(x => `<figure><blockquote>${e(x.text)}</blockquote><figcaption>${x.photo ? `<img src="${e(x.photo.replace(/=w\d+$/, "=w160"))}" alt="" width="52" height="52" loading="lazy">` : ""}<span>${e(x.name)}${x.date ? `<small>${e(x.date)}</small>` : ""}</span></figcaption></figure>`).join(""); };
+  veDg();
   /* chữ và ảnh chủ web sửa trong trang quản trị (mục Trang chủ). Chỉ gắn dạng chữ thường, không nhận mã HTML */
   const goc = new Map([...document.querySelectorAll("[data-nd]")].map(x => [x, x.tagName === "IMG" ? x.getAttribute("src") : x.textContent]));
   const veChu = () => goc.forEach((g, x) => { const v = (APP.TRANG || {})[x.dataset.nd] || g; if (x.tagName === "IMG") { if (x.getAttribute("src") !== v) x.src = v; } else if (x.textContent !== v) x.textContent = v; });
@@ -490,7 +505,7 @@
   $("timX").onclick = () => { tim = $("tim").value = ""; drawGrid(); $("tim").focus(); };
   $("more").onclick = () => { het = true; drawGrid(true); };
   drawGrid(true);
-  addEventListener("tx-cfg", () => { veBao(); veChu(); drawGrid(true); hoiDap(); });
+  addEventListener("tx-cfg", () => { veBao(); veDg(); veChu(); drawGrid(true); hoiDap(); });
 
   /* hỏi đáp */
   const hoiDap = () => { const FAQ = [

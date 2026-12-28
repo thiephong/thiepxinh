@@ -26,7 +26,7 @@
   const nhoms = () => [...new Set([...NHOM, ...S.guests.map(g => g.group).filter(Boolean)])];
 
   /* ---------- gọi máy chủ ---------- */
-  const baoLoi = er => U.toast(er.code === undefined ? "Mạng yếu, chưa làm được. Bạn thử lại nhé." : er.message);
+  const baoLoi = er => er.code === "LIMIT" ? App.hetHan(er.message, card, () => tai(1)) : U.toast(er.code === undefined ? "Mạng yếu, chưa làm được. Bạn thử lại nhé." : er.message);
   async function tai(im) {
     try { S = Object.assign({ khac: [], wishes: [], tables: [] }, await API.so("guestList", id)); moc = Date.now(); [...chon].forEach(x => S.guests.some(g => g.id === x) || chon.delete(x)); ve(); }
     catch (er) { if (er.code === "AUTH") return dangNhap(); if (!im) noi.innerHTML = `<div class="trong"><h2>Chưa mở được sổ khách</h2><p>${e(er.code === undefined ? "Mạng yếu, chưa tải được danh sách." : er.message)}</p><button class="btn primary" type="button" onclick="location.reload()">Thử lại</button></div>`; }
@@ -57,6 +57,7 @@
       + `<div class="lam">${co ? `<button class="btn primary" type="button" data-l="gui">Gửi thiệp cho khách chưa nhận</button>` : ""}${co ? "" : `<button class="btn primary" type="button" data-l="them">Thêm khách</button>`}<div class="phu">${co ? `<button class="btn" type="button" data-l="them">Thêm khách</button>` : ""}<button class="btn" type="button" data-l="nhap">Nhập từ Excel</button>${co ? `<button class="btn" type="button" data-l="xuat">Xuất Excel</button><button class="btn" type="button" data-l="mqr">Mã QR hàng loạt</button><button class="btn" type="button" data-l="cau">Câu nhắn mẫu</button>` : ""}<button class="btn" type="button" data-l="moi">Tải lại</button></div></div>
       <div id="thanh"></div><div id="ds"></div>`
       + (S.khac.length ? `<section class="khac"><h2>Trả lời qua link chung</h2><p>Những khách này không mở bằng link riêng nên chưa biết là ai trong sổ. Gắn vào đúng khách để không đếm hai lần.</p><ul>${S.khac.map((r, i) => `<li><div><b>${e(r.name)}</b><small>${r.attend === "Có" ? `Sẽ đến, ${e(r.count || 1)} người` : "Không đến được"}, khách ${e(r.side).toLowerCase() || "chưa rõ bên"}${r.answers ? "<br>" + e(r.answers) : ""}</small></div><div class="nut"><button class="btn sm" type="button" data-gan="${i}">Gắn vào khách</button><button class="btn sm" type="button" data-taok="${i}">Thêm vào sổ</button><button class="btn sm danger" type="button" data-xoar="${i}">Xoá</button></div></li>`).join("")}</ul></section>` : "");
+    if (S.toiDa) { $("#thanh").insertAdjacentHTML("beforebegin", `<p class="thu"><span>Bản dùng thử: ${co}/${S.toiDa} khách</span><button type="button" id="mothem">Kích hoạt để mời thêm</button></p>`); $("#mothem").onclick = () => App.pay(card, () => tai(1)); }
     if (!co) $("#ds").innerHTML = `<div class="trong"><h2>Bắt đầu với danh sách khách</h2><p>Mỗi khách có một link và mã QR riêng, mở ra là thấy tên mình. Bạn sẽ biết ai đã xem và ai sẽ đến.</p><p>Có sẵn danh sách trong Excel hay ghi chú điện thoại? Chọn <b>Nhập từ Excel</b> để đưa vào một lần.</p></div>`;
     else veDs();
     $("#than").onclick = bam;
@@ -250,6 +251,7 @@
         d.querySelectorAll("[data-c]").forEach(s => s.onchange = () => { s.value === "" ? delete cot[s.dataset.c] : cot[s.dataset.c] = +s.value; veX(); }); d.querySelector("#nmd").onchange = ev => { macDinh = ev.target.value; veX(); }; if (d.querySelector("#nt")) d.querySelector("#nt").onchange = ev => { boTrung = ev.target.checked; veX(); };
         d.querySelector("#nl").onclick = () => { App.close(d); nhap(); };
         d.querySelector("#no").onclick = async ev => {
+          if (S.toiDa && S.guests.length + ok.length > S.toiDa) return loi(`Bản dùng thử có tối đa ${S.toiDa} khách, sổ đang có ${S.guests.length}. Kích hoạt thiệp rồi nhập cả danh sách, hoặc để lại ${Math.max(0, S.toiDa - S.guests.length)} dòng.`);
           if (S.guests.length + ok.length > 1000) return loi(`Mỗi thiệp tối đa 1.000 khách. Sổ đang có ${S.guests.length}, bạn chỉ thêm được ${1000 - S.guests.length}.`);
           const b = ev.target; b.disabled = true; b.textContent = "Đang lưu…";
           try { const ds = ok.map(x => x.g), ma = await API.so("guestSave", id, { guests: ds }); ds.forEach((g, i) => S.guests.push(Object.assign({ sentAt: 0, views: 0, firstView: 0, lastView: 0, rsvp: null }, g, { id: ma[i] }))); App.close(d); loc = nhom = tim = ""; ve(); U.toast(`Đã thêm ${ds.length} khách`); }

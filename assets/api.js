@@ -60,8 +60,8 @@
 
   /* ---------- giá, hạng mẫu, mẫu ẩn, thông báo: chủ web đổi trong trang quản trị ----------
      Trang mở lên dùng ngay bản nhớ trên máy (hoặc config.js), rồi hỏi máy chủ; có thay đổi thì phát sự kiện "tx-cfg" để trang vẽ lại */
-  const CKEY = "tx-cfg", apDung = c => { if (!c || !c.price) return; Object.assign(A, { PRICE: c.price, PRICE_PREMIUM: c.pricePremium, PREMIUM: c.premium, AN: c.an || [], THONG_BAO: c.thongBao || "", TRANG: c.trang || {}, HOI: c.hoi || [] }); if (c.noiBat) A.NOI_BAT = c.noiBat; };
-  A.AN = []; A.THONG_BAO = "";
+  const CKEY = "tx-cfg", apDung = c => { if (!c || !c.price) return; Object.assign(A, { PRICE: c.price, PRICE_PREMIUM: c.pricePremium, PREMIUM: c.premium, AN: c.an || [], THONG_BAO: c.thongBao || "", TRANG: c.trang || {}, HOI: c.hoi || [], DANH_GIA: c.danhGia || [] }); ["trialDays:TRIAL_DAYS", "thuKhach:THU_KHACH", "thuAnh:THU_ANH"].forEach(x => { const [k, t] = x.split(":"); if (c[k] !== undefined) A[t] = c[k]; }); if (c.noiBat) A.NOI_BAT = c.noiBat; };
+  A.AN = []; A.THONG_BAO = ""; A.DANH_GIA = []; A.THU_KHACH = 20; A.THU_ANH = 5;   /* giới hạn bản dùng thử, giống Code.gs; 0 là không giới hạn */
   let cfg = DEMO ? null : ls.get(CKEY, null), hoi = null; if (cfg) apDung(cfg.c);
   const nhanCfg = c => { const moi = JSON.stringify(c) !== JSON.stringify(cfg && cfg.c); cfg = { c, at: Date.now() }; ls.set(CKEY, cfg); apDung(c); if (moi) dispatchEvent(new Event("tx-cfg")); return c; };
 

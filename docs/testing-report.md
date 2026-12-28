@@ -15,3 +15,17 @@ Bộ kiểm thử tự động trong `tests/`, cách chạy ghi ở đầu mỗi
 
 ## 28/12/2026, Phase 4
 `tests/kieu_test.py`: thiệp không chọn gì thì y nguyên; màu mới giữ độ sáng của màu gốc; 45 mẫu × mọi phông không tràn khung; hoàn tác, làm lại, đổi thứ tự trên máy tính và iPhone 13 giả lập. Đạt. Các bộ cũ chạy lại đều đạt.
+
+## 28/12/2026, Phase 5 đến 9
+Chromium giả lập, máy chủ giả lập chạy đúng `backend/Code.gs`. Chưa thử trên iPhone thật.
+
+| Hạng mục | Cách thử | Kết quả |
+|---|---|---|
+| Máy chủ | `backend_test.js`, 213 bài | Đạt |
+| Bàn tiệc, check-in | `ban_quet_test.py`: máy ảnh giả đọc QR thật, mất mạng, tải lại, tắt link | Đạt |
+| Giới hạn dùng thử, đánh giá, kho ảnh | `goi_test.py`, máy tính và điện thoại | Đạt |
+| Tràn ngang, lỗi JavaScript, tệp thiếu | 11 trang ở 6 cỡ màn hình | Không có |
+| Trợ năng (axe, WCAG A/AA) | 11 trang ở 390 và 1440 | Đạt |
+| Chèn mã HTML | `chen_ma_test.py`: mọi ô khách nhập, 21 màn hình | Không trang nào chạy mã |
+| Quyền | mọi lệnh ngoài nhóm dành cho khách mời đều đòi đăng nhập | Đạt |
+| Tải lần đầu trên điện thoại (chưa tính phông) | trang chủ 245 KB, thiệp mẫu 145 KB | |
