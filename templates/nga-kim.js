@@ -16,12 +16,12 @@
     petals: "rgba(233,210,156,.95),rgba(255,255,255,.95),rgba(179,139,78,.85)", confetti: "#e9d29c,#ffffff,#b38b4e,#f3ece0"
   };
   const VARIANTS = [
-    { id: "nga-kim", name: "Ngà Kim", color: "Ngà", im: { paper: "ivory-cotton-paper", spray: "ivory-corner-spray", cluster: "ivory-corner-spray", icons: "ivory", gift: "ivory-gift", corner: 1 } },
-    { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", im: { paper: "charcoal-gold-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "black-gold-gift", dark: 1 }, pal: {
+    { id: "nga-kim", name: "Ngà Kim", color: "Ngà", im: { cho: { src: "backgrounds/ivory-satin", sang: "rgba(255,246,226,.6)", toi: "rgba(120,92,50,.34)" }, paper: "ivory-cotton-paper", spray: "ivory-corner-spray", cluster: "ivory-corner-spray", icons: "ivory", gift: "ivory-gift", corner: 1 } },
+    { id: "nga-kim-den", name: "Ngà Kim · Đen Ánh Kim", color: "Đen", im: { cho: { src: "backgrounds/charcoal-gold-paper", sang: "rgba(233,210,156,.16)", toi: "rgba(0,0,0,.55)" }, paper: "charcoal-gold-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "black-gold-gift", dark: 1 }, pal: {
       outer: "#121110", bg: "#1b1a18", bg2: "#232120", ink: "#efe6d4", soft: "#a69b87", accent: "#d8bb84", "accent-ink": "#1b1a18", block: "#f1e8d6", "block-ink": "#1b1a18", sdgold: "#8a6a35",
       line: "rgba(168,132,76,.35)", line2: "#3b3730", ph1: "#2b2825", ph2: "#45403a", map0: "#232120" },
       x: { cov1: "#2a2724", cov2: "#0d0c0b", card: "#201e1b", tint: "0,0,0" } },
-    { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", im: { paper: "ivory-linen-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "pearl-gift", sd: "navy-gold-paper" }, pal: {
+    { id: "nga-kim-navy", name: "Ngà Kim · Xanh Navy", color: "Xanh navy", im: { cho: { src: "backgrounds/navy-gold-paper", sang: "rgba(200,214,240,.22)", toi: "rgba(6,12,28,.5)" }, paper: "ivory-linen-paper", spray: "champagne-spray", cluster: "champagne-cluster", icons: "gold", gift: "pearl-gift", sd: "navy-gold-paper" }, pal: {
       outer: "#d6dbe2", bg: "#f6f4ef", bg2: "#eceae4", ink: "#1d2a44", soft: "#67708a", block: "#1d2a44", "block-ink": "#eef0f4", line2: "#d5d8de", ph1: "#e4e6ea", ph2: "#c3c9d3" },
       x: { cov1: "#eff1f4", cov2: "#c8cfda" } }
   ];
@@ -61,7 +61,7 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .btn.solid{background:var(--ink);color:var(--gold2);border-color:var(--ink)}
 .tx-foil{--f1:${P.f1};--f2:${P.f2};--f3:${P.f3}}
 /* ===== bìa: thiệp lật ===== */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,${X.cov1},${X.cov2} 80%)}
+.cover{overflow:hidden;--mcn:linear-gradient(180deg,${M.dark ? "#e9d29c,#b8925a" : "#b08a52,#87683a"});--mcc:${M.dark ? "#1b1a18" : "#fffaf0"};--mcv:rgba(255,244,214,.7);--mcf:var(--serif);--mcp:${M.dark ? "#f0dfb8" : v.id === "nga-kim-navy" ? "#eef0f4" : "#4a3a22"};position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:26px;padding:24px 24px 15vh;text-align:center;background:radial-gradient(ellipse at 50% 40%,${X.cov1},${X.cov2} 80%)}
 .cover.gone{display:none}
 .fc-f,.fc-b{background:${A.paper({ tone: X.card, grain: .045, tint: X.tint, vignette: .04 })};box-shadow:0 2px 2px rgba(0,0,0,.05),0 40px 70px -30px rgba(70,50,20,.55);display:grid;place-items:center;align-content:center;gap:12px;padding:30px}
 .fc-f::before,.fc-b::before{content:"";position:absolute;inset:12px;border:1px solid var(--gold)}
@@ -72,9 +72,11 @@ body{background:${A.paper({ tone: P.outer, grain: .05, tint: "90,70,40", vignett
 .fc .nm{font:400 36px/1.12 var(--serif);color:var(--ink);overflow-wrap:anywhere}
 .fc .nm em{display:block;font:400 34px/1 var(--script);margin:6px 0}
 .fc .dt{font:400 13px var(--sans);letter-spacing:.36em;color:var(--soft);padding-left:.36em}
-.fc .tx-pearls{position:absolute;left:-8%;width:116%;top:7%;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(80,60,40,.25))}
-.fc-hit{position:absolute;inset:0;z-index:5;border:0;background:transparent;padding:0}
-.fc-hit .clasp{position:absolute;left:50%;top:23.5%;transform:translate(-50%,-50%);display:grid;place-items:center;animation:ngP 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(80,60,40,.3))}
+.fc .tx-pearls{position:absolute;left:-14%;width:128%;top:5%;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(80,60,40,.25))}
+.cover .fc{z-index:2;width:min(82vw,372px,calc(58vh*.7))}.cover .fc-f,.cover .fc-b{box-shadow:0 1px 1px rgba(0,0,0,.08),0 10px 14px -4px rgba(70,50,20,.22),0 46px 60px -22px rgba(60,42,18,.5)}
+.cover .fc .mono{font-size:28cqw}.cover .fc .mono span{padding:.06em .04em .2em}.cover .fc{container-type:inline-size}.cover .fc .k{margin-top:13cqw}.cover .fc-b .k{margin-top:0}.cover .clasp svg{width:10.5cqw;height:auto}
+.fc-hit{position:absolute;inset:0;z-index:5;pointer-events:none}
+.fc-hit .clasp{position:absolute;left:50%;top:22.5%;transform:translate(-50%,-50%);display:grid;place-items:center;animation:ngP 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(80,60,40,.3))}
 .fc-hit .clasp::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid var(--gold);animation:ngR 2.4s ease-out infinite}
 @keyframes ngP{50%{transform:translate(-50%,-50%) scale(1.08)}}@keyframes ngR{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 .fc-drop .fc-hit .clasp{opacity:0;transition:opacity .3s}
@@ -189,16 +191,22 @@ ${M.corner ? `.ng-sd .ng-cl{position:absolute;left:-14px;top:-10px;width:150px;m
     cover: ({ e, H, d, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
+        ${A.mc.nen(M.cho)}
+        <div class="mc-khung sau">${A.mc.vat("flowers/champagne-spray", "width:min(52vw,250px);left:-9%;top:max(1vh,2px);--r:-14deg", "-120px -90px")}</div>
         <div class="fc">
           <div class="fc-in">
             <div class="fc-f">${CORN("tl1")}${CORN("br1")}<p class="k">Thiệp mời cưới</p><p class="mono"><span class="tx-foil">${e(ini(a.short))}</span><i></i><span class="tx-foil">${e(ini(b.short))}</span></p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
             <div class="fc-b">${CORN("tl1")}${CORN("br1")}<p class="k">Trân trọng kính mời</p><p class="nm">${e(a.short)}<em class="tx-foil">&amp;</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p></div>
           </div>
           ${A.pearls({ W: 360, Hh: 150, x0: 0, y0: 8, x1: 360, y1: 30, sag: 52, r: 6, seed: 9 })}
-          <button class="fc-hit" id="open" type="button" aria-label="Mở thiệp"><span class="clasp">${A.pearl(15)}</span></button>
+          <span class="fc-hit"><span class="clasp">${A.pearl(17)}</span></span>
         </div>
-        ${guestLine}
-        <p class="hint">Chạm vào viên ngọc để mở thiệp</p>
+        <div class="mc-khung truoc">
+          ${A.mc.vat("flowers/champagne-cluster", "width:min(76vw,365px);right:-23%;top:calc(46% + min(19vw,90px));filter:drop-shadow(0 16px 14px rgba(70,45,20,.32))", "150px 60px", "--so:80% 60%;--sa:1.2deg;--sw:7s")}
+          ${A.mc.vat("nhoe/hong-champagne", "width:min(92vw,440px);left:-46%;bottom:-6vh", "-160px 90px")}
+          ${A.mc.vat("nhoe/hong-champagne", "width:min(66vw,320px);right:-34%;top:-7vh", "140px -90px")}
+        </div>
+        ${A.mc.nut("Mở thiệp", guestLine)}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {

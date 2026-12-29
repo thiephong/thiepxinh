@@ -351,7 +351,10 @@
     const c = design.cover;
     if (!c || ctx.o.edit) return "";
     const ls = design.layers.filter(L => L.sec === "cover");
-    return `<div class="cover cv-cover${(design.page.opening || {}).cot ? " khung" : ""}" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}</div></div>`;
+    /* khách có tên mà màn chờ của mẫu chưa có chỗ ghi tên: gắn nhãn giấy ngay dưới nút mở */
+    const nut = ls.find(L => (L.props || {}).kind === "open" && !L.hidden), ten = ctx.o.guest;
+    const moi = ten && nut && !ls.some(L => /^guest/.test(L.bind || "") && !L.hidden) ? `<p class="cv-moi" style="top:${px(num(nut.y) + num(nut.h) + 50 > num(c.h, 760) ? num(nut.y) - 54 : num(nut.y) + num(nut.h) + 16)};left:${px(num(nut.x) + num(nut.w) / 2)}">${e(ctx.d.invite || "Thân mời")} <b>${e(ten)}</b></p>` : "";
+    return `<div class="cover cv-cover${(design.page.opening || {}).cot ? " khung" : ""}" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}${moi}</div></div>`;
   };
   TXC.body = (design, ctx) => {
     ctx.goc = design; if (!ctx.o.edit) design = TXC.theoMuc(design, ctx);
@@ -460,6 +463,7 @@
 .cv-mapbtn{position:absolute;left:8px;top:8px;padding:5px 10px;border-radius:4px;background:#fff;color:#1a73e8;font:600 12px var(--sans,sans-serif);text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .cv-cover{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
 .cv-cover.gone{display:none}
+.cv-moi{position:absolute;z-index:60;transform:translateX(-50%);width:max-content;max-width:320px;margin:0;padding:7px 18px 8px;border-radius:4px;background:rgba(255,252,246,.94);color:#3d2f2a;box-shadow:0 8px 18px -8px rgba(40,25,20,.5);font:400 15.5px/1.35 var(--sans);text-align:center;text-wrap:balance;transition:opacity .35s;pointer-events:none}.cv-moi b{font-weight:600}.dang-mo .cv-moi{opacity:0}
 .cv-stage{position:relative;width:${W}px;zoom:var(--kc,1);transition:transform 1.1s cubic-bezier(.6,0,.3,1),opacity .9s ease .2s}
 /* màn hình rộng: màn mở của mẫu tràn viền nằm gọn trong một cột như tờ thiệp, hai bên là nền ngoài */
 @media (min-width:700px){.cv-cover.khung .cv-stage::before,.cv-cover.khung .cv-stage::after{content:"";position:absolute;z-index:999;top:-1500px;bottom:-1500px;width:3000px;background:var(--outer);pointer-events:none}.cv-cover.khung .cv-stage::before{right:calc(100% + 34px);box-shadow:inset -50px 0 50px -40px rgba(0,0,0,.28)}.cv-cover.khung .cv-stage::after{left:calc(100% + 34px);box-shadow:inset 50px 0 50px -40px rgba(0,0,0,.28)}.cv{box-shadow:0 0 60px rgba(0,0,0,.22)}}

@@ -15,7 +15,7 @@
       fonts: "family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Great+Vibes&family=Be+Vietnam+Pro:wght@400;500;600",
       bg: { color: "#fdf6f1" },
       theme: { outer: "#f0dedb", bg: "#fdf6f1", bg2: "#f8e6e3", ink: INK, soft: "#a07f85", accent: ROSE, "accent-ink": "#fff", hl: "#f9e4e2", gold: GOLD, petals: "#e9b9bf,#d9929d,#f6dcd9", confetti: "#d9929d,#b08a4e,#f3d6c4,#6d2638", line: "#ecd3d1", block: "#fffaf6", "block-ink": INK, serif: PF, sans: SA },
-      opening: { type: "stage", hold: 200 }, gallery: "stack",
+      opening: { type: "stage", hold: 200, cot: true }, gallery: "stack",
       css: `
 .cv-cal{text-align:center}.cv-calh{margin:0 0 12px;font:500 19px ${PF};color:${WINE}}.cv-cal .grid{grid-template-columns:repeat(7,1fr);gap:9px 0;font:400 14px ${SA};color:${INK}}.cv-cal .grid .h{font-size:11px;color:#b98d93}
 .cv-cal .grid .wd{color:#fff!important;font-weight:600;position:relative;z-index:0}.cv-cal .grid .wd svg{display:none}.cv-cal .grid .wd::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:32px;height:29px;transform:translate(-50%,-50%);background:${ROSE};clip-path:path("M16 29C5 20 0 14.5 0 8.6 0 3.8 3.7 0 8.2 0 11.2 0 14.2 1.7 16 4.4 17.8 1.7 20.8 0 23.8 0 28.3 0 32 3.8 32 8.6 32 14.5 27 20 16 29Z")}
@@ -32,13 +32,28 @@
     ],
     layers: [
       /* ===== phong bì nằm giữa trang → mở → thẻ trồi lên → cả bộ trượt về đầu trang ===== */
-      tx("c-k", "cover", 60, 176, 310, 20, "Có một lá thư gửi bạn", cap, { z: 8, anim: { open: { o: 0, t: .4 } } }),
-      ...["first", "second"].map((k, i) => bd("c-n" + i, "cover", k + ".short", i ? 214 : 16, i ? 252 : 200, 200, 58, { font: GV, size: 44, align: i ? "left" : "right" }, { z: 8, anim: { open: { o: 0, y: -16, t: .5, d: i * .08 } } })), tx("c-a", "cover", 190, 236, 50, 40, "&amp;", { font: GV, size: 32, color: GOLD }, { z: 8, anim: { open: { o: 0, t: .4 } } }),
-      dc("c-eo", "cover", S("env-open"), 50, 268, 330, 385, { name: "Phong bì mở (sau)", z: 2, eager: true, anim: { pre: { o: 0 }, open: { y: -168, o: 1, t: 1.35, d: 1.15, od: .45, to: .35 } } }, { bottom: 1 }),
-      im("c-ph", "cover", "photo.cover", 120, 440, 190, 200, { border: "8px solid #fffaf5", boxShadow: "0 6px 16px rgba(90,40,50,.3)", crop: { fx: 50, fy: 8 } }, { z: 3, eager: true, anim: { pre: { o: 0, r: 0 }, open: { y: -308, r: -4, o: 1, t: 1.75, d: .95, od: .72, to: .22 } } }),
-      dc("c-ef", "cover", S("env-open"), 50, 268, 330, 385, { name: "Thân trước phong bì", z: 4, eager: true, anim: { pre: { o: 0 }, open: { y: -168, o: 1, t: 1.35, d: 1.15, od: .45, to: .35 } } }, { mask: THROAT }),
-      dc("c-ec", "cover", S("env-closed"), 50, 446, 330, 207, { name: "Phong bì đóng", z: 5, eager: true, anim: { open: { o: 0, s: 1.01, t: .5, d: .4, to: .45 } } }),
-      Object.assign(wd("c-open", "cover", 115, 704, 200, 46, { kind: "open", label: "Mở thư", font: PF, size: 17, color: WINE, bg: "transparent", border: "" }, { name: "Nút Mở thư" }), { z: 9, anim: { open: { o: 0, t: .3 } } }),
+      /* nền lụa → phong bì tràn hai mép → hoa thật ở góc → hoa nhoè tiền cảnh. Mở: cả bộ thu về đúng chỗ phong bì ở đầu trang */
+      ...(() => {
+        const HOA = "assets/lib/img/nhoe/mau-don-hong.webp", ve = (o, a) => Object.assign(o, { anim: a }), mo = { pre: { o: 0 }, open: { y: -58, s: .702, o: 1, t: 1.5, d: 1.15, od: .45, to: .35 } };
+        return [
+          ve(dc("c-lua", "cover", "assets/lib/img/backgrounds/romantic-pink-silk.webp", -420, -160, 1270, 1260, { name: "Nền lụa", z: 0, eager: true }, { fit: "cover" }), { open: { o: 0, t: 1.2, d: 1.75, to: 1.2 } }),
+          ve(sh("c-sang", "cover", -420, -160, 1270, 1260, { fill: "radial-gradient(34% 26% at 46% 26%,rgba(255,248,243,.92),rgba(255,248,243,.5) 55%,transparent),radial-gradient(60% 60% at 50% 48%,transparent 50%,rgba(120,50,64,.3))" }, { name: "Ánh sáng", z: 1 }), { open: { o: 0, t: 1.2, d: 1.75, to: 1.2 } }),
+          ve(tx("c-k", "cover", 60, 158, 310, 20, "Có một lá thư gửi bạn", Object.assign({}, cap, { color: "#8a4654" }), { z: 3 }), { open: { o: 0, t: .4 } }),
+          ...["first", "second"].map((k, i) => ve(bd("c-n" + i, "cover", k + ".short", i ? 206 : 26, i ? 236 : 184, 198, 58, { font: GV, size: 45, color: WINE, align: i ? "left" : "right" }, { z: 3 }), { open: { o: 0, y: -16, t: .5, d: i * .08 } })),
+          ve(tx("c-a", "cover", 190, 224, 50, 40, "&amp;", { font: GV, size: 34, color: "#a3773a" }, { z: 3 }), { open: { o: 0, t: .4 } }),
+          ve(dc("c-eo", "cover", S("env-open"), -20, 77, 470, 548, { name: "Phong bì mở (sau)", z: 4, eager: true }, { bottom: 1 }), mo),
+          ve(im("c-ph", "cover", "photo.cover", 80, 321, 270, 285, { border: "11px solid #fffaf5", boxShadow: "0 6px 16px rgba(90,40,50,.3)", crop: { fx: 50, fy: 8 } }, { z: 5, eager: true }), { pre: { o: 0, r: 0 }, open: { y: -231, s: .702, r: -4, o: 1, t: 1.8, d: .95, od: .72, to: .22 } }),
+          ve(dc("c-ef", "cover", S("env-open"), -20, 77, 470, 548, { name: "Thân trước phong bì", z: 6, eager: true }, { mask: THROAT }), mo),
+          ve(sh("c-bong", "cover", 0, 590, 430, 60, { fill: "radial-gradient(50% 50% at 50% 30%,rgba(90,30,44,.55),transparent)" }, { name: "Bóng phong bì", z: 2 }), { open: { o: 0, t: .5, d: .4 } }),
+          ve(dc("c-ec", "cover", S("env-closed"), -20, 331, 470, 294, { name: "Phong bì đóng", z: 7, eager: true }), { open: { o: 0, s: 1.01, t: .5, d: .4, to: .45 } }),
+          ve(dc("c-h1", "cover", S("cluster"), -46, -40, 268, 264, { name: "Hoa góc trên", z: 8, eager: true }), { open: { x: -210, y: -170, r: -14, o: 1, t: 1.6, d: .2 }, loop: { type: "sway", amp: 1.2, origin: "0% 0%", dur: 7 } }),
+          ve(dc("c-h2", "cover", "assets/lib/img/flowers/blush-peony-pearl.webp", 236, 540, 262, 235, { name: "Hoa góc phong bì", z: 9, eager: true }), { open: { x: 240, y: 130, r: 12, o: 1, t: 1.6, d: .25 } }),
+          ve(dc("c-m1", "cover", HOA, -190, 690, 400, 362, { name: "Hoa nhoè trái", z: 10, eager: true }), { open: { x: -240, y: 180, o: 1, t: 1.5, d: .15 } }),
+          ve(dc("c-m2", "cover", HOA, 262, -120, 300, 272, { name: "Hoa nhoè phải", z: 10, flipX: true, eager: true }), { open: { x: 220, y: -190, o: 1, t: 1.5, d: .15 } }),
+          ve(bd("c-g", "cover", "guest", 50, 832, 330, 52, { font: PF, size: 17, color: WINE, lineHeight: 1.35 }, { name: "Tên khách mời", z: 11 }), { open: { o: 0, t: .35 } }),
+          Object.assign(wd("c-open", "cover", 95, 766, 240, 52, { kind: "open", label: "Mở thư", font: PF, size: 17, weight: 500, letterSpacing: .05, color: "#fff8f3", bg: "linear-gradient(180deg,#b06675,#8a3f52)", border: "1px solid rgba(255,236,226,.7)", radius: 999, shadow: "0 12px 24px -8px rgba(90,30,44,.55)" }, { name: "Nút Mở thư" }), { z: 11, anim: { loop: { type: "float", amp: 4, dur: 3 }, open: { o: 0, y: 10, t: .35 } } }),
+        ];
+      })(),
 
       /* ===== bàn vật dụng ===== */
       tx("h-k", "s-hero", 60, 22, 310, 18, "Thư mời lễ thành hôn", cap, { z: 9 }), bd("h-n1", "s-hero", "first.short", 10, 42, 186, 58, { font: GV, size: 40, align: "right" }, { z: 9 }), tx("h-a", "s-hero", 196, 48, 38, 44, "&amp;", { font: GV, size: 30, color: GOLD }, { z: 9 }), bd("h-n2", "s-hero", "second.short", 234, 42, 186, 58, { font: GV, size: 40, align: "left" }, { z: 9 }),

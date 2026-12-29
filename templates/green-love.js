@@ -65,6 +65,7 @@ body{background:#eeeeee;font-family:var(--serif)}
 /* bìa: cửa trượt */
 .cover.gl-door{position:fixed;inset:0;z-index:70;overflow:hidden;--seal:min(26vw,120px);background:transparent}
 .cover.gone{display:none}
+.cover.gl-door .dr-inv{top:auto;bottom:calc(50% + var(--seal)/2 + 14px);padding:0 24px}.cover.gl-door .dr-inv b{font-size:clamp(30px,9.4vw,42px);line-height:1.12;text-wrap:balance}.cover.gl-door{--seal:min(31vw,148px,20vh)!important;--mcn:linear-gradient(180deg,#a3303a,#7c1a26);--mcc:#fff4e6;--mcf:"Playfair Display",Georgia,serif}
 .dr-l,.dr-r{position:absolute;top:0;width:50%;height:100%;background:#E4D5C0;transition:transform 3s cubic-bezier(.65,0,.35,1);will-change:transform}
 .dr-l{left:0;z-index:1}.dr-r{right:0;z-index:2}
 .dr-l .tx,.dr-r .tx{position:absolute;inset:0;background:url("${A.pk(PK, "door")}") 50%/cover no-repeat;mix-blend-mode:multiply;opacity:.88}
@@ -114,8 +115,8 @@ body{background:#eeeeee;font-family:var(--serif)}
       <div class="dr-l"><span class="tx"></span></div>
       <div class="dr-r"><span class="tx"></span><img class="dr-seal" src="${A.pk(PK, "seal")}" alt=""></div>
       <p class="dr-inv">Trân trọng kính mời<b>${e(o.guest || "Quý Khách")}</b></p>
-      <button class="dr-hit" id="open" type="button" aria-label="Mở thiệp"></button>
-      <p class="dr-hint">CHẠM ĐỂ MỞ THIỆP</p></div>`,
+      <div class="mc-khung truoc">${TXL.mc.vat("hoa-kho-nau/goc-tren", "width:min(66vw,316px);left:-5%;top:-2vh;filter:drop-shadow(0 12px 10px rgba(70,40,15,.3))", "-160px -140px", "--so:0% 0%;--sa:1deg;--sw:7s")}${TXL.mc.vat("hoa-kho-nau/goc-duoi", "width:min(70vw,336px);right:-7%;bottom:-3vh;filter:drop-shadow(0 12px 10px rgba(70,40,15,.3))", "160px 140px", "--so:100% 100%;--sa:1deg;--sw:8s")}${TXL.mc.vat("nhoe/hoa-kho", "width:min(80vw,384px);left:-44%;bottom:-12vh", "-170px 120px")}</div>
+      ${TXL.mc.nut("Mở thiệp")}</div>`,
     hero: ({ e, H, d, o, sec }) => {
       const [a, b] = H.names(d);
       const album = (d.photos.album || []).filter(Boolean), demo = o.demoPhotos || [];

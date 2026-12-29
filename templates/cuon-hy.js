@@ -18,11 +18,11 @@
     petals: "rgba(234,208,143,.85),rgba(255,214,190,.75),rgba(196,154,74,.8)", confetti: "#ead08f,#a8231b,#c49a4a,#fff4dc"
   };
   const VARIANTS = [
-    { id: "cuon-hy", name: "Cuộn Thư Hỷ", color: "Đỏ son", im: { silk: "red-silk-cloud", cl: "red-peony-cluster", sp: "red-peony-spray", cw: 86 } },
-    { id: "cuon-hy-xanh", name: "Cuộn Thư Hỷ · Xanh Ngọc", color: "Xanh ngọc", im: { silk: "jade-silk-cloud", cl: "pink-lotus", sp: "pink-lotus", cw: 60 }, pal: {
+    { id: "cuon-hy", name: "Cuộn Thư Hỷ", color: "Đỏ son", im: { silk: "red-silk-cloud", cl: "red-peony-cluster", sp: "red-peony-spray", cw: 86, nut: 1, goc: "hy/peony", nhoe: "nhoe/mau-don-do" } },
+    { id: "cuon-hy-xanh", name: "Cuộn Thư Hỷ · Xanh Ngọc", color: "Xanh ngọc", im: { silk: "jade-silk-cloud", cl: "pink-lotus", sp: "pink-lotus", cw: 60, nut: 1, vang: 1, goc: "flowers/pink-lotus", gw: 58, nhoe: "nhoe/sen-hong" }, pal: {
       outer: "#123629", accent: "#1f5a45", "accent-ink": "#f3ecd6", block: "#1f5a45", red2: "#123629", ink: "#1d2a22", soft: "#5d6b60", confetti: "#ead08f,#1f5a45,#c49a4a,#fff4dc" },
       x: { r1: "#2d7358", r2: "#1d4f3e", r3: "#123629", cloud: "#e8c98a" } },
-    { id: "cuon-hy-lam", name: "Cuộn Thư Hỷ · Lam Ngọc", color: "Lam", im: { silk: "blue-silk-cloud", cl: "plum-blossom-branch", sp: "plum-blossom-branch", cw: 104 }, pal: {
+    { id: "cuon-hy-lam", name: "Cuộn Thư Hỷ · Lam Ngọc", color: "Lam", im: { silk: "blue-silk-cloud", cl: "plum-blossom-branch", sp: "plum-blossom-branch", cw: 104, nut: 1, vang: 1, goc: "flowers/plum-blossom-branch", gw: 92, nhoe: "nhoe/mai" }, pal: {
       outer: "#132a4f", accent: "#1f4078", "accent-ink": "#f2edde", block: "#1f4078", red2: "#132a4f", ink: "#1b2333", soft: "#5f6678", confetti: "#ead08f,#1f4078,#c49a4a,#fff4dc" },
       x: { r1: "#2c5596", r2: "#1f4078", r3: "#132a4f", cloud: "#e8c98a" } }
   ];
@@ -65,7 +65,7 @@ body{background:${RED};font-family:var(--body)}
 .btn{border-radius:2px;font:500 12.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--accent);color:var(--accent);min-height:46px;background:transparent}
 .btn.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* ===== bìa: cuộn thư ===== */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:14px;padding:20px;text-align:center;background:${RED};overflow:hidden}
+.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:14px;padding:20px 20px 6vh;text-align:center;background:${RED};overflow:hidden;--mcn:linear-gradient(180deg,#f2d998,#c8993f);--mcc:#5a1a10;--mcv:rgba(255,243,206,.85);--mcf:var(--body);--mcp:#fbeac2;--mcm:${P.outer}ee;--mcb:rgba(20,0,0,.6)}
 .cover.gone{display:none}
 .cover .lt{position:absolute;top:-18px;width:74px;z-index:3}
 .cover .lt.l{left:6%}.cover .lt.r{right:6%;width:62px;top:-34px}
@@ -80,10 +80,18 @@ body{background:${RED};font-family:var(--body)}
 .sc-rod{background:linear-gradient(#5a2a14,#a2633a 30%,#d49a66 45%,#7a3d1d 75%,#4a200d);border-radius:11px;box-shadow:0 6px 12px rgba(20,0,0,.45)}
 .sc-rod::before,.sc-rod::after{content:"";position:absolute;top:-4px;width:20px;height:30px;border-radius:6px;background:linear-gradient(90deg,#8f6a2a,#f0d48c 45%,#a8823a)}
 .sc-rod::before{left:-10px}.sc-rod::after{right:-10px}
-.sc-tie{position:absolute;left:50%;top:50%;z-index:4;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;padding:0;background:none;display:grid;place-items:center}
-.sc-tie::before{content:"";position:absolute;left:50%;top:-40px;bottom:-40px;width:4px;margin-left:-2px;background:repeating-linear-gradient(45deg,#c22b20 0 3px,#8d1912 3px 6px);border-radius:2px}
-.sc-tie .ch-trien{position:relative;width:64px;height:64px;font-size:22px;animation:chP 2.4s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px rgba(248,236,210,.75),0 6px 12px rgba(20,0,0,.4)}
-.sc-tie::after{content:"";position:absolute;inset:-4px;border:1.5px solid var(--gold2);border-radius:6px;animation:chR 2.4s ease-out infinite}
+.cover .sc{z-index:2;width:min(92vw,420px)}
+.sc-rod{height:24px;margin-top:-12px}.sc-rod.t{transform:translateY(-50px)}.sc-rod.b{transform:translateY(50px)}
+/* thân cuộn: giấy lụa cuốn tròn, hai đầu viền gấm */
+.sc-roll{position:absolute;z-index:1;left:6%;right:6%;top:50%;height:96px;margin-top:-48px;background:linear-gradient(180deg,rgba(50,18,0,.62),rgba(80,40,5,.12) 24%,rgba(255,255,255,.5) 42%,rgba(110,66,20,.1) 62%,rgba(40,14,0,.66)),linear-gradient(90deg,var(--accent) 0 5%,var(--gold2) 5% 6.2%,transparent 6.2% 93.8%,var(--gold2) 93.8% 95%,var(--accent) 95%),${PAPER};box-shadow:0 26px 34px -8px rgba(20,0,0,.6);transition:opacity .5s .1s,transform .9s cubic-bezier(.6,0,.2,1)}
+.sc-open .sc-roll{opacity:0;transform:scaleY(2.4)}
+.ch-ten{position:absolute;z-index:2;left:0;right:0;top:calc(47vh - 176px);color:#f6e0a8;transition:opacity .4s}
+.ch-ten span{display:block;font:400 13px var(--sans);letter-spacing:.3em;padding-left:.3em}.ch-ten b{display:block;margin-top:4px;font:700 min(9vw,38px)/1.25 var(--script);text-shadow:0 2px 10px rgba(40,0,0,.5)}.ch-ten em{font:400 .8em var(--script);margin:0 .28em;color:#eec97a}
+.sc-untie .ch-ten{opacity:0}
+.sc-tie{position:absolute;left:50%;top:50%;z-index:4;width:84px;height:84px;margin:-42px 0 0 -42px;display:grid;place-items:center}
+.sc-tie img{position:absolute;left:50%;top:-66px;width:128px;transform:translateX(-50%);filter:${M.vang ? "sepia(1) saturate(1.9) hue-rotate(-6deg) brightness(1.45) " : ""}drop-shadow(0 12px 10px rgba(20,0,0,.5))}
+.sc-tie::before{display:${M.nut ? 'none' : 'block'};content:"";position:absolute;left:50%;top:-10px;bottom:-10px;width:9px;margin-left:-4.5px;background:linear-gradient(90deg,#6f100b,#d23a2c 45%,#7d130d);border-radius:2px}
+.sc-tie .ch-trien{${M.nut ? 'display:none;' : ''}position:relative;width:64px;height:64px;font-size:22px;animation:chP 2.4s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 0 4px rgba(248,236,210,.75),0 6px 12px rgba(20,0,0,.4)}
 @keyframes chP{50%{transform:rotate(-4deg) scale(1.07)}}@keyframes chR{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 .cover .hint{position:relative;z-index:3;font:500 13px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#f3d9a4;transition:opacity .4s}
 .cover .guest{position:relative;z-index:3;margin:0;color:var(--accent-ink);font-family:var(--body)}.cover .guest b{color:var(--gold2)}
@@ -195,15 +203,22 @@ body{background:${RED};font-family:var(--body)}
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chRough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></svg>
       <div class="cover" id="cover">
-        <div class="lt l" data-sway style="--so:50% 0;--sa:3deg">${LT()}</div>
-        <div class="lt r" data-sway style="--so:50% 0;--sa:4deg;--sw:4.6s">${LT()}</div>
+        <div class="mc-nen" aria-hidden="true" style="background-image:radial-gradient(80% 46% at 50% 44%,${X.anh || "rgba(255,176,96,.34)"},transparent 72%),radial-gradient(120% 80% at 50% 45%,transparent 50%,rgba(20,0,0,.5))"></div>
+        <div class="mc-khung sau">
+          ${A.mc.vat("decorations/red-silk-lantern", "width:min(43vw,206px);left:-11%;top:calc(47vh - 180px - min(43vw,206px)*2.12)", "-70px -260px", "--so:50% 0;--sa:2deg")}
+          ${A.mc.vat("decorations/red-silk-lantern", "width:min(29vw,140px);right:2%;top:calc(47vh - 214px - min(29vw,140px)*2.12)", "60px -240px", "--so:50% 0;--sa:2.6deg;--sw:4.6s")}
+        </div>
+        <div class="ch-ten"><span>Thiệp hỷ</span><b>${e(a.short)}<em>&amp;</em>${e(b.short)}</b></div>
         <div class="sc">
           <div class="sc-silk"><p class="k">THIỆP HỶ</p><div class="sc-draw">${A.xi({ c: "var(--accent)", sw: 5 })}</div><p class="nm">${e(a.short)}<em>&amp;</em>${e(b.short)}</p><p class="dt">${p.d} . ${p.m} . ${p.y}</p><div class="ch-cloud">${A.cloud({ c: "var(--gold)", sw: 1.6 })}</div></div>
-          <div class="sc-rod t"></div><div class="sc-rod b"></div>
-          <button class="sc-tie" id="open" type="button" aria-label="Mở cuộn thư">${trien(e(ini(a.short)) + "·" + e(ini(b.short)))}</button>
+          <div class="sc-roll"></div><div class="sc-rod t"></div><div class="sc-rod b"></div>
+          <span class="sc-tie">${M.nut ? `<img src="assets/lib/img/phung/knot.webp" alt="" loading="eager">` : ""}${trien(e(ini(a.short)) + "·" + e(ini(b.short)))}</span>
         </div>
-        ${guestLine}
-        <p class="hint">Chạm vào triện đỏ để mở thư</p>
+        <div class="mc-khung truoc">
+          ${A.mc.vat(M.goc, `width:min(${M.gw || 78}vw,${(M.gw || 78) * 4.8}px);right:-16%;bottom:-3vh;filter:drop-shadow(0 14px 12px rgba(20,0,0,.4))`, "150px 120px", "--so:100% 100%;--sa:1deg;--sw:7s")}
+          ${A.mc.vat(M.nhoe, "width:min(84vw,400px);left:-40%;bottom:-9vh", "-160px 110px")}
+        </div>
+        ${A.mc.nut("Mở cuộn thư", guestLine)}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {

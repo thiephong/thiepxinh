@@ -32,7 +32,7 @@
     },
     anim: { open: "envelope", ambient: "", gallery: "grid", burst: true },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
-    css: `
+    css: `${TXL.mc.css}
 body{background:var(--outer);counter-reset:chap;font-weight:300}
 .page{box-shadow:0 0 60px rgba(60,40,20,.12);background:linear-gradient(rgba(247,243,236,.62),rgba(247,243,236,.62)),url('${L("backgrounds", "ivory-cotton-paper")}') center top/100% auto repeat-y}
 .tt-pen,.tt-bundle,.tt-stamp,.tt-bow,.tt-spray{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(60,40,20,.2))}
@@ -56,6 +56,11 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
 .tt-pen{width:150px;right:-18px;bottom:-12px;z-index:5;transform:rotate(-14deg)}
 .env-go .tt-stamp,.env-go .tt-bundle,.env-go .tt-pen{opacity:0;transition:opacity .4s}
 .cover.gone{display:none}
+.cover{overflow:hidden;--mcn:linear-gradient(180deg,#75824f,#525e34);--mcc:#fffbea;--mcp:#4a4230;--mcf:var(--serif);padding:24px 0 10vh!important}
+/* nắp phong bì có bóng đổ xuống thân, nhìn ra nếp gấp */
+.cover .env-wrap::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity .3s;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 100' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-10%25' width='120%25' height='130%25'%3E%3CfeGaussianBlur stdDeviation='1.7'/%3E%3C/filter%3E%3Cpath d='M0 0H142L71 62Z' fill='%23553a14' fill-opacity='.5' filter='url(%23b)'/%3E%3Cpath d='M0 100L58 47M142 100L84 47' stroke='%23876a3c' stroke-opacity='.35' stroke-width='.5'/%3E%3C/svg%3E") center/100% 100%}.env-go .env-wrap::after{opacity:0}
+.cover .env-flap{background-image:linear-gradient(180deg,rgba(255,252,244,.35),rgba(150,116,66,.16)),url('${L("backgrounds", "ivory-cotton-paper")}')}
+.cover .env-front{box-shadow:none}.cover .env-back{box-shadow:0 34px 44px -18px rgba(80,58,26,.55)}.cover .env-wrap{z-index:2;width:min(96vw,440px)}.cover .to{position:relative;z-index:2}.cover .seal{width:96px!important;height:96px!important;margin:-48px 0 0 -48px!important}.env-go .mc-vat{opacity:0}
 .cover .to{font:italic 400 19px var(--serif);color:var(--soft)}
 .cover .to b{display:block;font:400 34px/1.2 var(--script);color:var(--ink);margin-top:4px}
 .env-letter .lt{font:400 13px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
@@ -161,10 +166,10 @@ body{background:var(--outer);counter-reset:chap;font-weight:300}
           <div class="env-back"></div>
           <div class="env-letter"><div><p class="lt">Thiệp mời</p><p class="nm">${e(a.short)} &amp; ${e(b.short)}</p><p class="dt">${p.d} · ${p.m} · ${p.y}</p></div></div>
           <div class="env-front"></div><div class="env-flap"></div>${img("decorations", "vintage-stamp", "tt-stamp", ' loading="eager"')}${img("flowers", "ivory-dried-bundle", "tt-bundle", ' loading="eager"')}${img("decorations", "fountain-pen", "tt-pen", ' loading="eager"')}
-          <button class="seal" id="open" type="button" aria-label="Mở thư">${e(ini(a.short))}</button>
+          <span class="seal">${e(ini(a.short))}</span>
         </div>
-        ${guestLine}
-        <p class="hint">Chạm vào dấu sáp để mở thư</p>
+        <div class="mc-khung truoc">${TXL.mc.vat("flowers/ivory-corner-spray", "width:min(50vw,240px);left:-6%;top:-1vh;filter:drop-shadow(0 12px 10px rgba(70,55,30,.3))", "-130px -120px", "--so:0% 0%;--sa:1.2deg;--sw:7s")}${TXL.mc.vat("nhoe/hoa-nga", "width:min(84vw,400px);right:-48%;bottom:-15vh;transform-origin:center", "160px 110px")}</div>
+        ${TXL.mc.nut("Mở thư", guestLine)}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {

@@ -251,5 +251,33 @@ ${text ? `<text x="40" y="92" text-anchor="middle" font-size="26" font-family="s
 .tx-velvet{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.3)),repeating-linear-gradient(90deg,var(--v1,#7d0f1c) 0,var(--v2,#b3202f) 6%,var(--v1,#7d0f1c) 12%,var(--v3,#4a0811) 16%,var(--v1,#7d0f1c) 20%)}
 .tx-velvet::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.45),transparent 60%)}
 @media (prefers-reduced-motion:reduce){.tx-foil{animation:none}}`;
+  /* ================= HỆ MÀN CHỜ (mc) =================
+     Bốn lớp, từ sau ra trước: nền chất liệu + ánh sáng → vật chính (mỗi mẫu tự dựng) → hoa nhoè tiền cảnh → nút mở.
+     Mọi kiểu đều nằm trong .cover nên không ảnh hưởng nội dung thiệp. Nguyên tắc: research/vivu-opening-screen-design-principles.md */
+  A.mc = {
+    /* nền phủ kín: ảnh chất liệu, một nguồn sáng trên trái, tối dần ra mép. o: {src, sang, toi} */
+    nen: ({ src, sang = "rgba(255,250,240,.55)", toi = "rgba(70,50,30,.28)" }) => `<div class="mc-nen" aria-hidden="true" style="background-image:radial-gradient(90% 60% at 32% 22%,${sang},transparent 70%),radial-gradient(120% 80% at 50% 45%,transparent 55%,${toi}),url('assets/lib/img/${src}.webp')"></div>`,
+    /* vật trang trí trong khung 480px giữa màn hình. ra: hướng bay ra khi mở, "x y" */
+    vat: (src, css, ra = "0 0", sway = "") => `<div class="mc-vat" aria-hidden="true" style="${css};--rx:${ra.split(" ")[0]};--ry:${ra.split(" ")[1]}"><img src="assets/lib/img/${src}.webp" alt="" loading="eager" decoding="async"${sway ? ` data-sway style="${sway}"` : ""}></div>`,
+    nut: (nhan, khach = "") => `<div class="mc-nut${khach ? " co-khach" : ""}"><button id="open" type="button">${nhan}</button>${khach}</div>`,
+    css: `
+.cover .mc-nen{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center}
+.cover .mc-khung{position:absolute;inset:0;margin:0 auto;width:min(100vw,480px);z-index:3;pointer-events:none}
+.cover .mc-khung.sau{z-index:1}.cover .mc-khung.truoc{z-index:6}
+.cover .mc-vat{position:absolute;transition:transform 1.5s cubic-bezier(.5,0,.25,1),opacity 1.1s .25s}
+.cover .mc-vat img{display:block;width:100%}
+.cover.dang-mo .mc-vat{transform:translate(var(--rx),var(--ry));opacity:0}
+.cover .mc-nut{position:absolute;z-index:7;left:0;right:0;bottom:max(11vh,64px);text-align:center;transition:opacity .4s,transform .5s}
+.cover .mc-nut button{min-width:228px;min-height:50px;padding:0 30px;border-radius:999px;border:1px solid var(--mcv,rgba(255,255,255,.55));background:var(--mcn,var(--accent));color:var(--mcc,var(--accent-ink));font:500 15.5px var(--mcf,var(--sans));letter-spacing:.09em;box-shadow:0 10px 22px -8px var(--mcb,rgba(60,30,20,.5)),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;animation:mcNoi 3s ease-in-out infinite}
+.cover .mc-nut button:hover{filter:brightness(1.06)}.cover .mc-nut button:active{transform:scale(.97);animation:none}
+.cover .mc-nut .guest{margin:14px auto 0;padding:0;width:min(82vw,330px);font:400 15.5px/1.4 var(--mcf,var(--sans));color:var(--mcp,var(--ink));text-wrap:balance}
+.cover .mc-nut .guest b{display:block;margin-top:1px;font-size:1.22em;font-weight:600;color:inherit}.cover .mc-nut.co-khach{bottom:max(5vh,24px)}
+.cover .mc-nut.co-khach::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-34px;width:400px;height:150px;transform:translateX(-50%);background:radial-gradient(closest-side,var(--mcm,transparent) 45%,transparent)}
+.cover.dang-mo .mc-nut{opacity:0;transform:translateY(12px);pointer-events:none}
+@keyframes mcNoi{50%{transform:translateY(-4px);box-shadow:0 16px 26px -8px var(--mcb,rgba(60,30,20,.42)),inset 0 1px 0 rgba(255,255,255,.3)}}
+@media (max-height:640px){.cover .mc-nut{bottom:30px}.cover .mc-nut.co-khach{bottom:16px}.cover .mc-nut .guest{margin-top:9px}}
+@media (prefers-reduced-motion:reduce){.cover .mc-nut button{animation:none}}`
+  };
+  A.css += A.mc.css;
   window.TXL = A;
 })();

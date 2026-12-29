@@ -785,7 +785,7 @@ body.co-camon{overflow:hidden}
         });
       });
       // Màn mở nhiều lớp: chạm bất kỳ đâu trên bìa (phong bì, cánh cửa, bông sen…) cũng mở thiệp
-      if (AC.open === "stage") { cover.style.cursor = "pointer"; cover.addEventListener("click", e => { if (!e.target.closest("#open")) $("#open").click(); }); }
+      if (AC.open === "stage" || cover.querySelector(".mc-nut")) { cover.style.cursor = "pointer"; cover.addEventListener("click", e => { if (!e.target.closest("#open")) $("#open").click(); }); }
     } else if (cover && o.cover) {
       document.body.classList.add("locked");
       $("#open").addEventListener("click", () => {

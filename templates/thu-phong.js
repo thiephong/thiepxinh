@@ -33,13 +33,14 @@
     layers: [
       /* ===== gió thổi lá ===== */
       tx("c-k", "cover", 60, 146, 310, 20, "Mùa thu này, có một tin vui", cap, { z: 8, anim: { open: { o: 0, t: .4, d: 1.5 } } }), bd("c-n1", "cover", "first.short", 20, 172, 390, 50, { size: 42, weight: 600 }, { z: 8, anim: { open: { o: 0, t: .4, d: 1.5 } } }), bd("c-n2", "cover", "second.short", 20, 222, 390, 50, { size: 42, weight: 600, color: RUST }, { z: 8, anim: { open: { o: 0, t: .4, d: 1.55 } } }),
-      dc("c-eo", "cover", S("env-open"), 45, 330, 340, 380, { name: "Phong bì mở (sau)", z: 2, eager: true, anim: { pre: { o: 0 }, open: { o: 1, to: .4, od: 1.5, t: .1 } } }),
+      dc("c-eo", "cover", S("env-open"), 45, 330, 340, 380, { name: "Phong bì mở (sau)", z: 2, eager: true, anim: { pre: { o: 0, s: 1.36, org: "50% 71.8%" }, open: { o: 1, s: 1, to: .4, od: 1.5, t: .9, d: 1.6, org: "50% 71.8%" } } }),
       im("c-ph", "cover", "photo.cover", 95, 440, 240, 210, { mask: XE, crop: { fx: 50, fy: 8 } }, { z: 3, eager: true, anim: { pre: { o: 0, y: 20 }, open: { y: -118, s: 1.1, o: 1, od: 1.9, to: .2, t: 1.5, d: 1.9 } } }),
-      dc("c-ef", "cover", S("env-open"), 45, 330, 340, 380, { name: "Thân trước phong bì", z: 4, eager: true, anim: { pre: { o: 0 }, open: { o: 1, to: .4, od: 1.5, t: .1 } } }, { mask: THROAT }),
-      dc("c-ec", "cover", S("env-closed"), 45, 496, 340, 214, { name: "Phong bì đóng", z: 5, eager: true, anim: { open: { o: 0, to: .4, od: 1.5, t: .1 } } }),
+      dc("c-ef", "cover", S("env-open"), 45, 330, 340, 380, { name: "Thân trước phong bì", z: 4, eager: true, anim: { pre: { o: 0, s: 1.36, org: "50% 71.8%" }, open: { o: 1, s: 1, to: .4, od: 1.5, t: .9, d: 1.6, org: "50% 71.8%" } } }, { mask: THROAT }),
+      dc("c-ec", "cover", S("env-closed"), 45, 496, 340, 214, { name: "Phong bì đóng", z: 5, eager: true, anim: { pre: { s: 1.36 }, open: { o: 0, s: 1, to: .4, od: 1.5, t: .9, d: 1.6 } } }),
       ...L0.map(([n, x, y, w, r, dx, dy, dr], i) => leaf("c-lf" + i, "cover", n, x, y, w, r, { z: 6 + (i % 2), eager: true, anim: { open: { x: dx, y: dy, r: dr, rx: 160, o: 0, od: .55 + i * .07, to: .7, t: 1.5, d: i * .07 } } })),
       dc("c-b", "cover", S("branch-top"), -40, -24, 510, 170, { name: "Cành phong", z: 9, eager: true, anim: sway(.8, 6) }),
-      Object.assign(wd("c-open", "cover", 130, 770, 170, 46, { kind: "open", label: "Mở thư", font: LO, size: 17, color: "#fff", bg: RUST, radius: 999 }, { name: "Nút Mở thư" }), { z: 10, anim: { open: { o: 0, t: .3 } } }),
+      dc("c-m1", "cover", "assets/lib/img/nhoe/la-do.webp", -150, 700, 330, 300, { name: "Lá nhoè trái", z: 9, eager: true, anim: { open: { x: -230, y: 150, o: 0, t: 1.4, to: 1 } } }), dc("c-m2", "cover", "assets/lib/img/nhoe/la-vang.webp", 290, 610, 270, 240, { name: "Lá nhoè phải", z: 9, eager: true, anim: { open: { x: 220, y: 60, o: 0, t: 1.4, to: 1 } } }),
+      Object.assign(wd("c-open", "cover", 105, 786, 220, 52, { kind: "open", label: "Mở thư", font: LO, size: 17, color: "#fff", bg: RUST, radius: 999 }, { name: "Nút Mở thư" }), { z: 10, anim: { loop: { type: "float", amp: 4, dur: 3 }, open: { o: 0, t: .3 } } }),
 
       /* ===== bìa ===== */
       im("h-p", "s-hero", "photo.cover", 0, 60, 430, 580, { mask: XE, crop: { fx: 50, fy: 12 } }, { z: 2, eager: true, ...A("settle") }), dc("h-b", "s-hero", S("branch-top"), -40, -30, 510, 180, { name: "Cành phong trên", z: 6, eager: true, anim: sway(.8, 6) }),

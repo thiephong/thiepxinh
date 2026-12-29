@@ -49,8 +49,9 @@ body{background:${DARK};font-weight:300}
 .btn{border-radius:99px;font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;border:1.5px solid var(--ink);color:var(--ink);min-height:46px;background:transparent}
 .btn.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* ===== bìa: album ===== */
-.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;text-align:center;background:radial-gradient(70% 46% at 50% 46%,rgba(226,160,96,.42),rgba(150,88,46,.16) 55%,transparent 78%),${DARK};overflow:hidden}
+.cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;text-align:center;background:radial-gradient(86% 50% at 62% 40%,rgba(236,172,108,.62),rgba(160,96,52,.3) 52%,transparent 82%),${DARK};overflow:hidden}
 .cover.gone{display:none}
+.cover{--mcn:linear-gradient(180deg,#f0d3a0,#c18f52);--mcc:#3a2214;--mcv:rgba(255,240,210,.7);--mcp:#f5e3c0;--mcb:rgba(0,0,0,.6);--mcf:var(--mono);padding-bottom:15vh!important}.cover .vn:not(p){width:min(80vw,370px,46vh);z-index:2}.cover .vn{left:-4vw}.cover .vn-sleeve{container-type:inline-size;padding:5.6%}.cover .vn-sleeve .top,.cover .vn-sleeve .ttl small{font-size:max(9px,3.1cqw)}.cover .vn-disc{transform:translateX(24%)}.cover.vn-out .vn-disc{transform:translateX(52%)}.cover.vn-go .vn{left:0}.cover.vn-go .vn-disc{transform:translate(var(--vx,0),var(--vy,0)) scale(var(--vs,1.2))}.cover .vn-sleeve .ttl{font-size:14.2cqw}.cover .vn-sleeve .stk{width:27cqw;height:27cqw;top:34%;font-size:max(9px,3.4cqw)}.cover .vn-sleeve .stk b{font-size:1.25em}
 .vn-sleeve{border-radius:4px;overflow:hidden;background:${SUN};box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.15);display:flex;flex-direction:column;justify-content:space-between;padding:18px;text-align:left;color:var(--ink)}
 .vn-sleeve::after{content:"";position:absolute;inset:0;background:${A.grain(.18, "60,30,10")};mix-blend-mode:multiply;pointer-events:none}
 .vn-sleeve .top{display:flex;justify-content:space-between;font:500 10px var(--mono);letter-spacing:.2em}
@@ -172,17 +173,17 @@ ${TXL.quaCss("qua", "dn")}${TXL.icoCss}
 .dn-who,.dn-singles b,.dn-tracks b{font-weight:500}.dn-post .dd{font-weight:500}.thanks .sig{font-weight:500!important}
 .dn-post,.cal{${TXL.nen("var(--bg)","van-giay",.3)}}
 .vn-sleeve{background:radial-gradient(90% 70% at 40% 10%,rgba(255,250,238,.75),transparent 70%),linear-gradient(165deg,#ecd6b4,#cfa57a)}.vn-sleeve .ttl{font-weight:500}.vn-sleeve::before{content:"";position:absolute;right:-34px;top:-26px;width:210px;height:210px;background:url('${TXL.lib("flowers","dried-neutral-spray")}') center/contain no-repeat;transform:rotate(38deg);pointer-events:none}`,
-    cover: ({ e, H, d, o }) => {
+    cover: ({ e, H, d, o, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
         <div class="vn">
           <div class="vn-disc">${A.vinyl(`${e(a.short)}<br>&amp;<br>${e(b.short)}`)}</div>
           <div class="vn-sleeve"><div class="top"><span>SIDE A</span><span>${p.d}.${p.m}.${p.y}</span></div>
             <div class="ttl"><small>LOVE ALBUM · VOL. 1</small>${e(a.short)}<br>&amp; ${e(b.short)}</div>
-            ${o.guest ? `<span class="stk">Thân mời<b>${e(o.guest)}</b></span>` : `<span class="stk">Thân mời<b>bạn</b></span>`}</div>
-          <button class="dn-hit" id="open" type="button" aria-label="Phát đĩa, mở thiệp"></button>
+            <span class="stk">Bản<b>duy nhất</b></span></div>
         </div>
-        <p class="hint"><i></i>Chạm để phát đĩa</p>
+        <div class="mc-khung truoc">${A.mc.vat("flowers/champagne-spray", "width:min(44vw,212px);right:-13%;bottom:0;filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))", "130px 80px", "--so:80% 100%;--sa:1.4deg;--sw:7s")}${A.mc.vat("nhoe/hong-champagne", "width:min(92vw,440px);left:-48%;bottom:-8vh;opacity:.85", "-160px 100px")}${A.mc.vat("nhoe/hong-champagne", "width:min(70vw,336px);left:-24%;top:-9vh;opacity:.7", "-120px -100px")}</div>
+        ${A.mc.nut("Phát đĩa", guestLine)}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {

@@ -78,6 +78,7 @@ body{background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: 
 /* ===== bìa: sổ kraft ===== */
 .cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:22px;padding:24px;text-align:center;background:${A.paper({ tone: P.outer, grain: .1, tint: "70,45,20", fibers: .05, vignette: .18 })}}
 .cover.gone{display:none}
+.cover{overflow:hidden;--mcn:linear-gradient(180deg,#b5613c,#8d4325);--mcc:#fff6ea;--mcp:#3f2c1c;--mcf:var(--serif);padding-bottom:14vh!important}.cover .bk-face{container-type:inline-size}.cover .bk-label .nm{font-size:min(38px,11cqw)}.cover .bk-label .k{font-size:min(10px,3.05cqw);white-space:nowrap}.cover .bk-label{padding:5.5cqw 3cqw 5cqw}.cover .bk-label .dt{font-size:min(12px,3.7cqw)}.cover .bk{z-index:2;width:min(84vw,384px,calc(60vh*.75))}
 .bk-page{background:${A.paper({ tone: P.paper, grain: .07, tint: "90,60,30", vignette: .05 })};box-shadow:0 30px 60px -24px rgba(50,30,10,.6),inset 6px 0 12px -6px rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden}
 .bk-page .pg{font:600 30px/1.25 var(--script);color:var(--ink);padding:20px}
 .bk-anh{position:relative;width:min(48vw,196px);margin:0 auto 16px;padding:9px 9px 26px;background:#fff;box-shadow:0 12px 22px -12px rgba(50,30,10,.55);transform:rotate(-3deg)}.bk-anh .ph{aspect-ratio:.86;height:auto}
@@ -232,10 +233,10 @@ ${K ? `.kn-col .sp{left:-8%;bottom:6%;width:42%}.kn-col .sp2{right:-8%;top:-6%;w
               ${tape(-35, "14%", "8%", 1, 70)}
             </div><div class="bk-back"></div></div>
           ${A.twine()}
-          <button class="bk-knot" id="open" type="button" aria-label="Mở sổ kỷ niệm">${K ? sealImg(80) : wax(84)}</button>
+          <span class="bk-knot">${K ? sealImg(80) : wax(84)}</span>
         </div>
-        ${guestLine}
-        <p class="hint">Chạm vào dấu sáp để mở sổ</p>
+        <div class="mc-khung truoc">${A.mc.vat("nhoe/hoa-kho", "width:min(74vw,350px);left:-38%;bottom:-9vh", "-160px 100px")}${A.mc.vat("nhoe/hong-champagne", "width:min(74vw,350px);right:-38%;top:-8vh", "150px -90px")}</div>
+        ${A.mc.nut("Mở sổ", guestLine)}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {
