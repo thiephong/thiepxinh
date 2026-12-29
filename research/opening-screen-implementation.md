@@ -16,4 +16,6 @@ Mọi kiểu nằm trong `.cover`, không chạm nội dung thiệp. Màu nút �
 
 **Nhân rộng 9 mẫu:** Đĩa Nhạc, Kỷ Niệm, Thư Tay, Green Love, Thiên Nga, Thư Phong, Nến Trắng, Ren Hồng, Lụa Ngọc.
 
+**Phần 2, 5 mẫu:** Thước Phim, Băng Tinh, Giấy Dó, Nắng Kem, Chuyến Bay.
+
 **Mọi mẫu canvas:** link có tên khách mà màn chờ chưa có chỗ ghi thì gắn nhãn "Thân mời …" cạnh nút.

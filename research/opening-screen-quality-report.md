@@ -15,16 +15,16 @@
 | Thư Phong | Phong bì nhỏ, thiếu tiền cảnh | Vừa | Phong bì tràn mép, lá nhoè | Xong |
 | Lụa Ngọc | Nửa dưới trống | Vừa | Lan trắng, nút xuống dưới | Xong |
 | Các mẫu canvas | Không có tên khách ở màn chờ | Cao | Nhãn giấy cạnh nút | Xong |
-| Thước Phim | Nền đen phẳng, chỉ có chữ | Vừa | Thêm chất phim, ánh đèn | Chưa làm |
-| Băng Tinh | Khối băng hơi đồ hoạ, thiếu bóng | Vừa | Cần ảnh pha lê thật hơn | Chưa làm |
-| Giấy Dó | Hoa sen nhỏ, giữa hơi thưa | Nhẹ | Phóng hoa, thêm lớp giấy | Chưa làm |
-| Nắng Kem | Tường trơn quanh cửa sổ | Nhẹ | Thêm bóng nắng, cành lá | Chưa làm |
-| Chuyến Bay | Mây mờ, thẻ hơi giống ứng dụng | Nhẹ | Thêm chất giấy | Chưa làm |
-| Sương Cẩm Tú | Tên khách chỉ hiện sau khi mở | Nhẹ | Có thể thêm nhãn | Chưa làm |
+| Thước Phim | Nền đen phẳng, chỉ có chữ | Vừa | Áp phích ảnh đen trắng, tia máy chiếu, dải lỗ phim | Xong |
+| Băng Tinh | Khối băng hơi đồ hoạ, thiếu bóng | Vừa | Khung pha lê quanh tên, hoa pha lê lớn, tiền cảnh nhoè | Xong |
+| Giấy Dó | Hoa sen nhỏ, giữa hơi thưa | Nhẹ | Sen lớn trước mặt trời, tên lớn hơn, sen nhoè | Xong |
+| Nắng Kem | Tường trơn quanh cửa sổ | Nhẹ | Nắng xiên trên tường, bóng cửa, hoa nhoè | Xong |
+| Chuyến Bay | Mây mờ, thẻ hơi giống ứng dụng | Nhẹ | Vé giấy kẹp hộ chiếu trên khăn lanh, hoa khô | Xong |
+| Sương Cẩm Tú | Tên khách chỉ hiện sau khi mở | Nhẹ | Nhãn tên khách cạnh nút | Xong |
 | 27 mẫu còn lại | Đạt: phủ kín, vật chính rõ, nút rõ |  | Giữ nguyên | Đạt |
 
 ## Kiểm thử
-- 12 mẫu sửa: 390 × 844, 375 × 553, 360 × 640 với tên khách dài, 1366 × 768.
+- 17 mẫu sửa: 390 × 844, 375 × 553, 360 × 640 với tên khách dài, 1366 × 768.
 - Quay cảnh mở từng mẫu, không lộ nội dung phía sau trước khi mở.
 - Chromium giả lập. **Chưa thử trên iPhone thật và máy yếu.**
 

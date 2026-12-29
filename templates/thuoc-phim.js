@@ -28,7 +28,7 @@
     },
     anim: { open: "film", ambient: "dust", gallery: "strip", burst: false },
     order: ["hero", "note", "info", "couple", "story", "party", "venue", "album", "timeline", "dress", "rsvp", "wishes", "gift", "thanks"],
-    css: `
+    css: `${TXL.mc.css}
 body{font-weight:300}
 .page{box-shadow:0 0 120px rgba(0,0,0,.8);overflow:clip}
 [data-progress]{background:var(--accent)}
@@ -44,6 +44,14 @@ body{font-weight:300}
 .shut{background:#0d0c0d}
 .shut::before{content:"";position:absolute;inset:0 0 0 0;background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(255,255,255,.025) 30px 31px)}
 .poster{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:7vh 26px 8vh;text-align:center;transition:opacity .35s}
+.cover{--mcn:linear-gradient(180deg,#e2463b,#a92820);--mcc:#fff6ea;--mcv:rgba(255,220,200,.35);--mcp:#f3e6cf;--mcb:rgba(0,0,0,.7);--mcf:var(--sans)}
+/* áp phích: ảnh phủ kín, hạ sáng, tia máy chiếu từ góc trên, hai dải lỗ phim */
+.poster{justify-content:flex-start;padding:5vh 34px 0}.poster>*{position:relative;z-index:2}.poster .pt-anh{position:absolute;inset:0;z-index:0}.poster .pt-anh .ph{position:absolute;inset:0;height:100%;aspect-ratio:auto}.poster .pt-anh img{filter:grayscale(.85) contrast(1.06) brightness(.82) sepia(.18)}
+.poster .pt-anh::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,222,170,.34),rgba(255,214,160,.08) 34%,transparent 52%),linear-gradient(180deg,rgba(13,12,13,.62),transparent 24%,rgba(13,12,13,.12) 40%,rgba(13,12,13,.86) 68%,#0d0c0d 88%)}
+.poster .pt-lo{position:absolute;z-index:1;top:0;bottom:0;width:22px;background:#0b0a0b url("assets/lib/img/rap/lo.webp") center top/22px auto repeat-y}.poster .pt-lo.l{left:0}.poster .pt-lo.r{right:0}
+.poster .top{color:#efe2cb}.poster>div:not(.pt-anh):not(.mc-nut){position:absolute;left:34px;right:34px;bottom:calc(max(11vh,64px) + 78px)}.poster .mc-nut.mc-nut{position:absolute;left:0;right:0;z-index:3}.poster>div:not(.pt-anh):has(+.co-khach){bottom:calc(max(5vh,24px) + 146px)!important}.poster h1{font-size:clamp(42px,min(16.5vw,9.4vh),88px);text-shadow:0 4px 24px rgba(0,0,0,.6)}.poster h1 em{margin:2px 0}
+@media (min-width:700px){.poster .pt-anh,.poster .pt-lo.l{left:max(0px,calc(50% - 260px))}.poster .pt-anh,.poster .pt-lo.r{right:max(0px,calc(50% - 260px))}}
+.film-flash{background:#cdbfa8}
 .film-on .poster,.film-flashing .poster,.film-open .poster{opacity:0;pointer-events:none}
 .poster .top{font:500 11px var(--sans);letter-spacing:.4em;color:var(--soft)}
 .poster h1{font:400 clamp(56px,18vw,96px)/.9 var(--display);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
@@ -155,12 +163,12 @@ body{font-weight:300}
 .cast{height:620px}.cast figure:nth-child(1) figcaption{right:auto;left:0;top:calc(100% + 14px);bottom:auto;width:56%;font-size:28px;line-height:1.12;text-align:left}.cast figure:nth-child(2) figcaption{left:auto;right:0;bottom:-52px;text-align:right}.cast .ph{box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
 .s-book{${TXL.nen("#211d1d","van-giay",.07)}}.cal{${TXL.nen("#1f1c1c","van-giay",.07)}}
 ${TXL.quaCss("qua", "tp")}`,
-    cover: ({ e, H, d, guestLine }) => {
+    cover: ({ e, H, d, o, guestLine }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover"><div class="shut t"></div><div class="shut b"></div>
-        <div class="poster"><p class="top">Một bộ phim về tình yêu</p>
-          <div><h1>${e(a.short)}<em>&amp;</em>${e(b.short)}</h1><p class="meta">KHỞI CHIẾU ${pad(p.d)}.${pad(p.m)}.${p.y}</p>${guestLine}</div>
-          <div><button class="play" id="open" type="button">Bấm để chiếu</button><br><span class="rate">MỌI LỨA TUỔI · CÓ NHẠC</span></div></div>
+        <div class="poster"><div class="pt-anh" aria-hidden="true">${H.ph(d.photos.cover || o.demoPhotos[0] || "", "Áp phích")}</div><i class="pt-lo l"></i><i class="pt-lo r"></i><p class="top">Một bộ phim về tình yêu</p>
+          <div><h1>${e(a.short)}<em>&amp;</em>${e(b.short)}</h1><p class="meta">KHỞI CHIẾU ${pad(p.d)}.${pad(p.m)}.${p.y}</p></div>
+          ${TXL.mc.nut("Bấm để chiếu", guestLine)}</div>
         <div class="film-count"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="100" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="110" cy="110" r="80" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M110 0V220M0 110H220" stroke="currentColor" stroke-width=".8"/><circle class="sweep" cx="110" cy="110" r="100" fill="none" stroke="#e2463b" stroke-width="3" transform="rotate(-90 110 110)"/></svg><b>3</b></div>
         <div class="film-flash"></div></div>`;
     },

@@ -1,6 +1,7 @@
 # Nhật ký thay đổi
 
 ## 29/12/2026
+- Màn chờ, phần 2: Thước Phim, Băng Tinh, Giấy Dó, Nắng Kem, Chuyến Bay; Sương Cẩm Tú có tên khách ở màn chờ.
 - Màn chờ mở thiệp: hệ dùng chung `TXL.mc` (nền chất liệu, hoa nhoè tiền cảnh, nút), làm lại 12 mẫu; tên khách hiện ở màn chờ của mọi mẫu canvas trừ Sương Cẩm Tú. Nghiên cứu: `research/vivu-opening-screen-*.md`.
 - Trang tạo thiệp: chưa thêm ảnh thì khung xem trước mượn ảnh mẫu (có ghi rõ, không lưu vào thiệp).
 - Bảng giá: thêm bảng so sánh Dùng thử, Tiêu chuẩn, Cao cấp.

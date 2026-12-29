@@ -55,6 +55,11 @@ body{background:${SKY};background-attachment:fixed;font-weight:300}
 /* ===== bìa: boarding pass ===== */
 .cover{position:fixed;inset:0;z-index:70;display:grid;place-items:center;align-content:center;gap:18px;padding:20px;text-align:center;background:${SKY};overflow:hidden}
 .cover.gone{display:none}
+.cover{--mcn:linear-gradient(180deg,#c27460,#97503c);--mcc:#fffaf2;--mcf:var(--sans);padding-bottom:9vh}.cover .tk{z-index:2;width:min(88vw,400px)}.cover .tk-plane{z-index:8}
+.cover .tk-main,.cover .tk-stub{position:relative;z-index:1;background:linear-gradient(120deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),url("assets/lib/img/backgrounds/ivory-cotton-paper.webp") center/cover;box-shadow:0 2px 2px rgba(40,40,50,.1),0 26px 34px -16px rgba(40,46,60,.5)}
+/* hộ chiếu bìa xanh chữ vàng kẹp sau vé */
+.tk-hc{position:absolute;z-index:0;left:7%;right:7%;top:-92px;height:86%;padding-top:24px;border-radius:12px 16px 16px 12px;color:#e6c987;text-align:center;transform:rotate(-4deg);background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 5%,rgba(255,255,255,.1) 7%,transparent 12%),radial-gradient(90% 60% at 25% 0,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.1),rgba(0,0,0,.3)),var(--ink);box-shadow:0 26px 36px -14px rgba(30,36,52,.6),inset 0 0 0 1px rgba(230,201,135,.3);transition:transform .9s cubic-bezier(.5,0,.3,1) .1s,opacity .6s .3s}
+.tk-hc b{display:block;font:600 21px/1.2 var(--serif);letter-spacing:.03em}.tk-hc svg{position:static;display:block;width:30px;margin:5px auto 0}.cover .mc-nen{transition:opacity 1.1s}.cover.tk-fly .mc-nen{opacity:0}@media (max-height:700px){.cover .mc-khung.truoc{display:none}}.cover.dang-mo .tk-hc{transform:translateY(90px) rotate(-10deg);opacity:0}
 .tk-main,.tk-stub{background:var(--paper);box-shadow:0 20px 40px -18px rgba(28,43,64,.45)}
 .tk-main{border-radius:18px 18px 6px 6px;overflow:hidden;text-align:left}
 .tk-main .band{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--ink);color:var(--bg);font:500 10.5px var(--mono);letter-spacing:.18em}
@@ -194,7 +199,10 @@ ${TXL.quaCss("qua", "cb")}${TXL.icoCss}
     cover: ({ e, H, d, o }) => {
       const [a, b] = H.names(d), p = U.parts(d.party.date);
       return `<div class="cover" id="cover">
+        ${A.mc.nen({ src: "backgrounds/ivory-linen-table", sang: "rgba(255,252,240,.7)", toi: "rgba(60,72,88,.34)" })}
+        <div class="mc-khung sau">${A.mc.vat("flowers/dried-blue-bundle", "width:min(48vw,230px);left:-10%;top:-1vh;filter:drop-shadow(0 14px 12px rgba(50,50,60,.3))", "-130px -130px", "--so:0% 0%;--sa:1.2deg;--sw:7s")}</div>
         <div class="tk">
+          <div class="tk-hc" aria-hidden="true"><b>Hộ chiếu hạnh phúc</b>${A.plane()}</div>
           <div class="tk-main">
             <div class="band"><span>BOARDING PASS · THẺ LÊN TÀU</span>${A.plane()}</div>
             <div class="route"><div><b>${e(code(a))}</b><small>${e(a.short)}</small></div><span class="pl">${A.plane()}</span><div><b>${e(code(b))}</b><small>${e(b.short)}</small></div></div>
@@ -202,10 +210,11 @@ ${TXL.quaCss("qua", "cb")}${TXL.icoCss}
             <dl><div><dt>CHUYẾN</dt><dd>TX${p.d}${p.m}</dd></div><div><dt>NGÀY</dt><dd>${p.d}.${p.m}.${String(p.y).slice(-2)}</dd></div><div><dt>GIỜ</dt><dd>${e(H.t(d, d.party.time) || "--:--")}</dd></div>
             <div><dt>CỬA</dt><dd>Hạnh phúc</dd></div><div><dt>GHẾ</dt><dd>VIP</dd></div><div><dt>HẠNG</dt><dd>Thân mời</dd></div></dl>
           </div>
-          <button class="tk-stub" id="open" type="button" aria-label="Xé vé để mở thiệp"><span class="tear">XÉ VÉ</span><span class="sb">MỞ THIỆP ✈<small>Chạm để xé cuống vé</small></span>${bars}</button>
+          <div class="tk-stub"><span class="tear">XÉ VÉ</span><span class="sb">MỞ THIỆP ✈<small>Chạm để xé cuống vé</small></span>${bars}</div>
         </div>
         <div class="tk-plane">${A.plane()}</div>
-        <p class="hint">Chuyến bay hạnh phúc sắp cất cánh</p>
+        <div class="mc-khung truoc">${A.mc.vat("nhoe/hoa-nga", "width:min(86vw,410px);left:-44%;bottom:-13vh", "-160px 110px")}${A.mc.vat("nhoe/hoa-nga", "width:min(70vw,336px);right:-52%;top:-13vh", "150px -100px")}</div>
+        ${A.mc.nut("Xé vé, lên tàu")}
       </div>`;
     },
     hero: ({ e, H, d, o }) => {

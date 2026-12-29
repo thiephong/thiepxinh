@@ -353,7 +353,7 @@
     const ls = design.layers.filter(L => L.sec === "cover");
     /* khách có tên mà màn chờ của mẫu chưa có chỗ ghi tên: gắn nhãn giấy ngay dưới nút mở */
     const nut = ls.find(L => (L.props || {}).kind === "open" && !L.hidden), ten = ctx.o.guest;
-    const moi = ten && nut && !ls.some(L => /^guest/.test(L.bind || "") && !L.hidden) ? `<p class="cv-moi" style="top:${px(num(nut.y) + num(nut.h) + 50 > num(c.h, 760) ? num(nut.y) - 54 : num(nut.y) + num(nut.h) + 16)};left:${px(num(nut.x) + num(nut.w) / 2)}">${e(ctx.d.invite || "Thân mời")} <b>${e(ten)}</b></p>` : "";
+    const moi = ten && nut && !ls.some(L => /^guest/.test(L.bind || "") && !L.hidden && !(L.anim && L.anim.pre && L.anim.pre.o === 0)) ? `<p class="cv-moi" style="top:${px(num(nut.y) + num(nut.h) + 50 > num(c.h, 760) ? num(nut.y) - 54 : num(nut.y) + num(nut.h) + 16)};left:${px(num(nut.x) + num(nut.w) / 2)}">${e(ctx.d.invite || "Thân mời")} <b>${e(ten)}</b></p>` : "";
     return `<div class="cover cv-cover${(design.page.opening || {}).cot ? " khung" : ""}" id="cover" data-hold="${num((design.page.opening || {}).hold, 0)}" style="${e(nenCss(c.bg, design.page))}"><div class="cv-stage" style="height:${px(c.h || 760)}">${ls.map((L, i) => TXC.layer(L, i, ctx)).join("")}${moi}</div></div>`;
   };
   TXC.body = (design, ctx) => {
